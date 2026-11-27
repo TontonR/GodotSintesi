@@ -98,10 +98,6 @@ region = Rect2(640, 128, 64, 64)
 atlas = ExtResource("1_sheet")
 region = Rect2(704, 128, 64, 64)
 
-[sub_resource type="AtlasTexture" id="walk12"]
-atlas = ExtResource("1_sheet")
-region = Rect2(768, 128, 64, 64)
-
 [resource]
 animations = [{
 "frames": [{
@@ -186,9 +182,6 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("walk11")
-}, {
-"duration": 1.0,
-"texture": SubResource("walk12")
 }],
 "loop": 1,
 "name": &"walk",
