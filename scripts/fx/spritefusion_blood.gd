@@ -8,8 +8,9 @@ extends Sprite2D
 #   https://www.spritefusion.com/pixel-art-vfx/blood
 # The original recipe lives in assets/vfx/spritefusion/blood.ts. One node per
 # hit draws the whole spray into a small RGBA8 canvas anchored in the world:
-# 7 strands grow first, drops fly with drag and gravity, land on
-# `WorldGenerator.ground_y_at()` and leave stains that dry for 6 s; mist and
+# 7 strands grow first, drops fly with drag and gravity, land on the first solid
+# pixel of their column (physics layer 1: castle tiles or chunked terrain) and
+# leave stains that dry for 6 s; mist and
 # drips finish the read. The 6-tone ramp is derived from `blood_color`, so every
 # enemy keeps its own blood. A directional spray is used for hits; deaths use a
 # radial burst (no side, slower drops and more of them) so the blood never flies
@@ -20,6 +21,11 @@ const CANVAS_SIZE := Vector2i(256, 160)
 const CANVAS_OFFSET := Vector2(-128.0, -104.0)
 const GRAVITY := 1900.0
 const STAIN_LIFE := 6.0
+## Downward physics cast that finds the surface under a drop: a spray lives ~7 s,
+## so one screen of travel is plenty.
+const SURFACE_CAST_PX := 512.0
+## Drops in the same 16 px column land on the same tile, so the cast is cached.
+const SURFACE_COLUMN_PX := 16.0
 const STRAND_SECONDS := 0.09
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
@@ -46,6 +52,8 @@ var _texture: ImageTexture
 var _origin := Vector2.ZERO
 var _rng := RandomNumberGenerator.new()
 var _world: Node
+## Column (16 px) → surface Y, so a spray casts a few rays instead of one per drop.
+var _surface_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -198,11 +206,13 @@ func _step(delta: float) -> void:
 		drop["vy"] = float(drop["vy"]) + GRAVITY * delta
 		drop["vx"] = float(drop["vx"]) - float(drop["vx"]) * drag * delta
 		drop["vy"] = float(drop["vy"]) - float(drop["vy"]) * drag * 0.5 * delta
-		var previous_y := float(drop["y"])
 		drop["x"] = float(drop["x"]) + float(drop["vx"]) * delta
 		drop["y"] = float(drop["y"]) + float(drop["vy"]) * delta
 		var ground := _ground_y(float(drop["x"]))
-		if float(drop["vy"]) > 0.0 and previous_y <= ground and float(drop["y"]) >= ground:
+		# No `previous_y` test: a drop born inside the floor (the wound can be a
+		# few pixels under it on a slope) used to pass through every frame and
+		# never stain. Landing on the first surface below it is what matters.
+		if float(drop["vy"]) > 0.0 and float(drop["y"]) >= ground:
 			_splat(drop, ground)
 			_drops.remove_at(i)
 	for drip in _drips:
@@ -264,10 +274,40 @@ func _splat(drop: Dictionary, ground: float) -> void:
 			1, 0.0, 0.8, true))
 
 
+## Surface under a drop. Physics layer 1 answers first (castle tiles, chunked
+## terrain and crates are all there), so a spray inside the castle lands on its
+## own floor instead of the world's analytic height, which there belongs to
+## terrain that is not loaded. A wound born inside the floor is lifted to the
+## surface above it. The generator is only the fallback outside; with no surface
+## at all the canvas bottom stops the drops, so nothing flies forever.
 func _ground_y(world_x: float) -> float:
+	var key := floori(world_x / SURFACE_COLUMN_PX)
+	if _surface_cache.has(key):
+		return float(_surface_cache[key])
+	var surface := _cast_surface(world_x)
+	if is_nan(surface):
+		surface = _world_ground_y(world_x)
+	if is_inf(surface) or is_nan(surface):
+		surface = _origin.y + CANVAS_SIZE.y - 1.0
+	_surface_cache[key] = surface
+	return surface
+
+
+## Y of the surface under the wound in that column, or NAN.
+func _cast_surface(world_x: float) -> float:
+	var space := get_world_2d().direct_space_state
+	var point := Vector2(world_x, global_position.y)
+	return GroundProbe.rest_surface(space, point, SURFACE_CAST_PX, SURFACE_CAST_PX)
+
+
+## `WorldGenerator.ground_y_at()` for a spray in the world; INF inside the
+## castle, where the world is unloaded and its height means nothing.
+func _world_ground_y(world_x: float) -> float:
 	if _world == null:
 		_world = get_tree().get_first_node_in_group("world_generator")
 	if _world == null or not _world.has_method("ground_y_at"):
+		return INF
+	if _world.has_method("is_unloaded") and bool(_world.call("is_unloaded")):
 		return INF
 	return float(_world.call("ground_y_at", world_x))
 

@@ -78,3 +78,25 @@ _2026-11-26 · 2026-11-27 · branch `feat/estructuras-detras-castillo-grande` ·
 - It also drops the camera smoothing so the view lands on the player in that frame, and if
   the chunk under the player is still not built it repeats `refresh_chunks()` on the next
   idle frame instead of leaving an empty world.
+
+## The world cannot come back from inside (2026-11-27, T-0102)
+
+- **Why the old world reappeared frozen**: the debug quick travel (KP4/KP6) called
+  `WorldGenerator.refresh_chunks()` and then read `ground_y_at()`. Disabling the node's
+  `process_mode` only pauses its `_process`; a direct method call still ran, so the chunks
+  of the world were rebuilt around the origin. Chunks draw whether they process or not, and
+  they sit at `z = 0` while the hall layers are `-1..-4`, so the old terrain was painted on
+  top of the castle, motionless.
+- `WorldGenerator` now has a **streaming lock**: `unload_chunks()` sets `_unloaded = true`,
+  `_update_chunks()` and `refresh_chunks()` return immediately while it is set, and only
+  `resume_streaming()` (called by `DungeonLayer._close_dungeon()`) clears it. `is_unloaded()`
+  lets the FX know the world is not there.
+- `DebugTools` asks for the open castle first (`DungeonGenerator` joins the `dungeon` group):
+  the quick travel takes its height from `DungeonGenerator.ground_y_at()` (clamped to the
+  hall, `NAN` when no floor is painted), never touches the world and never refreshes chunks;
+  KP3 (structures) and KP0 (biomes) do nothing inside, because neither exists there.
+- The hall is the only ground inside: nothing of the world survives the trip.
+
+## Cajas del castillo (2026-11-27, T-0112)
+
+- `DungeonGenerator._add_crate()` ya no escala la caja ×2: usa su tamaño nativo de 16 px como las ruinas. Las celdas del castillo son de 32 px, pero el jugador no escala, así que una caja de 32 se veía el doble de ancha que el personaje. Sigue siendo sólida y rompible.

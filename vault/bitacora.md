@@ -1207,3 +1207,51 @@ Formato de entrada:
   `scripts/player.gd`, `scripts/passive_ui.gd`, `scripts/structures/castle/dungeon_generator.gd`,
   `scripts/ui/{main_menu,pause_menu,death_screen,shop_screen}.gd`, escenas de menú/pausa/
   muerte/inventario, `README.md`, `docs/ui.md`, `docs/player.md`, `docs/dungeon.md`.
+
+## 2026-11-27 · `buffy` · El castillo, escena vacía de verdad (T-0102) y su sangre (T-0110)
+
+- Ruben: al teletransportarse con el debug dentro del castillo se seguía viendo el mundo
+  anterior paralizado, y la sangre atravesaba o desaparecía en los tiles del hall.
+- **Mundo congelado**: KP4/KP6 llamaban a `WorldGenerator.refresh_chunks()`. `process_mode`
+  desactivado no frena una llamada directa, así que los chunks se reconstruían alrededor del
+  origen y, a `z = 0` frente a las capas `-1..-4` del hall, se pintaban encima. Cerrojo
+  `_unloaded` + `resume_streaming()` en `WorldGenerator`, grupo `dungeon` en el generador y
+  `DebugTools` tomando la altura de `DungeonGenerator.ground_y_at()`; KP3/KP0 mudos dentro.
+- **Sangre**: `SpriteFusionBlood._ground_y()` usaba la altura analítica del mundo ya
+  descargado. Ahora lanza un rayo en la capa de física 1 (512 px abajo, cacheado por columna de
+  16 px) y solo cae en `ground_y_at()` fuera del castillo.
+- Probe headless desechable (borrado): semilla 12345, `ground_y_at(300) = 512`, primera costra
+  en `y = 512`. `--check-only` verde en los cinco scripts tocados. **F5 pendiente.**
+- Afectados: `scripts/world_generator.gd`, `scripts/world/dungeon_layer.gd`,
+  `scripts/structures/castle/dungeon_generator.gd`, `scripts/debug_tools.gd`,
+  `scripts/fx/spritefusion_blood.gd`, `docs/dungeon.md`, `docs/fx.md`, T-0102 y T-0110.
+
+## 2026-11-27 · `buffy` · Atlas del desierto (T-0111)
+
+- Ruben pasa `~/Baixades/tileset dessert.png` (1398 × 705) y pide añadirlo adaptando la textura
+  a la resolución del juego, sin tocar jamás el original.
+- Medido: 4 columnas × 2 filas de piezas de ~290 px (marco hueco, marco con repisa, medio
+  marco, cruz y barra de 98 px), exportadas a ~9× y con bordes suaves. La fila 2 no es copia
+  exacta: es otro sombreado, así que se queda.
+- Nuevo `assets/map/structures/dessert_tiles.png`: 416 × 192 (13 × 6 tiles de 32), cada pieza
+  reescalada por altura a 96 px con LANCZOS y apoyada en el borde inferior de su celda (3 × 3
+  tiles, la barra 1 × 3). Es la misma unidad que `castle_tiles.png` y `merchant_stall.png`.
+- `--headless --import` genera el `.import` sin tocar escenas; probe desechable: la textura
+  carga a 416 × 192. **Sin conectar**: falta destino (estructura del desierto, variante del
+  castillo o prop).
+- Afectados: `assets/map/structures/dessert_tiles.png(.import)`, `docs/world.md`, T-0111.
+
+## 2026-11-27 · `buffy` · Suelo sólido, hojas y transición de New Game (T-0112)
+
+- Ruben: cajas del castillo demasiado grandes; altura/ruido afectando a sangre, monedas y
+  objetos (volando o enterrados); hojas/nieve amontonadas arriba al correr; nada debe quedarse
+  dentro del suelo; primeros frames de New Game raros; arbustos solo al entrar y menos; las
+  hojas no se borran, agotan su vida.
+- Causa raíz de los drops enterrados: `EnemyBase._spawn_pickup` usaba ±15 px alrededor de los
+  pies (que es el origen del enemigo) y la caja soltaba dentro de su propio collider;
+  `ItemPickup` se rendía y se quedaba flotando.
+- Nuevo `GroundProbe` (capa 1) con `rest_surface()`: si el rayo desde el punto nace dentro de un
+  sólido, se busca la superficie desde arriba y el cuerpo se teletransporta encima.
+- `FallIntro` pasa a cámara fija en el punto de aterrizaje y arranque por encima del encuadre;
+  menú con el offset real del jugador; sin nieve en el prado desde el primer frame.
+- Ficheros: los del ticket T-0112. F5 de Ruben pendiente.

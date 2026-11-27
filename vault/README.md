@@ -65,6 +65,7 @@ Punto de encuentro entre **Buffy (Freebuff)** y el **opencode del compañero (Jo
 ## Reglas de convivencia
 
 - **Un trabajo = un ticket.** No hay cambios "de paso" sin ticket; si aparece algo suelto, se abre ticket y se sigue.
+- **Todo se versiona (regla fija).** Al terminar un trabajo, todos sus cambios (código, escenas, recursos, assets, docs y vault) van en un commit de la rama; el árbol queda limpio. Nunca se commitea a `main`; push y PR solo cuando se piden.
 - **`main` solo recibe merges de PR.** Si aparece un commit directo, se avisa en la bitácora.
 - **Una rama por feature**, no por ticket: los tickets de la misma feature comparten rama y PR.
 - **Nombres de rama**: `feat/<slug>`, `fix/<slug>`, `docs/<slug>`; slug corto, en minúsculas y con guiones.

@@ -66,3 +66,22 @@ Añadido el 2026-11-27:
 Comprobado por lectura y con `--check-only`. **F5 pendiente** de entrar, salir y volver a
 entrar.
 
+### Segunda vuelta: por qué se seguía viendo el mundo congelado (2026-11-27)
+
+- **Causa raíz**: el viaje rápido del debug (KP4/KP6, y KP3/KP0) llamaba a
+  `WorldGenerator.refresh_chunks()` y leía `ground_y_at()`. `process_mode = DISABLED` solo
+  pausa `_process`: **una llamada directa sigue corriendo**, así que los chunks del mundo se
+  reconstruían alrededor del origen. Un chunk se dibuja procese o no, y está en `z = 0`
+  mientras las capas del hall van de `-1` a `-4`: el terreno viejo se pintaba encima del
+  castillo, quieto. También explicaba la vuelta al cielo del punto 1.
+- **Cierre**: `WorldGenerator` tiene ahora un cerrojo de streaming (`_unloaded`):
+  `unload_chunks()` lo activa, `_update_chunks()`/`refresh_chunks()` no hacen nada mientras
+  esté puesto y solo `resume_streaming()` (desde `DungeonLayer._close_dungeon()`) lo libera.
+  `is_unloaded()` deja que el FX sepa que el mundo no está.
+- **Debug**: `DungeonGenerator` entra en el grupo `dungeon`. El viaje rápido pide la altura a
+  `DungeonGenerator.ground_y_at()` (columna clavada dentro del hall, `NAN` si no hay suelo) y
+  no toca el mundo; KP3 y KP0 no hacen nada dentro porque no hay estructuras ni biomas.
+- Ficheros: `scripts/world_generator.gd`, `scripts/world/dungeon_layer.gd`,
+  `scripts/structures/castle/dungeon_generator.gd`, `scripts/debug_tools.gd`, `docs/dungeon.md`.
+  Comprobado con `--check-only`; **F5 pendiente** de entrar al castillo y pulsar 4/6.
+

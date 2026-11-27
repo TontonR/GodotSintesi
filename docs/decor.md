@@ -131,3 +131,8 @@ random weight, so a sparse biome cannot come out too alive or too dead.
   only recolors green pixels, so a fully gray texture would come out flat.
 - The sway must not move `position`: `offset` is what centers the texture, so
   rotating does not make the bush slide or sink.
+
+## Arbustos: solo al entrar (2026-11-27, T-0112)
+
+- `DecorProp` suelta hojas **solo al entrar** en el radio (`leaves_per_burst = 3`, antes 4 y además 9 al salir): salir ya no zarandea el arbusto.
+- El reparto delante/detrás (`leaves_behind_share`) no cambia; con 3 hojas salen 1 detrás y 2 delante.

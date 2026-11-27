@@ -2,6 +2,72 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-11-27 · `buffy` · Suelo sólido, hojas y corte de New Game (T-0112)
+
+- Monedas, objetos, sangre y hojas ya no se entierran: `scripts/world/ground_probe.gd`
+  (`GroundProbe`) pregunta a la colisión real (capa 1: terreno, castillo y cajas) y, si el punto
+  nace dentro de un bloque, busca la superficie desde arriba y lo deja encima.
+- La causa de los drops bajo el suelo era el spawn: los enemigos los soltaban a la altura de sus
+  pies con ±15 px y las cajas dentro de su propio collider de 16 px; ahora salen siempre arriba.
+  Monedas e `ItemPickup` reintentan la búsqueda de suelo en vez de quedarse volando.
+- Hojas y nieve: al salir de la vista por un lado con la cámara rápida se rearman a una altura
+  aleatoria (antes todas caían desde el borde superior y se amontonaban). El litter decide su
+  densidad una sola vez al nacer y vive hasta agotar su vida; no desaparece al cambiar el share.
+- Arbustos: solo sueltan hojas al entrar (3, antes 4 y además 9 al salir).
+- Cajas del castillo a tamaño nativo de 16 px (estaban ×2 = 32, el doble que el jugador).
+- New Game: la cámara del menú usa el offset del jugador `(60, -102)` y `FallIntro` la deja
+  clavada en el punto de aterrizaje; el jugador cae desde fuera del encuadre. El clima espera a
+  que exista el mundo (antes podía nevar en el prado los primeros frames) y `ground_y_at()` usa
+  la fila pintada (tiendas) para el spawn y los VFX.
+- Verificado con `--check-only` y probes headless desechables: moneda y objeto nacidos 10 px bajo
+  el suelo acaban en 792,4/784,0 con el suelo en 800; sangre a 800; 16 hojas visibles tras 3 s
+  corriendo, 2 en el cuarto superior, 0 nieve en el prado. Capturas del menú y del primer frame
+  del mundo: cielo y montañas alineados (diferencia media 0–1,8/255); F5 pendiente.
+- Afectados: `scripts/world/ground_probe.gd` (nuevo), `coin.gd`, `item_pickup.gd`,
+  `enemy_base.gd`, `breakable_block.gd`, `spritefusion_blood.gd`, `spritefusion_ambient.gd`,
+  `decor_prop.gd`, `world_generator.gd`, `fall_intro.gd`, `dungeon_generator.gd`,
+  `main_menu.gd/.tscn`, `docs/world.md`, `docs/fx.md`, `docs/decor.md`, `docs/dungeon.md`,
+  `docs/ui.md` y T-0112.
+
+## 2026-11-27 · `buffy` · Atlas del desierto a la rejilla del juego (T-0111)
+
+- El PNG de `~/Baixades/tileset dessert.png` se copia como
+  `assets/map/structures/dessert_tiles.png` (el original no se toca) y se normaliza a la escala
+  de estructura del proyecto: **32 px de celda**, 416 × 192 = 13 × 6 tiles.
+- Cada pieza va de 290 px a 96 px (LANCZOS, 0,33×) y apoya en el borde inferior de su celda:
+  marco hueco, marco con repisa, medio marco y cruz en 3 × 3 tiles; la barra en 1 × 3. Las dos
+  filas se conservan porque son dos sombreados distintos.
+- `.import` generado con `--headless --import` (sin cambios colaterales) y textura cargada en
+  headless a 416 × 192.
+- **Sin conectar**: falta decidir si es una estructura del desierto, una variante del castillo
+  o un prop suelto.
+- Docs: `docs/world.md`.
+
+## 2026-11-27 · `buffy` · La sangre del castillo mancha su propio suelo (T-0110)
+
+- `SpriteFusionBlood._ground_y()` deja de creer la altura analítica del mundo: lanza un rayo
+  hacia abajo (512 px) en la capa de física 1 y usa el primer píxel sólido, así que los muros
+  y las plataformas del castillo, el terreno por chunks y las cajas paran las gotas. El
+  resultado se cachea por columna de 16 px.
+- `WorldGenerator.ground_y_at()` queda solo como respaldo y se salta mientras el mundo está
+  descargado (`is_unloaded()`), para que una gota perdida no aterrice en terreno que no existe.
+- Probe headless: semilla 12345, `ground_y_at(300) = 512` (fila 16) y primera costra en
+  `y = 512`. **F5 pendiente.**
+- Docs: `docs/fx.md`.
+
+## 2026-11-27 · `buffy` · El mundo ya no puede volver dentro del castillo (T-0102)
+
+- **Causa**: el viaje rápido del debug llamaba a `WorldGenerator.refresh_chunks()`; desactivar
+  `process_mode` no frena una llamada directa, así que los chunks se reconstruían alrededor
+  del origen y, a `z = 0` frente a las capas `-1..-4` del hall, el mundo viejo aparecía
+  congelado encima del castillo.
+- `WorldGenerator` gana un cerrojo de streaming (`_unloaded` + `resume_streaming()`),
+  `DungeonGenerator` entra en el grupo `dungeon` y `DebugTools` toma la altura de
+  `DungeonGenerator.ground_y_at()` dentro del castillo, sin tocar el mundo; KP3/KP0 no hacen
+  nada ahí.
+- Comprobado con `--check-only`; **F5 pendiente**.
+- Docs: `docs/dungeon.md`.
+
 ## 2026-11-27 · `buffy` · Ajustes de verdad: vídeo, idioma y controles, y el debug de vuelta (T-0101, T-0107)
 
 - **Panel**: `SettingsPanel` pasa a dos columnas. Vídeo: modo de ventana, resolución, VSync

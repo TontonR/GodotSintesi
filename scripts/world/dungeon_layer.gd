@@ -202,7 +202,8 @@ func _close_dungeon() -> void:
 	_set_dust_color(Color(0, 0, 0, 0))
 	if _world != null:
 		_world.process_mode = Node.PROCESS_MODE_INHERIT
-		_world.call("refresh_chunks")
+		# The streaming was locked on the way in: this is the only way back.
+		_world.call("resume_streaming")
 	if _ambient != null:
 		_ambient.visible = true
 	if _meters != null:

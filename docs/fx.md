@@ -9,7 +9,7 @@ _2026-11-05 · 2026-11-10_
   `fx` node, so there is no particle node per bush and nothing inherits the sprite scale.
 - Floating numbers: `Label` in `CanvasLayer` 8, placed with `get_canvas_transform()` (fixed size even if the camera has zoom), rising 18 px and fading in 0.65 s. Enemy in warm white, player in red, coin `+1` gold, healing `+N` green.
 - Player damage: `shake()` moves `Camera2D.offset` with falloff for 0.18 s and `damage_flash()` places a red `ColorRect` (CanvasLayer 9, under the HUD) with alpha 0.3 → 0 in 0.32 s.
-- The shake respects the camera framing: `shake()` saves the base `offset` at the start (60, −70 in the player's) and restores it at the end. Before, it wrote `Vector2.ZERO` at the end, so the first hit recentered the view forever (T-0033).
+- The shake respects the camera framing: `shake()` saves the base `offset` at the start (60, −102 in the player's) and restores it at the end. Before, it wrote `Vector2.ZERO` at the end, so the first hit recentered the view forever (T-0033).
 - HUD: `add_coin()` gives the counter a scale pop; the health bar pulses red below 30 %.
 - To hook more effects: `fx.enemy_hit()`, `fx.enemy_death()`, `fx.player_hit()`, `fx.coin_pickup()`, `fx.item_pickup()`, `fx.heal()`, `fx.dust()`, `fx.shake()`. Consumers look up the node through the `fx` group.
 - Dust: the player emits it at `_feet_offset()` (bottom half of its hitbox, 27 px below the origin), so it comes out at ground level when jumping, landing and running, with its own gravity (240) to stay down. The color is no longer fixed: `dust()` asks for the biome at that X from `WorldGenerator.biome_at_world_x()` and uses its `grass_color` lightened by 35 % (green in meadow, reddish in red forest, whitish in snow); without a generator it falls back to the previous toasted gray.
@@ -61,3 +61,27 @@ _2026-11-05 · 2026-11-10_
   little further and bounce before resting.
 - The `Single leaf toggle` still wins: with leaves off (`ambient.visible == false`) neither
   layer throws anything.
+
+## Blood respects the floor it can see (2026-11-27, T-0110)
+
+- **Problem**: inside the castle the spray fell through the hall and vanished. `_ground_y()`
+  asked `WorldGenerator.ground_y_at()` for the analytic terrain height, which there belongs
+  to the world that entering the castle unloaded; the stains appeared at that height (in the
+  air, over the floor) or the drops never found anything and died mid-flight.
+- **Surface by physics**: `_ground_y()` now casts a ray **down 512 px on layer 1** from the
+  wound and takes the first solid pixel, so the castle `Walls`, the one-way `Platforms`, the
+  chunked terrain and the crates all catch the blood. The result is cached per 16 px column
+  (`SURFACE_COLUMN_PX`): a spray casts a few rays instead of one per drop and frame.
+- **Fallback**: only outside the castle. `WorldGenerator.ground_y_at()` is used when the cast
+  hits nothing, and it is skipped entirely while `is_unloaded()` is true, so a stray drop
+  cannot land on terrain that is not there.
+- The z-order is unchanged (spray `z_index = 4`, hall layers `-1..-4`), so the stains read on
+  the floor line; with the surface fixed they no longer float nor cross the floor.
+- Probe: dungeon scene from seed 12345, `ground_y_at(300) = 512` (row 16) and the spray's
+  first stain at `y = 512`.
+
+## Superficies de la sangre (2026-11-27, T-0112)
+
+- `SpriteFusionBlood._cast_surface()` usa `GroundProbe.rest_surface()` sobre la columna del charco: capa 1 (castillo, terreno, cajas) y, si la herida nace dentro del suelo, la superficie de arriba. Antes el rayo salía de la herida y una gota nacida bajo el suelo no encontraba nada.
+- La gota mancha en cuanto su `y` cae bajo la superficie (sin comparar con la `y` anterior): una gota que nace enterrada aterriza en vez de atravesar el suelo y volar.
+- Sin superficie conocida (ni física ni generador) el fondo del canvas (160 px) hace de suelo: la sangre se seca y desaparece, no se va volando.

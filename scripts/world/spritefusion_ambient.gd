@@ -78,6 +78,11 @@ const SNOW_DRIFT_MAX := 7
 ## World pixels between two ground samples: one tile, so the weather steps
 ## with the blocks and never draws a diagonal.
 const GROUND_STEP := 16.0
+## The rest surface comes from a physics cast that starts this far above the
+## view and looks this far down: leaves and snow land on the real collision
+## (terrain, crates, castle floors), never on a buried analytic height.
+const GROUND_CAST_ABOVE := 240.0
+const GROUND_CAST_DOWN := 1400.0
 const GROUND_REFRESH_SECONDS := 0.1
 const OFFSCREEN_MARGIN := 80.0
 ## World pixels sampled around the view for the ground and biome-share lookups.
@@ -165,6 +170,10 @@ class GroundLeaf:
 	var sprite: Sprite2D
 	var material: ShaderMaterial
 	var slot := -999999
+	## Density roll decided once when the slot is assigned. It used to be rolled
+	## again every refresh, so leaves vanished the moment the biome share moved
+	## instead of living out their lifetime (T-0112).
+	var eligible := true
 	var base_x := 0.0
 	var base_y := 0.0
 	var base_rotation := 0.0
@@ -201,6 +210,10 @@ class SnowPrint:
 
 
 var _px := 1.0
+## Requested on/off state; `_start()` applies it after the deferred build.
+var _enabled := true
+## False until `_start()` has built the pool and the first scatter.
+var _started := false
 ## Screen pixels per art pixel for the leaves and the litter (see LEAF_SCALE).
 var _leaf_px := 1.0
 ## Distance at which particles are recycled; the leaves use their spawn margin.
@@ -257,18 +270,38 @@ func _ready() -> void:
 	_refresh_area()
 	_rng.seed = rng_seed
 	modulate.a = 1.0
+	# The map is a later sibling, so its `_ready()` (and the biome share of the
+	# first frame) does not exist yet: building here scattered snow in the
+	# meadow. One deferred idle frame is enough, and the very first frame stays
+	# clean for the menu-to-run cut.
+	visible = false
+	set_process(false)
+	call_deferred("_start")
+
+
+## Builds the pool and fills the view once the world, its biomes and the
+## settings are available.
+func _start() -> void:
+	if not is_inside_tree():
+		return
+	_started = true
+	_refresh_ground()
 	if effect == "leaves":
 		_build_leaves()
 	else:
 		_build_snow()
 	_scatter()
-	visible = true
-	set_process(true)
+	visible = _enabled
+	set_process(_enabled)
 
 
 ## Turns the effect fully on or off. There is no fade: the layer is never
 ## translucent, the per-tile spawn probability is what thins the weather out.
 func set_active(enabled: bool) -> void:
+	_enabled = enabled
+	if not _started:
+		# Requested before the deferred build: `_start()` applies it.
+		return
 	var was_active := visible and is_processing()
 	visible = enabled
 	set_process(enabled)
@@ -411,9 +444,19 @@ func _refresh_ground() -> void:
 		_cover_world.fill(1)
 	else:
 		_ground_origin = float(first) * GROUND_STEP
+		var space := get_world_2d().direct_space_state
+		var cast_top := _area.position.y - GROUND_CAST_ABOVE
 		for i in columns:
 			var center_x := _ground_origin + (float(i) + 0.5) * GROUND_STEP
-			_ground_world[i] = float(_world.call("ground_y_at", center_x))
+			# The real collision wins. The generator height is only the fallback
+			# for the frame before a chunk exists (this layer's `_ready` runs
+			# before the map's) and when the surface is out of cast range.
+			var surface := GroundProbe.cast_down(
+				space, Vector2(center_x, cast_top), GROUND_CAST_DOWN
+			)
+			if is_nan(surface):
+				surface = float(_world.call("ground_y_at", center_x))
+			_ground_world[i] = surface
 			_share_world[i] = _biome_share(center_x)
 			var cover := 1.0 if effect == "snow" else 0.0
 			if effect == "snow" and _world.has_method("ambient_share_at_world_x"):
@@ -546,7 +589,7 @@ func _place_litter() -> void:
 			ground = _litter_pool.pop_back()
 			_init_ground_leaf(ground, slot, x)
 			_litter[slot] = ground
-		if ground.dead or _hash(slot, 7) > _share_at(x):
+		if ground.dead or not ground.eligible:
 			ground.sprite.visible = false
 			continue
 		ground.sprite.visible = true
@@ -558,6 +601,8 @@ func _init_ground_leaf(ground: GroundLeaf, slot: int, x: float) -> void:
 	ground.slot = slot
 	ground.base_x = x
 	ground.dead = false
+	# Rolled once: from here on the leaf stays until its life runs out.
+	ground.eligible = _hash(slot, 7) <= _share_at(x)
 	ground.life = _rng.randf_range(GROUND_LIFE_MIN, GROUND_LIFE_MAX)
 	ground.reaction_cd = 0.0
 	ground.kick_x = 0.0
@@ -798,7 +843,10 @@ func _update_leaves(delta: float) -> void:
 				_reset_leaf(leaf, leaf.top)
 			continue
 		if _out_of_area(leaf.x, leaf.y):
-			_reset_leaf(leaf, true)
+			# Falling out of the bottom restarts at the top; leaving through a
+			# side while running fast is refilled mid-air, or the whole pool
+			# piled up in a band at the top of the screen (T-0112).
+			_reset_leaf(leaf, leaf.y > _area.end.y)
 			continue
 		if leaf.kicked:
 			_step_kicked_leaf(leaf, delta)
@@ -1121,7 +1169,9 @@ func _update_snow(delta: float) -> void:
 				_reset_flake(flake, true)
 			continue
 		if _out_of_area(flake.x, flake.y):
-			_reset_flake(flake, true)
+			# Same as the leaves: a flake culled by a fast camera restarts
+			# mid-air instead of joining a pile at the top.
+			_reset_flake(flake, flake.y > _area.end.y)
 			continue
 		if flake.rest >= 0.0:
 			flake.rest -= delta

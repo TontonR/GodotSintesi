@@ -782,7 +782,9 @@ func _spawn_pickup(scene: PackedScene, parent: Node, item: Items) -> void:
 		pickup.set("item", item)
 	var offset_x := randf_range(-loot_drop_spread, loot_drop_spread)
 	var offset_y := randf_range(-loot_drop_y, loot_drop_y)
-	var drop_position := global_position + Vector2(offset_x, offset_y)
+	# The enemy origin is at its feet: a positive offset was born inside the
+	# floor and the pickup settled buried. Drops always pop out upwards.
+	var drop_position := global_position + Vector2(offset_x, -absf(offset_y) - 4.0)
 	parent.add_child(pickup)
 	# Assigning global_position after parenting avoids adding the chunk
 	# offset twice; the pickup's physics starts on the next tick.

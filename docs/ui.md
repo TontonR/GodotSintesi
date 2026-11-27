@@ -125,3 +125,10 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
   saves `[debug] tools` and `DebugTools` reacts live (`_set_active`): on builds the notice
   and listens, off frees the notice and resets `Engine.time_scale`. It ships off, so the
   notice still cannot appear by accident.
+
+## New Game: corte exacto con el menú (2026-11-27, T-0112)
+
+- La cámara del menú usa el `offset` real del jugador, `(60, -102)`. Con `-70` el primer frame del mundo salía 32 px más alto y el cambio de escena se notaba.
+- `FallIntro` ya no sigue al jugador con la cámara: la deja clavada en el punto de aterrizaje (la vista del menú) y el jugador cae desde fuera del encuadre. `_cam_y` se siembra con esa altura para devolver el control sin arrastre.
+- El clima (`SpriteFusionAmbient`) construye su pool un frame diferido, cuando el mapa y los biomas ya existen: antes los primeros frames podían nevar en el prado.
+- Capturas de comprobación: cielo y montañas alineados entre menú y primer frame (diferencia media 0–1,8/255); el suelo y la decoración solo aparecen en la partida, por diseño.

@@ -201,3 +201,28 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
 
 - Anything placed at y=0 ends up outside the camera: the ground is near y=800 (base 50 in the scene).
 - If you touch `chunk_width_tiles`, also check `safe_start_tiles`, `load_margin_px` and the spawn arrays.
+
+## Desert structure atlas (2026-11-27, T-0111)
+
+- `assets/map/structures/dessert_tiles.png` is the desert set the user dropped in Downloads
+  (kept untouched there), normalised to this project's structure scale: **32 px cells**, the
+  same as `castle_tiles.png`, and the same unit as `merchant_stall.png` (96 px).
+- The source exported each piece at ~290 px (≈9× the game scale, with soft edges), on a grid of
+  four columns × two rows: a hollow frame, the same frame with a wooden sill, a half frame, a
+  cross-shaped junction and a vertical bar. Both rows are kept: they are two shaded variants.
+- Final atlas: **416 × 192** = 13 × 6 tiles of 32. Left to right the pieces are 3, 3, 3, 3 and
+  1 tiles wide, all 3 tiles tall, so the bar is 1×3 and the rest 3×3. Every piece is scaled by
+  height (0.33×) with LANCZOS and pasted flush into its cell, so it rests on the cell's bottom
+  edge and can be anchored like any structure sprite.
+- Not wired yet: nothing references it. A `TileSet` with 32 px regions (physics on the brick
+  silhouette, the hole and the sand caps left as decoration) is the next step once the target
+  is decided: a desert structure kind, a castle/dungeon variant or a one-off prop.
+
+## Superficie real y VFX (2026-11-27, T-0112)
+
+- `scripts/world/ground_probe.gd` (`GroundProbe`) es la única fuente de "dónde está el suelo" para los cuerpos que no crea el generador: capa 1 (terreno, castillo y cajas). `rest_surface()` castea desde el punto hacia abajo y, si el rayo nace dentro de un sólido (Godot no choca con el shape en el que nace), repite desde 512 px arriba y devuelve esa superficie: el cuerpo sale encima en vez de quedarse enterrado.
+- Lo usan `coin.gd`, `item_pickup.gd`, `spritefusion_blood.gd` y `spritefusion_ambient.gd`. Monedas y objetos reintentan (90 frames) mientras el chunk recién pintado no tiene colisión, en vez de asentarse en el aire; el loot de enemigos y cajas nace siempre por encima del origen, nunca dentro del suelo o del propio collider de la caja.
+- El clima muestrea la superficie real por columna cada 0,1 s (`GROUND_CAST_ABOVE`/`GROUND_CAST_DOWN`) y solo usa `ground_y_at()` de respaldo: hojas y nieve se apoyan en el suelo real (también en el castillo).
+- `ground_y_at()` devuelve la fila **pintada** del chunk (`_chunk_data[...]["heights"]`) cuando existe: las estructuras que allanan su huella (tiendas) cambian la fila y la altura analítica dejaba el spawn y los VFX unos píxeles fuera. Sin datos cae a `_height_at()`.
+- El spawn se recoloca tras `_update_chunks(true)` con `ground_y_at()`, ya con la fila pintada.
+- Hojas y nieve: al salir de la vista por un lado se rearman a una altura aleatoria (antes todas caían desde el borde superior y se amontonaban al correr); el litter decide su densidad una sola vez al nacer y vive hasta agotar su vida.

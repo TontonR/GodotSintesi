@@ -292,6 +292,11 @@ func _ready() -> void:
 
 	_update_chunks(true)
 	_update_biome_tint(true)
+	# The spawn follows the painted surface: a structure that leveled its
+	# footprint changed the rows after the first estimate above.
+	if player:
+		var settled_x := safe_start_tiles * TILE_SIZE + TILE_SIZE / 2
+		player.position.y = ground_y_at(float(settled_x)) - player_spawn_height_tiles * TILE_SIZE
 
 
 func _process(_delta: float) -> void:
@@ -427,9 +432,20 @@ func next_biome_start_x(world_x: float) -> float:
 
 
 ## Ground Y in pixels at `world_x`, i.e. the top row of that column. Used by the
-## debug quick travel to leave the player a bit above the terrain.
+## debug quick travel, the blood fallback, the ambient weather and the spawn.
+## A generated chunk answers with its painted rows, because structures that
+## level their footprint (tents) change them: the unflattened noise height left
+## the spawn and the VFX a few pixels off the real surface.
 func ground_y_at(world_x: float) -> float:
-	return float(_height_at(floori(world_x / float(TILE_SIZE))) * TILE_SIZE)
+	var tile_x := floori(world_x / float(TILE_SIZE))
+	if tile_x >= 0:
+		var chunk_x := floori(float(tile_x) / float(chunk_width_tiles))
+		var data: Dictionary = _chunk_data.get(Vector2i(chunk_x, 0), {})
+		var heights: PackedInt32Array = data.get("heights", PackedInt32Array())
+		var local := tile_x - chunk_x * chunk_width_tiles
+		if local >= 0 and local < heights.size():
+			return float(heights[local] * TILE_SIZE)
+	return float(_height_at(tile_x) * TILE_SIZE)
 
 
 ## Wall height at a negative tile (clamped to the painted range).
@@ -481,8 +497,14 @@ func _noise_height(tile_x: int, amplitude: float = 1.0, frequency: float = 1.0) 
 # ==============================================================================
 # CHUNK LOAD / UNLOAD
 # ==============================================================================
+## True from `unload_chunks()` until `resume_streaming()`: the dungeon owns the
+## screen and no chunk may be built in the meantime, not even from a stray
+## `refresh_chunks()`.
+var _unloaded := false
+
+
 func _update_chunks(force: bool) -> void:
-	if not player:
+	if _unloaded or not player:
 		return
 
 	# Real view center (respects smoothing, drag and limits) and visible
@@ -553,9 +575,26 @@ func is_ready_at(world_x: float) -> bool:
 
 
 ## Loads the chunks around the player right now. The game root calls it after
-## restoring a saved position, so the ground exists on the next frame.
+## restoring a saved position, so the ground exists on the next frame. It does
+## nothing while the world is unloaded for the castle: rebuilding there would
+## paint the old terrain over the hall again (T-0102). Coming back from the
+## castle is `resume_streaming()`.
 func refresh_chunks() -> void:
+	if _unloaded:
+		return
 	_update_chunks(true)
+
+
+## Hands the world back after `unload_chunks()`: releases the lock and builds
+## the chunks around the player's current spot. Only `DungeonLayer` calls it.
+func resume_streaming() -> void:
+	_unloaded = false
+	_update_chunks(true)
+
+
+## True while the castle displaced the world (chunks freed, streaming locked).
+func is_unloaded() -> bool:
+	return _unloaded
 
 
 ## Seed of this run; the save stores it to rebuild the same world.
@@ -1552,11 +1591,13 @@ func _unload_chunk(coord: Vector2i) -> void:
 
 
 ## Frees every loaded chunk but keeps the run (seed, `_chunk_data`, defeated,
-## collected and broken ids), so `refresh_chunks()` rebuilds the same world.
+## collected and broken ids), so `resume_streaming()` rebuilds the same world.
 ## Removing first and freeing after makes the terrain and its collision vanish
 ## this same frame: the dungeon scene is placed at the origin while the world is
-## unloaded, so nothing can catch the player there.
+## unloaded, so nothing can catch the player there. It also locks the streaming:
+## only `resume_streaming()` can bring the chunks back.
 func unload_chunks() -> void:
+	_unloaded = true
 	for coord in _loaded_chunks.keys():
 		var chunk := _loaded_chunks.get(coord) as WorldChunk
 		_loaded_chunks.erase(coord)

@@ -77,6 +77,9 @@ var _layout: Dictionary = {}
 
 
 func _ready() -> void:
+	# Debug tools find the open castle by group, without reaching into
+	# `DungeonLayer`.
+	add_to_group("dungeon")
 	_bind_nodes()
 	_build_void_backdrop()
 	_build_prompt()
@@ -127,6 +130,22 @@ func current_seed() -> int:
 ## Floor currently painted (0-based).
 func current_floor() -> int:
 	return _floor_index
+
+
+## Floor surface Y (px) under `world_x`, for the debug quick travel. The column
+## is clamped to the hall: outside it there is only the void, so the landing is
+## always stone. The chunked world is unloaded while the castle is open and must
+## not be asked for a height. NAN while no hall is painted, so the caller keeps
+## the current Y.
+func ground_y_at(world_x: float) -> float:
+	if _layout.is_empty():
+		return NAN
+	var width := int(_layout.get("width", width_tiles))
+	var tile_x := clampi(floori(world_x / float(TILE_SIZE)), 2, maxi(width - 3, 2))
+	var row := _ground_top(tile_x)
+	if row < 0:
+		return NAN
+	return float(row * TILE_SIZE)
 
 
 ## Pure save data: the layout is rebuilt from seed + floor, not stored tile by tile.
@@ -348,13 +367,13 @@ func _clear_contents() -> void:
 		child.queue_free()
 
 
-## Dungeon cells are 32 px and the crate art is 16, so it goes in at ×2: same
-## size as the castle atlas, and it breaks and drops like the ruins' crates.
+## The crate keeps its native 16 px (the same size as in the ruins): the castle
+## cells are 32 px, but the player does not scale, so ×2 made the box twice as
+## wide as the character (T-0112).
 func _add_crate(tile_x: int) -> void:
 	var crate := CRATE_SCENE.instantiate() as BreakableBlock
 	if crate == null:
 		return
-	crate.scale = Vector2(2, 2)
 	crate.position = Vector2(tile_x * TILE_SIZE, _ground_top(tile_x) * TILE_SIZE)
 	_contents.add_child(crate)
 

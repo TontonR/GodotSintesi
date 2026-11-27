@@ -10,10 +10,12 @@ extends Node2D
 # The menu Camera2D sits where the in-game camera rests on the spawn point
 # (`position` 808, 773 in the .tscn): x = `safe_start_tiles` 50 * 16 + 8, and
 # y = ground row (`base_height` 50) * 16 minus half the player collider
-# (17 * 3.2 / 2 = 27.2). Parallax2D offsets depend on the camera position, so
-# from (0, 0) the two pine layers were 116 px apart relative to each other and
-# sky showed between them (T-0047). Keep these numbers in sync with
-# `scenes/game.tscn`'s map exports and `scenes/player.tscn`'s collider.
+# (17 * 3.2 / 2 = 27.2). Its `offset` must be the player's (60, -102), or New
+# Game cuts to a view 32 px higher and the transition jumps (T-0112). Parallax2D
+# offsets depend on the camera position, so from (0, 0) the two pine layers were
+# 116 px apart relative to each other and sky showed between them (T-0047).
+# Keep these numbers in sync with `scenes/game.tscn`'s map exports and
+# `scenes/player.tscn`'s collider and camera.
 #
 # Buttons: New Game (seed dialog, then the first free slot; with the three slots
 # taken it shows the overwrite prompt instead of erasing anything by surprise),

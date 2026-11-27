@@ -1,0 +1,60 @@
+# T-0111 · Atlas del desierto a la rejilla del juego
+
+| Campo | Valor |
+|---|---|
+| Estado | `revision` |
+| Tipo | `asset` |
+| Prioridad | `media` |
+| Dueño | `buffy` |
+| Sistema | world |
+| Creado | 2026-11-27 |
+| Actualizado | 2026-11-27 |
+| Relacionado | T-0090 (atlas del castillo) |
+
+## Petición
+
+> Añade el tileset '/home/usuari-tarda/Baixades/tileset dessert.png', adapta su textura para
+> que este in game bien con sus resoluciones adecuadas, puedes editar el fichero pero jamás el
+> original.
+
+## Causa / contexto
+
+El PNG original mide 1398 × 705 y trae cada pieza a ~290 px (unas 9× la escala del juego, con
+bordes suavizados), en una rejilla de 4 columnas × 2 filas:
+
+| Columna | Pieza | Tamaño original | Tiles |
+|---|---|---|---|
+| 1 | marco hueco | 290 × 289 | 3 × 3 |
+| 2 | marco con repisa | 290 × 289 | 3 × 3 |
+| 3 | medio marco | 290 × 290 | 3 × 3 |
+| 4 | cruz | 293 × 289 | 3 × 3 |
+| 5 | barra vertical | 98 × 289 | 1 × 3 |
+
+La fila 2 no es un duplicado exacto: cambia el sombreado, así que se conservan las dos.
+
+## Plan
+
+1. Copiar el PNG al proyecto y reescalar cada pieza a la rejilla de 32 px (LANCZOS, 0,33×),
+   apoyada en el borde inferior de su celda. El original no se toca.
+2. Importar con los ajustes del resto de atlas (sin mipmaps, sin compresión, `fix_alpha_border`).
+3. `docs/world.md`.
+
+## Criterios de aceptación
+
+- [x] El fichero de `~/Baixades` sigue intacto.
+- [x] Atlas final en `assets/map/structures/dessert_tiles.png`, 416 × 192, rejilla de 32 px.
+- [x] Las 10 piezas conservan su forma y apoyan en el borde inferior de su celda.
+- [x] `.import` generado y textura cargada en headless (416 × 192).
+- [ ] Decidir dónde se usa (estructura del desierto, variante del castillo o prop suelto).
+
+## Resultado
+
+Hecho el 2026-11-27 por `buffy`. `assets/map/structures/dessert_tiles.png` (416 × 192, 13 × 6
+tiles de 32) + su `.import`. El atlas del castillo y el `merchant_stall.png` (96 px) confirman
+que 32 px es la unidad de estructura del proyecto; el `merchant_stall.png` de 96 px es
+justamente una pieza de este tamaño.
+
+Verificado con `godot --headless --import` (sin cambios colaterales en escenas) y un probe
+desechable que cargó la textura e imprimió `size=(416.0, 192.0)`.
+
+**Sin conectar**: nada la referencia todavía. Falta elegir destino (ver el criterio abierto).

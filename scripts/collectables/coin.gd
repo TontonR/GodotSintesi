@@ -3,16 +3,15 @@ extends Area2D
 ## Emitted on pickup; the world generator uses it so it does not respawn.
 signal collected
 
-# World 2D layer (floor and platforms).
-const WORLD_LAYER: int = 1
 ## Maximum distance (px) searched downwards for the ground on spawn.
 const GROUND_SEARCH_DISTANCE: float = 1024.0
-## The ray starts this many pixels above the coin: a drop can be born a few
-## pixels inside the floor, and a ray starting inside a collider finds nothing.
-const GROUND_PROBE_ABOVE: float = 64.0
-## Search attempts before giving up (the TileMap may take a frame to
+## Distance above the coin searched when it was born inside a solid (a crate
+## drop): a ray starting inside a collider finds nothing, so the surface has to
+## be looked up from above and the coin placed on top of it.
+const GROUND_PROBE_ABOVE: float = 512.0
+## Search attempts before giving up (the TileMap may take a frame or two to
 ## register the collision of the freshly painted chunk).
-const GROUND_SEARCH_TRIES: int = 30
+const GROUND_SEARCH_TRIES: int = 90
 
 # Value this coin adds to the player counter
 @export var coin_value: int = 1
@@ -88,24 +87,20 @@ func _half_height() -> float:
 		return rect.size.y * 0.5 * _shape.scale.y * scale.y
 	return 7.0
 
-## Searches the ground below; after several failed attempts it stays floating.
+## Searches the real surface below; a coin born inside a solid is lifted to
+## the top of it instead of settling underground. After several failed attempts
+## (no world at all) it stays floating where it appeared.
 func _find_ground() -> void:
 	var space := get_world_2d().direct_space_state
-	# Cast from above so a coin born inside the terrain still finds the surface
-	# and pops out instead of settling underground.
-	var from := global_position - Vector2(0.0, GROUND_PROBE_ABOVE)
-	var query := PhysicsRayQueryParameters2D.create(
-		from,
-		from + Vector2(0.0, GROUND_SEARCH_DISTANCE + GROUND_PROBE_ABOVE),
-		WORLD_LAYER
+	var surface := GroundProbe.rest_surface(
+		space, global_position, GROUND_PROBE_ABOVE, GROUND_SEARCH_DISTANCE
 	)
-	var hit := space.intersect_ray(query)
-	if hit.is_empty():
+	if is_nan(surface):
 		_ground_tries += 1
 		if _ground_tries >= GROUND_SEARCH_TRIES:
 			_settle(global_position.y)
 		return
-	_ground_y = hit["position"].y
+	_ground_y = surface
 	if global_position.y >= _ground_y - _half_height():
 		_settle(_ground_y - _half_height())
 
