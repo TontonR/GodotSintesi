@@ -88,7 +88,8 @@ const AMBIENT_SHARE_CUTOFF := 0.8
 @export var biomes: Array[Biome] = [
 	preload("res://resources/world/biomes/pradera.tres"),
 	preload("res://resources/world/biomes/bosque_rojo.tres"),
-	preload("res://resources/world/biomes/nieve.tres")
+	preload("res://resources/world/biomes/nieve.tres"),
+	preload("res://resources/world/biomes/desierto.tres")
 ]
 ## Frequency of the noise that distributes biomes (per chunk); lower = bigger biomes.
 @export var biome_frequency: float = 0.12
@@ -785,6 +786,16 @@ func ambient_leaf_color_at_world_x(world_x: float) -> Color:
 	return biome.ambient_leaf_color
 
 
+## Sky colour of the biome at `world_x`, blended through the transition window
+## like the ground tint. `DayNightCycle` uses it as its day colour, so every
+## biome can have its own sky and the change fades at the seam.
+func sky_color_at_world_x(world_x: float) -> Color:
+	if biomes.is_empty():
+		return Color(0, 0, 0, 0)
+	var tile_x := floori(world_x / float(TILE_SIZE))
+	return _mixed_biome_color(_biome_counts_at_tile(tile_x), "sky")
+
+
 ## Chunk biome for enemies and counts: the one at the central block.
 func _biome_for_chunk(chunk_x: int) -> Biome:
 	var index := _biome_index_at_tile(chunk_x * chunk_width_tiles + chunk_width_tiles / 2)
@@ -854,6 +865,8 @@ func _mixed_biome_color(counts: Dictionary, channel: String = "grass") -> Color:
 				color = biome.rock_color
 			"snow":
 				color = biome.snow_color
+			"sky":
+				color = biome.sky_color
 		total += color * float(counts.get(index, 0))
 	return total / float(samples)
 
@@ -1565,19 +1578,35 @@ func _load_chunk(coord: Vector2i) -> void:
 		if _left_wall.is_empty():
 			_left_wall = _left_wall_heights()
 		wall = _left_wall
+	# Ground art, rows and grass come from the chunk's biome; the generator's
+	# exports are the fallback for any biome that does not set them.
+	var biome := _biome_for_chunk(coord.x)
+	var ground_set := solid_tile_set
+	var ground_grass := grass_tile_set
+	var surface_row := WorldChunk.ROW_SURFACE
+	var fill_row := WorldChunk.ROW_FILL
+	if biome != null:
+		if biome.ground_tile_set != null:
+			ground_set = biome.ground_tile_set
+		surface_row = biome.ground_surface_row
+		fill_row = biome.ground_fill_row
+		if not biome.has_grass:
+			ground_grass = null
 	chunk.paint(
 		data["heights"],
 		data["edge_left"],
 		data["edge_right"],
 		data["edge_right_next"],
-		solid_tile_set,
+		ground_set,
 		tile_source_id,
 		tile_atlas_origin,
-		grass_tile_set,
+		ground_grass,
 		chunk_height_tiles,
 		swap_left_right,
 		tints,
-		wall
+		wall,
+		surface_row,
+		fill_row
 	)
 	_spawn_chunk_entities(chunk, data)
 	_loaded_chunks[coord] = chunk

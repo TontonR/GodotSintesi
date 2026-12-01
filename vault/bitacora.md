@@ -1301,3 +1301,21 @@ Formato de entrada:
   opacos, cada pieza a tope de su celda).
 - Revisado a 20× en la esquina de la primera pieza junto a la versión promediada. Queda al lado
   de `ground_tile.png` (11 tonos) y `grass_tile_gray.png` (6). El de 32 px sigue intacto.
+
+## 2026-12-01 · `buffy` · Bioma del desierto y cielo por bioma (T-0113)
+
+- Ruben: haz el tilemap del desierto y crea el bioma. El desierto no tendrá césped que cambie de
+  color, pero con color igualmente para conectar la transición; cielo propio por bioma (nueva
+  propiedad global, se pueden tocar los anteriores); las montañas de fondo ya las colorea él.
+- Medido sobre la lámina de 16 px: la **fila 0** (repisa dorada) y la **fila 2** (base de roca)
+  son las únicas sólidas de lado a lado; la fila 1 lleva el hueco del marco. De ahí que el
+  desierto use `ground_surface_row = 0` y `ground_fill_row = 2` en su propio TileSet.
+- Nuevos campos en `Biome` (`sky_color`, `ground_tile_set`, `ground_surface_row`,
+  `ground_fill_row`, `has_grass`), filas por parámetro en `WorldChunk.paint()`,
+  `WorldGenerator.sky_color_at_world_x()` con canal `"sky"` y `DayNightCycle._biome_sky()`.
+- El TileSet del desierto copia los polígonos de física del suelo actual, así que la colisión no
+  cambia; el arte sí cambia por chunk (un `TileMapLayer` tiene un solo `TileSet`).
+- Aviso: el nodo del generador se llama `map`, no `world`; `world_path` apunta a `../map` y hay
+  respaldo que busca el nodo por método.
+- Comprobado: `--check-only` verde en los cuatro scripts y probe headless de pintado (21 celdas,
+  filas 0/2, 0 rects de césped). F5 pendiente.

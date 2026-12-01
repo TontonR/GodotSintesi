@@ -15,6 +15,19 @@ extends Resource
 ## the original peak colour of the art (biomes add a tiny hue touch); the snow
 ## biome sets it to white. Alpha 0 hides the cap.
 @export var snow_color: Color = Color(0.72, 0.66, 0.65, 1.0)
+## Sky colour of the biome: the day colour of the viewport background while the
+## player is inside it. The day/night cycle darkens it into night, and it blends
+## through the biome transition window like the ground tint, so the sky fades in
+## and out instead of switching at the seam.
+@export var sky_color: Color = Color(0.50980395, 0.7882353, 0.99215686, 1)
+## Ground TileSet of this biome; empty = the generator's `solid_tile_set`.
+@export var ground_tile_set: TileSet
+## Atlas row of `ground_tile_set` used for the surface tiles (0 = first row).
+@export var ground_surface_row: int = 0
+## Atlas row used for the fill tiles under the surface (1 = second row).
+@export var ground_fill_row: int = 1
+## Paint the gray grass overlay on the surface; the desert has sand, not grass.
+@export var has_grass: bool = true
 ## Decoration tints for the bushes and the living tree (their textures are gray).
 ## Every decor sprite picks one of these at random; rocks and dead trees are never tinted.
 @export var decor_colors: Array[Color] = []

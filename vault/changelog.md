@@ -2,6 +2,23 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-01 · `buffy` · Bioma del desierto con suelo propio y cielo por bioma (T-0113)
+
+- Nuevo `resources/world/biomes/desierto.tres` (peso 0,25, a partir del tile 2048, relieve ×0,8,
+  esqueletos y arqueros), registrado como cuarto bioma en `WorldGenerator.biomes`.
+- Suelo del desierto: `resources/world/tilesets/desert_ground_tileset.tres`, 16 px y source 0,
+  con la repisa dorada en la **fila 0** y la base de roca en la **fila 2** (la fila 1 es el hueco
+  del marco) y los mismos polígonos de física que el suelo actual, así que la colisión no cambia.
+- `Biome` gana `ground_tile_set`, `ground_surface_row`, `ground_fill_row` y `has_grass`, y
+  `WorldChunk.paint()` recibe las filas. El desierto no pinta el césped gris, pero conserva su
+  `grass_color` arenoso para que el césped de los biomas vecinos se funda hacia él.
+- `Biome.sky_color` + `WorldGenerator.sky_color_at_world_x()`: el cielo del bioma bajo el jugador
+  se mezcla en la misma ventana que el tinte del suelo y `DayNightCycle` lo usa como color de
+  día (la noche se sigue mezclando encima). El valor por defecto es el azul de siempre, así que
+  los tres biomas viejos no cambian; el desierto usa una bruma de arena `(0.965, 0.827, 0.596)`.
+- Probado con `--check-only` (verde en los cuatro scripts) y un probe headless que pinta un
+  chunk con el TileSet del desierto: 21 celdas, filas 0/2 y 0 rects de césped. **F5 pendiente**.
+
 ## 2026-12-01 · `buffy` · La sangre no cruza los muros del castillo (T-0110)
 
 - El chorro de `SpriteFusionBlood` atravesaba el marco del hall y dejaba costras flotando en el

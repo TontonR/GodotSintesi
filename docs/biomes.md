@@ -20,6 +20,11 @@ _2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | `forest_color` | Tint of the background pines, the mountain's green layer and the band under the mountains |
 | `rock_color` | Tint of the mountain stone (white = untinted) |
 | `snow_color` | Tint of the mountain snow cap over its white tones; the default reproduces the original peak, snow uses white |
+| `sky_color` | Day colour of the viewport sky while the player is inside it; the night is blended on top and it fades through the transition window |
+| `ground_tile_set` | Ground `TileSet` of the biome; empty = the generator's `solid_tile_set` |
+| `ground_surface_row` | Atlas row for the surface tiles (0 = first row) |
+| `ground_fill_row` | Atlas row for the fill tiles under the surface (1 = second row) |
+| `has_grass` | Paint the gray grass overlay on the surface; the desert draws its own sand |
 | `decor_colors` | Tints for bushes and the living tree (gray textures); each sprite picks one at random |
 | `decor_color_weights` | Weight of each `decor_colors` tint (same order; empty = equal) |
 | `decor_per_chunk` | Decor sprites per chunk (0 = generator fallback, 16) |
@@ -44,6 +49,10 @@ _2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Meadow (`pradera`) | `(0.72, 1, 0.28)` | `(0.233, 0.388, 0.388)` | white | 3 greens (4/4/3) | leaves, density 0.2 | 0.55 | tile 0 | 3 orc, 3 slime, 1 toad |
 | Red Forest (`bosque_rojo`) | `(0.674, 0.196, 0.159)` | `(0.625, 0, 0.036)` | white | red/orange/yellow (6/3/1) | leaves | 0.30 | tile 0 | 1 wolf, 1 toad |
 | Snow (`nieve`) | `(0.93, 0.96, 1)` | `(0.82, 0.88, 0.96)` | `(0.92, 0.94, 0.98)` | 3 near-whites (3/3/2) | snow | 0.20 | tile 4096 | 2 skeleton, 2 archer, 1 wolf |
+| Desert (`desierto`) | `(1, 0.86, 0.62)` — **not painted**, only for the transition | white | white | 3 sands (3/2/1) | none | 0.25 | tile 2048 | 2 skeleton, 2 archer |
+
+The desert has `has_grass = false` (its own art carries the sand cap) but keeps its
+`grass_color`: the neighbouring biomes fade their grass towards it at the seam.
 
 All three keep `terrain_amplitude_multiplier` at 0.95/0.95/1.0 and
 `terrain_frequency_multiplier` at 1.0: a biome only flattens, it never exaggerates relief.
@@ -133,6 +142,26 @@ skipped. A biome that lists nothing places nothing. Full reference:
   block-stepped ground; see `fx.md`. The meadow enables leaves at density 0.2, so it
   gets roughly one fifth of the red forest's rain, and `ambient_leaf_color` makes its
   open-sky leaves and litter green; the red forest keeps the autumn palettes.
+
+## Ground art and sky per biome (2026-12-01, T-0113)
+
+- `WorldChunk.paint()` takes `surface_row` and `fill_row`; the generator reads them from the
+  biome of the chunk (`_biome_for_chunk`) and falls back to 0/1, which is what every old atlas
+  uses. `Biome.ground_tile_set` lets a biome paint its own ground atlas, and `has_grass = false`
+  passes a null grass set so the overlay is skipped.
+- **Per chunk, not per block**: a `TileMapLayer` has a single `TileSet`, so the ground art
+  switches at the chunk whose centre changes biome. The colour still blends block by block.
+- `Biome.sky_color` is the day colour of the viewport background.
+  `WorldGenerator.sky_color_at_world_x()` blends it over the same ±transition window as the
+  ground tint and `DayNightCycle` uses it as its day colour (`day_color` is only the fallback;
+  the night is still blended on top), so the sky fades in and out at the seam. The script
+  default is the previous day sky `(0.51, 0.79, 0.99)`, so the three old biomes need no line;
+  the desert sets a hazy sand `(0.965, 0.827, 0.596)`.
+- Desert ground: `resources/world/tilesets/desert_ground_tileset.tres`, 16 px, source 0, with
+  **surface row 0** (gold sill) and **fill row 2** (rock base) of
+  `assets/map/tile/desert_ground_tiles.png`. Row 1 is the frame's hole, so it cannot be the
+  fill. The physics polygons are copied from the current ground, so slopes and steps collide
+  exactly as before.
 
 ## Adding a biome
 
