@@ -29,10 +29,17 @@ var _ambient_density_cache: Dictionary = {}
 
 func _init(world: WorldGenerator) -> void:
 	_world = world
-	_biome_noise.seed = world.current_seed() + 1000
+	configure_noise()
+
+
+## Reads the seed and the exports again. The run list is kept on purpose the
+## facade calls this in `_ready` after resolving the seed, so chunks asked
+## before that keep the runs they already decided.
+func configure_noise() -> void:
+	_biome_noise.seed = _world.current_seed() + 1000
 	_biome_noise.noise_type = FastNoiseLite.TYPE_PERLIN
 	# Biome is decided per block: the exported frequency is still per chunk.
-	_biome_noise.frequency = world.biome_frequency / float(maxi(world.chunk_width_tiles, 1))
+	_biome_noise.frequency = _world.biome_frequency / float(maxi(_world.chunk_width_tiles, 1))
 
 
 # ==============================================================================

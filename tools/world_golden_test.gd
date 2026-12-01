@@ -84,13 +84,11 @@ func _dump(seed_value: int) -> Dictionary:
 	root.add_child(generator)
 
 	var width: int = int(generator.get("chunk_width_tiles"))
-	var chunk_data: Dictionary = generator.get("_chunk_data")
+	# Same path the game uses: `ensure_data` caches what `ground_y_at` reads.
+	var streamer: RefCounted = generator.get("_streamer")
 	var chunks: Array = []
 	for x in range(CHUNK_COUNT):
-		var coord := Vector2i(x, 0)
-		var generated: Dictionary = generator.call("_generate_chunk", coord)
-		# Same lookup `ground_y_at` uses, so the samples see the painted rows.
-		chunk_data[coord] = generated
+		var generated: Dictionary = streamer.call("ensure_data", Vector2i(x, 0))
 		chunks.append(_chunk_record(x, generated))
 
 	var samples: Array = []

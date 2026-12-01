@@ -7,9 +7,6 @@ extends Node
 
 ## Tile size in pixels. The only place where it is defined.
 const TILE_SIZE := 16
-## Extra chunks kept loaded on each side: enemies do not
-## disappear when crossing a seam (only chunks 2 further back are freed).
-const KEEP_CHUNKS_SIDE := 2
 ## The mountain base band darkens the biome's forest color by this factor
 ## (the meadow's `#283D43` comes out of `forest_color` darkened 0.35).
 const MOUNTAIN_BASE_DARKENING := 0.35
@@ -201,12 +198,8 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 var _terrain: WorldTerrain
 var _seed: int = 0
 var _camera: Camera2D
-var _loaded_chunks: Dictionary = {}
-var _chunk_data: Dictionary = {}
 ## Kills, coins, crates and purchases of the run (`world_persistence.gd`).
 var _persistence: WorldPersistence
-var _last_first: int = 999999
-var _last_last: int = -999999
 var _forest_tint_nodes: Array[CanvasItem] = []
 var _rock_tint_nodes: Array[CanvasItem] = []
 var _snow_tint_nodes: Array[CanvasItem] = []
@@ -220,6 +213,8 @@ var _decor: WorldDecor
 var _spawns: WorldSpawns
 ## Structures and their tints (`world_structures.gd`).
 var _structures: WorldStructures
+## Assembly of one chunk's data (`world_chunk_builder.gd`).
+var _builder: WorldChunkBuilder
 
 
 func _ready() -> void:
@@ -243,7 +238,12 @@ func _ready() -> void:
 		_seed = int(SaveGame.data.get("seed", _seed))
 		_persistence.restore(SaveGame.data)
 	# Biome runs and blends in their own module; the exports stay here.
-	_biomes = WorldBiomes.new(self)
+	# It may already exist: `DayNightCycle` asks for the sky in its own `_ready`,
+	# which runs before this one and long before the seed is resolved.
+	if _biomes == null:
+		_biomes = WorldBiomes.new(self)
+	else:
+		_biomes.configure_noise()
 	# Terrain heights: noise, clamped chain and painted left wall.
 	_terrain = WorldTerrain.new(self, _biomes)
 	# Decor rolls, biome tints and their sprites.
@@ -252,6 +252,13 @@ func _ready() -> void:
 	_spawns = WorldSpawns.new(self, _persistence, _on_enemy_died, _on_coin_collected)
 	# Structures share the decor tint cache for their moss.
 	_structures = WorldStructures.new(self, _decor)
+	# Order of the rolls per chunk: enemies, coins, decor, structures.
+	_builder = WorldChunkBuilder.new(self, _biomes, _terrain, _spawns, _decor, _structures)
+	# Painted chunks, streaming window and the dungeon's lock on the world.
+	_streamer = WorldChunkStreamer.new(
+		self, _biomes, _terrain, _decor, _structures, _spawns, _persistence, _builder,
+		_on_crate_broken
+	)
 
 	if player:
 		_camera = player.get_node_or_null("Camera2D") as Camera2D
@@ -276,7 +283,7 @@ func _ready() -> void:
 		if node:
 			_base_tint_nodes.append(node)
 
-	_update_chunks(true)
+	_streamer.update_chunks(true)
 	_update_biome_tint(true)
 	# The spawn follows the painted surface: a structure that leveled its
 	# footprint changed the rows after the first estimate above.
@@ -288,7 +295,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if player:
 		_keep_player_inside_world()
-		_update_chunks(false)
+		_streamer.update_chunks(false)
 		_update_biome_tint(false)
 
 
@@ -312,6 +319,11 @@ func chunk_at_world_x(world_x: float) -> int:
 	return maxi(floori(world_x / float(chunk_width_tiles * TILE_SIZE)), 0)
 
 
+## Camera the streaming follows (the player's camera), if any.
+func camera_node() -> Camera2D:
+	return _camera
+
+
 ## Next structure to the right of `world_x`: its center X in pixels, or -1 when
 ## `search_chunks` chunks ahead have none. Dungeon doors are structures, so they
 ## count here too. Generates the chunk data it looks at.
@@ -319,12 +331,11 @@ func next_structure_x(world_x: float, search_chunks: int = 64) -> float:
 	var first := chunk_at_world_x(world_x)
 	for i in range(search_chunks):
 		var coord := Vector2i(first + i, 0)
-		if not _chunk_data.has(coord):
-			_chunk_data[coord] = _generate_chunk(coord)
+		var data := _streamer.ensure_data(coord)
 		# Nearest one to the right inside this chunk: structures and doors roll
 		# in no X order, so the first match is not necessarily the closest.
 		var nearest := -1.0
-		for entry in _chunk_data[coord]["structures"]:
+		for entry in data["structures"]:
 			var x := (coord.x * chunk_width_tiles + int(entry["x"])) * TILE_SIZE + TILE_SIZE * 0.5
 			if x > world_x + 1.0 and (nearest < 0.0 or x < nearest):
 				nearest = x
@@ -342,7 +353,7 @@ func ground_y_at(world_x: float) -> float:
 	var tile_x := floori(world_x / float(TILE_SIZE))
 	if tile_x >= 0:
 		var chunk_x := floori(float(tile_x) / float(chunk_width_tiles))
-		var data: Dictionary = _chunk_data.get(Vector2i(chunk_x, 0), {})
+		var data: Dictionary = _streamer.chunk_data().get(Vector2i(chunk_x, 0), {})
 		var heights: PackedInt32Array = data.get("heights", PackedInt32Array())
 		var local := tile_x - chunk_x * chunk_width_tiles
 		if local >= 0 and local < heights.size():
@@ -353,140 +364,84 @@ func ground_y_at(world_x: float) -> float:
 # ==============================================================================
 # BIOMES (delegated to `WorldBiomes`)
 # ==============================================================================
+## These queries are the only part of the world that other nodes may ask for
+## before this node's `_ready` (the day/night cycle reads the sky in its own),
+## so the module is built on first use instead of there.
+func _biomes_or_create() -> WorldBiomes:
+	if _biomes == null:
+		_biomes = WorldBiomes.new(self)
+	return _biomes
+
+
 ## Biome of the block containing `world_x`; used by the ambient VFX.
 func biome_at_world_x(world_x: float) -> Biome:
-	return _biomes.biome_at_world_x(world_x)
+	return _biomes_or_create().biome_at_world_x(world_x)
 
 
 ## Raw share (0..1) of the transition window that belongs to `ambient`.
 func ambient_amount_at_world_x(world_x: float, ambient: String) -> float:
-	return _biomes.ambient_amount_at_world_x(world_x, ambient)
+	return _biomes_or_create().ambient_amount_at_world_x(world_x, ambient)
 
 
 ## Hard snow-cover edge: 1 once `AMBIENT_SHARE_CUTOFF` of the window is `ambient`.
 func ambient_share_at_world_x(world_x: float, ambient: String) -> float:
-	return _biomes.ambient_share_at_world_x(world_x, ambient)
+	return _biomes_or_create().ambient_share_at_world_x(world_x, ambient)
 
 
 ## Density multiplier of the ambient, blended over the transition window.
 func ambient_density_at_world_x(world_x: float, ambient: String) -> float:
-	return _biomes.ambient_density_at_world_x(world_x, ambient)
+	return _biomes_or_create().ambient_density_at_world_x(world_x, ambient)
 
 
 ## Open-sky leaf tint of the biome at `world_x`; transparent = autumn palette.
 func ambient_leaf_color_at_world_x(world_x: float) -> Color:
-	return _biomes.ambient_leaf_color_at_world_x(world_x)
+	return _biomes_or_create().ambient_leaf_color_at_world_x(world_x)
 
 
 ## Sky colour of the biome at `world_x`; `DayNightCycle` uses it as its day colour.
 func sky_color_at_world_x(world_x: float) -> Color:
-	return _biomes.sky_color_at_world_x(world_x)
+	return _biomes_or_create().sky_color_at_world_x(world_x)
 
 
 ## Start X (pixels) of the next biome run to the right of `world_x`.
 func next_biome_start_x(world_x: float) -> float:
-	return _biomes.next_biome_start_x(world_x)
+	return _biomes_or_create().next_biome_start_x(world_x)
 
 
 # ==============================================================================
 # CHUNK LOAD / UNLOAD
 # ==============================================================================
-## True from `unload_chunks()` until `resume_streaming()`: the dungeon owns the
-## screen and no chunk may be built in the meantime, not even from a stray
-## `refresh_chunks()`.
-var _unloaded := false
-
-
-func _update_chunks(force: bool) -> void:
-	if _unloaded or not player:
-		return
-
-	# Real view center (respects smoothing, drag and limits) and visible
-	# width in world coordinates (viewport / zoom).
-	var center_x := player.global_position.x
-	var zoom_x := 1.0
-	if _camera:
-		center_x = _camera.get_screen_center_position().x
-		zoom_x = _camera.zoom.x
-	var half_width := get_viewport().get_visible_rect().size.x / zoom_x * 0.5
-	# A teleport (dungeon exit, debug quick travel) moves the player before the
-	# smoothed camera reaches it. Following that stale view would put `first`
-	# back at the old spot and generate every chunk in between in one frame.
-	if absf(center_x - player.global_position.x) > half_width + load_margin_px:
-		center_x = player.global_position.x
-	var chunk_width_px := float(chunk_width_tiles * TILE_SIZE)
-	var first := floori((center_x - half_width - load_margin_px) / chunk_width_px)
-	var last := floori((center_x + half_width + load_margin_px) / chunk_width_px)
-
-	# The player's chunk is never unloaded.
-	var current := floori(player.global_position.x / chunk_width_px)
-	first = mini(first, current)
-	last = maxi(last, current)
-	# Keep neighboring chunks loaded even if the view no longer touches them.
-	first -= KEEP_CHUNKS_SIDE
-	last += KEEP_CHUNKS_SIDE
-	# No chunk is generated to the left of the start: the world only grows
-	# to the right, so nothing is spent on terrain the player never sees.
-	first = maxi(first, 0)
-	last = maxi(last, 0)
-
-	if not force and first == _last_first and last == _last_last:
-		return
-	_last_first = first
-	_last_last = last
-
-	# Data first (only the visible ones + 1 to the right to anticipate).
-	for x in range(first, last + 2):
-		var coord := Vector2i(x, 0)
-		if not _chunk_data.has(coord):
-			_chunk_data[coord] = _generate_chunk(coord)
-
-	for x in range(first, last + 1):
-		var coord := Vector2i(x, 0)
-		if not _loaded_chunks.has(coord):
-			_load_chunk(coord)
-
-	for coord in _loaded_chunks.keys():
-		if coord.x < first or coord.x > last:
-			_unload_chunk(coord)
-
-	# Free data of chunks that are far away (outside first..last+1).
-	for coord in _chunk_data.keys():
-		if coord.x < first or coord.x > last + 1:
-			_chunk_data.erase(coord)
-	# Idem for the clamped heights (`_clamped_last` stays inside the terrain, so
-	# the slope chain can be rebuilt without walking back to the start).
-	_terrain.forget_heights_outside(first, last + 1)
-
-
 ## True when the chunk containing `world_x` is already instantiated. Used by the
 ## initial fall: without world below, the fall cannot end.
 func is_ready_at(world_x: float) -> bool:
-	var coord_x := floori(world_x / float(chunk_width_tiles * TILE_SIZE))
-	return _loaded_chunks.has(Vector2i(coord_x, 0))
+	return _streamer.is_ready_at(world_x)
 
 
 ## Loads the chunks around the player right now. The game root calls it after
 ## restoring a saved position, so the ground exists on the next frame. It does
 ## nothing while the world is unloaded for the castle: rebuilding there would
-## paint the old terrain over the hall again (T-0102). Coming back from the
-## castle is `resume_streaming()`.
+## paint the old terrain over the hall again (T-0102).
 func refresh_chunks() -> void:
-	if _unloaded:
-		return
-	_update_chunks(true)
+	_streamer.refresh()
 
 
 ## Hands the world back after `unload_chunks()`: releases the lock and builds
 ## the chunks around the player's current spot. Only `DungeonLayer` calls it.
 func resume_streaming() -> void:
-	_unloaded = false
-	_update_chunks(true)
+	_streamer.resume()
 
 
 ## True while the castle displaced the world (chunks freed, streaming locked).
 func is_unloaded() -> bool:
-	return _unloaded
+	return _streamer.is_unloaded()
+
+
+## Frees every loaded chunk but keeps the run (seed, chunk data, defeated,
+## collected and broken ids), so `resume_streaming()` rebuilds the same world.
+func unload_chunks() -> void:
+	_streamer.unload_all()
+## Painted chunks, streaming window and the dungeon's lock on the world.
+var _streamer: WorldChunkStreamer
 
 
 ## Seed of this run; the save stores it to rebuild the same world.
@@ -541,163 +496,6 @@ func _update_biome_tint(force: bool) -> void:
 		node.color = base
 
 
-func _generate_chunk(coord: Vector2i) -> Dictionary:
-	var clamped := _terrain.clamped_heights_for(coord.x)
-	var heights := PackedInt32Array()
-	heights.resize(chunk_width_tiles)
-	for i in range(chunk_width_tiles):
-		heights[i] = clamped[i + 1]
-	# Grass colors for the tint pass (the terrain modifiers are already
-	# baked into the clamped heights).
-	var biome_data := _biomes.chunk_biome_data(coord.x)
-	# Neighbor heights to choose the left/right edge tiles.
-	var edge_left := clamped[0]
-	var edge_right := clamped[chunk_width_tiles + 1]
-	# Height of the next column: the chunk paints an extra column to
-	# cover the 1 px gap between two chunks' layers.
-	var edge_right_next := _terrain.height_at(coord.x * chunk_width_tiles + chunk_width_tiles + 1)
-
-	# Same seed + same chunk = same spawns.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:%d:%d" % [_seed, coord.x, coord.y])
-
-	# Biome enemies; if it does not define any, those from the general list.
-	var biome := _biomes.biome_for_chunk(coord.x)
-	var enemies := _spawns.roll_enemies(coord, biome, heights, rng)
-	var coins := _spawns.roll_coins(coord, heights, rng)
-	# Decor is rolled after enemies and coins so their positions never change.
-	var decor := _decor.roll(coord, biome, rng)
-
-	# Structures are rolled last so enemies, coins and decor keep their positions.
-	# The biome decides the count; a chunk of a biome with 0 places nothing.
-	var structures_here := _structures.roll(coord, biome, heights, enemies, rng)
-	# Level the footprint of the structures that ask for it (tents): the span goes
-	# flat at its highest column before the chunk is painted, so the sprite is
-	# never buried by a slope. Enemies and coins inside move up with the ground.
-	for entry in structures_here:
-		if not bool(entry.get("flatten", false)):
-			continue
-		var span_half := int(entry["half"])
-		var flat := int(entry["y"])
-		for dx in range(-span_half, span_half + 1):
-			var tile := clampi(int(entry["x"]) + dx, 0, chunk_width_tiles - 1)
-			flat = mini(flat, int(heights[tile]))
-		for dx in range(-span_half, span_half + 1):
-			heights[clampi(int(entry["x"]) + dx, 0, chunk_width_tiles - 1)] = flat
-		entry["y"] = flat
-		_spawns.level_entities(enemies, coins, int(entry["x"]), span_half, flat)
-	# Nothing grows inside a ruin: decor under its span is dropped.
-	if not structures_here.is_empty():
-		decor = _decor.outside_structures(decor, structures_here)
-
-	return {"heights": heights, "edge_left": edge_left, "edge_right": edge_right, "edge_right_next": edge_right_next, "enemies": enemies, "coins": coins, "decor": decor, "structures": structures_here, "biome": biome, "tints": biome_data["tints"]}
-
-
-func _load_chunk(coord: Vector2i) -> void:
-	if not _chunk_data.has(coord):
-		_chunk_data[coord] = _generate_chunk(coord)
-	var data: Dictionary = _chunk_data[coord]
-
-	var tints: PackedColorArray = data.get("tints", PackedColorArray())
-	var chunk: WorldChunk = chunk_scene.instantiate()
-	chunk.name = "Chunk_%d" % coord.x
-	chunk.position = Vector2(coord.x * chunk_width_tiles * TILE_SIZE, 0)
-	add_child(chunk)
-	var wall := PackedInt32Array()
-	if coord.x == 0 and left_wall_tiles > 0:
-		wall = _terrain.left_wall()
-	# Ground art, rows and grass come from the chunk's biome; the generator's
-	# exports are the fallback for any biome that does not set them.
-	var biome := _biomes.biome_for_chunk(coord.x)
-	var ground_set := solid_tile_set
-	var ground_grass := grass_tile_set
-	var surface_row := WorldChunk.ROW_SURFACE
-	var fill_row := WorldChunk.ROW_FILL
-	if biome != null:
-		if biome.ground_tile_set != null:
-			ground_set = biome.ground_tile_set
-		surface_row = biome.ground_surface_row
-		fill_row = biome.ground_fill_row
-		if not biome.has_grass:
-			ground_grass = null
-	chunk.paint(
-		data["heights"],
-		data["edge_left"],
-		data["edge_right"],
-		data["edge_right_next"],
-		ground_set,
-		tile_source_id,
-		tile_atlas_origin,
-		ground_grass,
-		chunk_height_tiles,
-		swap_left_right,
-		tints,
-		wall,
-		surface_row,
-		fill_row
-	)
-	_spawn_chunk_entities(chunk, data)
-	_loaded_chunks[coord] = chunk
-
-
-func _unload_chunk(coord: Vector2i) -> void:
-	var chunk := _loaded_chunks.get(coord) as WorldChunk
-	if is_instance_valid(chunk):
-		chunk.queue_free()
-	_loaded_chunks.erase(coord)
-
-
-## Frees every loaded chunk but keeps the run (seed, `_chunk_data`, defeated,
-## collected and broken ids), so `resume_streaming()` rebuilds the same world.
-## Removing first and freeing after makes the terrain and its collision vanish
-## this same frame: the dungeon scene is placed at the origin while the world is
-## unloaded, so nothing can catch the player there. It also locks the streaming:
-## only `resume_streaming()` can bring the chunks back.
-func unload_chunks() -> void:
-	_unloaded = true
-	for coord in _loaded_chunks.keys():
-		var chunk := _loaded_chunks.get(coord) as WorldChunk
-		_loaded_chunks.erase(coord)
-		if is_instance_valid(chunk):
-			remove_child(chunk)
-			chunk.queue_free()
-
-
-func _spawn_chunk_entities(chunk: WorldChunk, data: Dictionary) -> void:
-	# Decor first: each sprite is moved to index 0, so they stay behind Solid and
-	# GrassPaint. Their bottom edge rests on the surface row (same height as the
-	# grass) and they have no collision.
-	_decor.spawn(chunk, data)
-
-	# Structures go behind the decor (moved to index 0 after it): big ruins that
-	# read as background. Type 2 ruins also put a few light, solid blocks in front
-	# of the dark wall, so the player can climb on the rubble.
-	var structures_here: Array = data.get("structures", [])
-	_structures.spawn(chunk, data)
-
-	# Breakable crates of the ruins (T-0076): on the ground row, in front of the
-	# dark wall. Broken ones are skipped through their persisted id.
-	if crate_scene != null:
-		for entry in structures_here:
-			for crate_entry in entry.get("crates", []):
-				var crate_id: String = crate_entry["id"]
-				if _persistence.is_broken(crate_id):
-					continue
-				var crate := crate_scene.instantiate() as BreakableBlock
-				if crate == null:
-					continue
-				var tile_x := int(crate_entry["x"])
-				crate.name = "Crate_%s" % crate_id.replace(":", "_")
-				crate.spawn_id = crate_id
-				crate.position = Vector2(
-					tile_x * TILE_SIZE,
-					int(data["heights"][tile_x]) * TILE_SIZE
-				)
-				chunk.entities.add_child(crate)
-				crate.broken.connect(_on_crate_broken)
-
-	_spawns.spawn_enemies(chunk, data)
-	_spawns.spawn_coins(chunk, data)
 func _on_enemy_died(spawn_id: String) -> void:
 	_persistence.mark_defeated(spawn_id)
 
