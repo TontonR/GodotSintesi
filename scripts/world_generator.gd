@@ -203,10 +203,8 @@ var _seed: int = 0
 var _camera: Camera2D
 var _loaded_chunks: Dictionary = {}
 var _chunk_data: Dictionary = {}
-var _defeated_spawns: Dictionary = {}
-var _collected_spawns: Dictionary = {}
-## Crates already broken, by stable id (`b:chunk_x:chunk_y:tile_x`).
-var _broken_blocks: Dictionary = {}
+## Kills, coins, crates and purchases of the run (`world_persistence.gd`).
+var _persistence: WorldPersistence
 var _last_first: int = 999999
 var _last_last: int = -999999
 var _forest_tint_nodes: Array[CanvasItem] = []
@@ -227,6 +225,8 @@ var _decor_tint_cache: Dictionary = {}
 func _ready() -> void:
 	# Enemies find it by group to read the world configuration.
 	add_to_group("world_generator")
+	# What the run remembers: killed enemies, taken coins, crates, purchases.
+	_persistence = WorldPersistence.new()
 	# The old layer stays in game.tscn as a TileSet template.
 	if solid_tile_set == null and _template_solid:
 		solid_tile_set = _template_solid.tile_set
@@ -241,7 +241,7 @@ func _ready() -> void:
 	# Continue: same world and spawn state as the saved run.
 	if SaveGame.pending_load:
 		_seed = int(SaveGame.data.get("seed", _seed))
-		_restore_persistent_state()
+		_persistence.restore(SaveGame.data)
 	# Biome runs and blends in their own module; the exports stay here.
 	_biomes = WorldBiomes.new(self)
 	# Terrain heights: noise, clamped chain and painted left wall.
@@ -502,41 +502,19 @@ func current_seed() -> int:
 	return _seed
 
 
-## Merchant items already bought, keyed by `spawn_id|resource_path` (T-0104).
-var _sold_spawns := {}
-
-
 ## Spawn ids that must survive a save/load (killed enemies, taken coins).
 func save_persistent_state() -> Dictionary:
-	return {
-		"defeated": PackedStringArray(_defeated_spawns.keys()),
-		"collected": PackedStringArray(_collected_spawns.keys()),
-		"broken": PackedStringArray(_broken_blocks.keys()),
-		"sold": PackedStringArray(_sold_spawns.keys()),
-	}
+	return _persistence.to_dictionary()
 
 
 ## True when that merchant item was bought earlier in this run (T-0104).
 func is_item_sold(spawn_id: String, item_path: String) -> bool:
-	return _sold_spawns.has("%s|%s" % [spawn_id, item_path])
+	return _persistence.is_item_sold(spawn_id, item_path)
 
 
 ## Remembers a purchase: survives a chunk unload and the save.
 func mark_item_sold(spawn_id: String, item_path: String) -> void:
-	if spawn_id.is_empty() or item_path.is_empty():
-		return
-	_sold_spawns["%s|%s" % [spawn_id, item_path]] = true
-
-
-func _restore_persistent_state() -> void:
-	for id in SaveGame.data.get("defeated", []):
-		_defeated_spawns[String(id)] = true
-	for id in SaveGame.data.get("collected", []):
-		_collected_spawns[String(id)] = true
-	for id in SaveGame.data.get("broken", []):
-		_broken_blocks[String(id)] = true
-	for id in SaveGame.data.get("sold", []):
-		_sold_spawns[String(id)] = true
+	_persistence.mark_item_sold(spawn_id, item_path)
 
 
 ## Applies the current biome tint to the background forests, the mountain
@@ -628,7 +606,7 @@ func _generate_chunk(coord: Vector2i) -> Dictionary:
 			enemy_min_x,
 			max_x
 		)
-		if _defeated_spawns.has(spawn_id) or spawn_scenes[k] == null:
+		if _persistence.is_defeated(spawn_id) or spawn_scenes[k] == null:
 			continue
 		enemies.append({
 			"id": spawn_id,
@@ -641,7 +619,7 @@ func _generate_chunk(coord: Vector2i) -> Dictionary:
 		var spawn_id := "c:%d:%d:%d" % [coord.x, coord.y, i]
 		# Same reason as with enemies: do not alter the RNG order.
 		var local_x := rng.randi_range(min_x, max_x)
-		if _collected_spawns.has(spawn_id):
+		if _persistence.is_collected(spawn_id):
 			continue
 		coins.append({
 			"id": spawn_id,
@@ -1378,7 +1356,7 @@ func _spawn_chunk_entities(chunk: WorldChunk, data: Dictionary) -> void:
 		for entry in structures_here:
 			for crate_entry in entry.get("crates", []):
 				var crate_id: String = crate_entry["id"]
-				if _broken_blocks.has(crate_id):
+				if _persistence.is_broken(crate_id):
 					continue
 				var crate := crate_scene.instantiate() as BreakableBlock
 				if crate == null:
@@ -1395,7 +1373,7 @@ func _spawn_chunk_entities(chunk: WorldChunk, data: Dictionary) -> void:
 
 	for entry in data["enemies"]:
 		var spawn_id: String = entry["id"]
-		if _defeated_spawns.has(spawn_id):
+		if _persistence.is_defeated(spawn_id):
 			continue
 		var scene: PackedScene = entry["scene"]
 		var enemy := scene.instantiate() as Node2D
@@ -1412,7 +1390,7 @@ func _spawn_chunk_entities(chunk: WorldChunk, data: Dictionary) -> void:
 
 	for entry in data["coins"]:
 		var spawn_id: String = entry["id"]
-		if _collected_spawns.has(spawn_id):
+		if _persistence.is_collected(spawn_id):
 			continue
 		var coin := coin_scene.instantiate() as Node2D
 		if coin == null:
@@ -1437,13 +1415,13 @@ func _body_bottom(enemy: Node2D) -> float:
 
 
 func _on_enemy_died(spawn_id: String) -> void:
-	_defeated_spawns[spawn_id] = true
+	_persistence.mark_defeated(spawn_id)
 
 
 func _on_coin_collected(spawn_id: String) -> void:
-	_collected_spawns[spawn_id] = true
+	_persistence.mark_collected(spawn_id)
 
 
 ## A broken crate stays broken for the rest of the run, like a defeated enemy.
 func _on_crate_broken(spawn_id: String) -> void:
-	_broken_blocks[spawn_id] = true
+	_persistence.mark_broken(spawn_id)
