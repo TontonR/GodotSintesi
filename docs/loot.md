@@ -83,6 +83,20 @@ The items themselves (stats, effects, quality) are catalogued in
   `add_coin(coin_value)` and fires `fx.coin_pickup()`.
 - Both live on the chunk node and are freed with it (after `KEEP_CHUNKS_SIDE` = 2 chunks).
 
+## Drops that never sink (2026-12-01)
+
+- **Root cause**: `GroundProbe.rest_surface()` returned the first solid *below* the point even
+  when the point was already inside a solid. A ray that starts inside a tile skips it and hits
+  the next one down, so in the castle (32 px solid tiles stacked) a coin born inside the floor
+  settled on the tile below: up to 115 px under the surface. The desert fill has the same stack.
+- `rest_surface()` now checks `intersect_point` on layer 1 first; a buried point is lifted to the
+  top of the solid that contains it. Coins, items, blood and leaves share the helper.
+- `Coin._settle()` re-checks the surface and clamps the rest position above it: a ray cast while
+  a fresh chunk is still registering its collision can cache a lower tile.
+- Probes: castle coins (6/floor, seeds 1/7/42/12345) plus 56 coins born 10 px under the floor →
+  0 below (before, 21/28 buried ones ended under it). World coins in every biome, 40 px above
+  and 10 px under the surface → 0 below.
+
 ## Persistence
 
 - Enemy deaths and coin pickups emit `died` / `collected`; the generator stores the stable

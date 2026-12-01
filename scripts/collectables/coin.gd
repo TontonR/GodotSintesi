@@ -105,6 +105,15 @@ func _find_ground() -> void:
 		_settle(_ground_y - _half_height())
 
 func _settle(y: float) -> void:
+	# Never rest inside a solid: a ray cast while a fresh chunk is still
+	# registering its collision can cache a tile below the real surface.
+	var space := get_world_2d().direct_space_state
+	var surface := GroundProbe.rest_surface(
+		space, Vector2(global_position.x, y + _half_height()),
+		GROUND_PROBE_ABOVE, GROUND_SEARCH_DISTANCE
+	)
+	if not is_nan(surface):
+		y = minf(y, surface - _half_height())
 	global_position.y = y
 	_rest_y = y
 	_velocity_y = 0.0

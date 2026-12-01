@@ -96,6 +96,16 @@ muro, así que también podía manchar arriba.
 `_step()` descarta la gota por encima de `BURIED_TOLERANCE` (8 px) bajo la superficie, también
 si asciende, y `_draw_mist()` aplica el mismo corte.
 
+### Causa raíz (2026-12-01)
+
+El corte de 8 px no bastaba: `GroundProbe.rest_surface()` devolvía el primer sólido **por debajo**
+del punto aunque el punto (la altura de la herida, siempre la misma para toda columna) estuviera
+dentro del muro. El rayo empezaba dentro de la loseta y saltaba a la siguiente, así que
+`_cast_surface()` tomaba el suelo del piso de abajo como superficie del muro y la gota nunca
+quedaba "enterrada". `rest_surface()` ahora comprueba `intersect_point` y saca la superficie
+desde arriba del sólido que contiene el punto. Probe del escalón (seed 12345): de 1592 muestras
+dibujadas dentro de sólidos y gotas 157 px al otro lado, a **0**.
+
 ### Tileset y hitboxes (comprobado)
 
 No hay `.tres`: `scripts/structures/castle/castle_tiles.gd` construye el `TileSet` en código. El

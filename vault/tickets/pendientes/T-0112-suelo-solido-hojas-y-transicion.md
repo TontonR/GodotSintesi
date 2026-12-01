@@ -44,7 +44,7 @@ F5 de Ruben sobre el estado de T-0111:
 
 ## Criterios de aceptación
 
-- [ ] Una moneda/objeto nacido 10 px bajo el suelo acaba encima de la superficie.
+- [x] Una moneda/objeto nacido 10 px bajo el suelo acaba encima de la superficie.
 - [ ] La sangre de una herida enterrada mancha el suelo, no vuela.
 - [ ] Corriendo 3 s, las hojas no se amontonan en el cuarto superior.
 - [ ] El primer frame de la partida coincide con el encuadre del menú y no hay nieve en el prado.
@@ -64,3 +64,14 @@ Hecho y verificado headless; F5 pendiente.
 - `scripts/world/fall_intro.gd`: cámara clavada en el aterrizaje, arranque por encima del encuadre, `_cam_y` sembrado. `scripts/ui/main_menu.gd` + `scenes/main_menu.tscn`: offset `(60, -102)`. `scripts/world_generator.gd`: `ground_y_at()` lee la fila pintada y recoloca el spawn tras pintar los chunks.
 - Comprobado con `--check-only` en los 11 scripts y tres probes desechables: moneda de 792,4 y objeto de 784,0 con el suelo en 800; sangre a 800; 16 hojas visibles tras 3 s corriendo, 2 en el cuarto superior; 0 nieve en el prado; capturas del menú y del primer frame con el cielo/montañas alineados (diferencia media 0–1,8/255).
 - Docs: `docs/world.md`, `docs/fx.md`, `docs/decor.md`, `docs/dungeon.md`, `docs/ui.md`.
+
+### Monedas bajo el castillo (2026-12-01)
+
+La comprobación de "10 px bajo el suelo" solo pasaba en el mundo abierto porque sus tiles de
+relleno no tienen colisión. En el castillo (losetas sólidas de 32 px apiladas) y en el relleno del
+desierto `GroundProbe.rest_surface()` devolvía la **loseta de abajo** del punto enterrado: el rayo
+empezaba dentro de la de arriba y saltaba a la siguiente, así que la moneda se asentaba hasta
+115 px bajo la superficie. Ahora `rest_surface()` comprueba `intersect_point` primero y saca la
+superficie desde arriba; `Coin._settle()` vuelve a comprobarla al asentarse. Probe: 6 monedas por
+planta en 4 seeds más 56 monedas nacidas 10 px bajo el suelo → 0 bajo la superficie; monedas del
+mundo en todos los biomas (40 px encima y 10 px debajo) → 0.

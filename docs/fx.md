@@ -93,3 +93,16 @@ _2026-11-05 · 2026-11-10_
 - **Nada dentro de un sólido**: si la gota queda más de 8 px (`BURIED_TOLERANCE`) por debajo de la superficie de su columna —muro cruzado, cara frontal del suelo del castillo, o yendo hacia arriba— se retira sin dibujar. Antes el margen era de 32 px y las gotas ascendentes sobrevivían, así que se pintaban sobre el morado del atlas.
 - La niebla se salta con el mismo criterio. Una gota enterrada hasta 8 px (herida dentro del suelo) sigue manchando.
 - El morado de la cara frontal **es arte del atlas**: `SOLID_FILL` (25) es el fondo morado original, no un hueco; no se cambia aquí.
+
+### Causa raíz: `rest_surface()` de un punto enterrado (2026-12-01)
+
+- `GroundProbe.rest_surface()` devolvía el primer sólido **por debajo** del punto aunque el punto
+  estuviera ya dentro de un sólido: el rayo empezaba dentro de la loseta y saltaba a la
+  siguiente. En el castillo (losetas de 32 px apiladas) `_cast_surface()` tomaba el suelo del
+  piso de abajo como superficie de la columna del muro, así que las gotas dentro del muro nunca
+  superaban el margen de 8 px y se seguían dibujando.
+- Ahora `rest_surface()` comprueba primero si el punto está dentro de un sólido (`intersect_point`,
+  capa 1) y en ese caso saca la superficie desde arriba. Sangre, monedas, objetos y hojas usan el
+  mismo helper.
+- Probe: chorro contra un escalón del castillo (seed 12345). Antes, 1592 muestras dibujadas
+  dentro de sólidos y gotas hasta 157 px al otro lado del muro; ahora **0**.

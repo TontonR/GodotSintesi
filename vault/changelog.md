@@ -2,6 +2,21 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-01 · `buffy` · `GroundProbe`: un punto enterrado se apoya en su sólido (T-0110, T-0112)
+
+- `GroundProbe.rest_surface()` devolvía la loseta **de abajo** cuando el punto ya estaba dentro de
+  un sólido: el rayo empezaba dentro de la de arriba y saltaba a la siguiente. En el castillo
+  (losetas de 32 px apiladas) y en el relleno del desierto las monedas nacidas dentro del suelo
+  se asentaban hasta 115 px por debajo, y la sangre tomaba el piso de abajo como superficie del
+  muro y lo cruzaba.
+- Ahora comprueba `intersect_point` (capa 1) y, si el punto está dentro, saca la superficie desde
+  arriba. Lo comparten monedas, objetos, sangre y hojas.
+- `Coin._settle()` vuelve a comprobar la superficie y nunca se asienta por debajo (red para un
+  chunk recién pintado cuya colisión aún no está registrada).
+- Probes: escalón del castillo, 1592 muestras dibujadas dentro de sólidos → 0; 56 monedas nacidas
+  10 px bajo el suelo del castillo → 0 debajo (antes 21/28, hasta 115 px); monedas del mundo en
+  todos los biomas (40 px encima y 10 px debajo) → 0. F5 pendiente.
+
 ## 2026-12-01 · `buffy` · Filtro de pantalla por bioma, clima de arena y montañas del desierto (T-0115)
 
 - `Biome` gana `screen_tint` (RGB multiplica la pantalla, alfa = fuerza),
