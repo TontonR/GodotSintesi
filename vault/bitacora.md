@@ -1319,3 +1319,18 @@ Formato de entrada:
   respaldo que busca el nodo por método.
 - Comprobado: `--check-only` verde en los cuatro scripts y probe headless de pintado (21 celdas,
   filas 0/2, 0 rects de césped). F5 pendiente.
+
+## 2026-12-01 · `buffy` · Trampa: el editor deja `game.tscn` con `= null`
+
+- Al probar el desierto en F5: `Cannot call method 'instantiate' on a null value` en
+  `WorldGenerator._load_chunk`. Causa: el editor, con `game.tscn` abierto, guardó la escena
+  mientras `world_generator.gd` cambiaba en disco y escribió **57 líneas `= null`** en el nodo
+  `map` (`chunk_scene = null`, `biomes = null`, `tile_atlas_origin = null`…): el generador se
+  quedaba sin escena de chunk.
+- Arreglo: `git checkout -- scenes/game.tscn`. Verificado con un probe que instancia la escena
+  sin ejecutar `_ready`: `chunk_scene` resuelto y `biomes` con los cuatro, el desierto incluido
+  (sin césped, filas 0/2, cielo de arena). `solid_tile_set`/`grass_tile_set` vacíos en ese punto
+  es normal: los rellena en `_ready` desde `solid_map_layer`/`grass_map_layer`.
+- Regla práctica: tras tocar `world_generator.gd`, **recargar el proyecto en el editor** antes de
+  guardar `game.tscn`; si aparece con `= null`, revertirlo y no commitearlo (mirar
+  `grep -c "= null" scenes/game.tscn`).
