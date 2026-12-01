@@ -1,3 +1,4 @@
+class_name WorldGenerator
 extends Node
 
 # ==============================================================================
@@ -12,10 +13,6 @@ const KEEP_CHUNKS_SIDE := 2
 ## The mountain base band darkens the biome's forest color by this factor
 ## (the meadow's `#283D43` comes out of `forest_color` darkened 0.35).
 const MOUNTAIN_BASE_DARKENING := 0.35
-## Ambient weather is on only when at least this share of the transition window
-## belongs to the biome; below it, it is off. This makes the switch abrupt near
-## the biome instead of a long density fade.
-const AMBIENT_SHARE_CUTOFF := 0.8
 @export_group("World")
 ## World seed; 0 = random per run.
 @export var world_seed: int = 0
@@ -201,7 +198,6 @@ const AMBIENT_SHARE_CUTOFF := 0.8
 @onready var _template_grass: TileMapLayer = get_node_or_null("grass_map_layer")
 
 var _noise := FastNoiseLite.new()
-var _biome_noise := FastNoiseLite.new()
 var _seed: int = 0
 var _camera: Camera2D
 var _loaded_chunks: Dictionary = {}
@@ -222,13 +218,8 @@ var _rock_tint_nodes: Array[CanvasItem] = []
 var _snow_tint_nodes: Array[CanvasItem] = []
 var _base_tint_nodes: Array[ColorRect] = []
 var _last_biome_tile: int = -999999
-## Biome runs already decided, in order: {start, index, length} in tiles.
-var _biome_runs: Array[Dictionary] = []
-## Raw ambient amount per tile (`Vector2i(tile, 0 = leaves / 1 = snow)`), cached
-## because the ambient VFX ask for every visible tile every 0.1 s.
-var _ambient_amount_cache: Dictionary = {}
-## Blended density per tile, cached with the same key as the amount.
-var _ambient_density_cache: Dictionary = {}
+## Biome runs, transitions and the ambient windows (`world_biomes.gd`).
+var _biomes: WorldBiomes
 ## Decor name → index in the generator's parallel arrays.
 var _decor_lookup: Dictionary = {}
 ## Structure `display_name` → index in `structures`.
@@ -263,10 +254,8 @@ func _ready() -> void:
 	_noise.fractal_octaves = noise_octaves
 	_noise.fractal_gain = noise_gain
 
-	_biome_noise.seed = _seed + 1000
-	_biome_noise.noise_type = FastNoiseLite.TYPE_PERLIN
-	# Biome is decided per block: the exported frequency is still per chunk.
-	_biome_noise.frequency = biome_frequency / float(maxi(chunk_width_tiles, 1))
+	# Biome runs and blends in their own module; the exports stay here.
+	_biomes = WorldBiomes.new(self)
 
 	if player:
 		_camera = player.get_node_or_null("Camera2D") as Camera2D
@@ -343,7 +332,7 @@ func _clamped_heights_for(chunk_x: int) -> PackedInt32Array:
 ## previous one. Same seed = same chain, so chunk seams keep matching.
 func _build_clamped_heights(chunk_x: int) -> void:
 	var start_x := chunk_x * chunk_width_tiles
-	var biome_data := _chunk_biome_data(chunk_x)
+	var biome_data := _biomes.chunk_biome_data(chunk_x)
 	var amplitudes: PackedFloat64Array = biome_data["amplitude"]
 	var frequencies: PackedFloat64Array = biome_data["frequency"]
 	var heights := PackedInt32Array()
@@ -415,23 +404,6 @@ func next_structure_x(world_x: float, search_chunks: int = 64) -> float:
 	return -1.0
 
 
-## Start X (pixels) of the next biome run to the right of `world_x`, or -1 when
-## there are no biomes.
-func next_biome_start_x(world_x: float) -> float:
-	if biomes.is_empty():
-		return -1.0
-	var tile := maxi(floori(world_x / float(TILE_SIZE)), 0)
-	_ensure_biome_runs(tile)
-	var last: Dictionary = _biome_runs.back()
-	# The runs only exist up to the player: append one more to have a next one.
-	_ensure_biome_runs(int(last["start"]) + int(last["length"]))
-	for run in _biome_runs:
-		var start := int(run["start"]) * TILE_SIZE
-		if start > world_x + 1.0:
-			return float(start)
-	return -1.0
-
-
 ## Ground Y in pixels at `world_x`, i.e. the top row of that column. Used by the
 ## debug quick travel, the blood fallback, the ambient weather and the spawn.
 ## A generated chunk answers with its painted rows, because structures that
@@ -493,6 +465,44 @@ func _noise_height(tile_x: int, amplitude: float = 1.0, frequency: float = 1.0) 
 		value += _noise.get_noise_1d(float(tile_x + offset) * frequency)
 	value /= 3.0
 	return clampi(roundi(base_height + value * height_amplitude * amplitude), min_height, max_height)
+
+
+# ==============================================================================
+# BIOMES (delegated to `WorldBiomes`)
+# ==============================================================================
+## Biome of the block containing `world_x`; used by the ambient VFX.
+func biome_at_world_x(world_x: float) -> Biome:
+	return _biomes.biome_at_world_x(world_x)
+
+
+## Raw share (0..1) of the transition window that belongs to `ambient`.
+func ambient_amount_at_world_x(world_x: float, ambient: String) -> float:
+	return _biomes.ambient_amount_at_world_x(world_x, ambient)
+
+
+## Hard snow-cover edge: 1 once `AMBIENT_SHARE_CUTOFF` of the window is `ambient`.
+func ambient_share_at_world_x(world_x: float, ambient: String) -> float:
+	return _biomes.ambient_share_at_world_x(world_x, ambient)
+
+
+## Density multiplier of the ambient, blended over the transition window.
+func ambient_density_at_world_x(world_x: float, ambient: String) -> float:
+	return _biomes.ambient_density_at_world_x(world_x, ambient)
+
+
+## Open-sky leaf tint of the biome at `world_x`; transparent = autumn palette.
+func ambient_leaf_color_at_world_x(world_x: float) -> Color:
+	return _biomes.ambient_leaf_color_at_world_x(world_x)
+
+
+## Sky colour of the biome at `world_x`; `DayNightCycle` uses it as its day colour.
+func sky_color_at_world_x(world_x: float) -> Color:
+	return _biomes.sky_color_at_world_x(world_x)
+
+
+## Start X (pixels) of the next biome run to the right of `world_x`.
+func next_biome_start_x(world_x: float) -> float:
+	return _biomes.next_biome_start_x(world_x)
 
 
 # ==============================================================================
@@ -646,282 +656,6 @@ func _restore_persistent_state() -> void:
 		_sold_spawns[String(id)] = true
 
 
-## Biome index of a block. The first run is the safe zone with the first biome.
-## Runs are decided left to right and cached, so any block is cheap to query.
-func _biome_index_at_tile(tile_x: int) -> int:
-	if biomes.is_empty():
-		return -1
-	if tile_x < 0:
-		tile_x = 0
-	_ensure_biome_runs(tile_x)
-	var index := int(_biome_runs[0]["index"])
-	for run in _biome_runs:
-		if tile_x < int(run["start"]):
-			break
-		index = int(run["index"])
-	return index
-
-
-## Decides new runs until the one containing `tile_x` exists.
-func _ensure_biome_runs(tile_x: int) -> void:
-	if _biome_runs.is_empty():
-		_biome_runs.append(_make_biome_run(0, -1))
-	while tile_x >= int(_biome_runs.back()["start"]) + int(_biome_runs.back()["length"]):
-		var previous: Dictionary = _biome_runs.back()
-		var start := int(previous["start"]) + int(previous["length"])
-		_biome_runs.append(_make_biome_run(start, int(previous["index"])))
-
-
-## A biome run: its biome never repeats the previous one and must already be
-## unlocked at that distance. The length is rolled between `min_biome_tiles`
-## and `max_biome_tiles`, so there are no micro-biomes and no endless stretches.
-func _make_biome_run(start_tile: int, previous_index: int) -> Dictionary:
-	var index := 0 if previous_index < 0 else _roll_biome_at(start_tile, previous_index)
-	var sector := biome_sector_tiles if biome_sector_tiles > 0 else chunk_width_tiles
-	var shortest := maxi(min_biome_tiles, sector)
-	var longest := maxi(max_biome_tiles, shortest)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:biome:%d" % [_seed, start_tile])
-	var length := shortest + rng.randi_range(0, (longest - shortest) / sector) * sector
-	return {"start": start_tile, "index": index, "length": length}
-
-
-## Weighted pick among the biomes unlocked at `tile_x`, never the previous one:
-## the noise decides the order, not how long a biome lasts.
-func _roll_biome_at(tile_x: int, previous_index: int) -> int:
-	var allowed: Array[int] = []
-	var total := 0.0
-	for i in biomes.size():
-		if i == previous_index:
-			continue
-		if biomes[i].min_distance_tiles > tile_x:
-			continue
-		var weight := maxf(biomes[i].spawn_weight, 0.0)
-		if weight <= 0.0:
-			continue
-		allowed.append(i)
-		total += weight
-	if allowed.is_empty():
-		return previous_index if previous_index >= 0 else 0
-	var roll := clampf(_biome_noise.get_noise_1d(float(tile_x)) * biome_contrast + 0.5, 0.0, 1.0) * total
-	for i in allowed:
-		roll -= maxf(biomes[i].spawn_weight, 0.0)
-		if roll <= 0.0:
-			return i
-	return allowed.back()
-
-
-## Biome of the block containing `world_x`; used by ambient particles.
-func biome_at_world_x(world_x: float) -> Biome:
-	var index := _biome_index_at_tile(floori(world_x / float(TILE_SIZE)))
-	if index < 0:
-		return null
-	return biomes[index]
-
-
-## Raw share (0..1) of the transition window that belongs to `ambient`. This
-## is the particle quantity: particles thin out gradually through the biome
-## edge instead of switching on at one tile.
-func ambient_amount_at_world_x(world_x: float, ambient: String) -> float:
-	if biomes.is_empty():
-		return 0.0
-	var tile_x := floori(world_x / float(TILE_SIZE))
-	var key := Vector2i(tile_x, 1 if ambient == "snow" else 0)
-	if _ambient_amount_cache.has(key):
-		return float(_ambient_amount_cache[key])
-	var counts := _biome_counts_at_tile(tile_x)
-	var samples := 0
-	var matching := 0
-	for index in counts:
-		var count := int(counts[index])
-		samples += count
-		if index >= 0 and index < biomes.size() and biomes[index].ambient == ambient:
-			matching += count
-	var amount := 0.0 if samples <= 0 else float(matching) / float(samples)
-	if _ambient_amount_cache.size() > 8192:
-		_ambient_amount_cache.clear()
-	_ambient_amount_cache[key] = amount
-	return amount
-
-
-## Hard snow-cover edge: the blanket exists only once at least
-## `AMBIENT_SHARE_CUTOFF` of the transition window belongs to `ambient`. The
-## snow drawing extends this edge over flat ground, so the visible cap ends on
-## a height change instead of in the middle of a flat run.
-func ambient_share_at_world_x(world_x: float, ambient: String) -> float:
-	return 1.0 if ambient_amount_at_world_x(world_x, ambient) >= AMBIENT_SHARE_CUTOFF else 0.0
-
-
-## Density multiplier of the ambient, blended over the same transition window
-## as the amount. The meadow's 0.2 therefore ramps into the red forest's 1.0
-## instead of jumping at the block where the biome changes.
-func ambient_density_at_world_x(world_x: float, ambient: String) -> float:
-	if biomes.is_empty():
-		return 0.0
-	var tile_x := floori(world_x / float(TILE_SIZE))
-	var key := Vector2i(tile_x, 1 if ambient == "snow" else 0)
-	if _ambient_density_cache.has(key):
-		return float(_ambient_density_cache[key])
-	var counts := _biome_counts_at_tile(tile_x)
-	var matching := 0
-	var weighted := 0.0
-	for index in counts:
-		var count := int(counts[index])
-		if index >= 0 and index < biomes.size() and biomes[index].ambient == ambient:
-			matching += count
-			weighted += float(count) * clampf(biomes[index].ambient_density, 0.0, 1.0)
-	var density := 0.0 if matching <= 0 else weighted / float(matching)
-	if _ambient_density_cache.size() > 8192:
-		_ambient_density_cache.clear()
-	_ambient_density_cache[key] = density
-	return density
-
-
-## Open-sky leaf tint of the biome at `world_x`; transparent means the
-## Sprite Fusion autumn palette. The canopy leaves use each tree's own tint.
-func ambient_leaf_color_at_world_x(world_x: float) -> Color:
-	var biome := biome_at_world_x(world_x)
-	if biome == null:
-		return Color(0, 0, 0, 0)
-	return biome.ambient_leaf_color
-
-
-## Sky colour of the biome at `world_x`, blended through the transition window
-## like the ground tint. `DayNightCycle` uses it as its day colour, so every
-## biome can have its own sky and the change fades at the seam.
-func sky_color_at_world_x(world_x: float) -> Color:
-	if biomes.is_empty():
-		return Color(0, 0, 0, 0)
-	var tile_x := floori(world_x / float(TILE_SIZE))
-	return _mixed_biome_color(_biome_counts_at_tile(tile_x), "sky")
-
-
-## Chunk biome for enemies and counts: the one at the central block.
-func _biome_for_chunk(chunk_x: int) -> Biome:
-	var index := _biome_index_at_tile(chunk_x * chunk_width_tiles + chunk_width_tiles / 2)
-	if index < 0:
-		return null
-	return biomes[index]
-
-
-## Blocks the transition between two biomes lasts (0 = one full chunk).
-func _transition_tiles() -> int:
-	return biome_transition_tiles if biome_transition_tiles > 0 else chunk_width_tiles
-
-
-func _transition_half_tiles() -> int:
-	return maxi(_transition_tiles() / 2, 0)
-
-
-## Biome counts in the transition window of a block.
-func _biome_counts_at_tile(tile_x: int) -> Dictionary:
-	var half := _transition_half_tiles()
-	var counts: Dictionary = {}
-	for i in range(-half, half + 1):
-		_add_biome_count(counts, tile_x + i)
-	return counts
-
-
-func _add_biome_count(counts: Dictionary, tile_x: int) -> void:
-	var index := _biome_index_at_tile(tile_x)
-	if index >= 0:
-		counts[index] = int(counts.get(index, 0)) + 1
-
-
-func _remove_biome_count(counts: Dictionary, tile_x: int) -> void:
-	var index := _biome_index_at_tile(tile_x)
-	if index < 0:
-		return
-	var remaining := int(counts.get(index, 0)) - 1
-	if remaining <= 0:
-		counts.erase(index)
-	else:
-		counts[index] = remaining
-
-
-## Biome channel tint at a block ("grass", "forest", "rock" or "snow").
-func _biome_color_at_tile(tile_x: int, channel: String) -> Color:
-	if biomes.is_empty():
-		return Color.WHITE
-	return _mixed_biome_color(_biome_counts_at_tile(tile_x), channel)
-
-
-## Average of the biome colors counted in the window. Each biome can
-## give a different color for grass, forests and mountain rock.
-func _mixed_biome_color(counts: Dictionary, channel: String = "grass") -> Color:
-	var samples := 0
-	for index in range(biomes.size()):
-		samples += int(counts.get(index, 0))
-	if samples <= 0:
-		return Color.WHITE
-	var total := Color(0.0, 0.0, 0.0, 0.0)
-	for index in range(biomes.size()):
-		var biome := biomes[index]
-		var color := biome.grass_color
-		match channel:
-			"forest":
-				color = biome.forest_color
-			"rock":
-				color = biome.rock_color
-			"snow":
-				color = biome.snow_color
-			"sky":
-				color = biome.sky_color
-		total += color * float(counts.get(index, 0))
-	return total / float(samples)
-
-
-## Average of the window's terrain modifiers. Fixed order by index
-## so two chunks compute exactly the same float at their seam.
-func _mixed_terrain(counts: Dictionary) -> Dictionary:
-	var samples := 0
-	var amplitude := 0.0
-	var frequency := 0.0
-	for index in range(biomes.size()):
-		var weight := float(counts.get(index, 0))
-		if weight <= 0.0:
-			continue
-		samples += int(weight)
-		amplitude += biomes[index].terrain_amplitude_multiplier * weight
-		frequency += biomes[index].terrain_frequency_multiplier * weight
-	if samples <= 0:
-		return {"amplitude": 1.0, "frequency": 1.0}
-	return {
-		"amplitude": amplitude / float(samples),
-		"frequency": frequency / float(samples),
-	}
-
-
-## Chunk biome data (plus the extra column): grass colors and
-## terrain modifiers in a single sliding-window pass.
-func _chunk_biome_data(chunk_x: int) -> Dictionary:
-	var width := chunk_width_tiles
-	var tints := PackedColorArray()
-	var amplitudes := PackedFloat64Array()
-	var frequencies := PackedFloat64Array()
-	tints.resize(width + 1)
-	amplitudes.resize(width + 1)
-	frequencies.resize(width + 1)
-	if biomes.is_empty():
-		tints.fill(Color.WHITE)
-		amplitudes.fill(1.0)
-		frequencies.fill(1.0)
-		return {"tints": tints, "amplitude": amplitudes, "frequency": frequencies}
-	var half := _transition_half_tiles()
-	var start_x := chunk_x * width
-	var counts: Dictionary = {}
-	for tile_x in range(start_x - half, start_x + half + 1):
-		_add_biome_count(counts, tile_x)
-	for i in range(width + 1):
-		tints[i] = _mixed_biome_color(counts)
-		var terrain := _mixed_terrain(counts)
-		amplitudes[i] = float(terrain["amplitude"])
-		frequencies[i] = float(terrain["frequency"])
-		_remove_biome_count(counts, start_x + i - half)
-		_add_biome_count(counts, start_x + i + half + 1)
-	return {"tints": tints, "amplitude": amplitudes, "frequency": frequencies}
-
-
 ## Applies the current biome tint to the background forests, the mountain
 ## stone and the band under the mountains. Updated when the block changes,
 ## not the chunk, so the change is continuous.
@@ -932,9 +666,9 @@ func _update_biome_tint(force: bool) -> void:
 	if not force and tile_x == _last_biome_tile:
 		return
 	_last_biome_tile = tile_x
-	var forest := _biome_color_at_tile(tile_x, "forest")
-	var rock := _biome_color_at_tile(tile_x, "rock")
-	var snow := _biome_color_at_tile(tile_x, "snow")
+	var forest := _biomes.biome_color_at_tile(tile_x, "forest")
+	var rock := _biomes.biome_color_at_tile(tile_x, "rock")
+	var snow := _biomes.biome_color_at_tile(tile_x, "snow")
 	for node in _forest_tint_nodes:
 		node.modulate = forest
 	for node in _rock_tint_nodes:
@@ -956,7 +690,7 @@ func _generate_chunk(coord: Vector2i) -> Dictionary:
 		heights[i] = clamped[i + 1]
 	# Grass colors for the tint pass (the terrain modifiers are already
 	# baked into the clamped heights).
-	var biome_data := _chunk_biome_data(coord.x)
+	var biome_data := _biomes.chunk_biome_data(coord.x)
 	# Neighbor heights to choose the left/right edge tiles.
 	var edge_left := clamped[0]
 	var edge_right := clamped[chunk_width_tiles + 1]
@@ -977,7 +711,7 @@ func _generate_chunk(coord: Vector2i) -> Dictionary:
 		enemy_min_x = maxi(enemy_min_x, safe_start_tiles + enemy_safe_gap_tiles)
 
 	# Biome enemies; if it does not define any, those from the general list.
-	var biome := _biome_for_chunk(coord.x)
+	var biome := _biomes.biome_for_chunk(coord.x)
 	var scenes: Array[PackedScene] = enemy_scenes
 	var counts: Array[int] = enemy_counts_per_chunk
 	if biome and not biome.enemy_scenes.is_empty():
@@ -1166,7 +900,7 @@ func _decor_sways(kind: int) -> bool:
 ## Random decoration tint of the biome at `tile_x`, weighted by
 ## `decor_color_weights`; white when it defines none.
 func _decor_tint_at(tile_x: int, rng: RandomNumberGenerator) -> Color:
-	var index := _biome_index_at_tile(tile_x)
+	var index := _biomes.biome_index_at_tile(tile_x)
 	if index < 0:
 		return Color.WHITE
 	var biome := biomes[index]
@@ -1580,7 +1314,7 @@ func _load_chunk(coord: Vector2i) -> void:
 		wall = _left_wall
 	# Ground art, rows and grass come from the chunk's biome; the generator's
 	# exports are the fallback for any biome that does not set them.
-	var biome := _biome_for_chunk(coord.x)
+	var biome := _biomes.biome_for_chunk(coord.x)
 	var ground_set := solid_tile_set
 	var ground_grass := grass_tile_set
 	var surface_row := WorldChunk.ROW_SURFACE
