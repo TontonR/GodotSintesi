@@ -332,6 +332,9 @@ func _mixed_biome_color(counts: Dictionary, channel: String = "grass") -> Color:
 		match channel:
 			"forest":
 				color = biome.forest_color
+			"vegetation":
+				# Alpha 0 keeps the forest tint, so old biomes stay as they were.
+				color = biome.forest_color if biome.vegetation_color.a <= 0.0 else biome.vegetation_color
 			"rock":
 				color = biome.rock_color
 			"snow":

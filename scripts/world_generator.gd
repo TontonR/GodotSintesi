@@ -97,10 +97,14 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @export var max_biome_tiles: int = 2048
 ## Blocks the color transition between biomes lasts (0 = one full chunk).
 @export var biome_transition_tiles: int = 0
-## Nodes (Sprite2D) of the forests and the mountain's green layer tinted by the biome.
+## Nodes (Sprite2D) of the background forests, tinted by the biome's `forest_color`.
 @export var forest_tint_paths: Array[NodePath] = [
 	^"../far_forest/Sprite2D",
 	^"../near_forest/Sprite2D",
+]
+## Nodes (Sprite2D) of the mountain's vegetation layer: the biome's
+## `vegetation_color`, or its `forest_color` when that one is transparent.
+@export var vegetation_tint_paths: Array[NodePath] = [
 	^"../mountains/Sprite2DGreen",
 ]
 ## Nodes (Sprite2D) of the mousonntain rock, which use the biome's `rock_color`.
@@ -201,6 +205,7 @@ var _camera: Camera2D
 ## Kills, coins, crates and purchases of the run (`world_persistence.gd`).
 var _persistence: WorldPersistence
 var _forest_tint_nodes: Array[CanvasItem] = []
+var _vegetation_tint_nodes: Array[CanvasItem] = []
 var _rock_tint_nodes: Array[CanvasItem] = []
 var _snow_tint_nodes: Array[CanvasItem] = []
 var _base_tint_nodes: Array[ColorRect] = []
@@ -270,6 +275,10 @@ func _ready() -> void:
 		var node := get_node_or_null(path) as CanvasItem
 		if node:
 			_forest_tint_nodes.append(node)
+	for path in vegetation_tint_paths:
+		var node := get_node_or_null(path) as CanvasItem
+		if node:
+			_vegetation_tint_nodes.append(node)
 	for path in rock_tint_paths:
 		var node := get_node_or_null(path) as CanvasItem
 		if node:
@@ -486,17 +495,20 @@ func mark_item_sold(spawn_id: String, item_path: String) -> void:
 ## stone and the band under the mountains. Updated when the block changes,
 ## not the chunk, so the change is continuous.
 func _update_biome_tint(force: bool) -> void:
-	if (_forest_tint_nodes.is_empty() and _rock_tint_nodes.is_empty() and _snow_tint_nodes.is_empty() and _base_tint_nodes.is_empty()) or not player:
+	if (_forest_tint_nodes.is_empty() and _vegetation_tint_nodes.is_empty() and _rock_tint_nodes.is_empty() and _snow_tint_nodes.is_empty() and _base_tint_nodes.is_empty()) or not player:
 		return
 	var tile_x := floori(player.global_position.x / float(TILE_SIZE))
 	if not force and tile_x == _last_biome_tile:
 		return
 	_last_biome_tile = tile_x
 	var forest := _biomes.biome_color_at_tile(tile_x, "forest")
+	var vegetation := _biomes.biome_color_at_tile(tile_x, "vegetation")
 	var rock := _biomes.biome_color_at_tile(tile_x, "rock")
 	var snow := _biomes.biome_color_at_tile(tile_x, "snow")
 	for node in _forest_tint_nodes:
 		node.modulate = forest
+	for node in _vegetation_tint_nodes:
+		node.modulate = vegetation
 	for node in _rock_tint_nodes:
 		node.modulate = rock
 	# Snow cap: can be brighter than white (values above 1) so a snowy peak

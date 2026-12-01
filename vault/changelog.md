@@ -17,6 +17,24 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   10 px bajo el suelo del castillo → 0 debajo (antes 21/28, hasta 115 px); monedas del mundo en
   todos los biomas (40 px encima y 10 px debajo) → 0. F5 pendiente.
 
+## 2026-12-01 · `buffy` · Segunda pasada de colores del desierto (T-0115)
+
+- Cielo: fuera el mostaza. `sky_color` pasa a `(0.62, 0.78, 0.92)` y el filtro de pantalla queda
+  casi imperceptible (`screen_tint` `(1, 0.97, 0.9, 0.25)`).
+- Montañas con tonos medidos del propio arte: `rock_color` `(1.35, 1.12, 0.78)` da la rampa de
+  arena `#d9a673`/`#f8c185`/`#90795f`; `forest_color` `(1.45, 1.18, 0.72)` convierte los dos
+  pinos de fondo en dunas `#a88851`/`#856c41`; y un canal nuevo (`Biome.vegetation_color` +
+  `vegetation_tint_paths`) deja las manchas de vegetación de la montaña en arena sombreada
+  `#c8975a` en vez del crema `#fff794` que salía al compartir tinte con los pinos.
+- La arena deja de parecer nieve: `effect = "sand"` no construye copos ni recicla partículas. Es
+  una franja estática sobre el suelo con los cinco dorados de `desert_ground_tiles.png`
+  (`SAND_TONES`), 1–3 px con huecos por hash, granos oscuros y motas sueltas, determinista por
+  columna y sin huellas del jugador, así que no se regenera al caminar.
+- Comprobado con el frame renderizado (xvfb + OpenGL, muestreo por bandas): cielo `#9ec5e5`,
+  montaña `#d9a570`/`#91785d`/`#f9bf82`, dunas `#a88851`/`#856c41`, vegetación `#c8975a`; emisor
+  de arena con 0 sprites y 95/95 columnas cubiertas. Golden regenerado: el diff son solo 1.056
+  valores `samples/sky` y la comparación vuelve a PASS. F5 pendiente.
+
 ## 2026-12-01 · `buffy` · Filtro de pantalla por bioma, clima de arena y montañas del desierto (T-0115)
 
 - `Biome` gana `screen_tint` (RGB multiplica la pantalla, alfa = fuerza),

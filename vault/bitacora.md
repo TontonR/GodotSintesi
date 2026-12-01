@@ -1411,3 +1411,33 @@ Formato de entrada:
   `scripts/world/biome_particles.gd`, `scripts/world/biome_screen_filter.gd`,
   `scenes/game.tscn`, `resources/world/biomes/{desierto,nieve}.tres`, `docs/biomes.md`,
   `docs/fx.md`, `docs/world.md`.
+
+## 2026-12-01 · `buffy` · Segunda pasada de colores del desierto (T-0115)
+
+- Ruben: "no me convencen los colores de prácticamente nada, el cielo es demasiado amarillento,
+  quiero que no haya nieve y la arena esta no se regenere, que tenga exactamente el mismo color
+  que el de las tiles... las montañas que se parezcan muchísimo más a la arena". Dejó una
+  captura en la raíz del proyecto: cielo mostaza tupido, montaña marrón con manchas verde-oliva,
+  pinos casi negros y motas blancas de arena que parecían nieve.
+- Método: medir el arte en vez de inventar tintes. `desert_ground_tiles.png` (filas 0–2 de la
+  superficie) usa `#f0b858` 60 %, `#ffd57c` 17 %, `#985a24` 10 %, `#be8347` 6,5 % y `#a96f37` 5 %,
+  y eso es exactamente lo que pinta ahora la franja de arena. La piedra de la montaña
+  (`#a19493`/`#b8acab`/`#6b6c7a`) con `rock_color` `(1.35, 1.12, 0.78)` da
+  `#d9a673`/`#f8c185`/`#90795f`; los pinos (`#747474`/`#5c5c5c`) con `forest_color`
+  `(1.45, 1.18, 0.72)` dan `#a88851`/`#856c41` (dunas).
+- Problema encontrado al medir el frame: la capa de vegetación de la montaña (`Sprite2DGreen`,
+  grises 211/172) comparte tinte con los pinos, así que con `forest_color` alto salía en crema
+  `#fff794` (34 % de una fila): parecía nieve. Nuevo canal `Biome.vegetation_color` +
+  `vegetation_tint_paths` en el generador, con alfa 0 = usa `forest_color` (prado y bosque rojo
+  intactos). El desierto la deja en `(0.95, 0.72, 0.44)` → `#c8975a`.
+- La arena ya no cae ni se recicla: `effect = "sand"` no construye ningún sprite; solo la franja
+  estática sobre el suelo (1–3 px, huecos y granos por hash, motas sueltas), sin huellas del
+  jugador. Determinista por columna, así que caminar no la "regenera".
+- Verificado con el frame de verdad (xvfb + `--rendering-driver opengl3`) muestreando bandas:
+  cielo `#9ec5e5`, montaña `#d9a570`/`#91785d`/`#f9bf82`, dunas `#a88851`/`#856c41`, vegetación
+  `#c8975a`, suelo con los dorados `#f0b756`/`#985923`. Golden: el diff contra la base anterior
+  son **solo** 1.056 valores `samples/sky` (comparado por JSON, ninguna altura ni spawn cambia);
+  base regenerada y PASS en las tres seeds. `--check-only` verde. **F5 pendiente.**
+- Afectados: `resources/world/biomes/desierto.tres`, `scripts/world/spritefusion_ambient.gd`,
+  `scripts/world/biome.gd`, `scripts/world/world_biomes.gd`, `scripts/world_generator.gd`,
+  `tools/golden/*.json`, `docs/biomes.md`, `docs/fx.md`, `docs/world.md`.

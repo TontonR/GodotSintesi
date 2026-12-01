@@ -80,3 +80,29 @@ Hecho el 2026-12-01 por `buffy`.
   con `max_share` 0,4 y 0 en los otros biomas; golden del generador PASS en 1, 12345 y 987654.
 - Fuera del ticket: F5 visual (no se ha mirado una sola captura) y el `_coin_probe.gd` que ya
   estaba sin versionar en la raíz, que no se ha tocado.
+
+### 2026-12-01 · segunda pasada: colores (Ruben)
+
+Ruben: "no me convencen los colores de prácticamente nada, el cielo es demasiado amarillento,
+quiero que no haya nieve y la arena esta no se regenere, que tenga exactamente el mismo color
+que el de las tiles, si es posible incluso cambiando algunos píxeles para que no sea un color
+plano. Además, las montañas que se parezcan muchísimo más a la arena".
+
+- Cielo `(0.62, 0.78, 0.92)` (azul claro, sin amarillo) y filtro casi imperceptible
+  `(1, 0.97, 0.9, 0.25)`.
+- Tonos medidos del arte, no inventados: `rock_color` `(1.35, 1.12, 0.78)` → piedra en
+  `#d9a673`/`#f8c185`/`#90795f`; `forest_color` `(1.45, 1.18, 0.72)` → pinos de fondo como dunas
+  `#a88851`/`#856c41`.
+- Canal nuevo `Biome.vegetation_color` + `vegetation_tint_paths` (la capa de vegetación de la
+  montaña, que antes compartía tinte con los pinos y salía en crema `#fff794` al empujar el
+  tinte): el desierto la deja en arena sombreada `(0.95, 0.72, 0.44)`. Alfa 0 = usa
+  `forest_color`, así que prado y bosque rojo no cambian.
+- `effect = "sand"` ya no crea copos ni partículas: es una franja estática sobre el suelo con
+  los cinco dorados de `desert_ground_tiles.png` (`SAND_TONES`), 1–3 px, con huecos por hash,
+  granos oscuros y motas sueltas; determinista por columna y sin huellas del jugador, así que no
+  se regenera al caminar.
+- Verificación numérica del frame (xvfb + OpenGL, muestreo de bandas): cielo `#9ec5e5`,
+  montaña `#d9a570`/`#91785d`/`#f9bf82`, dunas `#a88851`/`#856c41`, vegetación `#c8975a`; el
+  emisor de arena con 0 sprites y 95/95 columnas cubiertas. Golden regenerado: el diff son solo
+  1.056 valores `samples/sky` (el cielo del bioma) y la comparación vuelve a PASS.
+- Sigue pendiente F5 visual con Ruben.

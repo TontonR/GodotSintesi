@@ -7,8 +7,12 @@ extends Resource
 @export var display_name: String = ""
 ## Grass tint (the texture is gray); white = untinted.
 @export var grass_color: Color = Color.WHITE
-## Tint of the background forests and the mountain vegetation; independent from the grass.
+## Tint of the background forests; independent from the grass.
 @export var forest_color: Color = Color.WHITE
+## Tint of the mountain's vegetation layer (the pines drawn on the rock).
+## Alpha 0 keeps `forest_color`, so a biome can separate it only when it needs
+## to (the desert turns it into shaded sand instead of bright dune sand).
+@export var vegetation_color: Color = Color(0, 0, 0, 0)
 ## Tint of the mountain stone; white = untinted.
 @export var rock_color: Color = Color.WHITE
 ## Tint of the mountain snow cap over its white tones. The default reproduces

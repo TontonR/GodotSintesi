@@ -119,9 +119,10 @@ const SNOW_CRYSTALS: Array = [
 
 ## Drift colours from snow.ts.
 const DRIFT_HEX := ["e9f0ff", "c3cff0", "8e9ccc"]
-## Desert drift: the snow recipe with sand tones, so the grains and the thin cap
-## read as dust over the desert's own gold tiles (T-0115).
-const SAND_DRIFT_HEX := ["f6e6c2", "e2c78f", "bb9a62"]
+## Sand tones measured from `assets/map/tile/desert_ground_tiles.png` (rows 0–2
+## of the surface tiles): the static sand fringe is drawn with the tiles' own
+## gold, so it never reads as a flat colour on top of the ground.
+const SAND_TONES := ["f0b858", "ffd57c", "985a24", "be8347", "a96f37"]
 
 @export_group("Effect")
 ## Ambient effect to draw: leaves for the red forest, snow for the snow biome
@@ -341,7 +342,8 @@ func _process(delta: float) -> void:
 		_react_to_actors()
 	else:
 		_update_snow(delta)
-		if _update_snow_prints(delta):
+		# The desert fringe is static: only the snow compresses under the player.
+		if effect == "snow" and _update_snow_prints(delta):
 			queue_redraw()
 
 
@@ -1114,17 +1116,20 @@ func _actor_rect(actor: Node2D) -> Rect2:
 
 # --- Snow -------------------------------------------------------------------
 
-## Builds the falling weather and its ground cap. The desert reuses the snow
-## recipe with the sand palette (`effect == "sand"`), so both share the counts,
-## the fall speeds and the drift geometry; only the tones change.
+## Builds the falling weather and its ground cap. The desert (`effect ==
+## "sand"`) builds no flakes at all: its layer is only the static sand fringe
+## on the tiles, so nothing falls, recycles or reads as snow.
 func _build_snow() -> void:
-	var colors := _weather_colors()
+	var sand := effect == "sand"
+	for hex in (SAND_TONES if sand else DRIFT_HEX):
+		_drift_colors.append(Color(hex))
+	if sand:
+		return
+	var colors := _snow_colors()
 	_snow_dots = [_make_texture(["d"], colors), _make_texture(["b"], colors)]
 	_snow_flake = _make_texture(["Ww", "wb"], colors)
 	for crystal in SNOW_CRYSTALS:
 		_snow_crystals.append(_make_texture(crystal, colors))
-	for hex in (SAND_DRIFT_HEX if effect == "sand" else DRIFT_HEX):
-		_drift_colors.append(Color(hex))
 	for layer in SNOW_COUNTS.size():
 		var count := int(round(SNOW_COUNTS[layer] * density))
 		for i in count:
@@ -1135,15 +1140,8 @@ func _build_snow() -> void:
 			_reset_flake(flake, false)
 
 
-## Palette of the falling recipe: snow tones, or the desert's sand tones.
-func _weather_colors() -> Dictionary:
-	if effect == "sand":
-		return {
-			"W": Color(1.0, 0.95, 0.80),
-			"w": Color(0.95, 0.86, 0.62),
-			"b": Color(0.86, 0.72, 0.46),
-			"d": Color(0.66, 0.51, 0.30),
-		}
+## Snow tones of the falling recipe; the sand layer draws no flakes.
+func _snow_colors() -> Dictionary:
 	return {
 		"W": Color(1.0, 1.0, 1.0),
 		"w": Color(227.0 / 255.0, 237.0 / 255.0, 1.0),
@@ -1282,10 +1280,13 @@ func _extend_snow_cover(cover: PackedByteArray, first: int, edge_index: int, ste
 func _draw() -> void:
 	if (effect != "snow" and effect != "sand") or _drift_colors.is_empty() or _share_world.is_empty() or _cover_world.is_empty():
 		return
-	var footprint := _snow_footprint()
 	var first := floori(_area.position.x - 16.0)
 	var last := ceili(_area.end.x + 16.0)
 	var cover := _snow_cover_columns(first, last)
+	if effect == "sand":
+		_draw_sand(first, last, cover)
+		return
+	var footprint := _snow_footprint()
 	for column in range(first, last + 1):
 		if cover[column - first] == 0:
 			continue
@@ -1306,6 +1307,41 @@ func _draw() -> void:
 			var color: Color = _drift_colors[0] if r == height - 1 else _drift_colors[1]
 			draw_rect(Rect2(x, ground - 1.0 - float(r), 1.0, 1.0), color)
 		draw_rect(Rect2(x, ground, 1.0, 1.0), _drift_colors[2])
+
+
+## Static sand fringe over the desert tiles (T-0115): 1–3 px of the ground art's
+## own gold, with hashed gaps, darker grains and a few loose specks above it, so
+## it never looks like a flat band. It is deterministic per world column: the
+## layer never regenerates while walking and there is no pool to recycle.
+func _draw_sand(first: int, last: int, cover: PackedByteArray) -> void:
+	var base := _drift_colors[0]
+	var light := _drift_colors[1]
+	for column in range(first, last + 1):
+		if cover[column - first] == 0:
+			continue
+		var x := float(column)
+		var center_x := x + 0.5
+		var ground := roundf(_ground_at(center_x))
+		# 1–3 px, following a broad noise so the edge undulates with the dune.
+		var height := clampi(1 + int(_noise(center_x * 0.06, 41) * 1.2 + 1.2), 1, 3)
+		for r in height:
+			var tone: Color = light if r == height - 1 else base
+			if r < height - 1 and _hash(column * 5 + r, 42) < 0.25:
+				continue
+			if _hash(column * 3 + r, 43) < 0.18:
+				tone = _drift_colors[2 + int(_hash(column + r, 44) * 3.0)]
+			draw_rect(Rect2(x, ground - 1.0 - float(r), 1.0, 1.0), tone)
+		_draw_sand_grains(column, x, ground, height)
+
+
+## Two loose grains a pixel or two above the fringe, in the two golds of the tiles.
+func _draw_sand_grains(column: int, x: float, ground: float, height: int) -> void:
+	for i in 2:
+		if _hash(column * 7 + i, 45) > 0.72:
+			continue
+		var offset := height + 1 + int(_hash(column * 11 + i, 46) * 3.0)
+		var tone := _drift_colors[int(_hash(column * 13 + i, 47) * 2.0)]
+		draw_rect(Rect2(x, ground - 1.0 - float(offset), 1.0, 1.0), tone)
 
 
 ## Updates the temporary low trail. The current footprint is immediate; marks
