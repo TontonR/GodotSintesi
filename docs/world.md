@@ -214,6 +214,14 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
   1 tiles wide, all 3 tiles tall, so the bar is 1×3 and the rest 3×3. Every piece is scaled by
   height (0.33×) with LANCZOS and pasted flush into its cell, so it rests on the cell's bottom
   edge and can be anchored like any structure sprite.
+- **2026-12-01: pixel-art pass.** The first export kept the LANCZOS softness, which is the
+  half-blurry look it had in the editor: 14 175 opaque colours and 11 836 semi-transparent
+  pixels in 416 × 192. It is now re-quantised in place, no rescale: alpha snapped at 128 (no
+  anti-aliasing) and colours reduced to a **22-tone palette** picked by frequency with a
+  minimum Manhattan distance of 13 and nearest-colour mapping, no dithering. Geometry is
+  identical (same 416 × 192, same 62 547 opaque pixels, every piece still flush inside its
+  32 px cell). The Downloads original stays untouched and the soft version remains in git
+  (`d42df1e`) if it is ever wanted back.
 - Not wired yet: nothing references it. A `TileSet` with 32 px regions (physics on the brick
   silhouette, the hole and the sand caps left as decoration) is the next step once the target
   is decided: a desert structure kind, a castle/dungeon variant or a one-off prop.

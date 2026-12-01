@@ -1255,3 +1255,19 @@ Formato de entrada:
 - `FallIntro` pasa a cámara fija en el punto de aterrizaje y arranque por encima del encuadre;
   menú con el offset real del jugador; sin nieve en el prado desde el primer frame.
 - Ficheros: los del ticket T-0112. F5 de Ruben pendiente.
+
+## 2026-12-01 · `buffy` · Atlas del desierto a pixel-art (T-0111)
+
+- Ruben: el atlas del desierto se ve medio borroso, quiere propiedades de pixel-art (misma
+  altura/ancho, que encaje con el césped) y que siga pareciendo el original. Mantener el
+  original por si acaso.
+- Medido: 14 175 colores opacos y 11 836 píxeles semitransparentes en 416 × 192. El borroso es
+  del propio reescalado LANCZOS del paso anterior, no del `.import` (el proyecto ya usa
+  `default_texture_filter=0`, nearest).
+- Arreglo sin reescalar, para no mover una geometría ya validada: alfa con corte en 128 (cero
+  antialias) y paleta de 22 tonos por frecuencia con distancia Manhattan mínima de 13 y mapeo
+  al tono más cercano, sin tramado.
+- Comprobado: mismos 416 × 192 (13 × 6 tiles de 32), los mismos 62 547 píxeles opacos y cada
+  pieza sigue a tope del borde inferior de su celda. Comparativa a 2× original/limpio revisada
+  a ojo; el original de `~/Baixades` no se toca y la versión suave se recupera de `d42df1e`.
+- Afectados: `assets/map/structures/dessert_tiles.png`, `docs/world.md`, T-0111.

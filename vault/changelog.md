@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-01 · `buffy` · Atlas del desierto a pixel-art limpio (T-0111)
+
+- `assets/map/structures/dessert_tiles.png` era un reescalado suave: 14 175 colores opacos y
+  11 836 píxeles semitransparentes en 416 × 192, de ahí que se viera a medio borroso.
+- Ahora es pixel-art: alfa binario (corte en 128, sin antialias) y paleta de **22 tonos**
+  elegida por frecuencia con distancia mínima de 13 y mapeo al más cercano, sin tramado.
+- Geometría intacta: mismos 416 × 192 (= 13 × 6 tiles de 32), mismos 62 547 píxeles opacos y
+  cada pieza sigue pegada al borde inferior de su celda de 32 px, así que encaja con el césped
+  y con `castle_tiles.png` igual que antes. El original de Downloads no se toca y la versión
+  suave queda en `d42df1e`.
+
 ## 2026-11-27 · `buffy` · Suelo sólido, hojas y corte de New Game (T-0112)
 
 - Monedas, objetos, sangre y hojas ya no se entierran: `scripts/world/ground_probe.gd`

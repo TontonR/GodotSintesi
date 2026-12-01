@@ -8,7 +8,7 @@
 | Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-11-27 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-01 |
 | Relacionado | T-0090 (atlas del castillo) |
 
 ## Petición
@@ -45,6 +45,7 @@ La fila 2 no es un duplicado exacto: cambia el sombreado, así que se conservan 
 - [x] Atlas final en `assets/map/structures/dessert_tiles.png`, 416 × 192, rejilla de 32 px.
 - [x] Las 10 piezas conservan su forma y apoyan en el borde inferior de su celda.
 - [x] `.import` generado y textura cargada en headless (416 × 192).
+- [x] Pixel-art limpio: alfa binario y paleta de 22 tonos, misma rejilla de 32 px.
 - [ ] Decidir dónde se usa (estructura del desierto, variante del castillo o prop suelto).
 
 ## Resultado
@@ -58,3 +59,15 @@ Verificado con `godot --headless --import` (sin cambios colaterales en escenas) 
 desechable que cargó la textura e imprimió `size=(416.0, 192.0)`.
 
 **Sin conectar**: nada la referencia todavía. Falta elegir destino (ver el criterio abierto).
+
+### 2026-12-01 · paso a pixel-art
+
+El PNG seguía viéndose a medio borroso: el reescalado LANCZOS dejó 14 175 colores opacos y
+11 836 píxeles semitransparentes en 416 × 192. Se ha vuelto a cuantizar **sin reescalar**
+(no se toca la geometría ya validada): alfa con corte en 128 (cero antialias) y paleta de
+**22 tonos** elegida por frecuencia con distancia Manhattan mínima de 13 y mapeo al tono más
+cercano, sin tramado. Resultado: mismos 416 × 192 (13 × 6 tiles de 32), los mismos 62 547
+píxeles opacos y cada pieza todavía pegada al borde inferior de su celda; filtro del proyecto
+en nearest (`default_texture_filter=0`), así que en pantalla no se suaviza.
+
+Original de `~/Baixades` intacto; la versión suave anterior se recupera de `d42df1e`.
