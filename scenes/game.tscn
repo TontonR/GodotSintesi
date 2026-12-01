@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://cr0l2e6v6hl5k" path="res://assets/map/background/mountain2_snow.png" id="23_msnow"]
 [ext_resource type="Script" uid="uid://df47xxof140b8" path="res://scripts/world/biome_particles.gd" id="24_parts"]
 [ext_resource type="Script" uid="uid://18rsr7h1h1n1" path="res://scripts/fx.gd" id="25_fx"]
+[ext_resource type="Script" path="res://scripts/world/biome_screen_filter.gd" id="32_screen_filter"]
 [ext_resource type="Script" uid="uid://cysx61qhfpsg2" path="res://scripts/game.gd" id="26_game"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="27_pause"]
 [ext_resource type="Texture2D" uid="uid://b48a2t5pyf60t" path="res://assets/coins/MonedaD.png" id="28_coin"]
@@ -163,6 +164,10 @@ texture = ExtResource("4_igjsd")
 [node name="biome_particles" type="CanvasLayer" parent="." unique_id=1364164817]
 layer = 5
 script = ExtResource("24_parts")
+
+[node name="biome_screen_filter" type="CanvasLayer" parent="."]
+layer = 7
+script = ExtResource("32_screen_filter")
 
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=223456789]
 layer = 10

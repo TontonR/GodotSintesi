@@ -1380,3 +1380,34 @@ Formato de entrada:
   porque en ese momento `_seed` aún no existe. Se conserva tal cual (refactor puro) y queda
   apuntado en `REFACTOR_NOTES.md` para tratarlo aparte.
 - También anotado y sin tocar, a petición: `edge_right_next` usa la altura analítica sin clamp.
+
+## 2026-12-01 · `buffy` · Filtro de pantalla, montañas de arena y clima de arena (T-0115)
+
+- Ruben: filtro amarillo y ondulación de calor en el desierto ("menos HUD"), frío azulado y
+  borde más azul en la nieve, montañas del desierto en tonos arena y un FX de arena copiado del
+  de nieve, siempre por encima de los tiles de arena.
+- Diseño: tres propiedades nuevas en `Biome` (`screen_tint`, `screen_edge_color`,
+  `screen_wobble`), mezcladas en `WorldBiomes.screen_filter_at_world_x()` con la misma ventana
+  que el tinte del suelo y cacheadas por tile. `biome_screen_filter.gd` es un `CanvasLayer` 7
+  con un `ColorRect` a pantalla completa y shader de textura de pantalla (multiply, halo radial
+  y ondulación de 1 px entera). Está por debajo de `UILayer` (10) a propósito y se esconde con
+  el castillo abierto para que la sala no herede la bruma del desierto.
+- Arena: `SpriteFusionAmbient.effect = "sand"` reutiliza la receta de nieve (mismos 260/150/30
+  y velocidades) con `_weather_colors()` y `SAND_DRIFT_HEX`; `biome_particles.gd` crea el
+  tercer emisor y lo engancha a calidad y a Enhanced VFX physics. La capa 5 ya dibuja sobre el
+  terreno, así que la capa de arena queda encima de los tiles del desierto.
+- Sorpresa del probe: `ambient_amount_at_world_x()` cacheaba `snow` en el slot 1 y **todo lo
+  demás en el 0**, así que `leaves` y `sand` compartían entrada y se respondían la una a la
+  otra. Con el emisor de arena eso habría puesto arena en el prado y apagado las hojas. Ahora
+  `_ambient_key()` da un slot por nombre. Medido tras el arreglo: capa de arena 95/95 columnas
+  en el desierto, 0 en prado y nieve, `max_share` 0,4.
+- Comprobado: `--check-only` verde en los seis scripts; probe headless con `xvfb-run` y
+  `--rendering-driver opengl3` (compila el shader de verdad) que instancia `game.tscn`, mueve al
+  jugador al desierto y lee los parámetros del material: `tint (1, 0.92, 0.66, 0.5)`,
+  `wobble 0,6`, nodo en capa 7 y visible; en el prado, identidad. Golden del generador PASS en
+  las tres seeds. **F5 pendiente**: no se ha visto el filtro ni la arena renderizados a ojo.
+- Afectados: `scripts/world/biome.gd`, `scripts/world/world_biomes.gd`,
+  `scripts/world_generator.gd`, `scripts/world/spritefusion_ambient.gd`,
+  `scripts/world/biome_particles.gd`, `scripts/world/biome_screen_filter.gd`,
+  `scenes/game.tscn`, `resources/world/biomes/{desierto,nieve}.tres`, `docs/biomes.md`,
+  `docs/fx.md`, `docs/world.md`.

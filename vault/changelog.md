@@ -2,6 +2,27 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-01 · `buffy` · Filtro de pantalla por bioma, clima de arena y montañas del desierto (T-0115)
+
+- `Biome` gana `screen_tint` (RGB multiplica la pantalla, alfa = fuerza),
+  `screen_edge_color` (halo radial) y `screen_wobble` (ondulación de calor 0..1).
+  `WorldGenerator.screen_filter_at_world_x()` los mezcla en la ventana de transición (cacheado
+  por tile) y `scripts/world/biome_screen_filter.gd` (`CanvasLayer` 7) los aplica con un
+  `ColorRect` a pantalla completa y shader de textura de pantalla: tinte multiplicativo, borde
+  radial y ondulación de 1 px redondeada a píxel entero. Va encima del clima (5) y debajo del
+  HUD (10); se esconde sin jugador, sin generador y con el castillo abierto (`is_unloaded()`).
+- Desierto: filtro amarillo suave `(1, 0.92, 0.66, 0.5)` con ondulación 0,6; montañas y bosque
+  de fondo en tonos arena (`forest_color` 0.72/0,6/0,38 y `rock_color` 0,94/0,76/0,46) y sin
+  capa de nieve (`snow_color` alfa 0). Nieve: frío azulado `(0,62, 0,8, 1, 0,45)` y borde más
+  azul `(0,3, 0,52, 0,95, 0,4)`.
+- Desierto `ambient = "sand"`, densidad 0,4: copia de la receta de nieve en
+  `SpriteFusionAmbient` con paleta y ventisquero de arena, dibujada en la capa 5, así que las
+  motas y la capa van siempre por encima de los tiles de arena.
+- La caché de ambiente metía todo lo que no fuera `snow` en el mismo slot: `sand` y `leaves` se
+  pisaban (habría salido arena en el prado y las hojas desaparecían). Ahora hay una clave por
+  ambient. Golden del generador en verde (3 seeds) y probe con OpenGL real sin errores de
+  shader: capa de arena 95/95 columnas en el desierto, 0 en prado/nieve. F5 pendiente.
+
 ## 2026-12-01 · `buffy` · Generador del mundo partido en módulos (T-0114)
 
 - `scripts/world_generator.gd` pasa de 1834 a ~500 líneas y queda como **fachada**: `@export`s,

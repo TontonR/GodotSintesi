@@ -3,8 +3,9 @@ extends CanvasLayer
 # ==============================================================================
 # AMBIENT PARTICLES PER BIOME
 # ==============================================================================
-# Two world-space emitters: autumn leaves (red forest) and snow (snow biome),
-# both ported from Sprite Fusion's free MIT VFX library (T-0093). The layer
+# Three world-space emitters: autumn leaves (red forest), snow (snow biome) and
+# sand (desert, the snow recipe with sand tones; T-0115), all ported from Sprite
+# Fusion's free MIT VFX library (T-0093). The layer
 # copies the camera transform every frame, so the effects scroll with the world
 # instead of following the player. There is no alpha crossfade: each emitter
 # asks WorldGenerator.ambient_amount_at_world_x() for the biome amount of every
@@ -16,12 +17,14 @@ const VFX_SETTINGS_SCRIPT := preload("res://scripts/vfx_settings.gd")
 
 var _leaves: SpriteFusionAmbient
 var _snow: SpriteFusionAmbient
+var _sand: SpriteFusionAmbient
 var _vfx_settings: Node
 
 
 func _ready() -> void:
 	_leaves = _make_effect("leaves", "leaves", 1.0, 3)
 	_snow = _make_effect("snow", "snow", 1.0, 7)
+	_sand = _make_effect("sand", "sand", 1.0, 11)
 	if _get_vfx_settings() != null:
 		_vfx_settings.connect("changed", _apply_vfx_settings)
 	_apply_vfx_settings()
@@ -36,6 +39,7 @@ func _apply_quality() -> void:
 	var scale := GameSettings.get_instance().particle_scale()
 	_leaves.spawn_chance = scale
 	_snow.spawn_chance = scale
+	_sand.spawn_chance = scale
 	var behind := get_node_or_null("../map/behind_leaves") as SpriteFusionAmbient
 	if behind != null:
 		behind.spawn_chance = scale
@@ -51,7 +55,9 @@ func _apply_vfx_settings() -> void:
 	var enhanced := bool(vfx.get("enhanced_vfx_physics"))
 	_leaves.enhanced_physics = enhanced
 	_snow.enhanced_physics = enhanced
+	_sand.enhanced_physics = enhanced
 	_snow.queue_redraw()
+	_sand.queue_redraw()
 	_leaves.set_active(bool(vfx.get("leaves_enabled")))
 
 

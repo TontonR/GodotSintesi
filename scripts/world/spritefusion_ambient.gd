@@ -119,10 +119,14 @@ const SNOW_CRYSTALS: Array = [
 
 ## Drift colours from snow.ts.
 const DRIFT_HEX := ["e9f0ff", "c3cff0", "8e9ccc"]
+## Desert drift: the snow recipe with sand tones, so the grains and the thin cap
+## read as dust over the desert's own gold tiles (T-0115).
+const SAND_DRIFT_HEX := ["f6e6c2", "e2c78f", "bb9a62"]
 
 @export_group("Effect")
-## Ambient effect to draw: leaves for the red forest, snow for the snow biome.
-@export_enum("leaves", "snow") var effect: String = "leaves"
+## Ambient effect to draw: leaves for the red forest, snow for the snow biome
+## and sand for the desert (the snow recipe with the sand palette).
+@export_enum("leaves", "snow", "sand") var effect: String = "leaves"
 ## Multiplies the recipe's particle count; 1.0 is the library default.
 @export_range(0.1, 3.0, 0.05) var density: float = 1.0
 ## Probability multiplier applied on top of the biome quota. The graphics
@@ -458,8 +462,11 @@ func _refresh_ground() -> void:
 				surface = float(_world.call("ground_y_at", center_x))
 			_ground_world[i] = surface
 			_share_world[i] = _biome_share(center_x)
-			var cover := 1.0 if effect == "snow" else 0.0
-			if effect == "snow" and _world.has_method("ambient_share_at_world_x"):
+			# Both snow and sand lay a solid cap on their own ground; its edge is
+			# extended over flat runs and the particles fade on their own.
+			var blanket := effect == "snow" or effect == "sand"
+			var cover := 1.0 if blanket else 0.0
+			if blanket and _world.has_method("ambient_share_at_world_x"):
 				cover = float(_world.call("ambient_share_at_world_x", center_x, effect))
 			_cover_world[i] = 1 if cover >= 0.5 else 0
 	_place_litter()
@@ -1107,18 +1114,16 @@ func _actor_rect(actor: Node2D) -> Rect2:
 
 # --- Snow -------------------------------------------------------------------
 
+## Builds the falling weather and its ground cap. The desert reuses the snow
+## recipe with the sand palette (`effect == "sand"`), so both share the counts,
+## the fall speeds and the drift geometry; only the tones change.
 func _build_snow() -> void:
-	var colors := {
-		"W": Color(1.0, 1.0, 1.0),
-		"w": Color(227.0 / 255.0, 237.0 / 255.0, 1.0),
-		"b": Color(159.0 / 255.0, 177.0 / 255.0, 230.0 / 255.0),
-		"d": Color(108.0 / 255.0, 124.0 / 255.0, 184.0 / 255.0),
-	}
+	var colors := _weather_colors()
 	_snow_dots = [_make_texture(["d"], colors), _make_texture(["b"], colors)]
 	_snow_flake = _make_texture(["Ww", "wb"], colors)
 	for crystal in SNOW_CRYSTALS:
 		_snow_crystals.append(_make_texture(crystal, colors))
-	for hex in DRIFT_HEX:
+	for hex in (SAND_DRIFT_HEX if effect == "sand" else DRIFT_HEX):
 		_drift_colors.append(Color(hex))
 	for layer in SNOW_COUNTS.size():
 		var count := int(round(SNOW_COUNTS[layer] * density))
@@ -1128,6 +1133,23 @@ func _build_snow() -> void:
 			flake.sprite = _new_sprite(_snow_flake, layer - 2)
 			_flakes.append(flake)
 			_reset_flake(flake, false)
+
+
+## Palette of the falling recipe: snow tones, or the desert's sand tones.
+func _weather_colors() -> Dictionary:
+	if effect == "sand":
+		return {
+			"W": Color(1.0, 0.95, 0.80),
+			"w": Color(0.95, 0.86, 0.62),
+			"b": Color(0.86, 0.72, 0.46),
+			"d": Color(0.66, 0.51, 0.30),
+		}
+	return {
+		"W": Color(1.0, 1.0, 1.0),
+		"w": Color(227.0 / 255.0, 237.0 / 255.0, 1.0),
+		"b": Color(159.0 / 255.0, 177.0 / 255.0, 230.0 / 255.0),
+		"d": Color(108.0 / 255.0, 124.0 / 255.0, 184.0 / 255.0),
+	}
 
 
 func _reset_flake(flake: Flake, top: bool) -> void:
@@ -1258,7 +1280,7 @@ func _extend_snow_cover(cover: PackedByteArray, first: int, edge_index: int, ste
 ## top irregular without the old spikes. Its edge comes from `cover`, not from
 ## the particle probability, so the blanket stays solid while flakes fade.
 func _draw() -> void:
-	if effect != "snow" or _drift_colors.is_empty() or _share_world.is_empty() or _cover_world.is_empty():
+	if (effect != "snow" and effect != "sand") or _drift_colors.is_empty() or _share_world.is_empty() or _cover_world.is_empty():
 		return
 	var footprint := _snow_footprint()
 	var first := floori(_area.position.x - 16.0)

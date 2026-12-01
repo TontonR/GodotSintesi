@@ -25,6 +25,9 @@ var _biome_runs: Array[Dictionary] = []
 var _ambient_amount_cache: Dictionary = {}
 ## Blended density per tile, cached with the same key as the amount.
 var _ambient_density_cache: Dictionary = {}
+## Screen filter per block, cached by tile: the filter asks once per frame and
+## the answer only changes at the seam.
+var _screen_cache: Dictionary = {}
 
 
 func _init(world: WorldGenerator) -> void:
@@ -151,6 +154,18 @@ func biome_at_world_x(world_x: float) -> Biome:
 	return _world.biomes[index]
 
 
+## Cache slot of an ambient. One slot per name: `leaves` and `sand` used to
+## share slot 0, so whichever asked first answered for the other one and the
+## desert grains never saw their own share.
+func _ambient_key(ambient: String) -> int:
+	match ambient:
+		"snow":
+			return 1
+		"sand":
+			return 2
+	return 0
+
+
 ## Raw share (0..1) of the transition window that belongs to `ambient`. This
 ## is the particle quantity: particles thin out gradually through the biome
 ## edge instead of switching on at one tile.
@@ -159,7 +174,7 @@ func ambient_amount_at_world_x(world_x: float, ambient: String) -> float:
 	if biomes.is_empty():
 		return 0.0
 	var tile_x := floori(world_x / float(WorldGenerator.TILE_SIZE))
-	var key := Vector2i(tile_x, 1 if ambient == "snow" else 0)
+	var key := Vector2i(tile_x, _ambient_key(ambient))
 	if _ambient_amount_cache.has(key):
 		return float(_ambient_amount_cache[key])
 	var counts := _biome_counts_at_tile(tile_x)
@@ -193,7 +208,7 @@ func ambient_density_at_world_x(world_x: float, ambient: String) -> float:
 	if biomes.is_empty():
 		return 0.0
 	var tile_x := floori(world_x / float(WorldGenerator.TILE_SIZE))
-	var key := Vector2i(tile_x, 1 if ambient == "snow" else 0)
+	var key := Vector2i(tile_x, _ambient_key(ambient))
 	if _ambient_density_cache.has(key):
 		return float(_ambient_density_cache[key])
 	var counts := _biome_counts_at_tile(tile_x)
@@ -230,7 +245,34 @@ func sky_color_at_world_x(world_x: float) -> Color:
 	return _mixed_biome_color(_biome_counts_at_tile(tile_x), "sky")
 
 
-## Biome channel tint at a block ("grass", "forest", "rock" or "snow").
+## Screen filter of the biome at `world_x`: tint (RGB + strength in alpha),
+## edge halo and heat wobble, all blended over the transition window. One call
+## per frame for the filter layer, so the counts are computed once.
+func screen_filter_at_world_x(world_x: float) -> Dictionary:
+	var empty := {
+		"tint": Color(1, 1, 1, 0),
+		"edge": Color(0, 0, 0, 0),
+		"wobble": 0.0,
+	}
+	if _world.biomes.is_empty():
+		return empty
+	var tile_x := floori(world_x / float(WorldGenerator.TILE_SIZE))
+	if _screen_cache.has(tile_x):
+		return _screen_cache[tile_x]
+	var counts := _biome_counts_at_tile(tile_x)
+	var filter := {
+		"tint": _mixed_biome_color(counts, "screen_tint"),
+		"edge": _mixed_biome_color(counts, "screen_edge"),
+		"wobble": _mixed_biome_wobble(counts),
+	}
+	if _screen_cache.size() > 512:
+		_screen_cache.clear()
+	_screen_cache[tile_x] = filter
+	return filter
+
+
+## Biome channel tint at a block ("grass", "forest", "rock", "snow", "sky",
+## "screen_tint" or "screen_edge").
 func biome_color_at_tile(tile_x: int, channel: String) -> Color:
 	if _world.biomes.is_empty():
 		return Color.WHITE
@@ -296,7 +338,26 @@ func _mixed_biome_color(counts: Dictionary, channel: String = "grass") -> Color:
 				color = biome.snow_color
 			"sky":
 				color = biome.sky_color
+			"screen_tint":
+				color = biome.screen_tint
+			"screen_edge":
+				color = biome.screen_edge_color
 		total += color * float(counts.get(index, 0))
+	return total / float(samples)
+
+
+## Average heat wobble of the window; same fixed order as the colours.
+func _mixed_biome_wobble(counts: Dictionary) -> float:
+	var samples := 0
+	var total := 0.0
+	for index in range(_world.biomes.size()):
+		var weight := int(counts.get(index, 0))
+		if weight <= 0:
+			continue
+		samples += weight
+		total += _world.biomes[index].screen_wobble * float(weight)
+	if samples <= 0:
+		return 0.0
 	return total / float(samples)
 
 

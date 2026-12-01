@@ -103,7 +103,7 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 	^"../near_forest/Sprite2D",
 	^"../mountains/Sprite2DGreen",
 ]
-## Nodes (Sprite2D) of the mountain rock, which use the biome's `rock_color`.
+## Nodes (Sprite2D) of the mousonntain rock, which use the biome's `rock_color`.
 @export var rock_tint_paths: Array[NodePath] = [
 	^"../mountains/Sprite2D",
 ]
@@ -112,7 +112,7 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 	^"../mountains/Sprite2DSnow",
 ]
 ## Nodes (ColorRect) of the band under the mountains: they take a dark
-## shade of the biome's `forest_color`.
+## shade of the biome's `foressont_color`.
 @export var base_tint_paths: Array[NodePath] = [
 	^"../mountains/MountainBase",
 ]
@@ -401,6 +401,12 @@ func ambient_leaf_color_at_world_x(world_x: float) -> Color:
 ## Sky colour of the biome at `world_x`; `DayNightCycle` uses it as its day colour.
 func sky_color_at_world_x(world_x: float) -> Color:
 	return _biomes_or_create().sky_color_at_world_x(world_x)
+
+
+## Screen filter of the biome at `world_x` (tint, edge halo and heat wobble),
+## blended like the terrain colours. Used by the `biome_screen_filter` layer.
+func screen_filter_at_world_x(world_x: float) -> Dictionary:
+	return _biomes_or_create().screen_filter_at_world_x(world_x)
 
 
 ## Start X (pixels) of the next biome run to the right of `world_x`.

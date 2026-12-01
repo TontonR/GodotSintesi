@@ -146,8 +146,8 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
 
 ## Ambient per biome (2026-11-05 · 2026-11-25, T-0093)
 
-- `Biome.ambient`: `"none"`, `"leaves"` or `"snow"` (flakes). Meadow has sparse green leaves (density 0.2), red forest has its full autumn rain and snow has flakes.
-- `scripts/world/biome_particles.gd` (`biome_particles` node, `CanvasLayer` layer 5 in `game.tscn`) owns two `SpriteFusionAmbient` effects (see `fx.md`); both stay on and decide the weather tile by tile.
+- `Biome.ambient`: `"none"`, `"leaves"`, `"snow"` (flakes) or `"sand"` (the snow recipe in sand tones, desert density 0.4). Meadow has sparse green leaves (density 0.2), red forest has its full autumn rain and snow has flakes.
+- `scripts/world/biome_particles.gd` (`biome_particles` node, `CanvasLayer` layer 5 in `game.tscn`) owns three `SpriteFusionAmbient` effects (see `fx.md`); all stay on and decide the weather tile by tile.
 - **`ambient_amount_at_world_x(world_x, ambient)`** (2026-11-26, T-0097): raw share 0..1 of the ±`biome_transition_tiles` window that belongs to that ambient. It is the particle quantity; `ambient_density_at_world_x()` blends the biomes' `ambient_density` over the same window, so leaves and snowflakes fade in and out instead of switching at one tile.
 - **`ambient_share_at_world_x(world_x, ambient)`**: hard 0/1 at `AMBIENT_SHARE_CUTOFF` (0.8) used by the snow blanket. The cap's edge is extended over flat ground until the surface height changes, so it never ends in the middle of a flat run.
 - **`ground_y_at(world_x)`**: already existed for debug travel; the VFX sample it once per 16 px tile every 0.1 s and rest particles on that row, so they land on block steps instead of the screen bottom.

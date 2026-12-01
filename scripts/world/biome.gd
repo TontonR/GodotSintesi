@@ -53,6 +53,14 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var ambient_density: float = 1.0
 ## Tint of open-sky leaves; alpha 0 keeps the recipe's autumn palettes.
 @export var ambient_leaf_color: Color = Color(0, 0, 0, 0)
+## Full-screen filter of the biome: RGB multiplies the frame and alpha is the
+## strength (0 = no filter). It is drawn under the HUD, so text keeps its colour.
+@export var screen_tint: Color = Color(1, 1, 1, 0)
+## Extra tint towards the screen edges, on top of `screen_tint`; alpha is the
+## strength (0 = off). Snow uses it for a colder frame.
+@export var screen_edge_color: Color = Color(0, 0, 0, 0)
+## Heat distortion of the screen filter: 0 = still, 1 = a full one-pixel wobble.
+@export_range(0.0, 1.0, 0.05) var screen_wobble: float = 0.0
 ## Relative weight in the world's biome distribution.
 @export var spawn_weight: float = 1.0
 ## Distance from the start (tiles) before this biome can appear at all.

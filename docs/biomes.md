@@ -32,9 +32,12 @@ _2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | `decor_weights` | Weight per kind (same order; empty = all 1) |
 | `structure_kinds` | Structure `display_name`s from `WorldGenerator.structures` |
 | `structure_chances` | Chance per chunk of each kind (same order; each one rolls alone) |
-| `ambient` | `"none"`, `"leaves"` or `"snow"` |
+| `ambient` | `"none"`, `"leaves"`, `"snow"` or `"sand"` |
 | `ambient_density` | Particle-count multiplier (1 = recipe density; meadow 0.2) |
 | `ambient_leaf_color` | Open-sky leaf tint; alpha 0 keeps the autumn palettes |
+| `screen_tint` | Full-screen filter: RGB multiplies the frame, alpha is the strength |
+| `screen_edge_color` | Extra tint towards the screen edges; alpha is the strength |
+| `screen_wobble` | Heat distortion of the filter, 0..1 (1 = a full one-pixel wobble) |
 | `spawn_weight` | Relative weight for the order roll |
 | `min_distance_tiles` | Distance from tile 0 before the biome can appear |
 | `terrain_amplitude_multiplier` | Noise amplitude multiplier; **never above 1.0** (see Traps) |
@@ -49,7 +52,7 @@ _2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Meadow (`pradera`) | `(0.72, 1, 0.28)` | `(0.233, 0.388, 0.388)` | white | 3 greens (4/4/3) | leaves, density 0.2 | 0.55 | tile 0 | 3 orc, 3 slime, 1 toad |
 | Red Forest (`bosque_rojo`) | `(0.674, 0.196, 0.159)` | `(0.625, 0, 0.036)` | white | red/orange/yellow (6/3/1) | leaves | 0.30 | tile 0 | 1 wolf, 1 toad |
 | Snow (`nieve`) | `(0.93, 0.96, 1)` | `(0.82, 0.88, 0.96)` | `(0.92, 0.94, 0.98)` | 3 near-whites (3/3/2) | snow | 0.20 | tile 4096 | 2 skeleton, 2 archer, 1 wolf |
-| Desert (`desierto`) | `(1, 0.86, 0.62)` — **not painted**, only for the transition | white | white | 3 sands (3/2/1) | none | 0.25 | tile 2048 | 2 skeleton, 2 archer |
+| Desert (`desierto`) | `(1, 0.86, 0.62)` — **not painted**, only for the transition | `(0.72, 0.6, 0.38)` | `(0.94, 0.76, 0.46)` | 3 sands (3/2/1) | sand, density 0.4 | 0.25 | tile 2048 | 2 skeleton, 2 archer |
 
 The desert has `has_grass = false` (its own art carries the sand cap) but keeps its
 `grass_color`: the neighbouring biomes fade their grass towards it at the seam.
@@ -131,7 +134,7 @@ skipped. A biome that lists nothing places nothing. Full reference:
   for a white cap. Alpha 0 hides the cap (2026-11-13).
 - The pine textures are gray versions of the originals, each with its own calibrated gray
   (far 116, near 92, mountain 172/211), so the tint doesn't flatten the depth difference.
-- Ambient particles: `scripts/world/biome_particles.gd` keeps both emitters on and each
+- Ambient particles: `scripts/world/biome_particles.gd` keeps the three emitters on and each
   one asks `WorldGenerator.ambient_amount_at_world_x()` for every visible tile. The query
   uses the same ±`biome_transition_tiles` window that tints the terrain: the raw amount and
   the biome's `ambient_density` blend through the transition, so the particle quantity fades
@@ -167,14 +170,38 @@ skipped. A biome that lists nothing places nothing. Full reference:
   with no border and no transparency. The physics polygons are copied from the current ground,
   so slopes and steps collide exactly as before.
 
+## Screen filter and sand weather (2026-12-01, T-0115)
+
+- `Biome.screen_tint` (RGB multiplies the frame, alpha = strength), `screen_edge_color` (radial
+  halo, alpha = strength) and `screen_wobble` (0..1 heat distortion). Defaults are transparent,
+  so meadow and red forest draw nothing.
+- `WorldGenerator.screen_filter_at_world_x()` returns `{tint, edge, wobble}` for the biome under
+  the player, averaged over the same ±transition window as the ground and cached per tile.
+- `scripts/world/biome_screen_filter.gd` (`biome_screen_filter` node, `CanvasLayer` 7) builds a
+  full-screen `ColorRect` with a screen-texture shader: multiply tint, radial edge tint and a
+  one-pixel horizontal wobble rounded to whole pixels, so the nearest-neighbour art stays crisp.
+  Layer 7 is over the weather (5) and under the HUD (10): text and bars keep their colours. The
+  rect hides itself without a player, without a generator, and while the castle has the world
+  unloaded (`is_unloaded()`), so the hall never inherits the desert haze.
+- Desert: `screen_tint = (1, 0.92, 0.66, 0.5)` (mild yellow) and `screen_wobble = 0.6`. Snow:
+  `screen_tint = (0.62, 0.8, 1, 0.45)` (cold) and `screen_edge_color = (0.3, 0.52, 0.95, 0.4)`
+  (bluer frame). Both fade in and out at the seam because the values average through the window.
+- Desert mountains: `forest_color = (0.72, 0.6, 0.38)` and `rock_color = (0.94, 0.76, 0.46)` turn
+  the pines, the green layer, the base band and the stone into sand; `snow_color` alpha 0 hides
+  the snow cap.
+- Sand weather: the desert sets `ambient = "sand"`, a copy of the snow recipe in
+  `SpriteFusionAmbient` (`effect = "sand"`) with sand tones and the same 260/150/30 counts at
+  density 0.4. It lives in the `biome_particles` layer (5), so the grains and the 3–7 px cap are
+  always drawn over the desert's own tiles; the cap keeps the same hard edge and density fade.
+
 ## Adding a biome
 
 1. Create `resources/<name>.tres` with the `Biome` script.
 2. Add it to `WorldGenerator.biomes` (order matters only for the safe zone, which is index
    0; weights handle the rest).
 3. Keep `terrain_amplitude_multiplier` and `terrain_frequency_multiplier` at or below 1.0.
-4. Set `ambient` to one of the existing values; a new ambient needs a new emitter in
-   `biome_particles.gd`.
+4. Set `ambient` to one of the existing values (`leaves`, `snow`, `sand`); a new ambient needs a
+   new recipe in `spritefusion_ambient.gd` and an emitter in `biome_particles.gd`.
 5. If it has enemies, add both `enemy_scenes` and `enemy_counts` in the same order.
 
 ## Traps
