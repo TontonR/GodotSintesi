@@ -80,10 +80,12 @@ tiles de 16 y `grass_tile_gray.png` 48 × 32 = 3 × 2), así que las celdas de 3
 de lo necesario para ese trabajo.
 
 Nuevo `assets/map/tile/desert_ground_tiles.png`: **208 × 96** (13 × 6 celdas de 16), piezas de
-48 × 48 (3 × 3 tiles) y barra de 16 × 48, misma paleta de 22 tonos y alfa binario. Se obtiene
-partiendo cada bloque de 2 × 2 (opaco con 2 de los 4 píxeles, color = tono de paleta más
-cercano a la media), así que encaja en la rejilla del terreno sin reescalar a un tamaño
-arbitrario.
+48 × 48 (3 × 3 tiles) y barra de 16 × 48, alfa binario y **9 tonos planos**. Cada bloque de
+2 × 2 se reduce a su tono **dominante** (opaco con 2 de los 4 píxeles; los empates van al más
+cercano a la media) y después la paleta se colapsa a tonos separados ≥ 45, con dos pasadas de
+despeckle. El primer intento promediaba los 2 × 2 y Ruben lo vio "medio borroso": la media
+inventa tonos intermedios y, a 16 px, la veta de piedra del original queda en ruido de un
+píxel. Con 9 tonos planos encaja con `ground_tile.png` (11 tonos) y `grass_tile_gray.png` (6).
 
 El de 32 px se queda como está en `assets/map/structures/dessert_tiles.png`, que a Ruben le
 gusta. Siguiente paso: decidir cuál de los dos entra en el `TileSet` del desierto.

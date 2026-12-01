@@ -228,10 +228,14 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
   is 48 × 64 = 3 × 4 tiles and `grass_tile_gray.png` 48 × 32 = 3 × 2), so the 32 px cells are
   exactly 2× too big for that job. `assets/map/tile/desert_ground_tiles.png` is the same atlas
   at ground scale: **208 × 96** (13 × 6 cells of 16), the frames 48 × 48 (3 × 3 tiles) and the
-  bar 16 × 48, with the same 22-tone palette and binary alpha. It is built by halving each
-  2 × 2 block (opaque when 2 of the 4 pixels are, colour = nearest palette tone to the
-  average), so the discs stay pixel art and drop straight into the 3-column edge layout the
-  ground already uses. The 32 px version stays untouched in `structures/`.
+  bar 16 × 48, with binary alpha and a **9-tone palette**. Each 2 × 2 block is halved by taking
+  its **dominant** tone (opaque when 2 of the 4 pixels are; ties go to the tone closest to the
+  average) and the palette is then collapsed to tones at least 45 apart, with two despeckle
+  passes. Averaging instead (the first attempt) looked soft: the average invents mid-tones and,
+  at 16 px, the stone grain of the original shrinks to single-pixel noise. Nine flat tones sit
+  next to `ground_tile.png` (11) and `grass_tile_gray.png` (6), and the pieces still drop
+  straight into the 3-column edge layout the ground already uses. The 32 px version stays
+  untouched in `structures/`.
 - Not wired yet: nothing references it. A `TileSet` with 32 px regions (physics on the brick
   silhouette, the hole and the sand caps left as decoration) is the next step once the target
   is decided: a desert structure kind, a castle/dungeon variant or a one-off prop.

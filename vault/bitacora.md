@@ -1287,3 +1287,17 @@ Formato de entrada:
   `ground_tile.png`: repisas doradas y marcos siguen legibles. Falta decidir cuál entra en el
   `TileSet` del desierto.
 - Afectados: `assets/map/tile/desert_ground_tiles.png(.import)`, `docs/world.md`, T-0111.
+
+## 2026-12-01 · `buffy` · Segunda pasada del atlas de suelo del desierto (T-0111)
+
+- Ruben: la variante de 16 px "se ve como medio borroso", quiere el mismo tipo de limpieza que
+  se hizo con la lámina grande.
+- Causa: cortar los bloques de 2 × 2 por media inventa tonos intermedios y, a 16 px, la veta de
+  piedra del original se queda en ruido de un píxel: 22 tonos en rampa continua (23,9 % de los
+  vecinos con diferencia pequeña).
+- Ahora se toma el tono **dominante** de cada bloque de 2 × 2 (opaco con 2 de 4; empates al más
+  cercano a la media) y la paleta se colapsa a tonos separados ≥ 45, con dos pasadas de
+  despeckle: **9 tonos planos**, alfa binario y misma geometría (208 × 96, 15 768 píxeles
+  opacos, cada pieza a tope de su celda).
+- Revisado a 20× en la esquina de la primera pieza junto a la versión promediada. Queda al lado
+  de `ground_tile.png` (11 tonos) y `grass_tile_gray.png` (6). El de 32 px sigue intacto.
