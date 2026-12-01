@@ -1271,3 +1271,19 @@ Formato de entrada:
   pieza sigue a tope del borde inferior de su celda. Comparativa a 2× original/limpio revisada
   a ojo; el original de `~/Baixades` no se toca y la versión suave se recupera de `d42df1e`.
 - Afectados: `assets/map/structures/dessert_tiles.png`, `docs/world.md`, T-0111.
+
+## 2026-12-01 · `buffy` · Atlas del desierto a resolución de terreno (T-0111)
+
+- Ruben aclara que no son estructuras: reemplazarán el césped/tierra del bioma del desierto, y
+  quiere los bloques a la misma resolución que el terreno. El suelo se pinta a 16 px
+  (`TILE_SIZE = 16`, `ground_tile.png` 48 × 64 = 3 × 4 tiles de 16), así que las celdas de
+  32 px eran justo el doble.
+- Nueva variante `assets/map/tile/desert_ground_tiles.png`: 208 × 96 (13 × 6 celdas de 16),
+  piezas de 48 × 48 (3 × 3 tiles) y barra de 16 × 48, misma paleta de 22 tonos y alfa binario.
+  Se obtiene partiendo cada bloque de 2 × 2 (opaco con 2 de 4 píxeles, color = tono de paleta
+  más cercano a la media).
+- El de 32 px se queda intacto en `assets/map/structures/dessert_tiles.png` porque a Ruben le
+  gusta; el `.import` nuevo lo generó el editor al importar. Revisado a 8× junto a
+  `ground_tile.png`: repisas doradas y marcos siguen legibles. Falta decidir cuál entra en el
+  `TileSet` del desierto.
+- Afectados: `assets/map/tile/desert_ground_tiles.png(.import)`, `docs/world.md`, T-0111.

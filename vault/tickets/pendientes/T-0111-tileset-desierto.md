@@ -71,3 +71,19 @@ píxeles opacos y cada pieza todavía pegada al borde inferior de su celda; filt
 en nearest (`default_texture_filter=0`), así que en pantalla no se suaviza.
 
 Original de `~/Baixades` intacto; la versión suave anterior se recupera de `d42df1e`.
+
+### 2026-12-01 · resolución de terreno (16 px)
+
+Ruben aclara que **no son estructuras**: reemplazarán los tiles de césped/tierra del bioma del
+desierto. El suelo se pinta a **16 px** (`TILE_SIZE = 16`; `ground_tile.png` 48 × 64 = 3 × 4
+tiles de 16 y `grass_tile_gray.png` 48 × 32 = 3 × 2), así que las celdas de 32 px son el doble
+de lo necesario para ese trabajo.
+
+Nuevo `assets/map/tile/desert_ground_tiles.png`: **208 × 96** (13 × 6 celdas de 16), piezas de
+48 × 48 (3 × 3 tiles) y barra de 16 × 48, misma paleta de 22 tonos y alfa binario. Se obtiene
+partiendo cada bloque de 2 × 2 (opaco con 2 de los 4 píxeles, color = tono de paleta más
+cercano a la media), así que encaja en la rejilla del terreno sin reescalar a un tamaño
+arbitrario.
+
+El de 32 px se queda como está en `assets/map/structures/dessert_tiles.png`, que a Ruben le
+gusta. Siguiente paso: decidir cuál de los dos entra en el `TileSet` del desierto.

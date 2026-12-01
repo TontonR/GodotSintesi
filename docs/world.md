@@ -222,6 +222,16 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
   identical (same 416 × 192, same 62 547 opaque pixels, every piece still flush inside its
   32 px cell). The Downloads original stays untouched and the soft version remains in git
   (`d42df1e`) if it is ever wanted back.
+- **2026-12-01: 16 px variant for the ground.** These pieces are not structures: they are
+  meant to replace the grass/dirt ground tiles in the desert biome. The ground is painted on a
+  **16 px** grid (`TILE_SIZE = 16` in `world_generator.gd`; `assets/map/tile/ground_tile.png`
+  is 48 × 64 = 3 × 4 tiles and `grass_tile_gray.png` 48 × 32 = 3 × 2), so the 32 px cells are
+  exactly 2× too big for that job. `assets/map/tile/desert_ground_tiles.png` is the same atlas
+  at ground scale: **208 × 96** (13 × 6 cells of 16), the frames 48 × 48 (3 × 3 tiles) and the
+  bar 16 × 48, with the same 22-tone palette and binary alpha. It is built by halving each
+  2 × 2 block (opaque when 2 of the 4 pixels are, colour = nearest palette tone to the
+  average), so the discs stay pixel art and drop straight into the 3-column edge layout the
+  ground already uses. The 32 px version stays untouched in `structures/`.
 - Not wired yet: nothing references it. A `TileSet` with 32 px regions (physics on the brick
   silhouette, the hole and the sand caps left as decoration) is the next step once the target
   is decided: a desert structure kind, a castle/dungeon variant or a one-off prop.

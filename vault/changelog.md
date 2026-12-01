@@ -12,6 +12,12 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   cada pieza sigue pegada al borde inferior de su celda de 32 px, así que encaja con el césped
   y con `castle_tiles.png` igual que antes. El original de Downloads no se toca y la versión
   suave queda en `d42df1e`.
+- Las piezas no son estructuras: van a sustituir el césped/tierra del bioma del desierto, y el
+  suelo se pinta a 16 px (`TILE_SIZE = 16`; `ground_tile.png` 48 × 64 = 3 × 4 tiles de 16), así
+  que las celdas de 32 px eran el doble de grandes. Nuevo
+  `assets/map/tile/desert_ground_tiles.png`: 208 × 96 (13 × 6 celdas de 16), piezas de 48 × 48
+  (3 × 3 tiles) y barra de 16 × 48, misma paleta de 22 tonos. El de 32 px se queda tal cual en
+  `structures/`.
 
 ## 2026-11-27 · `buffy` · Suelo sólido, hojas y corte de New Game (T-0112)
 
