@@ -158,10 +158,14 @@ skipped. A biome that lists nothing places nothing. Full reference:
   default is the previous day sky `(0.51, 0.79, 0.99)`, so the three old biomes need no line;
   the desert sets a hazy sand `(0.965, 0.827, 0.596)`.
 - Desert ground: `resources/world/tilesets/desert_ground_tileset.tres`, 16 px, source 0, with
-  **surface row 0** (gold sill) and **fill row 2** (rock base) of
+  **surface row 0** (gold sill) and **fill row 2** of
   `assets/map/tile/desert_ground_tiles.png`. Row 1 is the frame's hole, so it cannot be the
-  fill. The physics polygons are copied from the current ground, so slopes and steps collide
-  exactly as before.
+  fill, and row 2 as exported was the **bottom of the frame**: stacking it repeated its bottom
+  border every 16 px (a gold line plus transparent stipple), which read as horizontal bands
+  cutting the desert. That row of the 16 px sheet is now **solid body**: body + left wall,
+  solid body, body + right wall (holes patched from the nearest opaque pixel), so it tiles
+  with no border and no transparency. The physics polygons are copied from the current ground,
+  so slopes and steps collide exactly as before.
 
 ## Adding a biome
 

@@ -17,7 +17,10 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   día (la noche se sigue mezclando encima). El valor por defecto es el azul de siempre, así que
   los tres biomas viejos no cambian; el desierto usa una bruma de arena `(0.965, 0.827, 0.596)`.
 - Probado con `--check-only` (verde en los cuatro scripts) y un probe headless que pinta un
-  chunk con el TileSet del desierto: 21 celdas, filas 0/2 y 0 rects de césped. **F5 pendiente**.
+  chunk con el TileSet del desierto: 21 celdas, filas 0/2 y 0 rects de césped.
+- Las líneas horizontales que se veían en partida eran la base del marco repetida: la fila 2 de
+  la lámina de 16 px es ahora relleno macizo (cuerpo + muro lateral, sin borde ni huecos), así
+  que el suelo ya no se corta cada 16 px. **F5 pendiente**.
 
 ## 2026-12-01 · `buffy` · La sangre no cruza los muros del castillo (T-0110)
 

@@ -1334,3 +1334,17 @@ Formato de entrada:
 - Regla práctica: tras tocar `world_generator.gd`, **recargar el proyecto en el editor** antes de
   guardar `game.tscn`; si aparece con `= null`, revertirlo y no commitearlo (mirar
   `grep -c "= null" scenes/game.tscn`).
+
+## 2026-12-01 · `buffy` · Líneas horizontales en el suelo del desierto (T-0113)
+
+- Ruben: el suelo del desierto tiene "líneas extrañas que lo separan horizontalmente" (su
+  captura mostraba una línea dorada con punteado cada 16 px).
+- Causa: la fila 2 de la lámina es la **base del marco**, así que al usarla como relleno se
+  repetía su borde inferior en cada tile, y además metía píxeles transparentes (el punteado).
+- Arreglo solo de arte, sin tocar código: la fila 2 de `assets/map/tile/desert_ground_tiles.png`
+  pasa a ser relleno macizo con el propio material — izquierda = muro de ladrillo + cuerpo,
+  centro = cuerpo liso, derecha = cuerpo + muro, con los huecos rellenados desde el píxel opaco
+  más cercano. Mapa de píxeles comprobado antes y después: 0 transparentes y 0 dorados en esa
+  fila; montaje de superficie + 3 filas de relleno revisado sin líneas.
+- La lámina de 32 px de `structures/` no se toca. El cuerpo queda liso (negro de la paleta): si
+  se quiere veta de ladrillo dentro, es otro paso.

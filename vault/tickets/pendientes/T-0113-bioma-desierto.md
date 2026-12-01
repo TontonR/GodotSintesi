@@ -74,3 +74,15 @@ Hecho el 2026-12-01 por `buffy`.
 Comprobado: `--check-only` verde en los cuatro scripts; probe headless que carga el TileSet
 (6 tiles) y el bioma (filas 0/2, `has_grass = false`) y pinta un chunk con la configuración del
 desierto → 21 celdas, filas 0 y 2, 0 rects de césped. F5 pendiente.
+
+### 2026-12-01 · líneas horizontales en el suelo
+
+Ruben: el desierto tiene "líneas extrañas que lo separan horizontalmente". Causa: la fila 2 de
+la lámina es la **base del marco**, así que al apilarla se repetía su borde inferior cada
+16 px (línea dorada + punteado transparente) y además metía huecos en el terreno.
+
+Arreglo en `assets/map/tile/desert_ground_tiles.png` (16 px), sin tocar código ni el TileSet:
+la fila 2 pasa a ser relleno macizo hecho con el propio arte — izquierda con muro de ladrillo
++ cuerpo, centro cuerpo liso, derecha cuerpo + muro, con los huecos rellenados desde el píxel
+opaco más cercano. Comprobado: 0 píxeles transparentes y 0 dorados en esa fila, y un montaje de
+superficie + 3 filas de relleno sin líneas. La lámina de 32 px de `structures/` sigue intacta.
