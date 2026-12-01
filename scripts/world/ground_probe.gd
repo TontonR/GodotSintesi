@@ -39,12 +39,27 @@ static func is_inside(space: PhysicsDirectSpaceState2D, point: Vector2) -> bool:
 	return not space.intersect_point(query).is_empty()
 
 
+## Top of the solid that contains `point`, walking up until the point is out of
+## it. Casting from far above instead would land on a ceiling over the room (the
+## castle hall has one) and park the body on the roof. NAN if still inside after
+## `max_up` px.
+static func _top_of_solid(
+		space: PhysicsDirectSpaceState2D, point: Vector2, max_up: float
+) -> float:
+	var y := point.y
+	while y > point.y - max_up:
+		y -= 1.0
+		if not is_inside(space, Vector2(point.x, y)):
+			var surface := cast_down(space, Vector2(point.x, y - 1.0), point.y - y + 2.0)
+			return surface if not is_nan(surface) else y
+	return NAN
+
+
 ## Surface a body at `point` has to rest on. A buried point has to be lifted to
 ## the top of the solid that contains it: a downward ray from inside skips the
 ## shape it starts in and would hit the *next tile below* (castle floors and the
 ## desert fill are stacks of solid tiles), leaving the body one block under the
-## surface. In that case the surface is looked up from above instead. NAN only
-## when there is no solid at all.
+## surface. NAN only when there is no solid at all.
 static func rest_surface(
 		space: PhysicsDirectSpaceState2D,
 		point: Vector2,
@@ -52,7 +67,7 @@ static func rest_surface(
 		search_down: float = 1024.0
 ) -> float:
 	if is_inside(space, point):
-		return cast_down(space, point - Vector2(0.0, probe_above), probe_above + search_down)
+		return _top_of_solid(space, point, probe_above)
 	var below := cast_down(space, point, search_down)
 	if not is_nan(below):
 		return below

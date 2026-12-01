@@ -89,12 +89,14 @@ The items themselves (stats, effects, quality) are catalogued in
   when the point was already inside a solid. A ray that starts inside a tile skips it and hits
   the next one down, so in the castle (32 px solid tiles stacked) a coin born inside the floor
   settled on the tile below: up to 115 px under the surface. The desert fill has the same stack.
-- `rest_surface()` now checks `intersect_point` on layer 1 first; a buried point is lifted to the
-  top of the solid that contains it. Coins, items, blood and leaves share the helper.
+- `rest_surface()` now checks `intersect_point` on layer 1 first; a buried point walks 1 px up
+  until it leaves the solid and takes the surface right above it. Coins, items, blood and leaves
+  share the helper. A cast from 512 px above (the first version) hit the castle hall's ceiling
+  instead of its floor and parked the coins on the roof.
 - `Coin._settle()` re-checks the surface and clamps the rest position above it: a ray cast while
   a fresh chunk is still registering its collision can cache a lower tile.
-- Probes: castle coins (6/floor, seeds 1/7/42/12345) plus 56 coins born 10 px under the floor →
-  0 below (before, 21/28 buried ones ended under it). World coins in every biome, 40 px above
+- Probes: castle coins (6/floor, seeds 1/7/42/12345) plus 60 coins per floor born 10 px under
+  each floor's tiles → 0 below, 0 on the ceiling. World coins in every biome, 40 px above
   and 10 px under the surface → 0 below.
 
 ## Persistence

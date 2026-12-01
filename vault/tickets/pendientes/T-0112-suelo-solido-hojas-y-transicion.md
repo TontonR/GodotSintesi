@@ -71,7 +71,9 @@ La comprobación de "10 px bajo el suelo" solo pasaba en el mundo abierto porque
 relleno no tienen colisión. En el castillo (losetas sólidas de 32 px apiladas) y en el relleno del
 desierto `GroundProbe.rest_surface()` devolvía la **loseta de abajo** del punto enterrado: el rayo
 empezaba dentro de la de arriba y saltaba a la siguiente, así que la moneda se asentaba hasta
-115 px bajo la superficie. Ahora `rest_surface()` comprueba `intersect_point` primero y saca la
-superficie desde arriba; `Coin._settle()` vuelve a comprobarla al asentarse. Probe: 6 monedas por
-planta en 4 seeds más 56 monedas nacidas 10 px bajo el suelo → 0 bajo la superficie; monedas del
-mundo en todos los biomas (40 px encima y 10 px debajo) → 0.
+115 px bajo la superficie. Ahora `rest_surface()` comprueba `intersect_point` primero y sube 1 px
+a la vez hasta salir del sólido (lanzar el rayo desde 512 px por encima acertaba el techo de la
+sala y dejaba las monedas encima del techo, sin caer); `Coin._settle()` vuelve a comprobarla al
+asentarse. Probe: 6 monedas por planta en 4 seeds más 60 monedas por planta nacidas 10 px bajo el
+suelo (plantas 0–2) → 0 bajo la superficie y 0 en el techo; monedas del mundo en todos los biomas
+(40 px encima y 10 px debajo) → 0.

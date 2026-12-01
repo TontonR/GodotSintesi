@@ -102,7 +102,13 @@ _2026-11-05 · 2026-11-10_
   piso de abajo como superficie de la columna del muro, así que las gotas dentro del muro nunca
   superaban el margen de 8 px y se seguían dibujando.
 - Ahora `rest_surface()` comprueba primero si el punto está dentro de un sólido (`intersect_point`,
-  capa 1) y en ese caso saca la superficie desde arriba. Sangre, monedas, objetos y hojas usan el
-  mismo helper.
+  capa 1) y en ese caso sube 1 px a la vez hasta salir de él y toma esa superficie: la del sólido
+  que contiene el punto, no la de un techo lejano. Sangre, monedas, objetos y hojas usan el mismo
+  helper. Lanzar el rayo desde 512 px por encima (lo que hacía antes) acertaba el techo de la
+  sala, no el suelo.
+- La comprobación de punto interior de `_step()` va **después** de la de aterrizaje: una gota que
+  cae puede estar 1–8 px dentro del suelo durante un frame (paso de frame) y debe manchar; la
+  consulta solo retira las gotas que están dentro de un sólido sin haber aterrizado (una cara
+  cruzada de lado o yendo hacia arriba).
 - Probe: chorro contra un escalón del castillo (seed 12345). Antes, 1592 muestras dibujadas
   dentro de sólidos y gotas hasta 157 px al otro lado del muro; ahora **0**.

@@ -102,9 +102,14 @@ El corte de 8 px no bastaba: `GroundProbe.rest_surface()` devolvía el primer s�
 del punto aunque el punto (la altura de la herida, siempre la misma para toda columna) estuviera
 dentro del muro. El rayo empezaba dentro de la loseta y saltaba a la siguiente, así que
 `_cast_surface()` tomaba el suelo del piso de abajo como superficie del muro y la gota nunca
-quedaba "enterrada". `rest_surface()` ahora comprueba `intersect_point` y saca la superficie
-desde arriba del sólido que contiene el punto. Probe del escalón (seed 12345): de 1592 muestras
-dibujadas dentro de sólidos y gotas 157 px al otro lado, a **0**.
+quedaba "enterrada". `rest_surface()` ahora comprueba `intersect_point` y sube 1 px a la vez
+hasta salir del sólido, tomando la superficie justo encima. Probe del escalón (seed 12345): de
+1592 muestras dibujadas dentro de sólidos y gotas 157 px al otro lado, a **0** (probe final: 2201
+muestras, 0 dentro, 44 costras en el suelo).
+
+La comprobación de punto interior va después de la de aterrizaje: una gota que cae puede estar
+1–8 px dentro del suelo durante un frame y debe manchar; solo se retiran las que están dentro de
+un sólido sin haber aterrizado (una cara cruzada de lado o yendo hacia arriba).
 
 ### Tileset y hitboxes (comprobado)
 

@@ -225,11 +225,16 @@ func _step(delta: float) -> void:
 		if buried > BURIED_TOLERANCE:
 			_drops.remove_at(i)
 			continue
-		# No `previous_y` test: a drop born inside the floor (the wound can be a
-		# few pixels under it on a slope) used to pass through every frame and
-		# never stain. Landing on the first surface below it is what matters.
+		# Landing on the first surface below it is what matters; the drop can sit
+		# a few px into the floor for one frame because of the frame step.
 		if float(drop["vy"]) > 0.0 and buried >= 0.0:
 			_splat(drop, ground)
+			_drops.remove_at(i)
+			continue
+		# Inside a solid without landing (a vertical face crossed sideways, or a
+		# drop going up): the point query is the only exact test.
+		if buried >= -16.0 and GroundProbe.is_inside(
+				get_world_2d().direct_space_state, Vector2(float(drop["x"]), float(drop["y"]))):
 			_drops.remove_at(i)
 	for drip in _drips:
 		if bool(drip["fell"]) or _time < float(drip["t0"]) + 0.2:

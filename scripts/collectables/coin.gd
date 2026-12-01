@@ -6,8 +6,8 @@ signal collected
 ## Maximum distance (px) searched downwards for the ground on spawn.
 const GROUND_SEARCH_DISTANCE: float = 1024.0
 ## Distance above the coin searched when it was born inside a solid (a crate
-## drop): a ray starting inside a collider finds nothing, so the surface has to
-## be looked up from above and the coin placed on top of it.
+## drop): the helper walks up to the top of that same solid (a cast from far
+## above would land on the ceiling over the room).
 const GROUND_PROBE_ABOVE: float = 512.0
 ## Search attempts before giving up (the TileMap may take a frame or two to
 ## register the collision of the freshly painted chunk).

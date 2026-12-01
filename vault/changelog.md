@@ -9,13 +9,19 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   (losetas de 32 px apiladas) y en el relleno del desierto las monedas nacidas dentro del suelo
   se asentaban hasta 115 px por debajo, y la sangre tomaba el piso de abajo como superficie del
   muro y lo cruzaba.
-- Ahora comprueba `intersect_point` (capa 1) y, si el punto está dentro, saca la superficie desde
-  arriba. Lo comparten monedas, objetos, sangre y hojas.
+- Ahora comprueba `intersect_point` (capa 1) y, si el punto está dentro, sube 1 px a la vez hasta
+  salir del sólido y toma la superficie justo encima: la de ese sólido, no la de un techo lejano.
+  Lo comparten monedas, objetos, sangre y hojas.
 - `Coin._settle()` vuelve a comprobar la superficie y nunca se asienta por debajo (red para un
   chunk recién pintado cuya colisión aún no está registrada).
-- Probes: escalón del castillo, 1592 muestras dibujadas dentro de sólidos → 0; 56 monedas nacidas
-  10 px bajo el suelo del castillo → 0 debajo (antes 21/28, hasta 115 px); monedas del mundo en
-  todos los biomas (40 px encima y 10 px debajo) → 0. F5 pendiente.
+- La primera versión lanzaba el rayo desde 512 px por encima del punto enterrado: en el castillo
+  acertaba el **techo de la sala** y las monedas se quedaban encima del techo, sin caer. La subida
+  px a px lo arregla; la sangre, además, retira por consulta de punto las gotas dentro de un sólido
+  una vez descartado el aterrizaje (una que cae puede estar 1–8 px dentro del suelo un frame).
+- Probes: escalón del castillo, 2201 muestras de sangre, 0 dentro de sólidos y 44 costras en el
+  suelo; 60 monedas por planta nacidas 10 px bajo el suelo (seeds 1/7/42/12345, plantas 0–2) → 0
+  debajo y 0 en el techo; monedas del mundo en todos los biomas (40 px encima y 10 px debajo) → 0.
+  F5 pendiente.
 
 ## 2026-12-01 · `buffy` · Segunda pasada de colores del desierto (T-0115)
 
