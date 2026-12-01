@@ -91,14 +91,31 @@ func _open_dungeon(layout_seed: int, floor: int) -> bool:
 	return true
 
 
-## `floor_changed` from the dungeon scene: the door climbed one floor and the
-## hall is already rebuilt. Fade, drop the player on the new spawn, fade back.
+## `floor_changed` from the dungeon scene: the next hall is already painted one
+## floor above, so the player walks in place inside the door, fades out, the view
+## rises to the next door (the camera follows the body) and the player fades back
+## in on the floor above.
 func _on_floor_changed(_floor: int) -> void:
 	if _dungeon == null or _player == null:
 		return
-	_set_fade(1.0)
-	_teleport(_dungeon.spawn_point.global_position)
-	_fade_in()
+	var target := _dungeon.spawn_point.global_position
+	var total := maxf(float(_dungeon.floor_transition_seconds), 0.05)
+	_player.set("door_transition", true)
+	_player.velocity = Vector2.ZERO
+	var tween := create_tween()
+	tween.tween_property(_player, "modulate:a", 0.0, total * 0.25)
+	tween.tween_property(_player, "global_position", target, total * 0.5) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_player, "modulate:a", 1.0, total * 0.25)
+	tween.finished.connect(_finish_door_transition)
+
+
+## Hands the body back to physics once the view has arrived at the new door.
+func _finish_door_transition() -> void:
+	if _player == null:
+		return
+	_player.set("door_transition", false)
+	_player.modulate.a = 1.0
 
 
 ## `exit_requested` from the dungeon scene (top floor).
@@ -297,4 +314,6 @@ func _fade_in() -> void:
 ## The player's debug teleport also cuts inertia, the step offset and the cached
 ## camera Y, so entering and leaving never drags the camera.
 func _teleport(target: Vector2) -> void:
+	_player.set("door_transition", false)
+	_player.modulate.a = 1.0
 	_player.call("debug_teleport", target - _player.global_position)

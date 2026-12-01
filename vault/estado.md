@@ -13,6 +13,12 @@ _Actualizado 2026-12-01 por `buffy`_
 | Ramas | Limpieza 2026-11-26: 13 ramas locales y 6 remotas ya fusionadas borradas; `main` actualizado a `origin/main`. Se conservan `refactor/world-split` y `feat/enemigos-demon-toad-werewolf` porque no están fusionadas, y el worktree viejo `GodotSintesi-vfx` quedó guardado en `stash@{0}` antes de retirarlo. |
 | Bloqueos | Ninguno: tienda completa (T-0078, T-0104), ajustes nuevos (T-0101) y debug desde el panel (T-0107); todo pendiente de F5 |
 
+> **T-0116 en `en-curso` (`buffy`)**: torre del castillo apilada (todas las plantas de golpe,
+> 22 filas por planta) y puertas alternas para que la subida del piso N caiga en la X de
+> aparición del piso N+1. Apilado y alineación **verificados** en headless; la transición de
+> cámara está escrita pero **aún no arranca** (el jugador no se mueve al subir). No tocar
+> `dungeon_generator.gd`, `dungeon_layer.gd` ni `player.gd` sin acordarlo.
+>
 > **T-0114 en `revision` (`buffy`)**: `scripts/world_generator.gd` partido en ocho módulos con
 > golden en verde y digest en juego idéntico. Ya se puede tocar el generador: si algo de este
 > refactor chirría, el sitio natural para anotarlo es el ticket T-0114.

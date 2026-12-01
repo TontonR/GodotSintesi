@@ -8,35 +8,38 @@ extends RefCounted
 const Tiles := preload("res://scripts/structures/castle/castle_tiles.gd")
 
 
+## `row_shift` moves the whole hall down/up in the layers: the dungeon paints
+## every floor of the tower at once, each one 22 rows above the previous one.
 static func paint(
 	back: TileMapLayer,
 	decor: TileMapLayer,
 	walls: TileMapLayer,
 	platforms: TileMapLayer,
-	layout: Dictionary
+	layout: Dictionary,
+	row_shift: int = 0
 ) -> void:
-	_paint_backdrop(back, layout)
-	_paint_solid_grid(walls, layout)
+	_paint_backdrop(back, layout, row_shift)
+	_paint_solid_grid(walls, layout, row_shift)
 	for platform in layout["platforms"]:
-		_paint_wood_platform(platforms, platform)
+		_paint_wood_platform(platforms, platform, row_shift)
 	if decor != null:
-		_paint_windows(decor, layout)
-		_paint_banners(decor, layout)
+		_paint_windows(decor, layout, row_shift)
+		_paint_banners(decor, layout, row_shift)
 
 
 ## Stone wall behind the interior (from ceiling + 1 down to floor_bottom).
-static func _paint_backdrop(back: TileMapLayer, layout: Dictionary) -> void:
+static func _paint_backdrop(back: TileMapLayer, layout: Dictionary, row_shift: int) -> void:
 	var width: int = layout["width"]
 	var top: int = layout["top_row"]
 	var bottom: int = layout["bottom_row"]
 	for y in range(top + 1, bottom):
 		for x in range(1, width - 1):
-			back.set_cell(Vector2i(x, y), 0, Tiles.atlas_tile(Tiles.STONE_BODY))
+			back.set_cell(Vector2i(x, y + row_shift), 0, Tiles.atlas_tile(Tiles.STONE_BODY))
 
 
 ## Builds a boolean solid grid (frame + floor blocks) and resolves every tile
 ## from its 8 neighbors so walls, steps and corners fuse seamlessly.
-static func _paint_solid_grid(walls: TileMapLayer, layout: Dictionary) -> void:
+static func _paint_solid_grid(walls: TileMapLayer, layout: Dictionary, row_shift: int) -> void:
 	var width: int = layout["width"]
 	var top_row: int = layout["top_row"]
 	var bottom_row: int = layout["bottom_row"]
@@ -97,7 +100,7 @@ static func _paint_solid_grid(walls: TileMapLayer, layout: Dictionary) -> void:
 			elif not nw:
 				tile = Tiles.FRAME_BOTTOM_RIGHT
 
-		walls.set_cell(cell, 0, Tiles.atlas_tile(tile))
+		walls.set_cell(Vector2i(x, y + row_shift), 0, Tiles.atlas_tile(tile))
 
 
 ## Out-of-bounds is treated as solid so the outer edge of the hall stays dark.
@@ -115,7 +118,7 @@ static func _is_solid(
 
 
 ## Wooden strip from the atlas: left cap, repeated middle and right cap.
-static func _paint_wood_platform(platforms: TileMapLayer, rect: Rect2i) -> void:
+static func _paint_wood_platform(platforms: TileMapLayer, rect: Rect2i, row_shift: int) -> void:
 	var width := rect.size.x
 	for i in width:
 		var index := Tiles.PLATFORM_MIDDLE
@@ -125,27 +128,29 @@ static func _paint_wood_platform(platforms: TileMapLayer, rect: Rect2i) -> void:
 			index = Tiles.PLATFORM_RIGHT
 		elif i == width - 2:
 			index = Tiles.PLATFORM_MIDDLE_END
-		platforms.set_cell(Vector2i(rect.position.x + i, rect.position.y), 0, Tiles.atlas_tile(index))
+		platforms.set_cell(
+			Vector2i(rect.position.x + i, rect.position.y + row_shift), 0, Tiles.atlas_tile(index)
+		)
 
 
-static func _paint_windows(decor: TileMapLayer, layout: Dictionary) -> void:
+static func _paint_windows(decor: TileMapLayer, layout: Dictionary, row_shift: int) -> void:
 	var windows: Array = layout["windows"]
 	for i in windows.size():
 		var cell: Vector2i = windows[i]
 		var window: Array = Tiles.WINDOW_VARIANTS[i % Tiles.WINDOW_VARIANTS.size()]
 		for row in 2:
 			decor.set_cell(
-				Vector2i(cell.x, cell.y + row), 0, Tiles.atlas_tile(int(window[row * 2]))
+				Vector2i(cell.x, cell.y + row + row_shift), 0, Tiles.atlas_tile(int(window[row * 2]))
 			)
 			decor.set_cell(
-				Vector2i(cell.x + 1, cell.y + row), 0, Tiles.atlas_tile(int(window[row * 2 + 1]))
+				Vector2i(cell.x + 1, cell.y + row + row_shift), 0, Tiles.atlas_tile(int(window[row * 2 + 1]))
 			)
 
 
-static func _paint_banners(decor: TileMapLayer, layout: Dictionary) -> void:
+static func _paint_banners(decor: TileMapLayer, layout: Dictionary, row_shift: int) -> void:
 	var banners: Array = layout["banners"]
 	for cell in banners:
 		for row in Tiles.BANNER_TILES.size():
 			decor.set_cell(
-				Vector2i(cell.x, cell.y + row), 0, Tiles.atlas_tile(Tiles.BANNER_TILES[row])
+				Vector2i(cell.x, cell.y + row + row_shift), 0, Tiles.atlas_tile(Tiles.BANNER_TILES[row])
 			)

@@ -34,6 +34,10 @@ var _cam_y: float = NAN
 var control_enabled: bool = true
 ## If false the camera does not follow the player (used by the fall intro).
 var camera_follow_enabled: bool = true
+## Castle door transition: gravity, collisions and input are off (the door
+## layer carries the player between floors) and the run cycle keeps looping on
+## the spot, as if walking inside the doorway.
+var door_transition: bool = false
 ## Fall speed cap with control disabled (0 = no cap, px/s).
 var fall_speed_cap: float = 0.0
 ## Debug immortality (KP5): while active, takes no damage.
@@ -357,6 +361,18 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 		velocity.y += gravity * delta
 		move_and_slide()
+		return
+
+	if door_transition:
+		# Castle floor change: the door layer tweens the position, so there is
+		# no physics and no collision here. The walk cycle loops in place and
+		# the camera follows the body exactly (no step smoothing).
+		velocity = Vector2.ZERO
+		_cam_y = NAN
+		if camera_follow_enabled:
+			_update_camera()
+		animated_sprite.speed_scale = 1.0
+		animated_sprite.play("run_right")
 		return
 
 	# No control (fall intro): no input, jump, attack or guard; the

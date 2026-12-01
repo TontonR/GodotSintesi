@@ -14,9 +14,9 @@ const FLOOR_BOTTOM := 20
 const MIN_BLOCK_TOP := 11
 const MAX_BLOCK_TOP := 17
 const WINDOW_STEP := 5
-## Fixed column of the entry door, in every floor and every seed (T-0102).
+## Fixed column of the left door, in every floor and every seed (T-0102).
 const ENTRY_COLUMN := 4
-## Tiles from the right frame to the exit door; also fixed, same reason.
+## Tiles from the right frame to the right door; also fixed, same reason.
 const EXIT_MARGIN := 5
 
 
@@ -82,11 +82,16 @@ func build(seed: int, floor: int, width: int = HALL_WIDTH) -> Dictionary:
 	var exit_rect: Rect2i = exit_block["rect"]
 	var exit_cell := Vector2i(exit_rect.position.x + exit_rect.size.x / 2, exit_rect.position.y)
 
-	# Doors on the same columns on every floor (T-0102): the entry and the stairs
-	# always share their X, so the castle stacks vertically instead of drifting.
-	spawn_cell.x = ENTRY_COLUMN
+	# Doors alternate ends by floor parity, and the stairs of floor N sit on the
+	# same column as the spawn of floor N+1: the two doors pump the tower up
+	# without any sideways drift, so the camera can rise straight from one hall
+	# to the next (T-0116).
+	var left_column := mini(ENTRY_COLUMN, hall_width - EXIT_MARGIN)
+	var right_column := hall_width - EXIT_MARGIN
+	var entry_on_the_left := floor % 2 == 0
+	spawn_cell.x = left_column if entry_on_the_left else right_column
 	spawn_cell.y = _top_at(blocks, spawn_cell.x)
-	exit_cell.x = hall_width - EXIT_MARGIN
+	exit_cell.x = right_column if entry_on_the_left else left_column
 	exit_cell.y = _top_at(blocks, exit_cell.x)
 
 	var windows: Array[Vector2i] = []

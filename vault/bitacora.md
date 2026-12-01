@@ -1441,3 +1441,26 @@ Formato de entrada:
 - Afectados: `resources/world/biomes/desierto.tres`, `scripts/world/spritefusion_ambient.gd`,
   `scripts/world/biome.gd`, `scripts/world/world_biomes.gd`, `scripts/world_generator.gd`,
   `tools/golden/*.json`, `docs/biomes.md`, `docs/fx.md`, `docs/world.md`.
+
+## 2026-12-01 · `buffy` · Torre del castillo y transición de puerta (T-0116, en curso)
+
+- Ruben: cada puerta debe aparecer en la misma X que la subida de la planta anterior, todo el
+  castillo generado de golpe y una transición de cámara en Y hasta la puerta siguiente, con el
+  jugador caminando en el sitio y fundiéndose al entrar/salir de la puerta.
+- Cambio de arquitectura: `CastleLayout` alterna los extremos por paridad (par: entrada 4 y
+  subida 59; impar al revés), `CastlePainter.paint()` acepta `row_shift` y `DungeonGenerator`
+  pinta la torre entera (22 filas por planta) una sola vez. Las puertas pasan a construirse en
+  código por planta (`Doors/Entry·Exit·Leave°N`) y `dungeon.tscn` se queda sin `Exit`/`Leave`.
+  `_step_forward()` ya no reconstruye: cambia `_floor_index` y `spawn_point`.
+- `Player.door_transition` congela física/input y deja `run_right` en bucle; `DungeonLayer`
+  encadena fundido → subida → fundido con un tween.
+- Verificado en headless (seed 12345): 3 plantas, 1679 celdas en `Walls`, 2/2 puertas alineadas
+  (exit_x == next entry_x), spawn de cada planta en la X de la puerta de la anterior y
+  `ground_y_at` 30 px bajo el spawn correcto.
+- **Pendiente y roto**: la transición no arranca en el probe (planta 1, jugador quieto,
+  `door_transition` false, alpha 1). Sospecha: `_on_floor_changed` sale por `_player == null` o
+  la señal no está conectada al abrir con `_open_dungeon`. Primer paso al retomar: trazar
+  `_player` e `is_connected`. Ya no se puede subir de planta hasta arreglarlo.
+- Afectados: `scripts/structures/castle/{castle_layout,castle_painter,dungeon_generator}.gd`,
+  `scenes/structures/dungeon.tscn`, `scripts/world/dungeon_layer.gd`, `scripts/player.gd`,
+  `docs/dungeon.md` (pendiente), T-0116.
