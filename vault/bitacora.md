@@ -1348,3 +1348,17 @@ Formato de entrada:
   fila; montaje de superficie + 3 filas de relleno revisado sin líneas.
 - La lámina de 32 px de `structures/` no se toca. El cuerpo queda liso (negro de la paleta): si
   se quiere veta de ladrillo dentro, es otro paso.
+
+## 2026-12-01 · `buffy` · Reclamo el refactor de `world_generator.gd` (T-0114)
+
+- Ticket `vault/tickets/pendientes/T-0114-refactor-world-generator-en-modulos.md`, estado
+  `en-curso`, dueño `buffy`. **Nadie más toca** `scripts/world_generator.gd` ni los `world_*.gd`
+  nuevos mientras esté así; al acabar lo paso a `revision`.
+- Inventario de usos externos (regla 3): el generador se busca con
+  `get_first_node_in_group("world_generator")` desde `debug_tools`, `fx`, `spritefusion_ambient`,
+  `spritefusion_blood`, `dungeon_layer` y `werewolf`. Casi todo entra por `call`/`has_method`, con
+  dos excepciones: `day_night` llama `sky_color_at_world_x` directo y `dungeon_layer` escribe
+  `process_mode`. Ningún miembro privado se usa desde fuera.
+- Plan por fases en el ticket: Fase 0 golden headless (seeds 1, 12345, 987654) y después
+  Biomes → Terrain → Persistence → Spawns/Decor/Structures/ChunkBuilder → Streamer → limpieza,
+  un commit por fase y golden en verde antes de seguir.

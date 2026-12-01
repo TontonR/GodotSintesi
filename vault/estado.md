@@ -13,6 +13,10 @@ _Actualizado 2026-11-27 por `buffy`_
 | Ramas | Limpieza 2026-11-26: 13 ramas locales y 6 remotas ya fusionadas borradas; `main` actualizado a `origin/main`. Se conservan `refactor/world-split` y `feat/enemigos-demon-toad-werewolf` porque no están fusionadas, y el worktree viejo `GodotSintesi-vfx` quedó guardado en `stash@{0}` antes de retirarlo. |
 | Bloqueos | Ninguno: tienda completa (T-0078, T-0104), ajustes nuevos (T-0101) y debug desde el panel (T-0107); todo pendiente de F5 |
 
+> **T-0114 en curso (`buffy`)**: refactor de `scripts/world_generator.gd` en módulos, estado
+> `en-curso`. Mientras esté así, nadie más toca ese fichero ni los `world_*.gd` nuevos. Al
+> terminar, el dueño lo pasa a `revision`.
+
 ## Foco por agente
 
 | Agente | Trabajando en | Ficheros que toca |
