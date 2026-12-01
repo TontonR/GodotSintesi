@@ -29,17 +29,21 @@ The inventory has 3 fixed-width outlined columns: character/consumables, collect
 
 ## Temporary debug
 
-With the numpad, while the game is not paused:
+Everything is **off** in a normal run and nothing is deleted: the numpad tools are
+switched from **Settings → Debug tools** (`[debug] tools` in `user://settings.cfg`, live,
+no restart) and the item cheats from `DEBUG_TOOLS = false` in
+`scenes/inventory/inventory.gd` (T-0005). With the box unticked no shortcut nor the debug
+notice can appear. While they are on the keys below work and the current speed shows in the
+`DebugHint` label at the bottom left:
 
 | Key | Effect |
 |---|---|
-| `KP 0` | Empties the inventory and active passives |
-| `KP 1` | Spawns a random consumable |
-| `KP 2` | Spawns a random passive/collectable |
 | `KP 4` / `KP 6` | Fast travel left / right (64 tiles), landing a few tiles above the ground |
 | `KP 7` / `KP 8` / `KP 9` | Game speed halved / reset to x1 / doubled (`Engine.time_scale`, no cap) |
 
-Items are added directly to the inventory or to active passives. The item code lives in `scenes/inventory/inventory.gd` (`DEBUG_TOOLS`) and the speed/travel code in `scripts/debug_tools.gd`; both are meant to be deleted when the testing phase ends. The current speed and keys are shown in a label at the bottom left (`DebugHint`).
+The notice's second line is `pos · tile · chunk · seed`, so any world can be reproduced
+from the seed dialog. Turning the box off removes the notice and restores `time_scale` to
+x1 immediately.
 
 ## Structure
 
