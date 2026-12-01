@@ -209,6 +209,16 @@ func _step(delta: float) -> void:
 		drop["x"] = float(drop["x"]) + float(drop["vx"]) * delta
 		drop["y"] = float(drop["y"]) + float(drop["vy"]) * delta
 		var ground := _ground_y(float(drop["x"]))
+		# Nothing solid under the column (the castle's void, where the world is
+		# unloaded): no stain, or it would sit in the air past the hall's wall.
+		if is_nan(ground):
+			_drops.remove_at(i)
+			continue
+		# A surface far above the drop is the inside of a wall the jet crossed:
+		# stop there instead of staining its top or the void behind it.
+		if ground < float(drop["y"]) - SURFACE_COLUMN_PX * 2.0:
+			_drops.remove_at(i)
+			continue
 		# No `previous_y` test: a drop born inside the floor (the wound can be a
 		# few pixels under it on a slope) used to pass through every frame and
 		# never stain. Landing on the first surface below it is what matters.
@@ -278,8 +288,8 @@ func _splat(drop: Dictionary, ground: float) -> void:
 ## terrain and crates are all there), so a spray inside the castle lands on its
 ## own floor instead of the world's analytic height, which there belongs to
 ## terrain that is not loaded. A wound born inside the floor is lifted to the
-## surface above it. The generator is only the fallback outside; with no surface
-## at all the canvas bottom stops the drops, so nothing flies forever.
+## surface above it. The generator is only the fallback outside; NAN means no
+## surface at all (the castle's void) and no stain is left.
 func _ground_y(world_x: float) -> float:
 	var key := floori(world_x / SURFACE_COLUMN_PX)
 	if _surface_cache.has(key):
@@ -287,8 +297,10 @@ func _ground_y(world_x: float) -> float:
 	var surface := _cast_surface(world_x)
 	if is_nan(surface):
 		surface = _world_ground_y(world_x)
-	if is_inf(surface) or is_nan(surface):
-		surface = _origin.y + CANVAS_SIZE.y - 1.0
+	# NAN when there is no solid and the world cannot answer (castle): the
+	# caller drops the particle instead of drying a stain in mid-air.
+	if is_inf(surface):
+		surface = NAN
 	_surface_cache[key] = surface
 	return surface
 

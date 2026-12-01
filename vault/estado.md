@@ -28,6 +28,7 @@ _Actualizado 2026-11-27 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-01 | T-0110 | La sangre del castillo ya no cruza el marco: sin superficie física (vacío del hall) la gota muere sin manchar, y una superficie >32 px por encima se trata como muro interior; fuera el respaldo del borde del canvas. F5 pendiente |
 | 2026-12-01 | T-0111 | Atlas del desierto limpio de pixel-art: alfa duro y 22 tonos en la misma rejilla de 32 px (416 × 192), geometría intacta; original de Downloads intacto y versión suave en `d42df1e`; además variante a 16 px para el suelo del desierto (`assets/map/tile/desert_ground_tiles.png`, 208 × 96, piezas 48 × 48) |
 | 2026-11-27 | T-0112 | Monedas, objetos, sangre y hojas se apoyan en la colisión real (`GroundProbe`) y salen de cualquier sólido; cajas del castillo a 16 px; hojas/nieve sin montón al correr; arbustos solo al entrar (3); New Game con la cámara del menú clavada en el aterrizaje y sin nieve en el prado; probes headless verdes, capturas alineadas, F5 pendiente |
 | 2026-11-27 | T-0111 | Atlas del desierto normalizado a la rejilla de 32 px (416 × 192, piezas 3 × 3 y 1 × 3) e importado; sin conectar, falta decidir destino |

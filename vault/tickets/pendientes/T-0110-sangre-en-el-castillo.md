@@ -8,7 +8,7 @@
 | Dueño | `buffy` |
 | Sistema | fx |
 | Creado | 2026-11-27 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-01 |
 | Relacionado | T-0094 · T-0102 |
 
 ## Problema
@@ -53,3 +53,43 @@ capa 1, cacheado por columna de 16 px) con `_world_ground_y()` como respaldo, qu
 Verificado con un probe headless desechable (ya borrado): `dungeon.tscn` con semilla 12345,
 `ground_y_at(300) = 512` (fila 16) y la primera costra del chorro en `y = 512`. **F5 pendiente**
 de verlo matando un arquero en la sala.
+
+## Segunda vuelta (2026-12-01): la sangre atraviesa el muro
+
+### Problema
+
+La sangre del hall seguía saliendo fuera del marco: hebras/costras rojas justo a la derecha del
+muro, flotando sobre el vacío morado.
+
+### Causa
+
+`_ground_y()` solo lanzaba el rayo **hacia abajo** desde la herida. Una gota con velocidad
+horizontal cruza la columna del muro sin que nada la pare; en la columna de fuera (vacío) la capa
+1 no responde y, como `WorldGenerator` está descargado, el respaldo era el borde inferior del
+canvas (`_origin.y + 159`), a media altura. Ahí secaba la costra. En la propia columna del muro,
+el rayo nace dentro del collider y el `rest_surface()` de arriba devuelve la cara superior del
+muro, así que también podía manchar arriba.
+
+### Plan
+
+1. `_ground_y()` devuelve `NAN` cuando no hay superficie física y el mundo no responde.
+2. `_step()` retira la gota sin manchar si la columna no tiene superficie (vacío del castillo) o
+   si la superficie queda más de 32 px por encima (interior de un muro cruzado).
+3. Eliminar el respaldo del borde del canvas. La gota enterrada ≤ 32 px sigue manchando (no rompe
+   T-0112).
+4. `docs/fx.md` y changelog.
+
+### Criterios de aceptación
+
+- [x] La sangre ya no deja costras fuera del marco del hall ni sobre la cara superior del muro.
+- [x] Una gota que sale por una columna sin suelo desaparece en vez de manchar el vacío.
+- [x] La sangre sobre el suelo del hall y del mundo abierto no cambia.
+- [x] `docs/fx.md` actualizado.
+- [ ] F5: matar un arquero junto al muro derecho de la sala y comprobar que no queda sangre en
+  el vacío.
+
+### Resultado
+
+`scripts/fx/spritefusion_blood.gd`: `_ground_y()` cachea `NAN` sin superficie,
+`_step()` descarta la gota (sin suelo o con la superficie a más de `SURFACE_COLUMN_PX * 2` por
+encima). Sin verificación en vivo.

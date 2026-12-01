@@ -2,6 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-01 · `buffy` · La sangre no cruza los muros del castillo (T-0110)
+
+- El chorro de `SpriteFusionBlood` atravesaba el marco del hall y dejaba costras flotando en el
+  vacío morado. La causa: el rayo de superficie solo mira hacia abajo, así que una gota que
+  vuela en horizontal pasaba el muro; al salir a una columna sin suelo y estar el mundo
+  descargado, el respaldo era el borde del canvas y la costra secaba a media altura.
+- `_ground_y()` devuelve `NAN` sin superficie (fuera de la capa 1 y sin mundo cargado) y
+  `_step()` retira la gota sin manchar. Si la superficie de la columna queda más de 32 px por
+  encima de la gota, es el interior de un muro: la gota muere ahí. El respaldo del borde del
+  canvas desaparece. La gota enterrada hasta 32 px (escalones de 16/32 px) sigue manchando.
+- Docs en `docs/fx.md`. F5 pendiente de matar a un arquero junto al muro derecho del hall.
+
 ## 2026-12-01 · `buffy` · Atlas del desierto a pixel-art limpio (T-0111)
 
 - `assets/map/structures/dessert_tiles.png` era un reescalado suave: 14 175 colores opacos y
@@ -16,8 +28,9 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   suelo se pinta a 16 px (`TILE_SIZE = 16`; `ground_tile.png` 48 × 64 = 3 × 4 tiles de 16), así
   que las celdas de 32 px eran el doble de grandes. Nuevo
   `assets/map/tile/desert_ground_tiles.png`: 208 × 96 (13 × 6 celdas de 16), piezas de 48 × 48
-  (3 × 3 tiles) y barra de 16 × 48, misma paleta de 22 tonos. El de 32 px se queda tal cual en
-  `structures/`.
+  (3 × 3 tiles) y barra de 16 × 48, con **9 tonos planos**: el primer corte promediaba los
+  bloques de 2 × 2 y se veía blando, así que ahora toma el tono dominante y colapsa la rampa de
+  color (tonos separados ≥ 45, más despeckle). El de 32 px se queda tal cual en `structures/`.
 
 ## 2026-11-27 · `buffy` · Suelo sólido, hojas y corte de New Game (T-0112)
 

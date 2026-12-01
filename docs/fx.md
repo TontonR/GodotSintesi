@@ -84,4 +84,10 @@ _2026-11-05 · 2026-11-10_
 
 - `SpriteFusionBlood._cast_surface()` usa `GroundProbe.rest_surface()` sobre la columna del charco: capa 1 (castillo, terreno, cajas) y, si la herida nace dentro del suelo, la superficie de arriba. Antes el rayo salía de la herida y una gota nacida bajo el suelo no encontraba nada.
 - La gota mancha en cuanto su `y` cae bajo la superficie (sin comparar con la `y` anterior): una gota que nace enterrada aterriza en vez de atravesar el suelo y volar.
-- Sin superficie conocida (ni física ni generador) el fondo del canvas (160 px) hace de suelo: la sangre se seca y desaparece, no se va volando.
+
+## Sangre que no cruza los muros (2026-12-01, T-0110)
+
+- **Problema**: el chorro del castillo atravesaba el muro del fondo y dejaba costras flotando en el vacío morado, al otro lado del marco de la sala. El rayo solo mira hacia abajo: una gota que vuela en horizontal pasa por la columna del muro, y al salir a una columna sin suelo no encontraba superficie; como `WorldGenerator` está descargado, el respaldo era el borde inferior del canvas, así que la costra se secaba a media altura.
+- **Sin superficie, sin mancha**: `_ground_y()` devuelve `NAN` cuando la capa 1 no responde y el mundo no da altura (`is_unloaded()`), y `_step()` retira la gota sin manchar. Se elimina el respaldo del borde del canvas.
+- **Muro interior**: si la superficie de la columna queda más de 32 px (`SURFACE_COLUMN_PX * 2`) por encima de la gota, es el interior de un muro que ha cruzado: la gota muere ahí en vez de manchar su cara superior o el vacío de detrás.
+- La gota enterrada unos píxeles bajo el suelo (escalones de 16/32 px) sigue manchando: la superficie está por encima pero dentro de esos 32 px.
