@@ -26,10 +26,14 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   vuela en horizontal pasaba el muro; al salir a una columna sin suelo y estar el mundo
   descargado, el respaldo era el borde del canvas y la costra secaba a media altura.
 - `_ground_y()` devuelve `NAN` sin superficie (fuera de la capa 1 y sin mundo cargado) y
-  `_step()` retira la gota sin manchar. Si la superficie de la columna queda más de 32 px por
-  encima de la gota, es el interior de un muro: la gota muere ahí. El respaldo del borde del
-  canvas desaparece. La gota enterrada hasta 32 px (escalones de 16/32 px) sigue manchando.
-- Docs en `docs/fx.md`. F5 pendiente de matar a un arquero junto al muro derecho del hall.
+  `_step()` retira la gota sin manchar. El respaldo del borde del canvas desaparece.
+- Afinado: una gota o niebla a más de 8 px bajo la superficie de su columna (interior de un muro,
+  cara frontal del suelo o ascendiendo dentro de un sólido) se retira sin dibujar; el margen
+  anterior de 32 px y las gotas ascendentes dejaban sangre sobre el morado del atlas.
+- Comprobado con un probe headless: el tileset del castillo (`castle_tiles.gd`, en código) tiene
+  hitboxes de 32×32 completas en todos los tiles sólidos; el morado es `SOLID_FILL` (fondo del
+  atlas), no un hueco. Render de la sala + sangre simulado y volcado a PNG para revisarlo.
+- Docs en `docs/fx.md` y `docs/dungeon.md`. F5 pendiente de matar a un arquero junto a un escalón.
 
 ## 2026-12-01 · `buffy` · Atlas del desierto a pixel-art limpio (T-0111)
 

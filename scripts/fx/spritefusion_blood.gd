@@ -26,6 +26,10 @@ const STAIN_LIFE := 6.0
 const SURFACE_CAST_PX := 512.0
 ## Drops in the same 16 px column land on the same tile, so the cast is cached.
 const SURFACE_COLUMN_PX := 16.0
+## How far under a surface a drop may be and still stain: covers a wound born a
+## few px inside the floor, not the inside of a wall (a 16 px step is already
+## further).
+const BURIED_TOLERANCE := 8.0
 const STRAND_SECONDS := 0.09
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
@@ -214,15 +218,17 @@ func _step(delta: float) -> void:
 		if is_nan(ground):
 			_drops.remove_at(i)
 			continue
-		# A surface far above the drop is the inside of a wall the jet crossed:
-		# stop there instead of staining its top or the void behind it.
-		if ground < float(drop["y"]) - SURFACE_COLUMN_PX * 2.0:
+		var buried := float(drop["y"]) - ground
+		# More than a few px under the surface is the inside of a solid (a wall
+		# the jet crossed, the castle's front face): never paint there, or the
+		# blood shows on top of the bricks. Moving up counts too.
+		if buried > BURIED_TOLERANCE:
 			_drops.remove_at(i)
 			continue
 		# No `previous_y` test: a drop born inside the floor (the wound can be a
 		# few pixels under it on a slope) used to pass through every frame and
 		# never stain. Landing on the first surface below it is what matters.
-		if float(drop["vy"]) > 0.0 and float(drop["y"]) >= ground:
+		if float(drop["vy"]) > 0.0 and buried >= 0.0:
 			_splat(drop, ground)
 			_drops.remove_at(i)
 	for drip in _drips:
@@ -414,6 +420,9 @@ func _draw_strands() -> void:
 func _draw_mist() -> void:
 	for puff in _mist:
 		if float(puff["t0"]) > 0.0:
+			continue
+		var ground := _ground_y(float(puff["x"]))
+		if is_nan(ground) or float(puff["y"]) - ground > BURIED_TOLERANCE:
 			continue
 		var k := float(puff["life"]) / maxf(0.001, float(puff["max"]))
 		_alpha_disc(

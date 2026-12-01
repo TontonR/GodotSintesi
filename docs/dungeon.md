@@ -100,3 +100,9 @@ _2026-11-26 · 2026-11-27 · branch `feat/estructuras-detras-castillo-grande` ·
 ## Cajas del castillo (2026-11-27, T-0112)
 
 - `DungeonGenerator._add_crate()` ya no escala la caja ×2: usa su tamaño nativo de 16 px como las ruinas. Las celdas del castillo son de 32 px, pero el jugador no escala, así que una caja de 32 se veía el doble de ancha que el personaje. Sigue siendo sólida y rompible.
+
+## El tileset del castillo vive en código (2026-12-01, T-0110)
+
+- No hay `.tres` ni TileMap pintado en el editor: `scripts/structures/castle/castle_tiles.gd` construye el `TileSet` en tiempo de ejecución (`build_walls`, `build_platforms`, `build_plain`) y `CastlePainter` pinta las celdas. Por eso no aparece buscándolo en `scenes/`.
+- **La colisión es un cuadrado completo de 32×32** en cada tile sólido (`_full_polygon()`): `STONE_BODY` (41), `SOLID_FILL` (25) y todos los bordes (`18–30`). Las plataformas de madera (`11–14`) son one-way de 10 px. Comprobado con un probe headless que vuelca los polígonos de cada tile usado: no hay bloques sin hitbox.
+- El morado de la cara frontal es `SOLID_FILL = 25`, el fondo morado original del atlas, horneado en los tiles de borde. No es un hueco ni un tile sin colisión: es arte. Por eso la sangre dibujada encima se leía como "flotando en el vacío" (ver `docs/fx.md`).

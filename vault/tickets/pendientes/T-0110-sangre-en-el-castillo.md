@@ -73,11 +73,13 @@ muro, así que también podía manchar arriba.
 ### Plan
 
 1. `_ground_y()` devuelve `NAN` cuando no hay superficie física y el mundo no responde.
-2. `_step()` retira la gota sin manchar si la columna no tiene superficie (vacío del castillo) o
-   si la superficie queda más de 32 px por encima (interior de un muro cruzado).
-3. Eliminar el respaldo del borde del canvas. La gota enterrada ≤ 32 px sigue manchando (no rompe
+2. `_step()` retira la gota sin dibujar cuando su columna no tiene superficie (vacío del
+   castillo) o cuando queda más de 8 px (`BURIED_TOLERANCE`) por debajo de ella: interior de un
+   muro, cara frontal del suelo o gota que asciende dentro de un sólido. La niebla usa el mismo
+   corte.
+3. Eliminar el respaldo del borde del canvas. La gota enterrada ≤ 8 px sigue manchando (no rompe
    T-0112).
-4. `docs/fx.md` y changelog.
+4. `docs/fx.md`, `docs/dungeon.md` y changelog.
 
 ### Criterios de aceptación
 
@@ -91,5 +93,13 @@ muro, así que también podía manchar arriba.
 ### Resultado
 
 `scripts/fx/spritefusion_blood.gd`: `_ground_y()` cachea `NAN` sin superficie,
-`_step()` descarta la gota (sin suelo o con la superficie a más de `SURFACE_COLUMN_PX * 2` por
-encima). Sin verificación en vivo.
+`_step()` descarta la gota por encima de `BURIED_TOLERANCE` (8 px) bajo la superficie, también
+si asciende, y `_draw_mist()` aplica el mismo corte.
+
+### Tileset y hitboxes (comprobado)
+
+No hay `.tres`: `scripts/structures/castle/castle_tiles.gd` construye el `TileSet` en código. El
+probe headless volcó las celdas pintadas y sus polígonos: cada tile sólido (25, 41 y bordes
+18–30) tiene un cuadrado completo de 32×32 y las plataformas 11–14 son one-way de 10 px. No
+falta ninguna hitbox. El morado es `SOLID_FILL = 25`, el fondo original del atlas: arte, no un
+hueco. Detalle en `docs/dungeon.md`.

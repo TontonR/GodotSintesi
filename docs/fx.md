@@ -89,5 +89,6 @@ _2026-11-05 · 2026-11-10_
 
 - **Problema**: el chorro del castillo atravesaba el muro del fondo y dejaba costras flotando en el vacío morado, al otro lado del marco de la sala. El rayo solo mira hacia abajo: una gota que vuela en horizontal pasa por la columna del muro, y al salir a una columna sin suelo no encontraba superficie; como `WorldGenerator` está descargado, el respaldo era el borde inferior del canvas, así que la costra se secaba a media altura.
 - **Sin superficie, sin mancha**: `_ground_y()` devuelve `NAN` cuando la capa 1 no responde y el mundo no da altura (`is_unloaded()`), y `_step()` retira la gota sin manchar. Se elimina el respaldo del borde del canvas.
-- **Muro interior**: si la superficie de la columna queda más de 32 px (`SURFACE_COLUMN_PX * 2`) por encima de la gota, es el interior de un muro que ha cruzado: la gota muere ahí en vez de manchar su cara superior o el vacío de detrás.
-- La gota enterrada unos píxeles bajo el suelo (escalones de 16/32 px) sigue manchando: la superficie está por encima pero dentro de esos 32 px.
+- **Nada dentro de un sólido**: si la gota queda más de 8 px (`BURIED_TOLERANCE`) por debajo de la superficie de su columna —muro cruzado, cara frontal del suelo del castillo, o yendo hacia arriba— se retira sin dibujar. Antes el margen era de 32 px y las gotas ascendentes sobrevivían, así que se pintaban sobre el morado del atlas.
+- La niebla se salta con el mismo criterio. Una gota enterrada hasta 8 px (herida dentro del suelo) sigue manchando.
+- El morado de la cara frontal **es arte del atlas**: `SOLID_FILL` (25) es el fondo morado original, no un hueco; no se cambia aquí.
