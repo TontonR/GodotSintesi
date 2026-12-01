@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado 2026-11-27 por `buffy`_
+_Actualizado 2026-12-01 por `buffy`_
 
 ## Ahora mismo
 
@@ -13,9 +13,9 @@ _Actualizado 2026-11-27 por `buffy`_
 | Ramas | Limpieza 2026-11-26: 13 ramas locales y 6 remotas ya fusionadas borradas; `main` actualizado a `origin/main`. Se conservan `refactor/world-split` y `feat/enemigos-demon-toad-werewolf` porque no están fusionadas, y el worktree viejo `GodotSintesi-vfx` quedó guardado en `stash@{0}` antes de retirarlo. |
 | Bloqueos | Ninguno: tienda completa (T-0078, T-0104), ajustes nuevos (T-0101) y debug desde el panel (T-0107); todo pendiente de F5 |
 
-> **T-0114 en curso (`buffy`)**: refactor de `scripts/world_generator.gd` en módulos, estado
-> `en-curso`. Mientras esté así, nadie más toca ese fichero ni los `world_*.gd` nuevos. Al
-> terminar, el dueño lo pasa a `revision`.
+> **T-0114 en `revision` (`buffy`)**: `scripts/world_generator.gd` partido en ocho módulos con
+> golden en verde y digest en juego idéntico. Ya se puede tocar el generador: si algo de este
+> refactor chirría, el sitio natural para anotarlo es el ticket T-0114.
 
 ## Foco por agente
 
@@ -32,6 +32,7 @@ _Actualizado 2026-11-27 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-01 | T-0114 | Refactor de `world_generator.gd` (1834 → ~500 líneas) en ocho módulos `RefCounted` con dependencias por constructor; exports, API pública, orden de RNG, saves y señales intactos; golden de las seeds 1/12345/987654 en verde en cada fase y digest en juego idéntico al código previo. F5 y guardar/continuar pendientes de revisión |
 | 2026-12-01 | T-0110 | La sangre del castillo ya no se pinta dentro de sólidos: sin superficie física (vacío del hall) la gota muere, y a más de 8 px bajo la superficie (muro cruzado, cara frontal o subiendo dentro de un bloque) también; niebla con el mismo corte. Tileset en `castle_tiles.gd` verificado: hitboxes 32×32 completas. F5 pendiente |
 | 2026-12-01 | T-0113 | Bioma del desierto jugable: `desierto.tres` (sin césped, relieve ×0,8, esqueletos y arqueros), TileSet de suelo propio de 16 px con la colisión de siempre y cielo por bioma (`Biome.sky_color`, mezclado en la transición y usado por `DayNightCycle`); `--check-only` y probe de pintado verdes, F5 pendiente |
 | 2026-12-01 | T-0111 | Atlas del desierto limpio de pixel-art: alfa duro y 22 tonos en la misma rejilla de 32 px (416 × 192), geometría intacta; original de Downloads intacto y versión suave en `d42df1e`; además variante a 16 px para el suelo del desierto (`assets/map/tile/desert_ground_tiles.png`, 208 × 96, piezas 48 × 48) |

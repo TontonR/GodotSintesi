@@ -1,6 +1,6 @@
 # World — procedural chunk generation
 
-_2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-19 · 2026-11-24 · 2026-11-26 · branch `test/fusion-structure`_
+_2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-19 · 2026-11-24 · 2026-11-26 · 2026-12-01 · branch `test/fusion-structure`_
 
 ## What it does and where it lives
 
@@ -248,3 +248,12 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
 - `ground_y_at()` devuelve la fila **pintada** del chunk (`_chunk_data[...]["heights"]`) cuando existe: las estructuras que allanan su huella (tiendas) cambian la fila y la altura analítica dejaba el spawn y los VFX unos píxeles fuera. Sin datos cae a `_height_at()`.
 - El spawn se recoloca tras `_update_chunks(true)` con `ground_y_at()`, ya con la fila pintada.
 - Hojas y nieve: al salir de la vista por un lado se rearman a una altura aleatoria (antes todas caían desde el borde superior y se amontonaban al correr); el litter decide su densidad una sola vez al nacer y vive hasta agotar su vida.
+
+## Module split (2026-12-01, T-0114)
+
+- `scripts/world_generator.gd` (~500 lines) is now a **facade**: the `@export`s, `_ready()`/`_process()`, the spawn, `ground_y_at()`, `chunk_at_world_x()`, `next_structure_x()`, `_keep_player_inside_world()`, `_update_biome_tint()` and the public API, which delegates.
+- Modules (all `RefCounted`, `class_name`, built in `_ready()` with `new(self, ...)`; no `get_node`, no globals): `WorldBiomes` (runs, transitions, ambient/sky), `WorldTerrain` (noise, slope-limited chain, left wall), `WorldPersistence` (kills, coins, crates, purchases), `WorldDecor` (kinds, tints, texture cache, sprites), `WorldSpawns` (enemies and coins), `WorldStructures` (rolls, ruin cells, crates, nodes), `WorldChunkBuilder` (the order of `_generate_chunk()`), `WorldChunkStreamer` (loaded/painted chunks, streaming window, dungeon lock).
+- Names used above that now live in a module: `_build_clamped_heights()`/`_height_at()` → `world_terrain.gd`; `_chunk_biome_data()`/`_biome_index_at_tile()`/`_ensure_biome_runs()`/`_biome_for_chunk()`/`ambient_*` → `world_biomes.gd`; `_roll_structures()`/`_crate_tiles()` → `world_structures.gd`; `_decor_tint_at()`/`_tinted_texture()`/`_decor_tint_cache` → `world_decor.gd`; `_enemy_count_multiplier()`/`_level_entities()`/`_body_bottom()` → `world_spawns.gd`; `_update_chunks()`/`_load_chunk()`/`_spawn_chunk_entities()`/`_chunk_data` → `world_chunk_streamer.gd`.
+- The RNG order is untouched: one `RandomNumberGenerator` per chunk (seed + coordinates) in `WorldChunkBuilder.build()`, consumed enemies → coins → decor → structures.
+- `day_night` asks for the sky in its own `_ready()`, before the generator's, so `WorldBiomes` is built lazily and `_ready()` only re-seeds its noise. The first biome run is therefore still decided before the seed is known (pre-existing quirk, kept on purpose).
+- Regression net: `tools/world_golden_test.gd` dumps seeds 1/12345/987654 × chunks 0..30 into `tools/golden/` (`-- --write` rebases the baseline; no flags compares and prints the first difference). `REFACTOR_NOTES.md` records the decisions and the quirks left alone.

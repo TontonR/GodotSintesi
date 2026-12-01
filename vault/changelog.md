@@ -2,6 +2,24 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-01 · `buffy` · Generador del mundo partido en módulos (T-0114)
+
+- `scripts/world_generator.gd` pasa de 1834 a ~500 líneas y queda como **fachada**: `@export`s,
+  `_ready`/`_process`, spawn, `ground_y_at`, `chunk_at_world_x`, `next_structure_x`,
+  `_keep_player_inside_world`, `_update_biome_tint` y la API pública delegando.
+- Ocho módulos `RefCounted` nuevos en `scripts/world/`: `WorldBiomes`, `WorldTerrain`,
+  `WorldPersistence`, `WorldDecor`, `WorldSpawns`, `WorldStructures`, `WorldChunkBuilder` y
+  `WorldChunkStreamer`. Dependencias por constructor, sin `get_node` ni globals.
+- Refactor puro: ningún `@export` movido ni firma pública cambiada, mismo orden de RNG
+  (enemigos → monedas → decor → estructuras), formato de save intacto y señales con
+  `bind(spawn_id)` desde el generador.
+- Red de seguridad: `tools/world_golden_test.gd` congeló las seeds 1, 12345 y 987654 (chunks
+  0..30 y muestreo del mundo) en `tools/golden/`; en verde en todas las fases. Digest en juego
+  comparado contra `94c95bd` en un worktree: idéntico.
+- `WorldBiomes` se construye de forma perezosa porque `DayNightCycle` pide el cielo en su
+  `_ready`, antes del generador; eso destapó una rareza previa (el primer run de bioma se decide
+  con seed 0) que se conserva y está anotada en `REFACTOR_NOTES.md`. F5 pendiente.
+
 ## 2026-12-01 · `buffy` · Bioma del desierto con suelo propio y cielo por bioma (T-0113)
 
 - Nuevo `resources/world/biomes/desierto.tres` (peso 0,25, a partir del tile 2048, relieve ×0,8,

@@ -1362,3 +1362,21 @@ Formato de entrada:
 - Plan por fases en el ticket: Fase 0 golden headless (seeds 1, 12345, 987654) y después
   Biomes → Terrain → Persistence → Spawns/Decor/Structures/ChunkBuilder → Streamer → limpieza,
   un commit por fase y golden en verde antes de seguir.
+
+## 2026-12-01 · `buffy` · Refactor del generador en módulos (T-0114)
+
+- `scripts/world_generator.gd` pasa de 1834 a ~500 líneas: fachada con los exports, `_ready`,
+  spawn, `ground_y_at`, `chunk_at_world_x`, `next_structure_x`, `_keep_player_inside_world`,
+  `_update_biome_tint` y la API pública delegando. Ocho módulos `RefCounted` en `scripts/world/`:
+  `WorldBiomes`, `WorldTerrain`, `WorldPersistence`, `WorldDecor`, `WorldSpawns`,
+  `WorldStructures`, `WorldChunkBuilder` y `WorldChunkStreamer`, con dependencias por constructor.
+- Refactor puro comprobado, no "a ojo": `tools/world_golden_test.gd` congela las seeds 1, 12345
+  y 987654 (chunks 0..30 y muestreo del mundo) en `tools/golden/` y quedó en verde tras cada fase;
+  al cerrar, un digest de `game.tscn` headless comparado contra `94c95bd` en un worktree salió
+  **idéntico**.
+- Sorpresa del proceso: `DayNightCycle` pide `sky_color_at_world_x()` en **su** `_ready`, antes
+  del generador, así que `WorldBiomes` se construye de forma perezosa y `_ready` solo re-siembra
+  el ruido. Eso dejó a la vista un bug **previo**: el primer run de bioma se decide con seed 0
+  porque en ese momento `_seed` aún no existe. Se conserva tal cual (refactor puro) y queda
+  apuntado en `REFACTOR_NOTES.md` para tratarlo aparte.
+- También anotado y sin tocar, a petición: `edge_right_next` usa la altura analítica sin clamp.

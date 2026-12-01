@@ -32,9 +32,9 @@ func _init(world: WorldGenerator) -> void:
 	configure_noise()
 
 
-## Reads the seed and the exports again. The run list is kept on purpose the
-## facade calls this in `_ready` after resolving the seed, so chunks asked
-## before that keep the runs they already decided.
+## Reads the seed and the exports again. `_ready` calls this once the run seed is
+## resolved; the run list is kept on purpose, so whatever was decided before
+## that (a sky query from another node's `_ready`) stays as it was.
 func configure_noise() -> void:
 	_biome_noise.seed = _world.current_seed() + 1000
 	_biome_noise.noise_type = FastNoiseLite.TYPE_PERLIN

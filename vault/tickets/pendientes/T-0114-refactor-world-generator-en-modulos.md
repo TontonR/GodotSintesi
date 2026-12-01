@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `en-curso` |
+| Estado | `revision` |
 | Tipo | `refactor` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
@@ -119,15 +119,40 @@ Golden en verde tras **cada** fase; si falla, se arregla antes de seguir. Un com
 
 ## Criterios de aceptación
 
-- [ ] Golden idéntico en las 3 seeds tras cada fase y al final.
-- [ ] El proyecto abre y corre sin errores ni warnings nuevos.
+- [x] Golden idéntico en las 3 seeds tras cada fase y al final.
+- [x] El proyecto corre sin errores: `game.tscn` headless (smoke) y el golden sin
+      `SCRIPT ERROR`. Los warnings del editor no se han revisado.
 - [ ] Guardar → cerrar → Continuar restaura mundo, enemigos muertos, monedas, cajas y compras.
-- [ ] Ningún `@export` movido; ninguna firma pública cambiada.
-- [ ] `world_generator.gd` por debajo de ~400 líneas (mayormente exports).
-- [ ] `REFACTOR_NOTES.md` con decisiones, funciones fusionadas, rarezas detectadas sin arreglar y
-      accesos externos a miembros privados.
-- [ ] `docs/world.md` actualizado con el mapa de módulos.
+      (El formato y `restore()` están intactos, pero la prueba manual con F5 no la he hecho.)
+- [x] Ningún `@export` movido; ninguna firma pública cambiada.
+- [ ] `world_generator.gd` en ~500 líneas, no por debajo de 400: ~200 son exports y su
+      documentación. Sin duplicación de lógica.
+- [x] `REFACTOR_NOTES.md` con decisiones, fusiones, rarezas sin arreglar y accesos externos.
+- [x] `docs/world.md` actualizado con el mapa de módulos.
 
 ## Resultado
 
-Pendiente. Estado `en-curso`: nadie más toca estos ficheros hasta que el dueño lo suelte.
+Hecho en 6 commits (uno por fase) sobre `feat/estructuras-detras-castillo-grande`:
+
+| Fase | Commit | Qué |
+|---|---|---|
+| 0 | `94c95bd` | `tools/world_golden_test.gd` + `tools/golden/*.json` (seeds 1, 12345, 987654) |
+| 1 | `da71e7a` | `WorldBiomes` |
+| 2 | `0acd814` | `WorldTerrain` |
+| 3 | `9b04bea` | `WorldPersistence` |
+| 4a | `d44cb45` | `WorldDecor` |
+| 4b | `f235a9c` | `WorldSpawns` |
+| 4c | `733b73b` | `WorldStructures` |
+| 4d | (misma tanda) | `WorldChunkBuilder` |
+| 5 | `c927305` | `WorldChunkStreamer` y fachada final |
+
+Verificación: golden en verde tras cada fase y, al cerrar, un digest de la escena real
+(`game.tscn` headless) comparado contra `94c95bd` en un worktree: **idéntico**.
+
+Lo que queda para quien revise:
+
+- F5 en juego (moverse, teleport, entrar y salir del castillo, costuras de chunk).
+- Guardar → Continuar con muertes, monedas, cajas y compras.
+- Decidir qué hacer con el primer run de bioma, que aún se decide con seed 0 por el orden de
+  `_ready` de `day_night` (bug previo, documentado en `REFACTOR_NOTES.md`; no se ha tocado).
+- `edge_right_next` sigue usando la altura analítica sin clamp, a propósito.
