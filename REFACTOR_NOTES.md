@@ -48,7 +48,10 @@ godot --headless --path . -s tools/world_golden_test.gd -- --write # nueva base
    `_on_coin_collected` y `_on_crate_broken` se pasan al streamer/spawns en el
    constructor: las conexiones siguen en el generador, con `bind(spawn_id)`.
 5. **Dos envoltorios nuevos que no cambian nada**: `camera_node()` (el streamer
-   necesita la cámara que sigue el generador) y `_biomes_or_create()`.
+   necesita la cámara que sigue el generador) y `_biomes_or_create()`. Las consultas
+   que colgaban de campos ya inicializados (`is_ready_at`, `ground_y_at`, `refresh_chunks`,
+   `unload_chunks`...) llevan un `_streamer != null` para seguir respondiendo si alguien
+   pregunta antes del `_ready`, como hacían antes.
 6. **Golden y comparador en el mismo script** (`--write` escribe la base, sin
    flags compara). Así no hay dos formatos de volcado que mantener en sintonía.
 7. **`WorldPersistence` es hoja**: no conoce al generador ni a `SaveGame`. El

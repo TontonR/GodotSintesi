@@ -351,7 +351,7 @@ func next_structure_x(world_x: float, search_chunks: int = 64) -> float:
 ## the spawn and the VFX a few pixels off the real surface.
 func ground_y_at(world_x: float) -> float:
 	var tile_x := floori(world_x / float(TILE_SIZE))
-	if tile_x >= 0:
+	if tile_x >= 0 and _streamer != null:
 		var chunk_x := floori(float(tile_x) / float(chunk_width_tiles))
 		var data: Dictionary = _streamer.chunk_data().get(Vector2i(chunk_x, 0), {})
 		var heights: PackedInt32Array = data.get("heights", PackedInt32Array())
@@ -414,7 +414,7 @@ func next_biome_start_x(world_x: float) -> float:
 ## True when the chunk containing `world_x` is already instantiated. Used by the
 ## initial fall: without world below, the fall cannot end.
 func is_ready_at(world_x: float) -> bool:
-	return _streamer.is_ready_at(world_x)
+	return _streamer != null and _streamer.is_ready_at(world_x)
 
 
 ## Loads the chunks around the player right now. The game root calls it after
@@ -422,23 +422,29 @@ func is_ready_at(world_x: float) -> bool:
 ## nothing while the world is unloaded for the castle: rebuilding there would
 ## paint the old terrain over the hall again (T-0102).
 func refresh_chunks() -> void:
+	if _streamer == null:
+		return
 	_streamer.refresh()
 
 
 ## Hands the world back after `unload_chunks()`: releases the lock and builds
 ## the chunks around the player's current spot. Only `DungeonLayer` calls it.
 func resume_streaming() -> void:
+	if _streamer == null:
+		return
 	_streamer.resume()
 
 
 ## True while the castle displaced the world (chunks freed, streaming locked).
 func is_unloaded() -> bool:
-	return _streamer.is_unloaded()
+	return _streamer != null and _streamer.is_unloaded()
 
 
 ## Frees every loaded chunk but keeps the run (seed, chunk data, defeated,
 ## collected and broken ids), so `resume_streaming()` rebuilds the same world.
 func unload_chunks() -> void:
+	if _streamer == null:
+		return
 	_streamer.unload_all()
 ## Painted chunks, streaming window and the dungeon's lock on the world.
 var _streamer: WorldChunkStreamer
