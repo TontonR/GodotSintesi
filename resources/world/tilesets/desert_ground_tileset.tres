@@ -1,10 +1,9 @@
-[gd_resource type="TileSet" load_steps=3 format=3]
+[gd_resource type="TileSet" format=3 uid="uid://1op1rh38jbv1"]
 
 [ext_resource type="Texture2D" uid="uid://dob5wiv85lq03" path="res://assets/map/tile/desert_ground_tiles.png" id="1_desert"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_desert"]
 texture = ExtResource("1_desert")
-texture_region_size = Vector2i(16, 16)
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, 8, -8, -8, 8, -8, 8, 0.16576862, 0.094724655, 0.16576862, 0.08390808, 8)
 1:0/0 = 0
@@ -18,6 +17,5 @@ texture_region_size = Vector2i(16, 16)
 2:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(0.42626, 8, 8, 8, 8, -8, 0.42626, -8)
 
 [resource]
-tile_size = Vector2i(16, 16)
 physics_layer_0/collision_layer = 1
 sources/0 = SubResource("TileSetAtlasSource_desert")
