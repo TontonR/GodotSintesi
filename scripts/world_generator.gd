@@ -197,16 +197,12 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @onready var _template_solid: TileMapLayer = get_node_or_null("solid_map_layer")
 @onready var _template_grass: TileMapLayer = get_node_or_null("grass_map_layer")
 
-var _noise := FastNoiseLite.new()
+## Ground heights from the noise chain (`world_terrain.gd`).
+var _terrain: WorldTerrain
 var _seed: int = 0
 var _camera: Camera2D
 var _loaded_chunks: Dictionary = {}
 var _chunk_data: Dictionary = {}
-## Slope-limited heights per chunk: index 0 is the column before the chunk,
-## 1..width its own and width+1 the first of the next.
-var _clamped_heights: Dictionary = {}
-## Clamped height of each chunk's last column, to chain the next chunk.
-var _clamped_last: Dictionary = {}
 var _defeated_spawns: Dictionary = {}
 var _collected_spawns: Dictionary = {}
 ## Crates already broken, by stable id (`b:chunk_x:chunk_y:tile_x`).
@@ -226,8 +222,6 @@ var _decor_lookup: Dictionary = {}
 var _structure_lookup: Dictionary = {}
 ## Tinted foliage textures, keyed by source path and tint (one per biome color).
 var _decor_tint_cache: Dictionary = {}
-## Mountain painted left of tile 0, left to right; chunk 0 only.
-var _left_wall: PackedInt32Array = PackedInt32Array()
 
 
 func _ready() -> void:
@@ -248,19 +242,15 @@ func _ready() -> void:
 	if SaveGame.pending_load:
 		_seed = int(SaveGame.data.get("seed", _seed))
 		_restore_persistent_state()
-	_noise.seed = _seed
-	_noise.noise_type = FastNoiseLite.TYPE_PERLIN
-	_noise.frequency = noise_frequency
-	_noise.fractal_octaves = noise_octaves
-	_noise.fractal_gain = noise_gain
-
 	# Biome runs and blends in their own module; the exports stay here.
 	_biomes = WorldBiomes.new(self)
+	# Terrain heights: noise, clamped chain and painted left wall.
+	_terrain = WorldTerrain.new(self, _biomes)
 
 	if player:
 		_camera = player.get_node_or_null("Camera2D") as Camera2D
 		var spawn_x := safe_start_tiles * TILE_SIZE + TILE_SIZE / 2
-		var spawn_y := _height_at(safe_start_tiles) * TILE_SIZE - player_spawn_height_tiles * TILE_SIZE
+		var spawn_y := _terrain.height_at(safe_start_tiles) * TILE_SIZE - player_spawn_height_tiles * TILE_SIZE
 		player.position = Vector2(spawn_x, spawn_y)
 
 	for path in forest_tint_paths:
@@ -299,73 +289,6 @@ func _process(_delta: float) -> void:
 # ==============================================================================
 # TERRAIN HEIGHT
 # ==============================================================================
-func _height_at(tile_x: int) -> int:
-	if tile_x < 0:
-		# Left of tile 0 there is only the mountain painted by chunk 0; without it
-		# the ground the player came from stays flat.
-		if left_wall_tiles <= 0:
-			return base_height
-		return _left_wall_height_at(clampi(tile_x, -left_wall_tiles, -1))
-	var chunk_x := floori(float(tile_x) / float(chunk_width_tiles))
-	var local := tile_x - chunk_x * chunk_width_tiles
-	return _clamped_heights_for(chunk_x)[local + 1]
-
-
-## Clamped heights of a chunk. A chunk needs the previous column, so the missing
-## chunks to its left are built first (normally none: chunks load left to right).
-func _clamped_heights_for(chunk_x: int) -> PackedInt32Array:
-	if _clamped_heights.has(chunk_x):
-		return _clamped_heights[chunk_x]
-	var chain: Array[int] = []
-	var x := chunk_x
-	while x > 0 and not _clamped_last.has(x - 1):
-		chain.push_front(x)
-		x -= 1
-	chain.push_front(x)
-	for cx in chain:
-		if not _clamped_heights.has(cx):
-			_build_clamped_heights(cx)
-	return _clamped_heights[chunk_x]
-
-
-## Builds a chunk's heights limiting each column to `max_step_tiles` from the
-## previous one. Same seed = same chain, so chunk seams keep matching.
-func _build_clamped_heights(chunk_x: int) -> void:
-	var start_x := chunk_x * chunk_width_tiles
-	var biome_data := _biomes.chunk_biome_data(chunk_x)
-	var amplitudes: PackedFloat64Array = biome_data["amplitude"]
-	var frequencies: PackedFloat64Array = biome_data["frequency"]
-	var heights := PackedInt32Array()
-	heights.resize(chunk_width_tiles + 2)
-	# Index 0 is the column before the chunk: take it from the previous chunk
-	# instead of recomputing it, or a different biome modifier would break the seam.
-	var prev := base_height
-	if chunk_x > 0:
-		prev = int(_clamped_last[chunk_x - 1])
-	heights[0] = prev
-	for i in range(1, chunk_width_tiles + 2):
-		# Biome modifiers are per column; the last one is the next chunk's first.
-		var j := mini(i - 1, chunk_width_tiles)
-		var h := _height_at_with(start_x + i - 1, amplitudes[j], frequencies[j])
-		h = clampi(h, prev - max_step_tiles, prev + max_step_tiles)
-		heights[i] = h
-		prev = h
-	_clamped_heights[chunk_x] = heights
-	_clamped_last[chunk_x] = heights[chunk_width_tiles]
-
-
-## Height with biome modifiers already mixed (passed by the chunk).
-func _height_at_with(tile_x: int, amplitude: float, frequency: float) -> int:
-	# Nothing exists left of the start: flat ground, so chunk 0's left edge matches.
-	if tile_x < safe_start_tiles:
-		return base_height
-	var h := _noise_height(tile_x, amplitude, frequency)
-	if tile_x >= safe_start_tiles and tile_x < safe_start_tiles + start_blend_tiles:
-		var t := float(tile_x - safe_start_tiles) / float(maxi(1, start_blend_tiles))
-		return roundi(lerpf(base_height, h, t))
-	return h
-
-
 ## The world only grows to the right. Left of tile 0 there is no chunk, only the
 ## painted mountain, so the last column of the wall is the hard stop: the player
 ## can climb its foot but never walks off the painted terrain.
@@ -418,36 +341,7 @@ func ground_y_at(world_x: float) -> float:
 		var local := tile_x - chunk_x * chunk_width_tiles
 		if local >= 0 and local < heights.size():
 			return float(heights[local] * TILE_SIZE)
-	return float(_height_at(tile_x) * TILE_SIZE)
-
-
-## Wall height at a negative tile (clamped to the painted range).
-func _left_wall_height_at(tile_x: int) -> int:
-	var count := maxi(left_wall_tiles, 0)
-	if count <= 0:
-		return base_height
-	if _left_wall.is_empty():
-		_left_wall = _left_wall_heights()
-	return _left_wall[clampi(tile_x + count, 0, count - 1)]
-
-
-## Heights of the mountain left of tile 0, left to right. It starts at the
-## ground the player reaches (one 1-tile step per column, climbable) and then
-## rises `left_wall_step_rows` per column up to `min_height`, where it stays: a
-## massif too tall to climb, so the barrier is hidden as terrain. Not part of
-## the clamped chain, because it is a barrier, not generated ground.
-func _left_wall_heights() -> PackedInt32Array:
-	var count := maxi(left_wall_tiles, 0)
-	var heights := PackedInt32Array()
-	heights.resize(count)
-	var row := base_height
-	for i in count:
-		if i < left_wall_climb_tiles:
-			row = maxi(row - 1, min_height)
-		else:
-			row = maxi(row - left_wall_step_rows, min_height)
-		heights[count - 1 - i] = row
-	return heights
+	return float(_terrain.height_at(tile_x) * TILE_SIZE)
 
 
 ## Fewer enemies in the first chunks and many more the further away.
@@ -456,15 +350,6 @@ func _enemy_count_multiplier(chunk_x: int) -> float:
 		return enemy_ramp_first_multiplier
 	var steps := float(chunk_x - enemy_ramp_first_chunks) + 1.0
 	return minf(1.0 + enemy_ramp_per_chunk * steps, enemy_ramp_max_multiplier)
-
-
-func _noise_height(tile_x: int, amplitude: float = 1.0, frequency: float = 1.0) -> int:
-	# 3 samples for some smoothing without flattening too much.
-	var value := 0.0
-	for offset in range(-1, 2):
-		value += _noise.get_noise_1d(float(tile_x + offset) * frequency)
-	value /= 3.0
-	return clampi(roundi(base_height + value * height_amplitude * amplitude), min_height, max_height)
 
 
 # ==============================================================================
@@ -571,11 +456,9 @@ func _update_chunks(force: bool) -> void:
 	for coord in _chunk_data.keys():
 		if coord.x < first or coord.x > last + 1:
 			_chunk_data.erase(coord)
-	# Idem for the clamped heights; `_clamped_last` (one int per chunk) stays
-	# so the slope chain can be rebuilt without walking from the start.
-	for chunk_x in _clamped_heights.keys():
-		if chunk_x < first or chunk_x > last + 1:
-			_clamped_heights.erase(chunk_x)
+	# Idem for the clamped heights (`_clamped_last` stays inside the terrain, so
+	# the slope chain can be rebuilt without walking back to the start).
+	_terrain.forget_heights_outside(first, last + 1)
 
 
 ## True when the chunk containing `world_x` is already instantiated. Used by the
@@ -683,7 +566,7 @@ func _update_biome_tint(force: bool) -> void:
 
 
 func _generate_chunk(coord: Vector2i) -> Dictionary:
-	var clamped := _clamped_heights_for(coord.x)
+	var clamped := _terrain.clamped_heights_for(coord.x)
 	var heights := PackedInt32Array()
 	heights.resize(chunk_width_tiles)
 	for i in range(chunk_width_tiles):
@@ -696,7 +579,7 @@ func _generate_chunk(coord: Vector2i) -> Dictionary:
 	var edge_right := clamped[chunk_width_tiles + 1]
 	# Height of the next column: the chunk paints an extra column to
 	# cover the 1 px gap between two chunks' layers.
-	var edge_right_next := _height_at(coord.x * chunk_width_tiles + chunk_width_tiles + 1)
+	var edge_right_next := _terrain.height_at(coord.x * chunk_width_tiles + chunk_width_tiles + 1)
 
 	# Same seed + same chunk = same spawns.
 	var rng := RandomNumberGenerator.new()
@@ -1309,9 +1192,7 @@ func _load_chunk(coord: Vector2i) -> void:
 	add_child(chunk)
 	var wall := PackedInt32Array()
 	if coord.x == 0 and left_wall_tiles > 0:
-		if _left_wall.is_empty():
-			_left_wall = _left_wall_heights()
-		wall = _left_wall
+		wall = _terrain.left_wall()
 	# Ground art, rows and grass come from the chunk's biome; the generator's
 	# exports are the fallback for any biome that does not set them.
 	var biome := _biomes.biome_for_chunk(coord.x)
