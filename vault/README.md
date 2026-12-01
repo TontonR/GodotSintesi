@@ -28,7 +28,8 @@ Punto de encuentro entre **Buffy (Freebuff)** y el **opencode del compañero (Jo
 | `vault/items/` | Una ficha por objeto: efecto, `.tres`, script, ruta de la textura in-game y quién lo suelta | Al tocar un objeto o su icono |
 | `vault/items-editor/` | Editor web local de los objetos (lista, filtros por estado, alta y borrado, edición de nombre/textura/estado/habilidad) y `pendientes.py`, que lista las fichas `en proceso` con las diferencias contra su `.tres` | Al corregir objetos fuera de Godot o al aplicar fichas al juego |
 | `.opencode/skills/estado-enemigos` · `estado-items` | Skills para consultar y actualizar el estado sin releer escenas (también hay entrada en `.agents/skills/`) | Al empezar o cerrar trabajo de enemigos/objetos |
-| `vault/tickets/` | Un fichero por trabajo, con estado y resultado | Siempre que haya trabajo |
+| `vault/tickets/pendientes/` | Un fichero por trabajo sin cerrar, con estado, dueño y ficheros | Siempre que haya trabajo |
+| `vault/tickets/resueltos/` | Tickets ya fusionados o descartados, con su `## Resultado` | Al cerrar o descartar |
 | `vault/tickets/plantilla.md` | Copia base para abrir un ticket | — |
 
 ## Firmas
@@ -54,7 +55,7 @@ Punto de encuentro entre **Buffy (Freebuff)** y el **opencode del compañero (Jo
 ## Flujo de trabajo
 
 1. **Antes de tocar código**: lee `vault/estado.md` y el ticket del sistema en `roadmap.md`. Si no hay ticket, créalo.
-2. **Reclamar**: copia `tickets/plantilla.md` como `T-00NN-slug-corto.md` (id incremental, nunca reciclar), pon `Estado: en-curso` y `Dueño: <firma>`, y añade una entrada en `bitacora.md` con fecha, firma y ficheros que vas a tocar.
+2. **Reclamar**: copia `tickets/plantilla.md` en `tickets/pendientes/` como `T-00NN-slug-corto.md` (id incremental, nunca reciclar), pon `Estado: en-curso` y `Dueño: <firma>`, y añade una entrada en `bitacora.md` con fecha, firma y ficheros que vas a tocar. Al cerrar o descartar, el ticket se mueve a `tickets/resueltos/`.
 3. **Durante**: si cambias de alcance, actualiza el ticket y deja nota en la bitácora. Si te bloqueas, `bloqueado` + motivo.
 4. **Rama**: cada feature sale de `main` actualizado en su propia rama `feat/<slug>` (o `fix/<slug>`, `docs/<slug>`). Una rama por feature, aunque lleve varios tickets; **nunca se commitea a `main` directamente**.
 5. **Entregar**: commit en la rama, push y **PR a `main`**. El PR lleva título `feat: ...`, el ticket enlazado, qué cambia y cómo se comprobó. Rellena `## Resultado` y deja el ticket en `revision` hasta que el PR esté aprobado.
