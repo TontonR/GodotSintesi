@@ -2,6 +2,21 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-02 · `buffy` · Desierto: fondo intermedio y arena con forma de nieve (T-0118)
+
+- Feedback de Ruben sobre T-0115: el fondo era demasiado amarillo y la arena había cambiado de
+  forma. Tintes de `desierto.tres` a la media entre el desierto seco anterior y los medidos del
+  arte: `forest_color` (1.085, 0.89, 0.55), `rock_color` (1.145, 0.94, 0.62) y
+  `vegetation_color` (0.835, 0.66, 0.41), para que montañas, pinos y vegetación sigan siendo
+  arena sin teñir la pantalla de amarillo plano.
+- `SpriteFusionAmbient._draw()` ya no tiene una rama propia de arena: `sand` dibuja el **mismo
+  manto que la nieve** (3–7 px de ruido sobre el suelo, cortado por los escalones) con
+  `SAND_TONES`; el cuerpo de cada píxel elige uno de tres dorados (`SAND_BODY`) para que no sea
+  una banda plana. Fuera huecos por hash, granos oscuros y motas sueltas (`_draw_sand*()`
+  eliminados). Sigue sin huellas del jugador.
+- `docs/biomes.md` y `docs/fx.md` actualizados. Verificado con `--check-only` y una captura real
+  (`xvfb-run` + OpenGL). F5 pendiente.
+
 ## 2026-12-02 · `buffy` · Torre diagonal, puertas y enemigos al cargar (T-0117)
 
 - Fuera la paridad de `CastleLayout`: **todas** las plantas se generan de izquierda a derecha

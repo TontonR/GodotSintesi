@@ -123,6 +123,8 @@ const DRIFT_HEX := ["e9f0ff", "c3cff0", "8e9ccc"]
 ## of the surface tiles): the static sand fringe is drawn with the tiles' own
 ## gold, so it never reads as a flat colour on top of the ground.
 const SAND_TONES := ["f0b858", "ffd57c", "985a24", "be8347", "a96f37"]
+## Body golds of the sand drift: one per pixel, so the fringe is not a flat band.
+const SAND_BODY := [0, 3, 4]
 
 @export_group("Effect")
 ## Ambient effect to draw: leaves for the red forest, snow for the snow biome
@@ -1272,20 +1274,20 @@ func _extend_snow_cover(cover: PackedByteArray, first: int, edge_index: int, ste
 	return cover
 
 
-## Snow drift drawn one world pixel at a time, like the first version: no
-## full-width tile bands. The cap sits on the stepped ground, so block edges
-## end it instead of drawing a diagonal seam, and its broad noise keeps the
-## top irregular without the old spikes. Its edge comes from `cover`, not from
-## the particle probability, so the blanket stays solid while flakes fade.
+## Snow drift (and the desert sand fringe, T-0118) drawn one world pixel at a
+## time, like the first version: no full-width tile bands. The cap sits on the
+## stepped ground, so block edges end it instead of drawing a diagonal seam, and
+## its broad noise keeps the top irregular without the old spikes. Its edge
+## comes from `cover`, not from the particle probability, so the blanket stays
+## solid while flakes fade. Sand shares the exact shape; only the palette and
+## the per-pixel body gold change, and the player never compresses it.
 func _draw() -> void:
 	if (effect != "snow" and effect != "sand") or _drift_colors.is_empty() or _share_world.is_empty() or _cover_world.is_empty():
 		return
+	var sand := effect == "sand"
 	var first := floori(_area.position.x - 16.0)
 	var last := ceili(_area.end.x + 16.0)
 	var cover := _snow_cover_columns(first, last)
-	if effect == "sand":
-		_draw_sand(first, last, cover)
-		return
 	var footprint := _snow_footprint()
 	for column in range(first, last + 1):
 		if cover[column - first] == 0:
@@ -1295,53 +1297,25 @@ func _draw() -> void:
 		var ground := roundf(_ground_at(center_x))
 		var height := _snow_drift_height(center_x)
 		var press := 0.0
-		if not is_inf(footprint.x):
-			press = _snow_press(center_x, footprint.x, footprint.y)
-		if enhanced_physics:
-			for mark in _snow_prints:
-				var strength := clampf(mark.life / SNOW_PRINT_FADE, 0.0, 1.0)
-				press = maxf(press, _snow_press(center_x, mark.x, mark.half) * strength)
+		if not sand:
+			if not is_inf(footprint.x):
+				press = _snow_press(center_x, footprint.x, footprint.y)
+			if enhanced_physics:
+				for mark in _snow_prints:
+					var strength := clampf(mark.life / SNOW_PRINT_FADE, 0.0, 1.0)
+					press = maxf(press, _snow_press(center_x, mark.x, mark.half) * strength)
 		if press > 0.0:
 			height = maxi(1, int(round(float(height) * (1.0 - press * 0.85))))
 		for r in height:
-			var color: Color = _drift_colors[0] if r == height - 1 else _drift_colors[1]
+			var color: Color
+			if r == height - 1:
+				color = _drift_colors[1] if sand else _drift_colors[0]
+			elif sand:
+				color = _drift_colors[SAND_BODY[int(_hash(column * 53 + r, 48) * 3.0)]]
+			else:
+				color = _drift_colors[1]
 			draw_rect(Rect2(x, ground - 1.0 - float(r), 1.0, 1.0), color)
 		draw_rect(Rect2(x, ground, 1.0, 1.0), _drift_colors[2])
-
-
-## Static sand fringe over the desert tiles (T-0115): 1–3 px of the ground art's
-## own gold, with hashed gaps, darker grains and a few loose specks above it, so
-## it never looks like a flat band. It is deterministic per world column: the
-## layer never regenerates while walking and there is no pool to recycle.
-func _draw_sand(first: int, last: int, cover: PackedByteArray) -> void:
-	var base := _drift_colors[0]
-	var light := _drift_colors[1]
-	for column in range(first, last + 1):
-		if cover[column - first] == 0:
-			continue
-		var x := float(column)
-		var center_x := x + 0.5
-		var ground := roundf(_ground_at(center_x))
-		# 1–3 px, following a broad noise so the edge undulates with the dune.
-		var height := clampi(1 + int(_noise(center_x * 0.06, 41) * 1.2 + 1.2), 1, 3)
-		for r in height:
-			var tone: Color = light if r == height - 1 else base
-			if r < height - 1 and _hash(column * 5 + r, 42) < 0.25:
-				continue
-			if _hash(column * 3 + r, 43) < 0.18:
-				tone = _drift_colors[2 + int(_hash(column + r, 44) * 3.0)]
-			draw_rect(Rect2(x, ground - 1.0 - float(r), 1.0, 1.0), tone)
-		_draw_sand_grains(column, x, ground, height)
-
-
-## Two loose grains a pixel or two above the fringe, in the two golds of the tiles.
-func _draw_sand_grains(column: int, x: float, ground: float, height: int) -> void:
-	for i in 2:
-		if _hash(column * 7 + i, 45) > 0.72:
-			continue
-		var offset := height + 1 + int(_hash(column * 11 + i, 46) * 3.0)
-		var tone := _drift_colors[int(_hash(column * 13 + i, 47) * 2.0)]
-		draw_rect(Rect2(x, ground - 1.0 - float(offset), 1.0, 1.0), tone)
 
 
 ## Updates the temporary low trail. The current footprint is immediate; marks

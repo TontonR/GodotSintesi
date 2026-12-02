@@ -1489,3 +1489,14 @@ Formato de entrada:
   en la planta 0, `Entry` solo en 1+. Arcos con `_spawn_floor_archers()` al cargar el piso.
 - Probe (seed 12345): spawn X 144 → 1904 → 3664, cada uno en la X de la subida anterior; 3
   arcos solo de la planta cargada. F5 pendiente.
+
+## 2026-12-02 · `buffy` · T-0118: desierto menos amarillo y arena con la forma de la nieve
+
+- Ruben: el fondo del desierto sigue demasiado amarillo (quiere punto medio entre el seco y el
+  arenoso) y el FX de arena cambió de forma (huecos, granos y motas); quería la forma de la nieve
+  con píxeles de distintos dorados.
+- `desierto.tres`: `forest_color` 1.085/0.89/0.55, `rock_color` 1.145/0.94/0.62,
+  `vegetation_color` 0.835/0.66/0.41 (media entre antes de T-0115 y la 2.ª pasada).
+- `SpriteFusionAmbient`: `_draw_sand*()` fuera; `sand` usa el manto de nieve con `SAND_TONES` y
+  `SAND_BODY` (tres dorados por píxel), sin huellas.
+- Captura real (`xvfb-run` + OpenGL) del desierto y `--check-only` verdes. F5 pendiente.

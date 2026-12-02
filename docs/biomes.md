@@ -1,6 +1,6 @@
 # Biomes — resources, runs and tinting
 
-_2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-24_
+_2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-24 · 2026-12-02_
 
 ## What it does and where it lives
 
@@ -53,7 +53,7 @@ _2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Meadow (`pradera`) | `(0.72, 1, 0.28)` | `(0.233, 0.388, 0.388)` | white | 3 greens (4/4/3) | leaves, density 0.2 | 0.55 | tile 0 | 3 orc, 3 slime, 1 toad |
 | Red Forest (`bosque_rojo`) | `(0.674, 0.196, 0.159)` | `(0.625, 0, 0.036)` | white | red/orange/yellow (6/3/1) | leaves | 0.30 | tile 0 | 1 wolf, 1 toad |
 | Snow (`nieve`) | `(0.93, 0.96, 1)` | `(0.82, 0.88, 0.96)` | `(0.92, 0.94, 0.98)` | 3 near-whites (3/3/2) | snow | 0.20 | tile 4096 | 2 skeleton, 2 archer, 1 wolf |
-| Desert (`desierto`) | `(1, 0.86, 0.62)` — **not painted**, only for the transition | `(1.45, 1.18, 0.72)` | `(1.35, 1.12, 0.78)` | 3 sands (3/2/1) | sand (static fringe) | 0.25 | tile 2048 | 2 skeleton, 2 archer |
+| Desert (`desierto`) | `(1, 0.86, 0.62)` — **not painted**, only for the transition | `(1.085, 0.89, 0.55)` | `(1.145, 0.94, 0.62)` | 3 sands (3/2/1) | sand (static drift) | 0.25 | tile 2048 | 2 skeleton, 2 archer |
 
 The desert has `has_grass = false` (its own art carries the sand cap) but keeps its
 `grass_color`: the neighbouring biomes fade their grass towards it at the seam.
@@ -190,18 +190,20 @@ skipped. A biome that lists nothing places nothing. Full reference:
   `sky_color = (0.62, 0.78, 0.92)`, a clear blue with no yellow. Snow: `screen_tint =
   (0.62, 0.8, 1, 0.45)` (cold) and `screen_edge_color = (0.3, 0.52, 0.95, 0.4)` (bluer frame).
   Both fade in and out at the seam because the values average through the window.
-- Desert mountains, measured from the art: `rock_color = (1.35, 1.12, 0.78)` maps the stone
-  (`#a19493`/`#b8acab`/`#6b6c7a`) to the sand ramp `#d9a673`/`#f8c185`/`#90795f`,
-  `forest_color = (1.45, 1.18, 0.72)` turns the two pine layers into `#a88851`/`#856c41`
-  dunes, and `vegetation_color = (0.95, 0.72, 0.44)` keeps the mountain's vegetation clumps in
-  shaded sand (`#c8975a`) instead of the clipped cream the shared tint produced. `snow_color`
-  alpha 0 removes the cap.
-- Sand layer: `ambient = "sand"` builds **no particles** in `SpriteFusionAmbient`; it is a static
-  fringe on the ground drawn with the tiles' own gold (`SAND_TONES`, sampled from rows 0–2 of
-  `desert_ground_tiles.png`): 1–3 px high, with hashed gaps, darker grains and loose specks, and
-  deterministic per world column. Nothing falls, recycles or compresses under the player, so it
-  never reads as snow and never regenerates while walking. It lives in layer 5, so it is always
-  drawn over the desert tiles.
+- Desert mountains (2026-12-02, T-0118): the first pass mapped the art to bright dune sand and
+  Ruben asked for a midpoint between the old dry palette and that one. `forest_color =
+  (1.085, 0.89, 0.55)` and `rock_color = (1.145, 0.94, 0.62)` are the averages of the old and
+  the measured tints: the mountains, the pine layers and the band under them stay sand but no
+  longer wash the whole screen yellow. `vegetation_color = (0.835, 0.66, 0.41)` keeps the
+  mountain's vegetation clumps a darker sand, so the layers separate. `snow_color` alpha 0
+  removes the cap.
+- Sand layer (2026-12-02, T-0118): `ambient = "sand"` builds **no particles** in
+  `SpriteFusionAmbient`; it is the **snow drift's own shape** (`_draw()`, 3–7 px of broad noise
+  over the ground, ended by block steps) with the tiles' golds (`SAND_TONES`, from rows 0–2 of
+  `desert_ground_tiles.png`). Each body pixel picks one of three golds (`SAND_BODY`), so it is
+  not a flat band; there are no hashed gaps or loose specks (the first pass had them and read as
+  weird shapes). Nothing falls, recycles or compresses under the player, so it never reads as
+  snow and never regenerates while walking. It lives in layer 5, over the desert tiles.
 
 ## Adding a biome
 
