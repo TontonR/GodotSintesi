@@ -13,11 +13,12 @@ _Actualizado 2026-12-01 por `buffy`_
 | Ramas | Limpieza 2026-11-26: 13 ramas locales y 6 remotas ya fusionadas borradas; `main` actualizado a `origin/main`. Se conservan `refactor/world-split` y `feat/enemigos-demon-toad-werewolf` porque no están fusionadas, y el worktree viejo `GodotSintesi-vfx` quedó guardado en `stash@{0}` antes de retirarlo. |
 | Bloqueos | Ninguno: tienda completa (T-0078, T-0104), ajustes nuevos (T-0101) y debug desde el panel (T-0107); todo pendiente de F5 |
 
-> **T-0116 en `revision` (`buffy`)**: torre del castillo apilada (todas las plantas de golpe,
-> 16 filas por planta, sin hueco morado) y puertas alternas para que la subida del piso N caiga
-> en la X de aparición del piso N+1. Transición de cámara funcionando (fundido del jugador y
-> subida al `spawn_point`): probe completo entrar → subir 0→1→2 → salir → guardar en la planta 1
-> → restaurar en la misma posición. F5 pendiente con Ruben.
+> **T-0117 en `revision` (`buffy`)**: torre del castillo en **diagonal** (todas las plantas se
+> generan de izquierda a derecha y se desplazan en X para que la subida del piso N caiga en el
+> spawn del N+1), 34 filas (1088 px) entre plantas para no ver nunca la de arriba, `Leave` solo
+> en la planta 0, `Entry` solo en 1+ y arcos que aparecen al cargar cada piso. Incluye T-0116
+> (transición de cámara con fundido y `spawn_point`). Probe completo entrar → subir 0→1→2 →
+> salir → guardar en la planta 1 → restaurar. F5 pendiente con Ruben.
 >
 > **T-0114 en `revision` (`buffy`)**: `scripts/world_generator.gd` partido en ocho módulos con
 > golden en verde y digest en juego idéntico. Ya se puede tocar el generador: si algo de este
@@ -38,6 +39,7 @@ _Actualizado 2026-12-01 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-02 | T-0117 | Torre en diagonal: todas las plantas de izquierda a derecha (fuera la paridad que invertía las impares), desplazadas en X para que la subida del piso N caiga en el spawn del N+1, 34 filas de separación vertical, `Leave` solo en la planta 0 y `Entry` solo en 1+, y arcos creados al cargar el piso. Incluye la transición de cámara de T-0116. Probe completo: subir 0→1→2, salir, guardar en la planta 1 y restaurar. F5 pendiente |
 | 2026-12-02 | T-0116 | Torre del castillo terminada: `FLOOR_ROWS` = 16 filas (la altura pintada del hall, sin el hueco morado de 6 filas), puertas alternando extremos para subir recto y transición de cámara con fundido del jugador (`door_transition`, tween 25/50/25). El "no arranca" del WIP era el bloqueo de F de `start()` más `FallIntro` reescribiendo la Y en el probe. Probe completo: entrar, subir 0→1→2, salir, guardar en la planta 1 y restaurar en la misma posición. F5 pendiente |
 | 2026-12-01 | T-0110 · T-0112 | Causa raíz de la sangre que cruzaba los muros y de las monedas que caían bajo el suelo: `GroundProbe.rest_surface()` devolvía la loseta de abajo cuando el punto ya estaba dentro de un sólido; ahora usa `intersect_point` y sube 1 px hasta salir del sólido (un rayo desde 512 px arriba acertaba el techo de la sala y dejaba las monedas encima del techo). `Coin._settle()` revalida la superficie; la sangre descarta por consulta de punto solo las gotas no aterrizadas. Probes: 2201 muestras de sangre → 0 dentro de sólidos con 44 costras; 60 monedas/planta nacidas bajo el suelo → 0 debajo y 0 en el techo. F5 pendiente |
 | 2026-12-01 | T-0115 | Filtro de pantalla por bioma (amarillo y ondulación de calor en el desierto, frío azulado con borde azul en la nieve) bajo el HUD, montañas y bosque de fondo del desierto en tonos arena sin capa de nieve, y clima de arena copiado de la nieve sobre los tiles; la caché de ambiente pasa a tener una clave por ambient para que `sand` y `leaves` no se pisen. Golden en verde y probe con OpenGL real; 2.ª pasada de Ruben: cielo azul (fuera el mostaza), montañas y dunas con tonos medidos del arte, capa de vegetación de la montaña con tinte propio y arena estática con los dorados exactos de los tiles. F5 pendiente |

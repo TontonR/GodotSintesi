@@ -1,8 +1,9 @@
 class_name DungeonGenerator
 extends Node2D
 ## Explorable structure (type 3): the castle tower, built floor by floor from
-## one seed and painted as a single vertical stack (floor N sits 16 rows above
-## floor N-1), so the camera can rise from one door to the next.
+## one seed and painted as a single vertical stack (each floor one hall higher
+## and shifted right, so the tower climbs diagonally with every hall going
+## left-to-right), so the camera can rise from one door to the next.
 ##
 ## Responsibilities are split: CastleLayout builds pure data, CastleTiles owns
 ## the atlas and collision, CastlePainter paints the four layers and this node
@@ -31,10 +32,10 @@ const LEAVE_GAP_TILES := 4
 ## F is ignored for this long after a rebuild: the press that entered must not
 ## leave again, and climbing must never chain two floors by accident.
 const INTERACT_LOCK_SECONDS := 0.35
-## Rows between two stacked floors: the painted part of a hall (`TOP_ROW`..
-## `BOTTOM_ROW`, 16 rows), so the floor base of one floor sits right on the
-## ceiling of the one below and the camera never crosses a purple gap.
-const FLOOR_ROWS := LayoutScript.BOTTOM_ROW - LayoutScript.TOP_ROW + 1
+## Rows between two stacked floors: the whole painted hall (16 rows) plus 12
+## rows of shaft, so from inside a hall the camera can never glimpse the floor
+## above (the viewport is under 7 rows tall).
+const FLOOR_ROWS := LayoutScript.HALL_HEIGHT + 12
 
 @export_group("Layout")
 ## Hall width in tiles (64 x 32 = 2048 px).
@@ -80,6 +81,9 @@ var _floor_pads: Array[Dictionary] = []
 ## Node that holds the doors of the tower, rebuilt with the layouts.
 var _doors: Node2D
 var _contents: Node2D
+## Floors whose archers are already alive: enemies spawn when a floor is loaded
+## (the open one, or the one being climbed into), never for the whole tower.
+var _archers_spawned: Dictionary = {}
 var _prompt: Label
 var _prompt_layer: CanvasLayer
 var _interact_lock := 0.0
@@ -154,6 +158,20 @@ func floor_offset(floor: int) -> float:
 	return float(-floor * FLOOR_ROWS * TILE_SIZE)
 
 
+## Columns between the entry and the stairs of a hall: the tower shifts every
+## floor right by this much, so the stairs of floor N sit above the entry of
+## floor N+1 while all halls are still generated left to right.
+func _floor_step_tiles() -> int:
+	if _layouts.is_empty():
+		return maxi(width_tiles - LayoutScript.EXIT_MARGIN - LayoutScript.ENTRY_COLUMN, 1)
+	return int(_layouts[0]["exit_cell"].x) - int(_layouts[0]["spawn_cell"].x)
+
+
+## X column offset of `floor` inside the diagonal tower.
+func _floor_col_shift(floor: int) -> int:
+	return floor * _floor_step_tiles()
+
+
 ## Floor surface Y (px) under `world_x` for the current floor, for the debug
 ## quick travel. The column is clamped to the hall: outside it there is only the
 ## void, so the landing is always stone. The chunked world is unloaded while the
@@ -163,7 +181,8 @@ func ground_y_at(world_x: float) -> float:
 	if _layout.is_empty():
 		return NAN
 	var width := int(_layout.get("width", width_tiles))
-	var tile_x := clampi(floori(world_x / float(TILE_SIZE)), 2, maxi(width - 3, 2))
+	var local_x := world_x / float(TILE_SIZE) - _floor_col_shift(_floor_index)
+	var tile_x := clampi(floori(local_x), 2, maxi(width - 3, 2))
 	var row := _ground_top(tile_x)
 	if row < 0:
 		return NAN
@@ -188,6 +207,7 @@ func _generate() -> void:
 	if _decor_layer != null:
 		_decor_layer.clear()
 	_layouts.clear()
+	_archers_spawned.clear()
 	var count := floor_count()
 	for f in count:
 		_layouts.append(LayoutScript.new().build(_dungeon_seed, f, width_tiles))
@@ -198,6 +218,7 @@ func _generate() -> void:
 	_update_spawn()
 	_build_void_backdrop()
 	_spawn_contents()
+	_spawn_floor_archers(_floor_index)
 
 
 ## Paints every floor one hall above the previous one: the tower is complete
@@ -216,12 +237,15 @@ func _paint_tower() -> void:
 			_wall_layer,
 			_platform_layer,
 			_layouts[f],
-			-f * FLOOR_ROWS
+			-f * FLOOR_ROWS,
+			_floor_col_shift(f)
 		)
 
 
 ## One entry door (visual: the one the player comes out of from the floor
-## below), the staircase and the door back to the world for every floor.
+## below), the staircase and, only on the first floor, the door back to the
+## world. The entry ghost is not drawn on floor 0: the player arrives from the
+## world behind it, so it would only be a black rectangle that does nothing.
 func _build_doors() -> void:
 	if _doors != null:
 		# Out of the tree now: `queue_free()` alone would keep the name taken
@@ -235,22 +259,24 @@ func _build_doors() -> void:
 	for f in _layouts.size():
 		var layout: Dictionary = _layouts[f]
 		var shift := -f * FLOOR_ROWS
-		_add_door("Entry%d" % f, layout["spawn_cell"], shift)
+		var col := _floor_col_shift(f)
+		if f > 0:
+			_add_door("Entry%d" % f, layout["spawn_cell"], shift, col)
 		_floor_pads.append({
-			"exit": _add_door("Exit%d" % f, layout["exit_cell"], shift),
-			"leave": _add_door("Leave%d" % f, _leave_cell_in(layout), shift),
+			"exit": _add_door("Exit%d" % f, layout["exit_cell"], shift, col),
+			"leave": _add_door("Leave%d" % f, _leave_cell_in(layout), shift, col) if f == 0 else null,
 		})
 
 
-## Black 32x64 door with its base on `cell`; `shift` is the row offset of its
-## floor in the tower. The Area2D is only an anchor: F is read by distance.
-func _add_door(node_name: String, cell: Vector2i, shift: int) -> Area2D:
+## Black 32x64 door with its base on `cell`; `shift`/`col_shift` are the offset
+## of its floor in the tower. The Area2D is only an anchor: F is read by distance.
+func _add_door(node_name: String, cell: Vector2i, shift: int, col_shift: int) -> Area2D:
 	var door := Area2D.new()
 	door.name = node_name
 	door.collision_layer = 0
 	door.collision_mask = 0
 	door.position = Vector2(
-		cell.x * TILE_SIZE + TILE_SIZE / 2.0,
+		(cell.x + col_shift) * TILE_SIZE + TILE_SIZE / 2.0,
 		(cell.y + shift) * TILE_SIZE
 	)
 	var shape := CollisionShape2D.new()
@@ -280,8 +306,9 @@ func _update_spawn() -> void:
 		return
 	var cell: Vector2i = _layouts[_floor_index]["spawn_cell"]
 	var shift := -_floor_index * FLOOR_ROWS
+	var col := _floor_col_shift(_floor_index)
 	spawn_point.position = Vector2(
-		cell.x * TILE_SIZE + TILE_SIZE / 2.0,
+		(cell.x + col) * TILE_SIZE + TILE_SIZE / 2.0,
 		(cell.y + shift) * TILE_SIZE - SPAWN_ABOVE_PX
 	)
 
@@ -294,8 +321,10 @@ func _update_spawn() -> void:
 ## grows upward to cover every stacked floor.
 func _build_void_backdrop() -> void:
 	var pad := 4096.0
-	var right := maxi(width_tiles, LayoutScript.HALL_WIDTH) * TILE_SIZE + pad
-	var top := -float(maxi(_layouts.size(), 1) * FLOOR_ROWS) * TILE_SIZE - pad
+	var count := maxi(_layouts.size(), 1)
+	var right := float((count - 1) * _floor_step_tiles() + maxi(width_tiles, LayoutScript.HALL_WIDTH)) \
+		* TILE_SIZE + pad
+	var top := -float(count * FLOOR_ROWS) * TILE_SIZE - pad
 	var bottom := LayoutScript.HALL_HEIGHT * TILE_SIZE + pad
 	if _void_backdrop == null:
 		_void_backdrop = Polygon2D.new()
@@ -360,7 +389,8 @@ func _floor_pad(kind: String) -> Area2D:
 
 
 ## Pad inside `INTERACT_RADIUS_PX`, the closest one, or null. Only the current
-## floor can be that close: the next hall is 704 px away.
+## floor can be that close: the next hall is `FLOOR_ROWS` above and one hall to
+## the right.
 func _nearest_pad() -> Area2D:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player == null:
@@ -408,9 +438,10 @@ func _request_leave() -> void:
 	exit_requested.emit.call_deferred()
 
 
-## The end-of-hall pad is the staircase: the next hall is already painted 22
-## rows above, so only the floor index and the spawn move. The caller runs the
-## camera transition. Only the top floor returns to the world.
+## The end-of-hall pad is the staircase: the tower is already painted, so only
+## the floor index and the spawn move. The caller runs the camera transition.
+## The archers of the new floor spawn here, before the fade starts. Only the top
+## floor returns to the world.
 func _step_forward() -> void:
 	if _interact_lock > 0.0:
 		return
@@ -418,6 +449,7 @@ func _step_forward() -> void:
 		_floor_index += 1
 		_layout = _layouts[_floor_index]
 		_update_spawn()
+		_spawn_floor_archers(_floor_index)
 		_interact_lock = maxf(INTERACT_LOCK_SECONDS, floor_transition_seconds)
 		if _prompt != null:
 			_prompt.visible = false
@@ -442,6 +474,7 @@ func _spawn_contents() -> void:
 func _spawn_floor_contents(floor_index: int) -> void:
 	var layout: Dictionary = _layouts[floor_index]
 	var shift := -floor_index * FLOOR_ROWS
+	var col := _floor_col_shift(floor_index)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _dungeon_seed ^ (floor_index * 7919) ^ 0x00C0FFEE
 	var spawn: Vector2i = layout["spawn_cell"]
@@ -459,11 +492,37 @@ func _spawn_floor_contents(floor_index: int) -> void:
 	if free.is_empty():
 		return
 	for _i in crates_per_floor:
-		_add_crate(layout, free[rng.randi_range(0, free.size() - 1)], shift)
+		_add_crate(layout, free[rng.randi_range(0, free.size() - 1)], shift, col)
 	for _i in coins_per_floor:
-		_add_coin(layout, free[rng.randi_range(0, free.size() - 1)], shift)
+		_add_coin(layout, free[rng.randi_range(0, free.size() - 1)], shift, col)
+
+
+## Archers of one floor, spawned when that floor is loaded and only once per
+## tower (a climb or a save reload must not duplicate them).
+func _spawn_floor_archers(floor_index: int) -> void:
+	if _archers_spawned.has(floor_index) or floor_index >= _layouts.size():
+		return
+	_archers_spawned[floor_index] = true
+	var layout: Dictionary = _layouts[floor_index]
+	var shift := -floor_index * FLOOR_ROWS
+	var col := _floor_col_shift(floor_index)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _dungeon_seed ^ (floor_index * 7919) ^ 0x00C0FFEE
+	var spawn: Vector2i = layout["spawn_cell"]
+	var exit_cell: Vector2i = layout["exit_cell"]
+	var leave_x := _leave_cell_in(layout).x
+	var width: int = layout["width"]
+	var free: Array[int] = []
+	for tile_x in range(4, width - 4):
+		if absi(tile_x - spawn.x) <= 3 or absi(tile_x - exit_cell.x) <= 2:
+			continue
+		if tile_x == leave_x or _ground_top_in(layout, tile_x) < 0:
+			continue
+		free.append(tile_x)
+	if free.is_empty():
+		return
 	for _i in archers_per_floor:
-		_add_archer(layout, free[rng.randi_range(0, free.size() - 1)], shift)
+		_add_archer(layout, free[rng.randi_range(0, free.size() - 1)], shift, col)
 
 
 func _clear_contents() -> void:
@@ -476,36 +535,36 @@ func _clear_contents() -> void:
 ## The crate keeps its native 16 px (the same size as in the ruins): the castle
 ## cells are 32 px, but the player does not scale, so ×2 made the box twice as
 ## wide as the character (T-0112).
-func _add_crate(layout: Dictionary, tile_x: int, shift: int) -> void:
+func _add_crate(layout: Dictionary, tile_x: int, shift: int, col: int) -> void:
 	var crate := CRATE_SCENE.instantiate() as BreakableBlock
 	if crate == null:
 		return
 	crate.position = Vector2(
-		tile_x * TILE_SIZE,
+		(tile_x + col) * TILE_SIZE,
 		(_ground_top_in(layout, tile_x) + shift) * TILE_SIZE
 	)
 	_contents.add_child(crate)
 
 
-func _add_coin(layout: Dictionary, tile_x: int, shift: int) -> void:
+func _add_coin(layout: Dictionary, tile_x: int, shift: int, col: int) -> void:
 	var coin := COIN_SCENE.instantiate() as Node2D
 	if coin == null:
 		return
 	# Born above the floor: the coin finds the ground with its own raycast.
 	coin.position = Vector2(
-		tile_x * TILE_SIZE + TILE_SIZE * 0.5,
+		(tile_x + col) * TILE_SIZE + TILE_SIZE * 0.5,
 		(_ground_top_in(layout, tile_x) + shift) * TILE_SIZE - 40.0
 	)
 	_contents.add_child(coin)
 
 
-func _add_archer(layout: Dictionary, tile_x: int, shift: int) -> void:
+func _add_archer(layout: Dictionary, tile_x: int, shift: int, col: int) -> void:
 	var archer := ARCHER_SCENE.instantiate() as Node2D
 	if archer == null:
 		return
 	var offset: float = archer.get("spawn_y_offset")
 	archer.position = Vector2(
-		tile_x * TILE_SIZE + TILE_SIZE * 0.5,
+		(tile_x + col) * TILE_SIZE + TILE_SIZE * 0.5,
 		(_ground_top_in(layout, tile_x) + shift) * TILE_SIZE
 	) - Vector2(0.0, _body_bottom(archer) + offset)
 	_contents.add_child(archer)

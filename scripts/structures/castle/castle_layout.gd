@@ -82,16 +82,14 @@ func build(seed: int, floor: int, width: int = HALL_WIDTH) -> Dictionary:
 	var exit_rect: Rect2i = exit_block["rect"]
 	var exit_cell := Vector2i(exit_rect.position.x + exit_rect.size.x / 2, exit_rect.position.y)
 
-	# Doors alternate ends by floor parity, and the stairs of floor N sit on the
-	# same column as the spawn of floor N+1: the two doors pump the tower up
-	# without any sideways drift, so the camera can rise straight from one hall
-	# to the next (T-0116).
+	# Every hall keeps the same left-to-right direction (entry on the left,
+	# stairs on the right); the tower is displaced in X per floor by the
+	# generator, so the stairs of floor N sit above the entry of floor N+1.
 	var left_column := mini(ENTRY_COLUMN, hall_width - EXIT_MARGIN)
 	var right_column := hall_width - EXIT_MARGIN
-	var entry_on_the_left := floor % 2 == 0
-	spawn_cell.x = left_column if entry_on_the_left else right_column
+	spawn_cell.x = left_column
 	spawn_cell.y = _top_at(blocks, spawn_cell.x)
-	exit_cell.x = right_column if entry_on_the_left else left_column
+	exit_cell.x = right_column
 	exit_cell.y = _top_at(blocks, exit_cell.x)
 
 	var windows: Array[Vector2i] = []

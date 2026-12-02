@@ -1477,3 +1477,15 @@ Formato de entrada:
   la planta 1, salir y `restore_from_save()` → planta 1 y misma posición. Todo verde.
 - Afectados: `scripts/structures/castle/dungeon_generator.gd`, `docs/dungeon.md`, T-0116. F5
   pendiente con Ruben.
+
+## 2026-12-02 · `buffy` · T-0117: torre en diagonal
+
+- Ruben: fuera la puerta de salir a partir del segundo piso, fuera la puerta fantasma del
+  primero, más separación vertical entre pisos y los pisos pares salían invertidos.
+- Decisión: opción diagonal. `CastleLayout` ya no mira la paridad (spawn 4 / subida 59 en todas)
+  y `CastlePainter.paint()` recibe `col_shift`; `DungeonGenerator` desplaza cada planta
+  `floor * 55` tiles a la derecha en pintura, puertas, spawn, contenido y `ground_y_at()`.
+- `FLOOR_ROWS` = 34 filas (1088 px) para que la cámara no vea la planta de arriba. `Leave` solo
+  en la planta 0, `Entry` solo en 1+. Arcos con `_spawn_floor_archers()` al cargar el piso.
+- Probe (seed 12345): spawn X 144 → 1904 → 3664, cada uno en la X de la subida anterior; 3
+  arcos solo de la planta cargada. F5 pendiente.

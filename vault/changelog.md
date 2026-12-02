@@ -2,6 +2,23 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-02 · `buffy` · Torre diagonal, puertas y enemigos al cargar (T-0117)
+
+- Fuera la paridad de `CastleLayout`: **todas** las plantas se generan de izquierda a derecha
+  (spawn en la columna 4, subida en la 59) y la torre sube en diagonal desplazando cada planta
+  `floor * 55` tiles en X (`CastlePainter.paint()` acepta `col_shift`). La subida del piso N cae
+  en la X del spawn del N+1 y el juego deja de ir a contramarcha en los pisos impares.
+- `FLOOR_ROWS` = `HALL_HEIGHT + 12` = 34 filas (1088 px): 12 filas de hueco para que la cámara
+  no vea nunca la planta de arriba.
+- `Leave` (salida al mundo) solo en la planta 0 y `Entry` (puerta negra fantasma) solo en las
+  plantas 1+; en la 0 el jugador aparece desde el mundo y no hay rectángulo muerto.
+- Los arcos (`archers_per_floor` = 3) se crean al cargar el piso (`_spawn_floor_archers()` en
+  `start()` para el actual y en `_step_forward()` al empezar la subida), con `_archers_spawned`
+  para no duplicarlos al recargar. Crates y monedas siguen generándose para toda la torre.
+- `ground_y_at()` y el contenido (cajas, monedas, arcos) aplican el desplazamiento en X.
+- Probe del juego completo (seed 12345): spawn 144 → 1904 → 3664, cada uno en la X de la subida
+  anterior; 3 arcos por piso cargado. `docs/dungeon.md` actualizado. F5 pendiente.
+
 ## 2026-12-02 · `buffy` · Torre del castillo y transición entre puertas (T-0116)
 
 - `DungeonGenerator` pinta la torre entera de una vez (`FLOOR_ROWS` = la altura pintada del hall,
