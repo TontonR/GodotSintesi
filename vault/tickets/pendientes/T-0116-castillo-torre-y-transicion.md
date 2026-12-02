@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `en-curso` |
+| Estado | `revision` |
 | Tipo | `feat` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-12-01 |
-| Actualizado | 2026-12-01 |
+| Actualizado | 2026-12-02 |
 | Relacionado | T-0095 · T-0102 · T-0109 |
 
 ## Petición
@@ -37,7 +37,7 @@
   subida 59; impar: entrada 59 y subida 4. La subida del piso N y la aparición del piso N+1
   comparten columna, así que la torre sube recta sin deriva en X.
 - `CastlePainter.paint(..., row_shift)` pinta cada sala desplazada en filas.
-- `DungeonGenerator`: pinta **todas las plantas de golpe** (`FLOOR_ROWS = 22` filas = 704 px por
+- `DungeonGenerator`: pinta **todas las plantas de golpe** (`FLOOR_ROWS = 16` filas = 512 px por
   planta), guarda `_layouts`, y crea en código las puertas de cada planta (`Entry` visual,
   `Exit` de subida y `Leave` al mundo) en un nodo `Doors`; `start()` deja la torre montada y
   `_step_forward()` solo cambia `_floor_index` y `spawn_point` (sin reconstruir).
@@ -47,37 +47,37 @@
 - `DungeonLayer._on_floor_changed`: tween de 25 % fundido → 50 % subida → 25 % fundido, con
   `_finish_door_transition()` devolviendo el cuerpo a la física. `_teleport()` limpia el estado.
 
-## Pendiente (por aquí se sigue)
+## Cómo se cerró (2026-12-02)
 
-1. **La transición no arranca.** Probe con `game.tscn` + `_open_dungeon(12345, 0)`:
-   `_step_forward()` cambia de planta y mueve `spawn_point`, pero el jugador no se mueve,
-   `modulate.a` sigue 1 y `door_transition` sigue `false` a los 1 s. Pinta a que
-   `_on_floor_changed` sale por `_player == null` o a que la señal no está conectada cuando se
-   abre desde `_open_dungeon` en el probe: lo primero es imprimir `layer.get("_player")` y
-   `floor_changed.is_connected(Callable(layer, "_on_floor_changed"))` (la pasada que lo hacía
-   quedó cortada).
-2. Rehacer el probe `tools/_probe_t0116.gd` (se borró) o probar en `scenes/structures/dungeon_test.tscn`.
-3. Ajustar tiempos (1,4 s; ahora 0,9 s por defecto en `floor_transition_seconds`) y valorar el
-   hueco morado de 6 filas entre el techo de una planta y los bloques de la siguiente.
-4. Comprobar que entrar/salir al mundo, guardar dentro y `restore_from_save` siguen bien con la
-   torre (el save es `{seed, floor}` + posición, que ahora es absoluta de la torre).
-5. `docs/dungeon.md` (está describiendo las puertas viejas de la escena y el rebuild por planta),
-   changelog y estado al cerrar. F5 con Ruben.
+1. **La transición funciona.** El "no arranca" del WIP era un artefacto del probe: `start()`
+   bloquea F 0,35 s (`INTERACT_LOCK_SECONDS`) y abrir el castillo durante la caída inicial deja a
+   `FallIntro` reescribiendo la Y del jugador cada frame. Con el intro terminado y el bloqueo
+   vencido, el probe del juego completo da `door_transition = true`, `modulate.a` 1 → 0 → 1, el
+   jugador aparece en el `spawn_point` de la planta nueva y la cámara sube con él.
+2. **Sin hueco morado**: `FLOOR_ROWS` pasa de `HALL_HEIGHT` (22) a la altura pintada del hall
+   (`BOTTOM_ROW - TOP_ROW + 1` = 16 filas): la base de una planta queda pegada al techo de la de
+   abajo en vez de dejar 6 filas de vacío que la cámara cruzaba.
+3. **Probe completo** (seed 12345, `game.tscn`): entrar → subir 0→1→2 (X alterna 144/1904, cámara
+   y jugador a la altura del spawn) → salir al mundo (chunks repintados en el punto de vuelta) →
+   entrar → subir a la planta 1 → `save_state()` → salir → `restore_from_save()` → planta 1 y
+   misma posición. Todo verde.
+4. Sin F5: los tiempos se dejan en 0,9 s (fundido 0,225 + subida 0,45 + fundido 0,225), que con
+   512 px de recorrido se ve bien en el probe; si en vivo se siente rápido, subir
+   `floor_transition_seconds`.
 
 ## Criterios de aceptación
 
 - [x] La puerta de subida del piso N y la aparición del piso N+1 están en la misma X
       (probe seed 12345: 2/2 pares alineados).
 - [x] Todas las plantas se pintan de golpe (seed 12345: 3 plantas, 1679 celdas en `Walls`).
-- [ ] La cámara sube hasta la puerta siguiente; el jugador camina en el sitio, se desvanece y
+- [x] La cámara sube hasta la puerta siguiente; el jugador camina en el sitio, se desvanece y
       reaparece arriba.
-- [ ] Entrar/salir del castillo, guardar y cargar siguen funcionando.
-- [ ] `docs/dungeon.md`, changelog y estado actualizados; F5.
+- [x] Entrar/salir del castillo, guardar y cargar siguen funcionando.
+- [x] `docs/dungeon.md`, changelog y estado actualizados; falta F5 con Ruben.
 
 ## Resultado
 
-WIP del 2026-12-01. `--check-only` verde en los cinco scripts tocados y la torre verificada en
-headless (3 plantas, 1679 celdas, 2/2 puertas alineadas, spawn de cada planta en la X de la
-puerta de la anterior, `ground_y_at` coherente por planta). **La transición de cámara queda sin
-arrancar** y el juego está roto en ese punto al subir de planta hasta que se arregle: la planta
-cambia pero el jugador se queda abajo. No se toca nada más hasta retomarlo.
+Terminado el 2026-12-02 sobre el WIP. `FLOOR_ROWS` = 16 filas (512 px, sin hueco morado), puertas
+alternando extremos, torre pintada de una vez y transición de cámara con fundido del jugador.
+Probe del juego completo: subir 2 plantas, salir, volver a entrar, guardar en la planta 1 y
+restaurar en la misma posición. `docs/dungeon.md` reescrito para la torre; F5 pendiente.

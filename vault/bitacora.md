@@ -1464,3 +1464,16 @@ Formato de entrada:
 - Afectados: `scripts/structures/castle/{castle_layout,castle_painter,dungeon_generator}.gd`,
   `scenes/structures/dungeon.tscn`, `scripts/world/dungeon_layer.gd`, `scripts/player.gd`,
   `docs/dungeon.md` (pendiente), T-0116.
+
+## 2026-12-02 · `buffy` · T-0116 cerrado: la transición sí arranca
+
+- El "no arranca" del WIP era del probe, no del juego: `start()` bloquea F `INTERACT_LOCK_SECONDS`
+  (0,35 s) y abrir el castillo durante la caída deja a `FallIntro` reescribiendo la Y del jugador.
+  Con el intro terminado y el bloqueo vencido, `floor_changed` → `DungeonLayer._on_floor_changed`
+  funde al jugador, sube la cámara con el cuerpo y lo vuelve a fundir en el `spawn_point`.
+- `FLOOR_ROWS` pasa a 16 filas (la altura pintada del hall): sin hueco morado entre plantas. Con
+  512 px de recorrido se mantiene `floor_transition_seconds` = 0,9 s.
+- Probe del juego completo (seed 12345): entrar, subir 0→1→2, salir, volver a entrar, guardar en
+  la planta 1, salir y `restore_from_save()` → planta 1 y misma posición. Todo verde.
+- Afectados: `scripts/structures/castle/dungeon_generator.gd`, `docs/dungeon.md`, T-0116. F5
+  pendiente con Ruben.

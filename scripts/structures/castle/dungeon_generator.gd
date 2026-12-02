@@ -1,7 +1,7 @@
 class_name DungeonGenerator
 extends Node2D
 ## Explorable structure (type 3): the castle tower, built floor by floor from
-## one seed and painted as a single vertical stack (floor N sits 22 rows above
+## one seed and painted as a single vertical stack (floor N sits 16 rows above
 ## floor N-1), so the camera can rise from one door to the next.
 ##
 ## Responsibilities are split: CastleLayout builds pure data, CastleTiles owns
@@ -31,9 +31,10 @@ const LEAVE_GAP_TILES := 4
 ## F is ignored for this long after a rebuild: the press that entered must not
 ## leave again, and climbing must never chain two floors by accident.
 const INTERACT_LOCK_SECONDS := 0.35
-## Rows between two stacked floors: the whole tower is painted at once, with
-## every floor one hall above the previous one.
-const FLOOR_ROWS := LayoutScript.HALL_HEIGHT
+## Rows between two stacked floors: the painted part of a hall (`TOP_ROW`..
+## `BOTTOM_ROW`, 16 rows), so the floor base of one floor sits right on the
+## ceiling of the one below and the camera never crosses a purple gap.
+const FLOOR_ROWS := LayoutScript.BOTTOM_ROW - LayoutScript.TOP_ROW + 1
 
 @export_group("Layout")
 ## Hall width in tiles (64 x 32 = 2048 px).

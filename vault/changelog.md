@@ -2,6 +2,22 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-02 · `buffy` · Torre del castillo y transición entre puertas (T-0116)
+
+- `DungeonGenerator` pinta la torre entera de una vez (`FLOOR_ROWS` = la altura pintada del hall,
+  16 filas = 512 px por planta, no `HALL_HEIGHT` 22): la base de una planta queda pegada al techo
+  de la de abajo y la cámara ya no cruza 6 filas de vacío morado. Las puertas alternan extremos
+  por paridad, así que la subida del piso N y la aparición del N+1 comparten X. Las puertas se
+  crean en código (`Doors`); `dungeon.tscn` solo lleva capas + `spawn_point`.
+- `DungeonLayer._on_floor_changed` funde al jugador, tweena su `global_position` hasta el
+  `spawn_point` de la planta nueva (la cámara sube con el cuerpo) y lo vuelve a fundir;
+  `Player.door_transition` congela física/input y deja `run_right` en bucle.
+- El "la transición no arranca" del WIP era un artefacto del probe: `start()` bloquea F 0,35 s y
+  `FallIntro` reescribe la Y del jugador durante la caída inicial. Probe del juego completo:
+  entrar → subir 0→1→2 (X 144/1904, cámara y jugador a la altura del spawn) → salir al mundo
+  (chunks repintados) → entrar → guardar en la planta 1 → salir → restaurar en la misma posición.
+- `docs/dungeon.md` reescrito para la torre. F5 pendiente.
+
 ## 2026-12-01 · `buffy` · `GroundProbe`: un punto enterrado se apoya en su sólido (T-0110, T-0112)
 
 - `GroundProbe.rest_surface()` devolvía la loseta **de abajo** cuando el punto ya estaba dentro de
