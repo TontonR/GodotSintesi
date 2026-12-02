@@ -200,10 +200,13 @@ skipped. A biome that lists nothing places nothing. Full reference:
 - Sand layer (2026-12-02, T-0118): `ambient = "sand"` builds **no particles** in
   `SpriteFusionAmbient`; it is the **snow drift's own shape** (`_draw()`, 3–7 px of broad noise
   over the ground, ended by block steps) with the tiles' golds (`SAND_TONES`, from rows 0–2 of
-  `desert_ground_tiles.png`). Each body pixel picks one of three golds (`SAND_BODY`), so it is
-  not a flat band; there are no hashed gaps or loose specks (the first pass had them and read as
-  weird shapes). Nothing falls, recycles or compresses under the player, so it never reads as
-  snow and never regenerates while walking. It lives in layer 5, over the desert tiles.
+  `desert_ground_tiles.png`). Half of the body pixels stay light (the tile's top gold) and the
+  rest mix three golds (`SAND_BODY`), so it is not a flat band; there are no hashed gaps or loose
+  specks (the first pass had them and read as weird shapes). The drift is drawn 1 px lower than
+  the snow so it covers the ground's top border pixel and overlaps the tile instead of reading
+  as a separate line. It lives in layer 5, over the desert tiles, and **compresses under the
+  player like the snow** (`_snow_footprint`/`_snow_prints`, so it also keeps the short trail
+  with Enhanced VFX physics). Nothing falls or recycles, so it never reads as snow.
 
 ## Adding a biome
 

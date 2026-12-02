@@ -2,6 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-02 · `buffy` · Desierto: arena más clara, integrada y con hundimiento (T-0118, 3.ª pasada)
+
+- La mitad de los píxeles del cuerpo del manto de arena usan ahora el dorado claro; la otra
+  mitad sigue mezclando los tres dorados. Menos contraste y más luz.
+- El manto se dibuja 1 px más abajo que el de nieve: el cuerpo empieza en la fila del suelo y la
+  línea oscura cae en la siguiente, así tapa el píxel de borde del tile en vez de quedar como
+  una franja suelta por encima. Sigue en la capa 5, por delante del mundo.
+- Vuelve la compresión bajo el jugador (`sand` usa `_update_snow_prints()` y el bloque de huella
+  de `_draw()`): se hunde a 1 px y deja el rastro corto con Enhanced VFX physics.
+- `docs/biomes.md` y `docs/fx.md` actualizados; captura real del desierto y `--check-only`
+  verdes. F5 pendiente.
+
 ## 2026-12-02 · `buffy` · Desierto: fondo intermedio y arena con forma de nieve (T-0118)
 
 - Feedback de Ruben sobre T-0115: el fondo era demasiado amarillo y la arena había cambiado de

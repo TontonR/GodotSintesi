@@ -344,8 +344,8 @@ func _process(delta: float) -> void:
 		_react_to_actors()
 	else:
 		_update_snow(delta)
-		# The desert fringe is static: only the snow compresses under the player.
-		if effect == "snow" and _update_snow_prints(delta):
+		# Snow and sand both compress under the player.
+		if _update_snow_prints(delta):
 			queue_redraw()
 
 
@@ -1279,8 +1279,9 @@ func _extend_snow_cover(cover: PackedByteArray, first: int, edge_index: int, ste
 ## stepped ground, so block edges end it instead of drawing a diagonal seam, and
 ## its broad noise keeps the top irregular without the old spikes. Its edge
 ## comes from `cover`, not from the particle probability, so the blanket stays
-## solid while flakes fade. Sand shares the exact shape; only the palette and
-## the per-pixel body gold change, and the player never compresses it.
+## solid while flakes fade. Sand shares the exact shape and the footprint
+## compression; it only shifts down 1 px (to cover the ground's border pixel)
+## and mixes its own golds, with a light pixel every other column.
 func _draw() -> void:
 	if (effect != "snow" and effect != "sand") or _drift_colors.is_empty() or _share_world.is_empty() or _cover_world.is_empty():
 		return
@@ -1297,25 +1298,31 @@ func _draw() -> void:
 		var ground := roundf(_ground_at(center_x))
 		var height := _snow_drift_height(center_x)
 		var press := 0.0
-		if not sand:
-			if not is_inf(footprint.x):
-				press = _snow_press(center_x, footprint.x, footprint.y)
-			if enhanced_physics:
-				for mark in _snow_prints:
-					var strength := clampf(mark.life / SNOW_PRINT_FADE, 0.0, 1.0)
-					press = maxf(press, _snow_press(center_x, mark.x, mark.half) * strength)
+		if not is_inf(footprint.x):
+			press = _snow_press(center_x, footprint.x, footprint.y)
+		if enhanced_physics:
+			for mark in _snow_prints:
+				var strength := clampf(mark.life / SNOW_PRINT_FADE, 0.0, 1.0)
+				press = maxf(press, _snow_press(center_x, mark.x, mark.half) * strength)
 		if press > 0.0:
 			height = maxi(1, int(round(float(height) * (1.0 - press * 0.85))))
+		# Sand sits 1 px lower so it covers the ground's top border pixel.
+		var top := ground if sand else ground - 1.0
 		for r in height:
 			var color: Color
 			if r == height - 1:
 				color = _drift_colors[1] if sand else _drift_colors[0]
 			elif sand:
-				color = _drift_colors[SAND_BODY[int(_hash(column * 53 + r, 48) * 3.0)]]
+				# Half of the body stays light; the rest mixes the three golds.
+				var light := _hash(column * 31 + r, 49) < 0.5
+				color = _drift_colors[1] if light else _drift_colors[
+					SAND_BODY[int(_hash(column * 53 + r, 48) * 3.0)]
+				]
 			else:
 				color = _drift_colors[1]
-			draw_rect(Rect2(x, ground - 1.0 - float(r), 1.0, 1.0), color)
-		draw_rect(Rect2(x, ground, 1.0, 1.0), _drift_colors[2])
+			draw_rect(Rect2(x, top - float(r), 1.0, 1.0), color)
+		var base := (ground + 1.0) if sand else ground
+		draw_rect(Rect2(x, base, 1.0, 1.0), _drift_colors[2])
 
 
 ## Updates the temporary low trail. The current footprint is immediate; marks

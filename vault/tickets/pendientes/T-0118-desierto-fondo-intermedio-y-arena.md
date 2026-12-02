@@ -42,6 +42,8 @@ Feedback de Ruben sobre T-0115:
 
 - [x] El fondo ya no es arena brillante: tintes intermedios, montañas y pinos menos amarillos.
 - [x] La arena conserva la silueta de la nieve y varía el dorado por píxel, sin huecos ni motas.
+- [x] La mitad de los píxeles del cuerpo son claros; el manto tapa el borde del suelo y se hunde
+      bajo el jugador como la nieve.
 - [x] `docs/biomes.md` y `docs/fx.md` actualizados; changelog y estado al cerrar.
 - [ ] F5 con Ruben.
 
@@ -49,5 +51,20 @@ Feedback de Ruben sobre T-0115:
 
 Hecho el 2026-12-02. `resources/world/biomes/desierto.tres` con los tres tintes intermedios y
 `SpriteFusionAmbient._draw()` unificado: la rama `sand` usa el mismo manto que la nieve con
-`SAND_TONES`/`SAND_BODY` y sin compresión del jugador. `_draw_sand*()` eliminados. Verificado con
-`--check-only` y una captura real (`xvfb-run` + OpenGL) del desierto. F5 pendiente.
+`SAND_TONES`/`SAND_BODY`. `_draw_sand*()` eliminados. Verificado con `--check-only` y una captura
+real (`xvfb-run` + OpenGL) del desierto.
+
+### 2026-12-02 · tercera pasada (Ruben)
+
+> Se nota el cambio entre FX y suelo. Bajar el efecto de píxeles de colores (50 % más claros),
+> poner el FX por delante del suelo y bajarlo 1–2 px para tapar el píxel de borde, y recuperar el
+> hundimiento al pasar por encima como la nieve.
+
+- Más claros: la mitad del cuerpo usa el dorado claro (el de la fila superior del tile) y la otra
+  mitad mezcla los tres dorados; antes el cuerpo era 100 % variado.
+- El manto de arena se dibuja 1 px más abajo que el de nieve: el cuerpo empieza en la fila del
+  suelo y la línea oscura cae en la siguiente, así tapa el borde del tile y se lee integrado.
+  Sigue en la capa 5, por delante del mundo.
+- Vuelve la compresión: `sand` entra en `_update_snow_prints()` y en el bloque de huella de
+  `_draw()`, con la misma reducción a 1 px y el rastro corto de Enhanced VFX physics.
+- Captura real del desierto comprobada; `--check-only` verde. F5 pendiente.

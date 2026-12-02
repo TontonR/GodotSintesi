@@ -1500,3 +1500,12 @@ Formato de entrada:
 - `SpriteFusionAmbient`: `_draw_sand*()` fuera; `sand` usa el manto de nieve con `SAND_TONES` y
   `SAND_BODY` (tres dorados por píxel), sin huellas.
 - Captura real (`xvfb-run` + OpenGL) del desierto y `--check-only` verdes. F5 pendiente.
+
+## 2026-12-02 · `buffy` · T-0118 3.ª pasada: arena más clara e integrada
+
+- Ruben: se nota el corte entre FX y suelo. Quiere 50 % más de píxeles claros, el manto por
+  delante y 1–2 px más abajo para tapar el borde del tile, y recuperar el hundimiento al pasar.
+- `spritefusion_ambient.gd`: mitad del cuerpo con el dorado claro; `sand` dibuja 1 px más abajo
+  (cuerpo desde la fila del suelo, línea oscura en la siguiente); `sand` vuelve a entrar en
+  `_update_snow_prints()` y en la compresión de la huella.
+- Docs, ticket y changelog actualizados; captura real del desierto y `--check-only` verdes.
