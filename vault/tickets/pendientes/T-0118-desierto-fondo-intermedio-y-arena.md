@@ -44,6 +44,8 @@ Feedback de Ruben sobre T-0115:
 - [x] La arena conserva la silueta de la nieve y varía el dorado por píxel, sin huecos ni motas.
 - [x] La mitad de los píxeles del cuerpo son claros; el manto tapa el borde del suelo y se hunde
       bajo el jugador como la nieve.
+- [x] El manto apenas deja ver el borde del tile (capa inferior irregular, sin línea recta),
+      tarda 9 s en regenerarse y también se hunde bajo los enemigos.
 - [x] `docs/biomes.md` y `docs/fx.md` actualizados; changelog y estado al cerrar.
 - [ ] F5 con Ruben.
 
@@ -68,3 +70,20 @@ real (`xvfb-run` + OpenGL) del desierto.
 - Vuelve la compresión: `sand` entra en `_update_snow_prints()` y en el bloque de huella de
   `_draw()`, con la misma reducción a 1 px y el rastro corto de Enhanced VFX physics.
 - Captura real del desierto comprobada; `--check-only` verde. F5 pendiente.
+
+### 2026-12-02 · cuarta pasada (Ruben)
+
+> Se sigue notando el borde; que se note menos. Además, que la arena se regenere más lento y
+> que los enemigos también la hundan.
+
+- Menos contraste: `SAND_BODY` pasa de tres dorados a los dos más claros (fuera el más oscuro);
+  la mitad del cuerpo sigue en el dorado claro.
+- El manto baja 3 px en vez de 1 y cada columna cae 0–1 px extra, así cubre el cap y el píxel de
+  borde del tile y su borde inferior deja de ser una línea recta.
+- Fuera la línea oscura base del manto de arena (era el borde recto que se veía); la nieve la
+  conserva.
+- Regeneración lenta: `SAND_PRINT_LIFE` 9 s y `SAND_PRINT_FADE` 3 s (nieve 3,5 s/1 s), con hasta
+  192 marcas para que quepan varios enemigos.
+- Enemigos: `_footprints()` devuelve al jugador y, para `sand`, a todos los nodos del grupo
+  `enemies` que estén apoyados en el suelo; los tres hundes el manto y dejan rastro.
+- Captura real comprobada; `--check-only` verde. F5 pendiente.

@@ -1509,3 +1509,13 @@ Formato de entrada:
   (cuerpo desde la fila del suelo, línea oscura en la siguiente); `sand` vuelve a entrar en
   `_update_snow_prints()` y en la compresión de la huella.
 - Docs, ticket y changelog actualizados; captura real del desierto y `--check-only` verdes.
+
+## 2026-12-02 · `buffy` · T-0118 4.ª pasada: borde disimulado, arena lenta y enemigos
+
+- Ruben: aún se nota el borde; menos contraste. Regeneración más lenta y que los enemigos
+  también hundan la arena.
+- `SAND_BODY` = los dos dorados claros; el manto baja 3 px + caída de 0–1 px por columna y
+  pierde la línea oscura base (el borde recto). `SAND_PRINT_LIFE` 9 s / `SAND_PRINT_FADE` 3 s.
+- `_footprints()`: jugador siempre; para `sand`, todo el grupo `enemies` apoyado en el suelo.
+  Límite de marcas 192.
+- Captura real y `--check-only` verdes. F5 pendiente.

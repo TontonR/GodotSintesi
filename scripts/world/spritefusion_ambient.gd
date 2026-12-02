@@ -68,6 +68,9 @@ const SNOW_SWAY := [8.0, 16.0, 30.0]
 ## Compressed footprints left by the player and how long they stay low.
 const SNOW_PRINT_LIFE := 3.5
 const SNOW_PRINT_FADE := 1.0
+## Sand keeps the footprint much longer, so it recovers slowly.
+const SAND_PRINT_LIFE := 9.0
+const SAND_PRINT_FADE := 3.0
 const SNOW_PRINT_INTERVAL := 0.12
 const SNOW_PRINT_FALLOFF := 10.0
 ## Snow-cap height around a broad, low-frequency noise. The old per-pixel
@@ -123,8 +126,9 @@ const DRIFT_HEX := ["e9f0ff", "c3cff0", "8e9ccc"]
 ## of the surface tiles): the static sand fringe is drawn with the tiles' own
 ## gold, so it never reads as a flat colour on top of the ground.
 const SAND_TONES := ["f0b858", "ffd57c", "985a24", "be8347", "a96f37"]
-## Body golds of the sand drift: one per pixel, so the fringe is not a flat band.
-const SAND_BODY := [0, 3, 4]
+## Body golds of the sand drift: one per pixel, so the fringe is not a flat
+## band. The two lightest keep it close to the tan ground (T-0118 follow-up).
+const SAND_BODY := [0, 3]
 
 @export_group("Effect")
 ## Ambient effect to draw: leaves for the red forest, snow for the snow biome
@@ -1289,7 +1293,8 @@ func _draw() -> void:
 	var first := floori(_area.position.x - 16.0)
 	var last := ceili(_area.end.x + 16.0)
 	var cover := _snow_cover_columns(first, last)
-	var footprint := _snow_footprint()
+	var footprints := _footprints()
+	var fade := SAND_PRINT_FADE if sand else SNOW_PRINT_FADE
 	for column in range(first, last + 1):
 		if cover[column - first] == 0:
 			continue
@@ -1298,16 +1303,20 @@ func _draw() -> void:
 		var ground := roundf(_ground_at(center_x))
 		var height := _snow_drift_height(center_x)
 		var press := 0.0
-		if not is_inf(footprint.x):
-			press = _snow_press(center_x, footprint.x, footprint.y)
+		for footprint in footprints:
+			press = maxf(press, _snow_press(center_x, footprint.x, footprint.y))
 		if enhanced_physics:
 			for mark in _snow_prints:
-				var strength := clampf(mark.life / SNOW_PRINT_FADE, 0.0, 1.0)
+				var strength := clampf(mark.life / fade, 0.0, 1.0)
 				press = maxf(press, _snow_press(center_x, mark.x, mark.half) * strength)
 		if press > 0.0:
 			height = maxi(1, int(round(float(height) * (1.0 - press * 0.85))))
-		# Sand sits 1 px lower so it covers the ground's top border pixel.
-		var top := ground if sand else ground - 1.0
+		# Sand sits 3 px lower, covering the tile's own gold cap, and draws no
+		# dark base line. Its bottom edge also moves 0-1 px per column so the
+		# meeting with the ground body is not a straight line.
+		var top := ground - 1.0
+		if sand:
+			top = ground + 2.0 + float(int(_hash(column, 50) * 2.0))
 		for r in height:
 			var color: Color
 			if r == height - 1:
@@ -1316,18 +1325,18 @@ func _draw() -> void:
 				# Half of the body stays light; the rest mixes the three golds.
 				var light := _hash(column * 31 + r, 49) < 0.5
 				color = _drift_colors[1] if light else _drift_colors[
-					SAND_BODY[int(_hash(column * 53 + r, 48) * 3.0)]
+					SAND_BODY[int(_hash(column * 53 + r, 48) * SAND_BODY.size())]
 				]
 			else:
 				color = _drift_colors[1]
 			draw_rect(Rect2(x, top - float(r), 1.0, 1.0), color)
-		var base := (ground + 1.0) if sand else ground
-		draw_rect(Rect2(x, base, 1.0, 1.0), _drift_colors[2])
+		if not sand:
+			draw_rect(Rect2(x, ground, 1.0, 1.0), _drift_colors[2])
 
 
-## Updates the temporary low trail. The current footprint is immediate; marks
-## left behind keep the snow compressed for a few seconds after the player
-## leaves, then fade back to the normal height.
+## Updates the temporary low trail. The current footprints are immediate; marks
+## left behind keep the ground compressed after the actor leaves, then fade
+## back to the normal height. Sand keeps them much longer than snow.
 func _update_snow_prints(delta: float) -> bool:
 	var had_prints := not _snow_prints.is_empty()
 	for i in range(_snow_prints.size() - 1, -1, -1):
@@ -1338,18 +1347,22 @@ func _update_snow_prints(delta: float) -> bool:
 	if not enhanced_physics:
 		_snow_prints.clear()
 		return had_prints
-	var footprint := _snow_footprint()
-	var active := not is_inf(footprint.x)
+	var footprints := _footprints()
+	var active := not footprints.is_empty()
 	if active:
 		_snow_print_timer -= delta
 		if _snow_print_timer <= 0.0:
 			_snow_print_timer = SNOW_PRINT_INTERVAL
-			var mark := SnowPrint.new()
-			mark.x = footprint.x
-			mark.half = footprint.y
-			mark.life = SNOW_PRINT_LIFE
-			_snow_prints.append(mark)
-			if _snow_prints.size() > 32:
+			var life := SAND_PRINT_LIFE if effect == "sand" else SNOW_PRINT_LIFE
+			for footprint in footprints:
+				var mark := SnowPrint.new()
+				mark.x = footprint.x
+				mark.half = footprint.y
+				mark.life = life
+				_snow_prints.append(mark)
+			# Sand adds one mark per enemy every interval, so keep enough
+			# history for the long sand fade.
+			while _snow_prints.size() > 192:
 				_snow_prints.remove_at(0)
 	return active or had_prints or not _snow_prints.is_empty()
 
@@ -1361,16 +1374,28 @@ func _snow_press(x: float, center: float, half: float) -> float:
 	return clampf(1.0 - maxf(0.0, dist - half) / SNOW_PRINT_FALLOFF, 0.0, 1.0)
 
 
-## Player footprint that compresses the drift while the enhanced physics option
-## is on. Returns x = center (INF when inactive) and y = half width in pixels.
-func _snow_footprint() -> Vector2:
-	if not enhanced_physics or _player == null or not is_instance_valid(_player):
-		return Vector2(INF, 0.0)
-	var rect := _actor_rect(_player)
+## Footprints that compress the drift while the enhanced physics option is on:
+## the player always, and every enemy standing on the ground for sand. Each
+## entry is x = center and y = half width in pixels.
+func _footprints() -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	if not enhanced_physics:
+		return result
+	_add_footprint(result, _player)
+	if effect == "sand":
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			_add_footprint(result, enemy as Node2D)
+	return result
+
+
+func _add_footprint(result: Array[Vector2], actor: Node2D) -> void:
+	if actor == null or not is_instance_valid(actor):
+		return
+	var rect := _actor_rect(actor)
 	var center := rect.get_center()
 	if absf(rect.end.y - _ground_at(center.x)) > 14.0:
-		return Vector2(INF, 0.0)
-	return Vector2(center.x, maxf(rect.size.x * 0.5, 6.0))
+		return
+	result.append(Vector2(center.x, maxf(rect.size.x * 0.5, 6.0)))
 
 
 # --- Texture building -------------------------------------------------------

@@ -2,6 +2,20 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-02 · `buffy` · Desierto: borde de arena disimulado, regeneración lenta y enemigos (T-0118, 4.ª pasada)
+
+- `SAND_BODY` se queda con los dos dorados más claros (fuera el oscuro) y la mitad del cuerpo
+  sigue en el dorado claro: menos contraste con el suelo.
+- El manto de arena baja 3 px (antes 1) y cada columna cae 0–1 px extra; además se elimina su
+  línea oscura base. Así cubre el cap y el píxel de borde del tile y su borde inferior ya no es
+  una línea recta.
+- Regeneración lenta: `SAND_PRINT_LIFE` 9 s, `SAND_PRINT_FADE` 3 s (la nieve sigue en 3,5/1 s);
+  el límite de marcas sube a 192 para varios actores.
+- `sand` usa `_footprints()`, que añade al jugador y a todos los nodos del grupo `enemies`
+  apoyados en el suelo: los enemigos también hunden la arena y dejan rastro.
+- `docs/biomes.md` y `docs/fx.md` actualizados; captura real y `--check-only` verdes. F5
+  pendiente.
+
 ## 2026-12-02 · `buffy` · Desierto: arena más clara, integrada y con hundimiento (T-0118, 3.ª pasada)
 
 - La mitad de los píxeles del cuerpo del manto de arena usan ahora el dorado claro; la otra
