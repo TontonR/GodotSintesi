@@ -1293,8 +1293,18 @@ func _draw() -> void:
 	var first := floori(_area.position.x - 16.0)
 	var last := ceili(_area.end.x + 16.0)
 	var cover := _snow_cover_columns(first, last)
-	var footprints := _footprints()
 	var fade := SAND_PRINT_FADE if sand else SNOW_PRINT_FADE
+	# Stamp every footprint into a per-column max once: asking every mark for
+	# every column was the frame cost once the sand kept 190 marks (T-0118).
+	var press_by_column := PackedFloat32Array()
+	press_by_column.resize(last - first + 1)
+	for footprint in _footprints():
+		_stamp_press(press_by_column, first, last, footprint.x, footprint.y, 1.0)
+	if enhanced_physics:
+		for mark in _snow_prints:
+			var strength := clampf(mark.life / fade, 0.0, 1.0)
+			if strength > 0.0:
+				_stamp_press(press_by_column, first, last, mark.x, mark.half, strength)
 	for column in range(first, last + 1):
 		if cover[column - first] == 0:
 			continue
@@ -1302,13 +1312,7 @@ func _draw() -> void:
 		var center_x := x + 0.5
 		var ground := roundf(_ground_at(center_x))
 		var height := _snow_drift_height(center_x)
-		var press := 0.0
-		for footprint in footprints:
-			press = maxf(press, _snow_press(center_x, footprint.x, footprint.y))
-		if enhanced_physics:
-			for mark in _snow_prints:
-				var strength := clampf(mark.life / fade, 0.0, 1.0)
-				press = maxf(press, _snow_press(center_x, mark.x, mark.half) * strength)
+		var press := press_by_column[column - first]
 		if press > 0.0:
 			height = maxi(1, int(round(float(height) * (1.0 - press * 0.85))))
 		# Sand sits 3 px lower, covering the tile's own gold cap, and draws no
@@ -1372,6 +1376,18 @@ func _snow_press(x: float, center: float, half: float) -> float:
 	if dist >= half + SNOW_PRINT_FALLOFF:
 		return 0.0
 	return clampf(1.0 - maxf(0.0, dist - half) / SNOW_PRINT_FALLOFF, 0.0, 1.0)
+
+
+## Max of `_snow_press` over the columns the footprint can reach, written in
+## place. Only touches that slice, so the cost is per footprint, not per column.
+func _stamp_press(press: PackedFloat32Array, first: int, last: int, center: float, half: float, strength: float) -> void:
+	var from := maxi(first, floori(center - half - SNOW_PRINT_FALLOFF))
+	var to := mini(last, ceili(center + half + SNOW_PRINT_FALLOFF))
+	for column in range(from, to + 1):
+		var value := _snow_press(float(column) + 0.5, center, half) * strength
+		var index := column - first
+		if value > press[index]:
+			press[index] = value
 
 
 ## Footprints that compress the drift while the enhanced physics option is on:

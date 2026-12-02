@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-02 · `buffy` · Desierto: arreglado el bajón de FPS de la arena (T-0118, 5.ª pasada)
+
+- Ruben: al pasar por el desierto con Enhanced VFX el rendimiento cae en picado (apagado va
+  perfecto). Causa: `_draw()` pedía `_snow_press()` para **cada marca × cada columna** visible en
+  cada redibujo; la nieve tiene 32 marcas de 3,5 s, la arena 192 de 9 s, así que en el desierto
+  el bucle pasaba de ~300 × 32 a ~300 × 190 por frame.
+- Arreglo: cada huella se estampa una vez en un `PackedFloat32Array` por columna
+  (`_stamp_press`, limitado a su tramo ±`SNOW_PRINT_FALLOFF`) y el dibujo lee el array. Coste por
+  huella, no huella × columna. Nieve y arena.
+- `docs/biomes.md` y `docs/fx.md` actualizados; `--check-only` verde. F5 pendiente.
+
 ## 2026-12-02 · `buffy` · Desierto: borde de arena disimulado, regeneración lenta y enemigos (T-0118, 4.ª pasada)
 
 - `SAND_BODY` se queda con los dos dorados más claros (fuera el oscuro) y la mitad del cuerpo

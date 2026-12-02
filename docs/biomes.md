@@ -208,7 +208,9 @@ skipped. A biome that lists nothing places nothing. Full reference:
   over the desert tiles, and **compresses under the player and the enemies**
   (`_footprints`/`_snow_prints`): footprints last `SAND_PRINT_LIFE` 9 s and fade over
   `SAND_PRINT_FADE` 3 s (snow: 3.5 s/1 s), with Enhanced VFX physics. Nothing falls or recycles,
-  so it never reads as snow.
+  so it never reads as snow. Footprints are stamped into a per-column max once per redraw
+  (`_stamp_press`), so cost grows with the number of footprints, not footprints × columns — the
+  sand's 9 s/192-mark history is what made the naive loop drop the frame rate (T-0118).
 
 ## Adding a biome
 

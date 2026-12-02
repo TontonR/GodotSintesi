@@ -46,6 +46,8 @@ Feedback de Ruben sobre T-0115:
       bajo el jugador como la nieve.
 - [x] El manto apenas deja ver el borde del tile (capa inferior irregular, sin línea recta),
       tarda 9 s en regenerarse y también se hunde bajo los enemigos.
+- [x] Pasar por el desierto con Enhanced VFX no hunde los FPS: las huellas se estampan una vez por
+      columna en lugar de recorrer todas las marcas por columna.
 - [x] `docs/biomes.md` y `docs/fx.md` actualizados; changelog y estado al cerrar.
 - [ ] F5 con Ruben.
 
@@ -87,3 +89,16 @@ real (`xvfb-run` + OpenGL) del desierto.
 - Enemigos: `_footprints()` devuelve al jugador y, para `sand`, a todos los nodos del grupo
   `enemies` que estén apoyados en el suelo; los tres hundes el manto y dejan rastro.
 - Captura real comprobada; `--check-only` verde. F5 pendiente.
+
+### 2026-12-02 · quinta pasada (Ruben): rendimiento
+
+> Al pasar por el desierto con particulas el rendimiento cae en picado; con Enhanced FX apagado
+> va perfecto. Con la nieve no pasaba.
+
+- Causa: `_draw()` hacía `_snow_prints.size() × columnas visibles` llamadas a `_snow_press()` en
+  cada redibujo. La nieve tope 32 marcas de 3,5 s; la arena, 192 de 9 s, y como deja marcas cada
+  0,12 s mientras haya actores, el bucle se disparaba en cada frame (≈300 columnas × 190 marcas).
+- Arreglo: cada huella se estampa una sola vez en un `PackedFloat32Array` por columna
+  (`_stamp_press`, que solo recorre su tramo ±`SNOW_PRINT_FALLOFF`) y el bucle de dibujo lee
+  `press_by_column`. El coste pasa a ser por huella, no huella × columna. Aplica a nieve y arena.
+- `--check-only` verde. F5 pendiente.

@@ -1519,3 +1519,13 @@ Formato de entrada:
 - `_footprints()`: jugador siempre; para `sand`, todo el grupo `enemies` apoyado en el suelo.
   Límite de marcas 192.
 - Captura real y `--check-only` verdes. F5 pendiente.
+
+## 2026-12-02 · `buffy` · T-0118 5.ª pasada: FPS del desierto
+
+- Ruben: con Enhanced VFX el desierto hunde el rendimiento; apagado va bien. No es el dibujo, es
+  calcular el hundimiento.
+- Causa: `_draw()` recorría todas las marcas por cada columna visible; la arena guarda 192 de 9 s
+  frente a 32 de 3,5 s de la nieve.
+- Arreglo: `_stamp_press()` estampa cada huella una vez en un array por columna (solo su tramo) y
+  el bucle de dibujo lee el máximo ya calculado. Nieve y arena.
+- `--check-only` verde. F5 pendiente.
