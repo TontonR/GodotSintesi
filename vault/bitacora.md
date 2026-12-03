@@ -1626,3 +1626,16 @@ Formato de entrada:
 - Cambio: 0.04 (1 cada ~25 chunks) en `resources/world/biomes/bosque_rojo.tres` y
   `pradera.tres`, y `min_distance_tiles = 512` en `tower_test.tres` para no tener uno en
   el spawn. `docs/world.md` al día. F5 pendiente.
+
+## 2026-12-03 · `buffy` · Enemigos en nieve/arena solo hundían en las esquinas (T-0131)
+
+- Ruben: en la nieve y la arena los enemigos deberían borrar el manto donde están pero
+  solo lo hacen en las esquinas; su sospecha era la velocidad. No es la velocidad:
+  `_footprint_of()` no la usa.
+- Causa: el test era `absf(hurt_rect().end.y - ground) > 14`, y `EnemyBase.hurt_rect()`
+  fusiona una caja por defecto de 56 px de alto que cuelga 28 px por debajo de los pies;
+  medido en un slime apoyado: `rect.end.y - ground = 28`. Solo cuadraba cuando la muestra
+  de suelo de esa columna caía 1 tile más abajo (bordes = "esquinas").
+- Arreglo en `scripts/world/spritefusion_ambient.gd`: `is_on_floor()` + aceptar el suelo
+  dentro del rectángulo vertical del actor. Sonda headless en nieve (seed 12345): antes
+  `fp=(inf, inf)`, después `fp=(x, 14)` y marcas creadas. `docs/fx.md` actualizado.

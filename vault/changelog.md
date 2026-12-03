@@ -2,6 +2,15 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Enemigos ya hunden la nieve y la arena (T-0131)
+
+- `_footprint_of()` exigía que `hurt_rect().end.y` quedara a ≤14 px del suelo, pero
+  `EnemyBase.hurt_rect()` fusiona una caja que cuelga 28 px por debajo de los pies, así que
+  casi ningún enemigo comprimía el manto (solo cuadraba en bordes de bloque: las "esquinas").
+- Ahora usa `is_on_floor()` y acepta el suelo dentro del rectángulo vertical del actor. Los
+  enemigos en el aire (demonio) siguen sin comprimir. Sonda: `fp` de `(inf, inf)` a `(x, 14)`
+  y 14 marcas creadas. `docs/fx.md` actualizado. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Castillos mucho menos frecuentes (T-0130)
 
 - La puerta del dungeon (`Test Tower` / `dungeon_entrance.tscn`) salía con probabilidad 1.0

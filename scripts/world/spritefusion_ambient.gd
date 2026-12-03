@@ -1484,9 +1484,18 @@ func _footprints() -> Array[Vector2]:
 func _footprint_of(actor: Node2D) -> Vector2:
 	if actor == null or not is_instance_valid(actor):
 		return Vector2.INF
+	# Only an actor resting on the ground compresses it. `is_on_floor` is exact;
+	# the hurt rect is not, because enemies merge a default box that hangs 28 px
+	# below their feet, so comparing its bottom with the ground only matched on
+	# block corners (T-0131).
+	if actor is CharacterBody2D and not (actor as CharacterBody2D).is_on_floor():
+		return Vector2.INF
 	var rect := _actor_rect(actor)
 	var center := rect.get_center()
-	if absf(rect.end.y - _ground_at(center.x)) > 14.0:
+	var ground := _ground_at(center.x)
+	# The ground has to cross the body: an actor standing on it has the surface
+	# inside its rect, wherever its origin happens to be.
+	if ground < rect.position.y or ground > rect.end.y + 1.0:
 		return Vector2.INF
 	return Vector2(center.x, maxf(rect.size.x * 0.5, 6.0))
 

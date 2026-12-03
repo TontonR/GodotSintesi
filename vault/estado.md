@@ -46,6 +46,11 @@ _Actualizado 2026-12-03 por `buffy`_
 > spawn por metros/días/noche (tope 2.5×). Probe headless: noche/metros/dificultad PASS.
 > F5 visual pendiente.
 >
+> **T-0131 en `revision` (`buffy`)**: `_footprint_of()` acepta a cualquier actor con
+> `is_on_floor` cuyo rect contenga el suelo; antes comparaba el fondo del `hurt_rect` con el
+> suelo y los enemigos (caja 28 px bajo los pies) solo comprimían la nieve/arena en las
+> esquinas. F5 pendiente.
+>
 > **T-0130 en `revision` (`buffy`)**: `Test Tower` (la puerta del castillo/dungeon) baja
 > de 1.0 a 0.04 por chunk en bosque rojo y pradera y no aparece en los primeros 512 tiles
 > (`min_distance_tiles`). F5 pendiente.
