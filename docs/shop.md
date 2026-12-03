@@ -8,8 +8,9 @@ _2026-11-27 · branch `feat/estructuras-detras-castillo-grande` · T-0078_
   structure (`resources/world/structures/shop_test.tres`, `display_name` **Test Shop**),
   listed in `WorldGenerator.structures` and placed by the biomes' `structure_kinds`
   (Meadow and Red Forest, chance 0.2).
-- It is a `scene` structure: `pixel_size` 96 / `size_tiles` 6 → drawn at 96 px with
-  `assets/map/structures/merchant_stall.png`, `flatten_ground`, 4 px sunk and `z_index` −1
+- It is a `scene` structure: `pixel_size` 96 / `size_tiles` 4 → drawn at 64 px (×0.667,
+  reduced from 96 px in T-0120) with `assets/map/structures/merchant_stall.png`,
+  `flatten_ground`, 4 px sunk and `z_index` −1
   (behind the ground and the player, like every sprite structure).
 - `scripts/ui/shop_screen.gd` (`ShopScreen`, `CanvasLayer` 12): **built in code**, there is
   no `.tscn` for the editor to reserialize.

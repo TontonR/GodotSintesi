@@ -2,6 +2,12 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Tienda más pequeña y arbusto bajo el spawn (T-0120)
+
+- `shop_test` de 6 a 4 tiles (96 → 64 px, ×0.667): el puesto se apoya en el suelo con el mismo `y_offset_px` y la misma escena.
+- Chunk 0 añade un `bush_1` fijo ×2.6 en el tile del spawn, con `z_index` −1 y 4 tiles de decor/estructuras despejados; sin colisión, el jugador cae a través y aterriza en el suelo.
+- `docs/shop.md`, `docs/decor.md` y `docs/world.md` actualizados. Verificación estática; F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Desierto: manto 50 % más alto y granos al pisarlo (T-0118, 6.ª pasada)
 
 - Manto de arena 50 % más alto que el de nieve: `_snow_drift_height()` × 1,5 solo para `sand`

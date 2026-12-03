@@ -132,6 +132,20 @@ random weight, so a sparse biome cannot come out too alive or too dead.
 - The sway must not move `position`: `offset` is what centers the texture, so
   rotating does not make the bush slide or sink.
 
+## Spawn cushion bush (2026-12-03, T-0120)
+
+- Chunk 0 always grows a fixed `bush_1` on the player spawn tile (`safe_start_tiles`),
+  at ×2.6 instead of the default ×1.9, tinted with `biome.decor_colors[0]` and
+  `z_index` −1 (the player is drawn in front of it).
+- `WorldDecor.with_spawn_cushion()` runs **after** `outside_structures()`: it drops
+  random decor within `SPAWN_CUSHION_CLEAR_TILES` (4) and appends the fixed entry.
+  `WorldStructures.roll()` skips structures whose span reaches the spawn tile ±4.
+  It consumes no RNG, so the rest of the chunk does not move.
+- No collision: the fall goes through it and the player lands on the real ground. The
+  bush still sways and drops its 3 leaves when the player enters the radius.
+- The per-entry `scale`/`z_index` overrides in `WorldDecor.spawn()` are generic; the
+  cushion is the only user today.
+
 ## Arbustos: solo al entrar (2026-11-27, T-0112)
 
 - `DecorProp` suelta hojas **solo al entrar** en el radio (`leaves_per_burst = 3`, antes 4 y además 9 al salir): salir ya no zarandea el arbusto.

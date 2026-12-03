@@ -71,6 +71,13 @@ func roll(
 				break
 		if local_x < 0:
 			continue
+		# The spawn tile is reserved for the fall cushion bush (T-0120).
+		if (
+			coord == Vector2i.ZERO
+			and absi(local_x - _world.safe_start_tiles)
+				<= half + WorldDecor.SPAWN_CUSHION_CLEAR_TILES
+		):
+			continue
 		# Base on the lowest column of its span (the biggest row): sunk into a
 		# hill it is hidden behind `Solid`, but it never floats.
 		var bottom := heights[local_x]

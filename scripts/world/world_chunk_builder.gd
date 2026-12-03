@@ -82,6 +82,9 @@ func build(coord: Vector2i) -> Dictionary:
 	# Nothing grows inside a ruin: decor under its span is dropped.
 	if not structures_here.is_empty():
 		decor = _decor.outside_structures(decor, structures_here)
+	# The spawn chunk always has its cushion bush under the player (T-0120).
+	if coord == Vector2i.ZERO:
+		decor = _decor.with_spawn_cushion(decor, biome)
 
 	return {
 		"heights": heights,

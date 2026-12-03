@@ -9,6 +9,11 @@ extends RefCounted
 ## end. Foliage textures are recolored once per biome color and cached, so the
 ## trunk keeps its own browns.
 
+## Big bush right under the player spawn, so the fall intro reads as broken by it.
+const SPAWN_CUSHION_SCALE := 2.6
+## Tiles cleared around the spawn tile so the cushion bush stands alone.
+const SPAWN_CUSHION_CLEAR_TILES := 4
+
 var _world: WorldGenerator
 var _biomes: WorldBiomes
 ## Decor name → index in the generator's parallel arrays.
@@ -201,6 +206,35 @@ func _apply_dead_tree_ratio(
 		decor[candidates[i]]["tint"] = Color.WHITE
 
 
+## Adds the fixed cushion bush of chunk 0 at the player spawn, after structures
+## have been filtered: nothing can drop it afterwards. Random decor within
+## `SPAWN_CUSHION_CLEAR_TILES` is removed so the big bush is not covered. The
+## tint is the biome's first decor color, with no RNG, so the rest of the
+## chunk's seed does not move.
+func with_spawn_cushion(
+		decor: Array[Dictionary], biome: Biome
+) -> Array[Dictionary]:
+	var spawn_x := clampi(_world.safe_start_tiles, 0, _world.chunk_width_tiles - 1)
+	var kept: Array[Dictionary] = []
+	for entry in decor:
+		if absi(int(entry["x"]) - spawn_x) > SPAWN_CUSHION_CLEAR_TILES:
+			kept.append(entry)
+	var kind := index_of("bush_1")
+	if kind < 0:
+		return kept
+	var tint := Color.WHITE
+	if biome != null and not biome.decor_colors.is_empty():
+		tint = biome.decor_colors[0]
+	kept.append({
+		"kind": kind,
+		"tint": tint,
+		"x": spawn_x,
+		"scale": SPAWN_CUSHION_SCALE,
+		"z_index": -1,
+	})
+	return kept
+
+
 ## Decor entries whose tile falls inside a structure span are dropped, so no
 ## bush or rock grows out of the ruins.
 func outside_structures(
@@ -331,8 +365,8 @@ func spawn(chunk: WorldChunk, data: Dictionary) -> void:
 		# bottom: scaling never lifts the base off the surface and the sway
 		# rotates around the ground instead of the top-left corner.
 		sprite.offset = Vector2(-texture.get_width() * 0.5, -texture.get_height())
-		sprite.scale = Vector2.ONE * _scale(kind)
-		sprite.z_index = _z_index(kind)
+		sprite.scale = Vector2.ONE * float(decor[i].get("scale", _scale(kind)))
+		sprite.z_index = int(decor[i].get("z_index", _z_index(kind)))
 		# The tint is already baked into the foliage pixels, so the sprite itself
 		# must stay white or the trunk would be tinted too.
 		sprite.modulate = Color.WHITE

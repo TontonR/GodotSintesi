@@ -8,6 +8,6 @@ script = ExtResource("1_structure")
 display_name = "Test Shop"
 scene = ExtResource("2_merchant")
 pixel_size = 96
-size_tiles = 6
+size_tiles = 4
 y_offset_px = 4
 flatten_ground = true

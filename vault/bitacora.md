@@ -1538,3 +1538,9 @@ Formato de entrada:
 - Nuevo `SandGrain` + `_sand_grains`: 12 granos por huella con gravedad y 0,6 s, actualizados en
   `_process` y dibujados sobre el manto. Solo Enhanced VFX y solo en la zona visible.
 - `--check-only` y captura real con granos verdes. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0120: tienda pequeña y arbusto de spawn
+
+- Tienda `shop_test` de 6 a 4 tiles (96 → 64 px) y arbusto fijo `bush_1` ×2.6 en el tile del spawn (chunk 0, `z_index` −1), con decor y estructuras a 4 tiles despejados.
+- Ficheros: `resources/world/structures/shop_test.tres`, `scripts/world/world_decor.gd`, `scripts/world/world_chunk_builder.gd`, `scripts/world/world_structures.gd`, `docs/shop.md`, `docs/decor.md`, `docs/world.md`.
+- Verificación estática; F5 pendiente.
