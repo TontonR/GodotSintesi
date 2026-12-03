@@ -235,11 +235,9 @@ skipped. A biome that lists nothing places nothing. Full reference:
   plus a 0–1 px per-column drop) so it covers the tile's gold cap and its border pixel, and its
   bottom edge is not a straight line. It lives in layer 5, over the desert tiles, and
   **compresses under the player and the enemies** (`_footprints`/`_snow_prints`): footprints last
-  `SAND_PRINT_LIFE` 9 s and fade over `SAND_PRINT_FADE` 3 s (snow: 3.5 s/1 s). When a footprint
-  (player or enemy) destroys a column that is not already compressed, it throws
-  `SAND_GRAIN_COUNT` 12 one-pixel grains (`_sand_grains`, 0.6 s, with gravity) in the sand
-  golds, only with Enhanced VFX physics; a column held down by a live mark throws nothing, so
-  standing still does not spray. Nothing falls or recycles, so it never reads
+  `SAND_PRINT_LIFE` 9 s and fade over `SAND_PRINT_FADE` 3 s (snow: 3.5 s/1 s). **It throws
+  no particles at all** (T-0118: the kicked-up grains were removed). Nothing falls or
+  recycles, so it never reads
   as snow. Footprints are stamped into a per-column max once per redraw (`_stamp_press`), so cost
   grows with the number of footprints, not footprints × columns — the sand's 9 s/192-mark history
   is what made the naive loop drop the frame rate (T-0118).

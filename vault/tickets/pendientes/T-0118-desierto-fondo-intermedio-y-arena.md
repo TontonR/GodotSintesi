@@ -200,3 +200,20 @@ real (`xvfb-run` + OpenGL) del desierto.
   desierto 12. Captura real en pradera corriendo: sin granos amarillos.
 - Se mantiene la reescritura de la décima pasada (burst único cada 0,35 s, 6 granos,
   tope 40, solo en cámara). F5 pendiente.
+
+### 2026-12-03 · duodécima pasada (Ruben): fuera las partículas
+
+> "HAS ROTO LOS FX DE ARENA; HAZ QUE ESTE COMO ANTES Y ELIMINA CUALQUIER RASTRO DE
+> LAS PARTICULAS DE ARENA"
+
+- Se elimina el sistema de granos entero: `_sand_grains`, `SandGrain`,
+  `_spawn_sand_grains()`, `_update_sand_grains()`, `SAND_GRAIN_*`,
+  `SAND_BURST_COOLDOWN`, el bucle de dibujo y los probes `sand_grains_probe` /
+  `sand_biome_probe`.
+- `_update_snow_prints()` vuelve al bucle original de marcas (una marca por huella e
+  intervalo, tope de 192, sin filtro de bioma), así que nieve y arena se comprimen y
+  se regeneran como antes de T-0133.
+- El manto de arena conserva la forma de la nieve, los dorados por píxel y la
+  compresión; no lanza nada. Capturas reales de desierto y nieve con
+  `tools/sand_shot.gd` tras el cambio: manto y manto de nieve intactos, sin granos.
+- F5 pendiente.

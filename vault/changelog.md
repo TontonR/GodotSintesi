@@ -2,6 +2,11 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Fuera las partículas de arena (T-0118, T-0133)
+
+- Eliminado el sistema de granos de arena completo (`_sand_grains`, `SandGrain`, spawner, updater, constantes, dibujo y sus probes). El manto conserva la forma de la nieve, los dorados y la compresión bajo actores, pero no lanza nada.
+- `_update_snow_prints()` vuelve al bucle original de marcas, así que nieve y arena se comportan como antes de T-0133. Capturas reales de desierto y nieve: sin granos y con el manto intacto. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Arena solo donde hay arena (T-0118, T-0133)
 
 - Los tres emisores corren en todos los biomas y solo el dibujo estaba filtrado: caminar por pradera, bosque o nieve soltaba granos de arena. El bucle de huellas exige ahora `_cover_at(x)` y `_spawn_sand_grains()` rechaza columnas sin manto.
