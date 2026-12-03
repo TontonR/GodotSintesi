@@ -113,7 +113,7 @@ _2026-11-05 · 2026-11-10 · 2026-12-03_
 - Probe: chorro contra un escalón del castillo (seed 12345). Antes, 1592 muestras dibujadas
   dentro de sólidos y gotas hasta 157 px al otro lado del muro; ahora **0**.
 
-## Sand grains under movers (2026-12-03, T-0130)
+## Sand grains under movers (2026-12-03, T-0133)
 
 - `spritefusion_ambient.gd::_update_snow_prints()` keeps **one live mark per
   column**: a footprint whose column is already covered is skipped. Every actor used

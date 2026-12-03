@@ -11,7 +11,7 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 - Ahora devuelve vacío si `ranged_enemy`; el fantasma tampoco. El cuerpo a cuerpo mantiene su
   rectángulo real (orco: 63×60). `docs/fx.md` actualizado. F5 pendiente.
 
-## 2026-12-03 · `buffy` · Movimiento, arena y HUD (T-0130)
+## 2026-12-03 · `buffy` · Movimiento, arena y HUD (T-0133)
 
 - Velocidad alta: el frame largo se parte en subpasos de 16 px (`_move_and_slide_substepped()`) en vez de limitar la velocidad; a x32 el jugador recorre la distancia real y sigue sin atravesar el suelo.
 - Step-up: el lift se valida con `intersect_shape` (jugador y enemigos). El terreno por 7000 m aceptaba una subida de 15 px para un escalón de 16 y el jugador subía y caía en bucle; ahora 0 atascos en 10 tramos.

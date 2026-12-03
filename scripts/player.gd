@@ -85,7 +85,7 @@ var stamina: float
 ## Luck in percentage points: raises enemy drop chance.
 @export var luck: float = 0.0
 ## Debug stats panel on the left of the HUD. Off by default: it covered the
-## world with damage/speed numbers in every run (T-0130).
+## world with damage/speed numbers in every run (T-0133).
 @export var show_stats_panel: bool = false
 # endregion
 

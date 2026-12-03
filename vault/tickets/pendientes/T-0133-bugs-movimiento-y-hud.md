@@ -1,4 +1,4 @@
-# T-0130 · Bugs de movimiento, arena y pase visual de HUD
+# T-0133 · Bugs de movimiento, arena y pase visual de HUD
 
 | Campo | Valor |
 |---|---|

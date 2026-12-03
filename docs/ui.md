@@ -2,7 +2,7 @@
 
 _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17 · 2026-12-03_
 
-## HUD panels and bars (2026-12-03, T-0130)
+## HUD panels and bars (2026-12-03, T-0133)
 
 - `StyleBoxFlat_hud_panel` (dark 62 %, 1 px black border, radius 3) backs the counter and the coins: `MetersPanel` (92×22, `PRESET_CENTER_TOP`, y 2) and `CoinsPanel` (4, 24)–(76, 44), both `mouse_filter = 2` so clicks still attack.
 - `HealthBar` (−114, 6)–(−6, 24) and `StaminaBar` (−114, 26)–(−6, 38) share `StyleBoxFlat_health_bg` (near-black 86 %, 2 px black border, radius 3). Fills keep radius 2 plus a 1–2 px light top edge, so they read over grass, snow and sand. HP keeps the `100 / 100` label inside (10 px + shadow); stamina has none.
@@ -24,14 +24,14 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 ## Stats panel (2026-11-05)
 
 - `UILayer/StatsPanel`: **2-column** `GridContainer` anchored top-left at `position (5, 82)`, below the coin line so it doesn't cover it. `player.gd::_ensure_stats_ui()` creates it if missing, just like the health/stamina bars.
-- **Off by default since 2026-12-03 (T-0130)**: `Player.show_stats_panel` gates it. It used to be always visible and covered the world with damage/speed numbers in every run; turn the export on when balancing. 9 px font with shadow and `modulate` alpha **0.6**. Six rows: `Damage`, `Atk. speed`, `Crit. damage`, `Crit. chance`, `Speed`, `Luck`; values in light gold, right-aligned.
+- **Off by default since 2026-12-03 (T-0133)**: `Player.show_stats_panel` gates it. It used to be always visible and covered the world with damage/speed numbers in every run; turn the export on when balancing. 9 px font with shadow and `modulate` alpha **0.6**. Six rows: `Damage`, `Atk. speed`, `Crit. damage`, `Crit. chance`, `Speed`, `Luck`; values in light gold, right-aligned.
 - It only refreshes when something changes (`_stats_dirty`): it doesn't rewrite labels every frame. The values come from the player's `attack_speed`, `crit_damage`, `crit_chance`, `move_speed` and `luck`.
 
 ## Coins (`UILayer/coins` + `UILayer/coin_icon`, 2026-11-12, T-0055)
 
 - **Top-left with an icon**, not full-screen anchors: the label used `anchors_preset = 15` with centered text, so at 768×432 it sat at (10, 63) but on a bigger viewport (adaptive fullscreen) it slid down over the stats panel.
 - `coin_icon` is a 16×16 `TextureRect` at (8, 27) with the first frame of `assets/coins/MonedaD.png` (an `AtlasTexture`, no animation).
-- `coins` is a fixed-rect `Label` at (28, 26)–(72, 43), left-aligned, 12 px, gold with shadow (T-0130: it used to reach 120 px wide and collide with the old stats panel). It keeps the name and path `UILayer/coins` because `player.gd::_ensure_coins_ui()` looks it up by that path; the code-created fallback uses the same rect.
+- `coins` is a fixed-rect `Label` at (28, 26)–(72, 43), left-aligned, 12 px, gold with shadow (T-0133: it used to reach 120 px wide and collide with the old stats panel). It keeps the name and path `UILayer/coins` because `player.gd::_ensure_coins_ui()` looks it up by that path; the code-created fallback uses the same rect.
 - Both are plain offsets from the corner, so the counter stays put at any viewport size and never covers the consumable bar (y 4..22) or the stats panel (y 82…). `add_coin()` rewrites the text and pops the label (1.28× scale, 0.18 s).
 
 ## Meter counter (`UILayer/Meters`, 2026-11-13, T-0061)
