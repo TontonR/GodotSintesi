@@ -49,3 +49,16 @@ aleatorio a menos de 4 tiles. `WorldStructures.roll()` descarta estructuras que 
 spawn ±4, y `WorldChunkBuilder` llama al arbusto después de `outside_structures()`.
 `WorldDecor.spawn()` acepta `scale`/`z_index` por entrada. Verificación estática de rutas y
 `git diff --check`; F5 pendiente.
+
+### Segunda pasada (Ruben, 2026-12-03): salir desde el arbusto
+
+- Secuencia pedida: caída con el arbusto delante, control bloqueado, aterrizaje oculto, arbusto
+  a la capa trasera y aparición gradual reutilizando el fundido de las puertas del castillo.
+- `WorldDecor.spawn()` marca el arbusto del spawn con el grupo `spawn_cushion`. `FallIntro` lo
+  oculta (`set_process(false)`) y crea una copia estática delante con el mismo texture/offset/
+  scale/tinte en `z_index` 11 (el jugador es z 10). Al aterrizar: el jugador pasa a alpha 0, se
+  quita la copia, se muestra el arbusto real y un tween de `modulate:a` 0 → 1 (`reveal_seconds`
+  1 s) lo hace aparecer. `control_enabled` sigue en false hasta que el tween termina.
+- La copia es local al intro: un chunk 0 reconstruido vuelve con el arbusto en `z_index` −1, así
+  que no se queda tapando al jugador para siempre.
+- Verificación estática; F5 pendiente.

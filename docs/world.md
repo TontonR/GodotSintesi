@@ -186,13 +186,13 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
 
 ## Initial fall and loading screen (2026-11-03, rewritten)
 
-- `scripts/world/fall_intro.gd` (`FallIntro`), `fall_intro` node at the end of `scenes/game.tscn`: it places the player `fall_height_px` (260) above its spawn and lets it fall at `fall_speed` (620 px/s, ~0.4 s) with `player.fall_speed_cap`; control stays disabled until landing (on top of the 6 tiles the generator leaves above the ground).
+- `scripts/world/fall_intro.gd` (`FallIntro`), `fall_intro` node at the end of `scenes/game.tscn`: it places the player `fall_height_px` (260) above its spawn and lets it fall at `fall_speed` (620 px/s, ~0.4 s) with `player.fall_speed_cap`; control stays disabled until the landing fade-in ends (on top of the 6 tiles the generator leaves above the ground).
 - The camera **follows the player from the first frame** (`camera_follow_enabled`). The previous parking (`_park_camera`, `follow_after_px`) couldn't work: the `Camera2D` is a child of the player, so parking traveled with it and when hooking the view it jumped ~270 px. No parking and no jolt.
 - With 2200 px the intro was 7 s of empty sky: now it's 260 px (~0.4 s) and the ground enters the frame right away. `max_seconds` (3 s) returns control even if the landing gets stuck.
 - The intro acts as a **loading screen**: if `WorldGenerator.is_ready_at(x)` (new, checks `_loaded_chunks` of the chunk containing X) said there's no world, the fall stays suspended at 240 px above the ground instead of landing in the void. In practice generation is synchronous in `_ready`, so it's never seen.
-- No transition black (removed on 2026-11-03): it goes straight to the sky. On landing control is returned and the `UILayer` is shown (hidden during the fall).
+- No transition black (removed on 2026-11-03): it goes straight to the sky. On landing the player is already behind the bush's front copy; the copy is removed, the real bush stays behind and the body fades in with the castle door's `modulate:a` tween (`reveal_seconds`, 1 s). Control and the `UILayer` return only when that fade ends.
 - All values are `@export` in the `fall_intro` node.
-- **Spawn cushion** (2026-12-03, T-0120): chunk 0 always grows a `bush_1` on the spawn tile (`safe_start_tiles`) at ×2.6, tinted with the biome's first decor color and `z_index` −1, so the player is drawn in front. Random decor and structures within 4 tiles are cleared; the bush has no collision, so the fall crosses it and the player still lands on the ground.
+- **Spawn cushion** (2026-12-03, T-0120): chunk 0 always grows a `bush_1` on the spawn tile (`safe_start_tiles`) at ×2.6, tinted with the biome's first decor color and `z_index` −1 (in the `spawn_cushion` group). Random decor and structures within 4 tiles are cleared. `FallIntro` hides the real bush and puts an identical static copy in front (`z_index` 11, above the player's 10) during the fall; on landing the player becomes transparent, the copy is removed, the real bush is shown again and the body fades in for `reveal_seconds` (1 s). No collision: the fall crosses the bush and the player lands on the ground.
 
 ## Layers and camera
 

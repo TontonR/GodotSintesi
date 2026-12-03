@@ -133,3 +133,17 @@ real (`xvfb-run` + OpenGL) del desierto.
 - Aclaración de Ruben: los enemigos también rompen el FX de arena, así que también deben
   escupir granos; lo que no puede pasar es que salgan en cada tick sobre arena ya comprimida.
 - Verificación estática del flujo (sin Godot, según la regla del repo). F5 pendiente.
+
+### 2026-12-03 · octava pasada (Ruben): granos al borrarse la huella
+
+> "Las partículas de arena siguen apareciendo al correr siempre y he recargado proyecto."
+
+- Causa: `_print_covers()` no bastaba al correr. Con `SNOW_PRINT_INTERVAL` 0,12 s el jugador
+  avanza más que el ancho de la marca anterior, así que cada paso contaba como arena nueva y
+  lanzaba 12 granos: un chorro continuo en los pies.
+- Arreglo: los granos se lanzan cuando la marca **caduca** en `_update_snow_prints()` (el FX se
+  borra), no al crearla. Antes de lanzarlos, `_footprint_covers()` comprueba que ni el jugador
+  ni un enemigo sigan pisando esa columna; estar quieto no genera una fuente.
+- El polvo normal de caminar (`Player._dust_at()` → `Fx.dust()`) queda intacto. `_print_covers()`
+  eliminado.
+- Verificación estática (sin Godot, regla del repo). F5 pendiente.

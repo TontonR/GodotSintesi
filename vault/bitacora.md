@@ -1544,3 +1544,15 @@ Formato de entrada:
 - Tienda `shop_test` de 6 a 4 tiles (96 → 64 px) y arbusto fijo `bush_1` ×2.6 en el tile del spawn (chunk 0, `z_index` −1), con decor y estructuras a 4 tiles despejados.
 - Ficheros: `resources/world/structures/shop_test.tres`, `scripts/world/world_decor.gd`, `scripts/world/world_chunk_builder.gd`, `scripts/world/world_structures.gd`, `docs/shop.md`, `docs/decor.md`, `docs/world.md`.
 - Verificación estática; F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0118 8.ª pasada: granos al borrarse la huella
+
+- Ruben: los granos de arena siguen saliendo al correr siempre, incluso recargando. El chequeo de "arena nueva" no servía: a 0,12 s por huella el jugador avanza más que el ancho de la marca anterior, así que cada paso contaba como nueva.
+- Arreglo: los granos se lanzan al caducar la marca (cuando el FX se borra), no al crearla, y solo si ninguna huella actual (jugador o enemigo) sigue cubriendo esa columna. El polvo normal de caminar no se toca.
+- Ficheros: `scripts/world/spritefusion_ambient.gd`, `docs/fx.md`, `docs/biomes.md`. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0120 2.ª pasada: salir desde el arbusto
+
+- Ruben: el arbusto gigante debe tapar al jugador y bloquear el control durante la caída; al aterrizar el jugador se hace invisible, el arbusto pasa detrás y el jugador aparece con la animación de las puertas del castillo.
+- `FallIntro`: oculta el arbusto del grupo `spawn_cushion`, clona una copia estática delante (`z_index` 11, el jugador es 10), y al aterrizar quita la copia, muestra el arbusto real y hace un tween de `modulate:a` 0 → 1 (`reveal_seconds` 1 s). El control vuelve al terminar.
+- Ficheros: `scripts/world/fall_intro.gd`, `scripts/world/world_decor.gd`, `docs/world.md`, `docs/decor.md`. F5 pendiente.

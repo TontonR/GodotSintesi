@@ -231,6 +231,7 @@ func with_spawn_cushion(
 		"x": spawn_x,
 		"scale": SPAWN_CUSHION_SCALE,
 		"z_index": -1,
+		"cushion": true,
 	})
 	return kept
 
@@ -358,7 +359,11 @@ func spawn(chunk: WorldChunk, data: Dictionary) -> void:
 			continue
 		var tile_x: int = decor[i]["x"]
 		var sprite := DecorProp.new()
-		sprite.name = "Decor_%d" % i
+		if bool(decor[i].get("cushion", false)):
+			sprite.name = "SpawnCushion"
+			sprite.add_to_group("spawn_cushion")
+		else:
+			sprite.name = "Decor_%d" % i
 		sprite.texture = texture
 		sprite.centered = false
 		# The offset centers the texture on the node and keeps the origin at the

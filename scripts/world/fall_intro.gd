@@ -10,7 +10,11 @@ extends Node
 # menu, so New Game is a clean cut (same view, no jump into the sky) and the
 # player drops into the frame. While the chunk under the landing spot does not
 # exist, the fall does not start: the intro itself acts as a loading screen.
-# No fades.
+#
+# Spawn cushion (T-0120): the giant bush of chunk 0 is hidden and a copy is put
+# in front of the player, so the landing happens behind it. On landing the copy
+# is removed, the real bush stays behind and the player fades in with the same
+# `modulate:a` tween the castle doors use (T-0116); control returns at the end.
 
 @export_group("Fall")
 ## Height above the landing spot from which the fall starts (px).
@@ -19,17 +23,24 @@ extends Node
 @export var fall_speed: float = 620.0
 ## Safety cap (s): when reached, the player lands anyway and control is returned.
 @export var max_seconds: float = 3.0
+## Fade-in after landing (s), mirroring the castle door reveal.
+@export var reveal_seconds: float = 1.0
 
 var _player: CharacterBody2D
 var _world: Node
 var _ui_layer: CanvasLayer
 var _camera: Camera2D
+## Giant bush of the spawn tile; it waits hidden behind the front copy.
+var _cushion: Sprite2D
+## Static copy in front of the player during the fall and the landing.
+var _cushion_front: Sprite2D
 ## Y of the player's resting origin on the ground (the camera's parked Y too).
 var _target_y: float = 0.0
 ## Start of the fall: above the camera's view, so the first frame has no player.
 var _start_y: float = 0.0
 var _elapsed: float = 0.0
 var _finished: bool = false
+var _revealing: bool = false
 
 
 func _ready() -> void:
@@ -68,11 +79,16 @@ func _ready() -> void:
 	_place_camera()
 	if _ui_layer:
 		_ui_layer.visible = false
+	_setup_cushion()
 
 
 func _physics_process(delta: float) -> void:
 	if _finished or not is_instance_valid(_player):
 		return
+	# The chunk is generated before the intro, but keep trying in case the
+	# cushion arrives a frame later (streaming or a custom test scene).
+	if _cushion == null or not is_instance_valid(_cushion):
+		_setup_cushion()
 	# With no world underneath the landing spot the fall cannot begin: the
 	# player waits off screen (the intro is the loading screen).
 	if not _chunk_ready():
@@ -83,7 +99,7 @@ func _physics_process(delta: float) -> void:
 	_place_camera()
 	_elapsed += delta
 	if _player.is_on_floor() or _elapsed >= max_seconds:
-		_finish()
+		_start_reveal()
 
 
 func _chunk_ready() -> bool:
@@ -125,13 +141,66 @@ func _place_camera() -> void:
 	)
 
 
-func _finish() -> void:
+## Hides the real bush and puts an identical static copy in front of the player.
+## The copy covers the body during the fall and the landing; the real one is
+## shown again when the copy is removed, so the fade-in happens in front of it.
+func _setup_cushion() -> void:
+	if _cushion != null and is_instance_valid(_cushion):
+		return
+	var bush := get_tree().get_first_node_in_group("spawn_cushion") as Sprite2D
+	if bush == null:
+		return
+	_cushion = bush
+	_cushion.visible = false
+	_cushion.set_process(false)
+	var front := Sprite2D.new()
+	front.name = "SpawnCushionFront"
+	front.texture = bush.texture
+	front.centered = bush.centered
+	front.offset = bush.offset
+	front.position = bush.position
+	front.scale = bush.scale
+	front.rotation = bush.rotation
+	front.modulate = bush.modulate
+	front.texture_filter = bush.texture_filter
+	# Above the player (its root is z 10), below the VFX (z 60) and the HUD.
+	front.z_index = 11
+	bush.get_parent().add_child(front)
+	_cushion_front = front
+
+
+## Landing: the player is already behind the copy. Make him invisible in the
+## same frame, remove the copy, reveal the real bush behind him and fade the
+## body in with the castle door tween (T-0116). Control stays off until it ends.
+func _start_reveal() -> void:
+	if _revealing:
+		return
+	_revealing = true
 	_finished = true
-	_player.set("_cam_y", _target_y)
-	_place_camera()
-	_player.set("control_enabled", true)
-	_player.set("camera_follow_enabled", true)
-	_player.set("fall_speed_cap", 0.0)
+	# Without the cushion (custom test scenes) keep the old landing behavior.
+	if _cushion == null or not is_instance_valid(_cushion):
+		_finish()
+		return
+	_player.modulate.a = 0.0
+	if _cushion_front != null and is_instance_valid(_cushion_front):
+		_cushion_front.queue_free()
+	_cushion_front = null
+	if _cushion != null and is_instance_valid(_cushion):
+		_cushion.visible = true
+		_cushion.set_process(true)
+	var tween := create_tween()
+	tween.tween_property(_player, "modulate:a", 1.0, maxf(reveal_seconds, 0.01))
+	tween.finished.connect(_finish)
+
+
+func _finish() -> void:
+	if is_instance_valid(_player):
+		_player.modulate.a = 1.0
+		_player.set("_cam_y", _target_y)
+		_place_camera()
+		_player.set("control_enabled", true)
+		_player.set("camera_follow_enabled", true)
+		_player.set("fall_speed_cap", 0.0)
 	if _ui_layer:
 		_ui_layer.visible = true
 	queue_free()

@@ -2,6 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Árbol del spawn: copia frontal y salida con fundido (T-0120, 2.ª pasada)
+
+- `FallIntro` oculta el arbusto real y pone una copia estática delante (`z_index` 11) durante la caída; al aterrizar el jugador pasa a alpha 0, se retira la copia, el arbusto queda en `z_index` −1 y un tween de `modulate:a` 0 → 1 (`reveal_seconds` 1 s) lo hace aparecer, como el fundido de las puertas del castillo.
+- `control_enabled` sigue en false hasta que termina el fundido; la copia es local al intro, así que un chunk 0 reconstruido no queda tapando al jugador.
+- `docs/world.md` y `docs/decor.md` actualizados. Verificación estática; F5 pendiente.
+
+## 2026-12-03 · `buffy` · Arena: granos al borrarse la huella, no al pisar (T-0118, 8.ª pasada)
+
+- Los granos ya no se lanzan al crear cada huella (al correr cada paso contaba como arena nueva): se lanzan cuando la marca caduca en `_update_snow_prints()`, con `_footprint_covers()` para no generar nada si el jugador o un enemigo siguen pisando la columna. `_print_covers()` eliminado.
+- El polvo normal de caminar (`Player._dust_at()` → `Fx.dust()`) queda intacto.
+- `docs/fx.md` y `docs/biomes.md` actualizados. Verificación estática; F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Tienda más pequeña y arbusto bajo el spawn (T-0120)
 
 - `shop_test` de 6 a 4 tiles (96 → 64 px, ×0.667): el puesto se apoya en el suelo con el mismo `y_offset_px` y la misma escena.
