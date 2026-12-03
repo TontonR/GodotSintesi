@@ -1397,6 +1397,11 @@ func _update_snow_prints(delta: float) -> bool:
 			# same column count as intact again (T-0133).
 			var broken := Vector2.INF
 			for footprint in footprints:
+				# The three emitters run in every biome and only the draw is
+				# gated by the cover: without this the sand layer threw grains on
+				# grass, forest and snow (T-0133).
+				if not _cover_at(footprint.x):
+					continue
 				if _print_covers(footprint.x):
 					continue
 				var mark := SnowPrint.new()
@@ -1434,6 +1439,9 @@ func _print_covers(x: float) -> bool:
 ## thrown (off camera or pool full) so the caller does not spend its cooldown.
 func _spawn_sand_grains(center: float, half: float) -> bool:
 	if not enhanced_physics or _drift_colors.is_empty():
+		return false
+	# Grains only exist where the sand drift is drawn (T-0133).
+	if not _cover_at(center):
 		return false
 	# Enemies are in the group from anywhere in the world; only the visible
 	# drift needs the splash.

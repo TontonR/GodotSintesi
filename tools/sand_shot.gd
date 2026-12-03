@@ -12,12 +12,19 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var biome_path := "res://resources/world/biomes/desierto.tres"
+	var prefix := "/tmp/sand"
+	if args.size() >= 1:
+		biome_path = args[0]
+	if args.size() >= 2:
+		prefix = args[1]
 	var game := (load("res://scenes/game.tscn") as PackedScene).instantiate()
-	var desert := load("res://resources/world/biomes/desierto.tres") as Biome
+	var biome := load(biome_path) as Biome
 	var map := game.get_node("map")
-	var only: Array[Biome] = [desert]
+	var only: Array[Biome] = [biome]
 	map.set("biomes", only)
-	print("biomes=", (map.get("biomes") as Array).size())
+	print("biome=", biome_path, " prefix=", prefix)
 	root.add_child(game)
 	current_scene = game
 	await physics_frame
@@ -32,13 +39,13 @@ func _run() -> void:
 	player.set("immortal", true)
 	for _i in 90:
 		await physics_frame
-	_shot("/tmp/sand_0.png")
+	_shot("%s_0.png" % prefix)
 
 	Input.parse_input_event(_key(KEY_D, true))
 	for shot in range(1, SHOTS + 1):
 		for _i in 25:
 			await physics_frame
-		_shot("/tmp/sand_%d.png" % shot)
+		_shot("%s_%d.png" % [prefix, shot])
 	Input.parse_input_event(_key(KEY_D, false))
 	await physics_frame
 	game.queue_free()

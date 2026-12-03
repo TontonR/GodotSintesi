@@ -182,3 +182,21 @@ real (`xvfb-run` + OpenGL) del desierto.
   parado → **0** granos; 240 frames andando → pico **12**; 90 frames tras parar → **0**.
   Capturas con `tools/sand_shot.gd` real: rastro corto en los pies.
 - F5 pendiente.
+
+### 2026-12-03 · undécima pasada (Ruben): arena donde no toca
+
+> "SIGUE HABIENDO PARTIUCLAS DE ARENA CUANDO NO TOCA; SE PUEDE SABER QUE HACES?!"
+
+- Causa real: `biome_particles` crea los tres emisores (hojas, nieve, arena) **en todos
+  los biomas** y solo el dibujo está filtrado por `_cover_world`. El bloque de huellas
+  (`_update_snow_prints()`) y `_spawn_sand_grains()` no consultaban el bioma, así que
+  caminar por pradera, bosque o nieve lanzaba granos amarillos de arena. No era
+  frecuencia: era el bioma.
+- Prueba antes del arreglo con `tools/sand_biome_probe.gd` (una run por bioma andando
+  4 s): pradera, bosque y nieve → pico **12** granos con `cover_at_player=0`; desierto
+  → 12 con `cover=1`.
+- Arreglo: el bucle de huellas salta las columnas con `_cover_at(x) == 0` y
+  `_spawn_sand_grains()` también las rechaza. Después: pradera/bosque/nieve **0**,
+  desierto 12. Captura real en pradera corriendo: sin granos amarillos.
+- Se mantiene la reescritura de la décima pasada (burst único cada 0,35 s, 6 granos,
+  tope 40, solo en cámara). F5 pendiente.

@@ -2,6 +2,11 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Arena solo donde hay arena (T-0118, T-0133)
+
+- Los tres emisores corren en todos los biomas y solo el dibujo estaba filtrado: caminar por pradera, bosque o nieve soltaba granos de arena. El bucle de huellas exige ahora `_cover_at(x)` y `_spawn_sand_grains()` rechaza columnas sin manto.
+- Probe `tools/sand_biome_probe.gd`: pradera/bosque/nieve daban pico 12 granos y ahora 0; el desierto sigue dando 12. Captura real en pradera sin granos amarillos. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Granos de arena reescritos (T-0118, T-0133)
 
 - La emisión salía una vez por huella y por intervalo (0,12 s) para el jugador y para cada enemigo; con los enemigos moviéndose otra vez era un chorro permanente. Reescrita: una marca viva por columna, un burst cada 0,35 s para toda la capa, 6 granos por burst, tope de 40 vivos y solo en cámara. Parado no emite.

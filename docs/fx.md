@@ -128,8 +128,14 @@ _2026-11-05 · 2026-11-10 · 2026-12-03_
   "grains while running" Ruben kept reporting (T-0118 rounds 8-9).
 - Probe `tools/sand_grains_probe.gd` (desert-only run, enemies removed): standing for
   180 frames peaks at **0** grains, walking for 240 frames peaks at **12**, 90 frames
-  after stopping back to **0**, 29 marks. Visual check with `tools/sand_shot.gd`
+  after stopping back to **0**, 26–29 marks. Visual check with `tools/sand_shot.gd`
   (`xvfb-run`): a short trail at the feet instead of a stream.
+- **Biome gate**: all three emitters run in every biome and only `_draw()` was filtered
+  by `_cover_world`; `_update_snow_prints()` compressed and threw grains anywhere. The
+  footprint loop now skips columns whose `_cover_at(x)` is 0 and `_spawn_sand_grains()`
+  refuses them too, so walking on grass, forest or snow throws **no** sand grains.
+  Probe `tools/sand_biome_probe.gd` (one run per biome, walking 4 s): meadow/forest/snow
+  peaked at **12** grains before the gate and **0** after; the desert keeps its 12.
 
 ## Arrow keys and attack boxes (2026-12-03, T-0125)
 
