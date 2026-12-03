@@ -1387,13 +1387,18 @@ func _update_snow_prints(delta: float) -> bool:
 			# later expires. A column already held down by a live mark has no
 			# FX left to destroy, so standing still throws nothing (T-0118).
 			for footprint in footprints:
-				var breaks_sand := effect == "sand" and not _print_covers(footprint.x)
+				# One live mark per column: adding a duplicate every interval filled
+				# the 192-mark history, evicted marks that were still live and made
+				# the same column count as intact again, so sand threw grains
+				# forever wherever an enemy stood (T-0129).
+				if _print_covers(footprint.x):
+					continue
 				var mark := SnowPrint.new()
 				mark.x = footprint.x
 				mark.half = footprint.y
 				mark.life = life
 				_snow_prints.append(mark)
-				if breaks_sand:
+				if effect == "sand":
 					_spawn_sand_grains(footprint.x, footprint.y)
 			# Sand adds one mark per enemy every interval, so keep enough
 			# history for the long sand fade.

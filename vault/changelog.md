@@ -11,6 +11,14 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 - Ahora devuelve vacío si `ranged_enemy`; el fantasma tampoco. El cuerpo a cuerpo mantiene su
   rectángulo real (orco: 63×60). `docs/fx.md` actualizado. F5 pendiente.
 
+## 2026-12-03 · `buffy` · Movimiento, arena y HUD (T-0130)
+
+- Velocidad alta: el frame largo se parte en subpasos de 16 px (`_move_and_slide_substepped()`) en vez de limitar la velocidad; a x32 el jugador recorre la distancia real y sigue sin atravesar el suelo.
+- Step-up: el lift se valida con `intersect_shape` (jugador y enemigos). El terreno por 7000 m aceptaba una subida de 15 px para un escalón de 16 y el jugador subía y caía en bucle; ahora 0 atascos en 10 tramos.
+- Arena: una marca viva por columna en `_update_snow_prints()`; ya no se expulsan marcas vivas ni se repiten granos en columnas comprimidas.
+- HUD: paneles para metros y monedas, barras con marco y filo claro, monedas doradas, panel de stats apagado por defecto, revelación del spawn más corta (0,4 + 1,4 s) con el HUD visible desde el aterrizaje.
+- Probes `speed_probe`, `step_up_probe`, `enemy_step_probe`, `spawn_intro_probe` y capturas con `hud_shot` en verde. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Enemigos ya hunden la nieve y la arena (T-0131)
 
 - `_footprint_of()` exigía que `hurt_rect().end.y` quedara a ≤14 px del suelo, pero

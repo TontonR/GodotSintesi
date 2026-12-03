@@ -134,6 +134,8 @@ var _dot_tick: float = 0.0
 ## Movement is blocked while this is above zero.
 var _immobilize_timer: float = 0.0
 var _hit_tween: Tween
+## Cached body collider for the step assist.
+var _step_shape: CollisionShape2D
 
 
 func _ready() -> void:
@@ -250,23 +252,67 @@ func _physics_process(delta: float) -> void:
 
 func _try_step_up(direction: float) -> void:
 	# Same check as the player: real body shape, not rays at mid-height
-	# (the origin is above the feet).
+	# (the origin is above the feet). The lift is validated with a shape query
+	# so a body that ends up glued to the step face does not lift and fall in a
+	# loop (T-0129).
 	if flying_enemy or not is_on_floor() or direction == 0.0:
 		return
-	# Look ahead at what will be advanced this frame (+1 px) to avoid hitting it.
-	var lookahead := maxf(absf(velocity.x) * get_physics_process_delta_time(), 2.0) + 1.0
-	var forward := Vector2(lookahead * direction, 0.0)
-	if not test_move(global_transform, forward):
+	if _step_shape == null:
+		_step_shape = _find_step_shape()
+	if _step_shape == null:
 		return
-	# 1 extra px so it does not stay glued to the step face and can chain another climb.
-	var up := Vector2(0.0, - (step_height + 1.0))
-	if test_move(global_transform, up):
+	# First contact ahead, up to the distance advanced this frame.
+	var delta := get_physics_process_delta_time()
+	var lookahead := clampf(absf(velocity.x) * delta, 2.0, step_height) + 1.0
+	var forward_distance := 0.0
+	for px in range(1, int(ceil(lookahead)) + 1):
+		if test_move(global_transform, Vector2(direction * float(px), 0.0)):
+			forward_distance = minf(float(px) + 1.0, lookahead)
+			break
+	if forward_distance <= 0.0 or forward_distance >= lookahead - 0.001:
 		return
-	var raised := global_transform
-	raised.origin += up
-	if test_move(raised, forward, null, 0.0):
+	var forward := Vector2(direction * forward_distance, 0.0)
+	# Lowest lift that clears the step both vertically and horizontally, with a
+	# real surface under the new position.
+	for px in range(1, int(step_height) + 2):
+		var probe := global_transform
+		probe.origin.y -= float(px)
+		if _shape_overlaps_solid(probe):
+			continue
+		var destination := probe
+		destination.origin.x += forward.x
+		if _shape_overlaps_solid(destination):
+			continue
+		if not test_move(destination, Vector2.DOWN * 2.0, null, 0.0, false):
+			continue
+		global_position.y -= float(px)
+		velocity.y = 0.0
 		return
-	global_position += up
+
+
+## Body collider used by the step assist (first rectangular shape of the tree).
+func _find_step_shape() -> CollisionShape2D:
+	for node in find_children("*", "CollisionShape2D", true, false):
+		var shape_node := node as CollisionShape2D
+		if shape_node != null and shape_node.shape is RectangleShape2D:
+			return shape_node
+	return null
+
+
+## True when the body collider at `probe` overlaps a solid (touching the floor
+## does not count). `test_move` cannot answer this: a body already 1 px inside
+## the step is reported as "recovering", not as a collision (T-0129).
+func _shape_overlaps_solid(probe: Transform2D) -> bool:
+	if _step_shape == null or _step_shape.shape == null:
+		return false
+	var params := PhysicsShapeQueryParameters2D.new()
+	params.shape = _step_shape.shape
+	params.transform = probe * _step_shape.transform
+	params.collide_with_areas = false
+	params.collide_with_bodies = true
+	params.exclude = [get_rid()]
+	var space := get_world_2d().direct_space_state
+	return not space.intersect_shape(params, 1).is_empty()
 
 
 # ---------------------------------------------------------------------------

@@ -7,9 +7,13 @@ extends SceneTree
 ## Run with: godot --headless --path . --script res://tools/player_physics_probe.gd
 
 const STEP_TOP := -16.0
-const STEP_X := 64.0
+const STEP_X := 300.0
 const START_Y := -40.0
 const FRAMES := 120
+## Large-frame scale (> 1/30 s) but slow enough to land and meet the step over
+## several frames: at x64 the player crossed the 64 px step inside one frame once
+## the movement is sub-stepped (T-0129).
+const STEP_SCALE := 8.0
 
 
 func _initialize() -> void:
@@ -26,7 +30,7 @@ func _run() -> void:
 
 
 func _probe_step() -> bool:
-	Engine.time_scale = 64.0
+	Engine.time_scale = STEP_SCALE
 	var world := Node2D.new()
 	root.add_child(world)
 	var floor_body := StaticBody2D.new()
@@ -42,7 +46,7 @@ func _probe_step() -> bool:
 	var step_rect := RectangleShape2D.new()
 	step_rect.size = Vector2(64, 16)
 	step_shape.shape = step_rect
-	step_shape.position = Vector2(96, -8)
+	step_shape.position = Vector2(STEP_X + 32.0, -8)
 	step_body.add_child(step_shape)
 	world.add_child(step_body)
 
@@ -50,21 +54,21 @@ func _probe_step() -> bool:
 	var player := scene.instantiate() as CharacterBody2D
 	player.position = Vector2(0, START_Y)
 	world.add_child(player)
-	for _i in 5:
+	for _i in 30:
 		await physics_frame
+	var landed := player.is_on_floor()
 	var resting_y: float = player.global_position.y
 	Input.parse_input_event(_key(KEY_D, true))
 	var max_x: float = player.global_position.x
-	var min_y: float = INF
+	var min_y: float = resting_y
 	for _i in FRAMES:
 		await physics_frame
 		max_x = maxf(max_x, player.global_position.x)
-		if player.global_position.x < STEP_X + 120.0:
-			min_y = minf(min_y, player.global_position.y)
+		min_y = minf(min_y, player.global_position.y)
 	Input.parse_input_event(_key(KEY_D, false))
-	var climbed := max_x > STEP_X + 40.0 and min_y <= resting_y - 16.0 + 1.0
-	print("step resting_y=", resting_y, " min_y=", min_y, " max_x=", max_x,
-		" x=", player.global_position.x, " climbed=", climbed)
+	var climbed := landed and max_x > STEP_X + 40.0 and min_y <= resting_y - 15.0
+	print("step landed=", landed, " resting_y=", resting_y, " min_y=", min_y,
+		" max_x=", max_x, " x=", player.global_position.x, " climbed=", climbed)
 	world.queue_free()
 	await physics_frame
 	return climbed

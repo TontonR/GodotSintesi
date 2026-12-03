@@ -84,6 +84,9 @@ var stamina: float
 @export var crit_damage: float = 2.0
 ## Luck in percentage points: raises enemy drop chance.
 @export var luck: float = 0.0
+## Debug stats panel on the left of the HUD. Off by default: it covered the
+## world with damage/speed numbers in every run (T-0130).
+@export var show_stats_panel: bool = false
 # endregion
 
 # region Stamina mechanics
@@ -276,6 +279,13 @@ func _try_step_up(direction: float) -> void:
 		# The raised body must have headroom both now and at the destination.
 		var destination := probe
 		destination.origin.x += forward.x
+		# `test_move` cannot see a body that is already 1 px inside the step
+		# (there is no motion left to collide with), and the ground at 7000 m
+		# ended up accepting a 15 px lift for a 16 px step: the player climbed
+		# half a pixel, fell back and repeated forever (T-0129). The destination
+		# is checked with a real shape query instead.
+		if _shape_overlaps_solid(destination):
+			continue
 		if test_move(probe, Vector2.UP, null, 0.0, true):
 			continue
 		if test_move(destination, Vector2.UP, null, 0.0, true):
@@ -283,7 +293,7 @@ func _try_step_up(direction: float) -> void:
 		# Check support where the body will land. Checking under the current
 		# position rejected every real step: once raised, the old floor is no
 		# longer below the feet, even though the step ahead is solid.
-		if not test_move(destination, Vector2.DOWN * 2.0, null, 0.0, true):
+		if not test_move(destination, Vector2.DOWN * 2.0, null, 0.0, false):
 			continue
 		lift = float(px)
 		break
@@ -295,6 +305,46 @@ func _try_step_up(direction: float) -> void:
 	# (noticeable at high time scales), leaving it 1 px below the next edge.
 	velocity.y = 0.0
 	_visual_step_offset += lift
+
+
+## True when the body collider, moved to `probe`, overlaps any solid. Touching
+## the surface of the step (feet exactly on top) does not count as overlap.
+func _shape_overlaps_solid(probe: Transform2D) -> bool:
+	if body_collision.shape == null:
+		return false
+	var params := PhysicsShapeQueryParameters2D.new()
+	params.shape = body_collision.shape
+	params.transform = probe * body_collision.transform
+	params.collide_with_areas = false
+	params.collide_with_bodies = true
+	params.exclude = [get_rid()]
+	var space := get_world_2d().direct_space_state
+	return not space.intersect_shape(params, 1).is_empty()
+
+
+## Splits a long physics frame into sub-steps that each advance at most
+## `MAX_MOVE_PX_PER_FRAME`, so the body never tunnels through the 16 px ground.
+## The velocity is restored afterwards: the player keeps the speed of the frame
+## instead of being clamped to one step (T-0129). Frames of 1/30 s or shorter
+## (normal play) are a single `move_and_slide`.
+func _move_and_slide_substepped() -> void:
+	var frame := get_physics_process_delta_time()
+	var travel := maxf(absf(velocity.x), absf(velocity.y)) * frame
+	var steps := clampi(ceili(travel / MAX_MOVE_PX_PER_FRAME), 1, 64)
+	if frame <= 1.0 / 30.0 or steps <= 1:
+		move_and_slide()
+		return
+	var real := velocity
+	velocity = real / float(steps)
+	for _i in steps:
+		move_and_slide()
+		if is_on_wall():
+			break
+	velocity.x = real.x
+	# Vertical speed is only restored when it is not pressing into the floor
+	# (same rule as the old clamp): otherwise the body would sink 1 px and the
+	# next step-up would start from inside the ground.
+	velocity.y = real.y if real.y <= 0.0 or not is_on_floor() else 0.0
 
 
 func _input(event: InputEvent) -> void:
@@ -401,7 +451,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y += gravity * delta * fall_gravity_multiplier
 		if fall_speed_cap > 0.0:
 			velocity.y = minf(velocity.y, fall_speed_cap)
-		move_and_slide()
+		_move_and_slide_substepped()
 		if camera_follow_enabled:
 			_update_camera()
 		_update_animation()
@@ -526,25 +576,11 @@ func _physics_process(delta: float) -> void:
 		_jump_was_pressed = jump_pressed
 
 	var landing_speed := velocity.y
-	# Debug x64 / frame spikes: cap both axes to 16 px per call so the body cannot
-	# tunnel through the ground sideways or downwards; normal frames (< 1/30 s)
-	# are untouched. The real speed is restored for the next frame (T-0122).
-	var frame := get_physics_process_delta_time()
-	var big_frame := frame > 1.0 / 30.0
-	var real_x := velocity.x
-	var real_y := velocity.y
-	var capped_move := false
-	if big_frame and (absf(velocity.x) * frame > MAX_MOVE_PX_PER_FRAME \
-			or absf(velocity.y) * frame > MAX_MOVE_PX_PER_FRAME):
-		var max_speed := MAX_MOVE_PX_PER_FRAME / frame
-		velocity.x = clampf(velocity.x, -max_speed, max_speed)
-		velocity.y = clampf(velocity.y, -max_speed, max_speed)
-		capped_move = true
-	move_and_slide()
-	if capped_move:
-		velocity.x = real_x
-		if velocity.y <= 0.0 or not is_on_floor():
-			velocity.y = real_y
+	# Debug x16-x64 / frame spikes: the frame is split into sub-steps of 16 px,
+	# so the body cannot tunnel through the ground and still covers the real
+	# distance (T-0129). Before, the velocity was clamped instead and the player
+	# crawled at x64.
+	_move_and_slide_substepped()
 	if not was_on_floor and is_on_floor() and landing_speed > 140.0:
 		_dust_at(_feet_offset(), clampf(landing_speed / 70.0, 3.0, 9.0), 1.0)
 	# Run dust: small and spaced so it doesn't cover the ground.
@@ -1383,8 +1419,10 @@ func _parry_ready_cue() -> void:
 		fx.call("parry_ready", global_position + Vector2(0.0, -26.0))
 
 
-## Stats panel on the left, always visible and translucent.
+## Stats panel on the left; translucent and only built when the export is on.
 func _ensure_stats_ui() -> void:
+	if not show_stats_panel:
+		return
 	var root = get_parent()
 	if root == null:
 		root = get_tree().current_scene

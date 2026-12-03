@@ -113,6 +113,15 @@ _2026-11-05 · 2026-11-10 · 2026-12-03_
 - Probe: chorro contra un escalón del castillo (seed 12345). Antes, 1592 muestras dibujadas
   dentro de sólidos y gotas hasta 157 px al otro lado del muro; ahora **0**.
 
+## Sand grains under movers (2026-12-03, T-0130)
+
+- `spritefusion_ambient.gd::_update_snow_prints()` keeps **one live mark per
+  column**: a footprint whose column is already covered is skipped. Every actor used
+  to add a duplicate mark every interval, the 192-mark history evicted marks that
+  were still live, those columns counted as intact again and sand threw grains
+  forever wherever an enemy stood or walked. The burst still happens on the frame a
+  column is compressed, which is the FX being destroyed.
+
 ## Arrow keys and attack boxes (2026-12-03, T-0125)
 
 - No code path connects the arrow keys to the player: `player.gd` reads `movement`

@@ -25,9 +25,9 @@ extends Node
 ## Safety cap (s): when reached, the player lands anyway and control is returned.
 @export var max_seconds: float = 3.0
 ## Wait after touching the ground before the run reveal starts (s).
-@export var reveal_delay_seconds: float = 1.0
+@export var reveal_delay_seconds: float = 0.4
 ## Seconds the player runs on the spot before control returns (s).
-@export var reveal_seconds: float = 2.5
+@export var reveal_seconds: float = 1.4
 
 var _player: CharacterBody2D
 var _world: Node
@@ -194,6 +194,10 @@ func _start_reveal() -> void:
 	if _cushion != null and is_instance_valid(_cushion):
 		_cushion.visible = true
 		_cushion.set_process(true)
+	# The HUD comes back with the reveal: hiding it until control returns left
+	# the screen without bars for the whole intro (T-0129).
+	if _ui_layer:
+		_ui_layer.visible = true
 	var tween := create_tween()
 	tween.tween_interval(maxf(reveal_delay_seconds, 0.0) + maxf(reveal_seconds, 0.0))
 	tween.finished.connect(_finish)
