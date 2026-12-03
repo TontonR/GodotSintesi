@@ -1,6 +1,6 @@
 # Enemies — `EnemyBase` and the active catalog
 
-_2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-17_
+_2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-17 · 2026-12-03_
 
 ## What it does and where it lives
 
@@ -13,6 +13,8 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   plus `spawn_y_offset` (the ghost rises 6 px because its tail draws below the collider).
 - They find the player through the `player` group and only collide with the world
   (`collision_mask` 1): ground enemies walk through each other and cannot be climbed.
+  The flyers are the exception: ghost and demon use mask 0 (they pass through the world);
+  their sword hurtboxes are on layers 4 and 3 respectively.
   The player walks through them too (2026-11-13: slime, skeleton and archer still had
   mask 3 and got shoved by the player), and crossing a body costs the player a contact
   hit (see `docs/player.md`). Damage travels through `Area2D`, never through bodies.
@@ -63,13 +65,13 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Archer | `archer.tscn` / `archer.gd` | 30 (40.5) | 8 (10) | 55 | 2.2 | Ranged, arrow at 240 px/s |
 | Werewolf | `werewolf.tscn` / `werewolf.gd` | 60 (81) | 10 (12.5) | 75 | — | Roams, charges at 140; after 2 charges, a jump ×2; a perfect parry stuns it 0.8 s |
 | Mutant toad | `mutant_toad.tscn` / `mutant_toad.gd` | 50 (67.5) | 8 (10) | hop 150 | — | High jumps; every 3 landings fires 3 projectiles |
-| Ghost* | `ghost.tscn` / `ghost.gd` | 40 (54) | 5 (6.25) | 85 | 2.0 | Flying, flee, ranged, teleport; **not spawned** |
-| Demon* | `demon.tscn` / `demon.gd` | 180 (243) | 5 (6.25) | fly 70 | — | Fire jet, guard stuns it; **not spawned** |
+| Ghost | `ghost.tscn` / `ghost.gd` | 40 (54) | 5 (6.25) | 85 | 2.0 | Flying, flee, ranged, teleport; **cemetery** |
+| Demon | `demon.tscn` / `demon.gd` | 180 (243) | 5 (6.25) | fly 70 | — | Fire jet, guard stuns it; **cemetery** |
 
-\* Ghost and demon still exist as scenes and scripts but **no biome lists them**, and
-`enemy_scenes` no longer includes them: they are unreachable in a normal run (see
-`vault/ideas.md`). To bring one back, add its scene to a biome's `enemy_scenes` **and** a
-count to that biome's `enemy_counts` (same order).
+Ghost and demon were unreachable until T-0119 (2026-12-03): the **cemetery** lists both
+again, together with the skeleton. To remove one, delete its scene from that biome's
+`enemy_scenes` **and** its count from `enemy_counts` (same order); there is no
+`DISABLED_ENEMY_SCENES` list any more.
 
 ## Behavior details
 

@@ -83,7 +83,8 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 	preload("res://resources/world/biomes/pradera.tres"),
 	preload("res://resources/world/biomes/bosque_rojo.tres"),
 	preload("res://resources/world/biomes/nieve.tres"),
-	preload("res://resources/world/biomes/desierto.tres")
+	preload("res://resources/world/biomes/desierto.tres"),
+	preload("res://resources/world/biomes/cementerio.tres")
 ]
 ## Frequency of the noise that distributes biomes (per chunk); lower = bigger biomes.
 @export var biome_frequency: float = 0.12

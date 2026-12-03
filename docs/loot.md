@@ -1,6 +1,6 @@
 # Loot — coins, item drops and pickups
 
-_2026-11-09 · 2026-11-12 · 2026-11-13_
+_2026-11-09 · 2026-11-12 · 2026-11-13 · 2026-12-03_
 
 ## Where it lives
 
@@ -48,11 +48,14 @@ _2026-11-09 · 2026-11-12 · 2026-11-13_
 
 | Enemy | Entries (chance) | Total |
 |---|---|---|
-| Orc | Loincloth 10 %, Mace 10 %, Ogre Nail 10 %, Iron Pendant 10 %, Gold Stone 2 % | 42 % |
+| Orc | Root Grabbers 10 %, Mace 10 %, Ogre Nail 10 %, Iron Pendant 10 %, Gold Stone 2 % | 42 % |
 | Werewolf | Wolf Pelt 10 %, Wolf Fang 10 %, Wolf Claws 10 %, Werewolf DNA 2 % | 32 % |
 | Mutant toad | Frog Saliva 10 %, Frog Tongue 10 %, Frog Bubble 10 %, Skin Tubercles 2 % | 32 % |
 | Slime | Mucus 10 %, Mucus Potion 10 %, Compact Mucus 10 %, Mucus Essence 2 % | 32 % |
-| Skeleton, archer, ghost, demon | — (no `item_drops`) | 0 |
+| Archer | Basic Bow 10 %, Hunter's Cloak 10 %, Ranged Mastery 10 %, Forest's Might 10 % | 40 % |
+| Skeleton | Flail 10 %, Vengeance 10 %, Skull 10 % | 30 % |
+| Ghost | Trickster's Codex 10 %, Wandering Soul 10 %, Cloak of Invisibility 10 %, Teleport 10 % | 40 % |
+| Demon | Ashes of Suffering 10 %, Sorrow 10 %, Life Sentence 10 % | 30 % |
 
 The items themselves (stats, effects, quality) are catalogued in
 [`docs/passives.md`](passives.md) and [`docs/items.md`](items.md).

@@ -18,6 +18,7 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0109](tickets/pendientes/T-0109-puertas-castillo-volando.md) | world | Puertas del castillo a veces en el aire: el suelo no llegaba al marco derecho | `revision` |
 | [T-0108](tickets/pendientes/T-0108-arbusto-hojas-profundidad.md) | fx | Hojas del arbusto: menos, repartidas delante y detrás y desde el jugador, con más física | `revision` |
 | [T-0104](tickets/pendientes/T-0104-tienda-zona-segura-y-stock-persistente.md) | mundo/UI | Tienda: zona segura alrededor del puesto y stock vendido persistido por `spawn_id` | `resuelto` |
+| [T-0119](tickets/pendientes/T-0119-bioma-cementerio.md) | mundo/enemigos | Bioma cementerio (morado/negro/gris) con fantasma, demonio y esqueletos | `revision` |
 | [T-0105](tickets/pendientes/T-0105-shop-screen-error-parseo.md) | ui | Error de parseo en `shop_screen.gd` que dejaba la tienda sin abrir | `resuelto` |
 | [T-0078](tickets/resueltos/T-0078-tienda-stock-precios-y-ui.md) | mundo/UI | Tienda: puesto de mercader con stock de 3, precios derivados de stats y ventana de compra con F | `resuelto` |
 | [T-0099](tickets/resueltos/T-0099-estructuras-detras-y-castillo-grande.md) | mundo | Estructuras de sprite detrás del jugador (`z_index` −1), tienda hundida y castillo a 8 tiles | `resuelto` |
@@ -46,9 +47,8 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 |---|---|---|---|
 | [T-0008](tickets/pendientes/T-0008-mundo-biomas-y-densidad.md) | mundo | Biomas/zonas y densidad con 5 tipos de enemigo | `abierto` |
 
-- **Coleccionables del arquero**: las 4 filas de `vault/pasivas/arquero.md` ya tienen
-  diseño en `ideas.md` §4.2; falta decidir calidad de cada una y abrir ticket.
-- **Coleccionables de esqueleto, fantasma y demonio**: diseñados, sin ticket.
+- **Coleccionables del arquero, esqueleto, fantasma y demonio**: implementados con sus
+  tablas de drop en T-0054; falta F5 y decidir si la calidad final cambia.
 
 ## Resueltos — código en `main`, falta F5 y cierre
 
@@ -88,7 +88,7 @@ No empezar ninguna sin abrir ticket y acordarlo en la bitácora:
 - Coleccionables pendientes (arquero, esqueleto, fantasma, demonio).
 - Sistema común de efectos: veneno, quemadura, pena, sangrado, blind, cadena eléctrica…
 - Huecos de inventario obtenibles más allá de los 3 de serie.
-- Desierto (momia) y cementerio (fantasma/demonio).
+- Desierto (momia) y ampliar el cementerio (momia, tumbas y otras variantes).
 - Jefe de zona y salas especiales.
 - Progresión: nivel, subida de stats, elección de coleccionables.
 - Sonido y música.

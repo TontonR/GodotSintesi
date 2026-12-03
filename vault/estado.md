@@ -1,15 +1,15 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-01 por `buffy`_
+_Actualizado 2026-12-03 por `buffy`_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `feat/estructuras-detras-castillo-grande`, sacada de `main` con los PR #12 y #13 ya fusionados (`origin/main` en `69814d9`); `refactor/world-split` sigue sin PR |
+| Rama | `feat/bioma-cementerio` (T-0119), sacada de `feat/estructuras-detras-castillo-grande`, que sale de `main` con los PR #12 y #13 fusionados (`origin/main` en `69814d9`); `refactor/world-split` sigue sin PR |
 | Árbol | `revision` tras T-0080, T-0095, T-0097 y T-0098 (hall de 64×22 con suelo escalonado continuo, sin diagonales y con autotiling en las caras superiores): VFX ambientales de Sprite Fusion anclados al mundo (hojas y nieve con litter y ventisquero por tile, transición por densidad, hojas de ronda 9 sin oleadas ni montones tras TP, y sangre de la receta `blood` en golpes y muerte), castillo de 3–10 plantas que asciende al pisar la puerta (T-0095), hojas interactivas con disolución por píxeles y ajustes VFX (T-0096) y ronda 12: hojas verdes y escasas en el prado (densidad 0,2), ruido de nieve 3–7 px, ambiente con corte al 80 % y puerta del castillo con sprite de 64×64; ronda 13: subida automática con alcance real y apoyo, partículas con cantidad gradual y manto de nieve prolongado por terreno llano hasta un cambio de altura; ronda 14: rectángulos de ataque normalizados para que `flip_pivot` no genere `Rect2` negativos; ronda 15: hojas de arbusto en dos planos (la de detrás desde el jugador, `map/behind_leaves`, T-0108), ahora 3 y solo al entrar (T-0112), `debug_tools` apagado por defecto (T-0107) y suelo del castillo siempre hasta la columna de la puerta de salida (T-0109). F5 pendiente |
 | Fase | Ruben en F5; `buffy` cerró ajustes, debug y la vuelta del castillo (T-0101, T-0102, T-0107). PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
-| Siguiente paso | F5 de Ruben: ajustes nuevos (T-0101: VSync, FPS, calidad, idioma EN/ES y remapeo), debug desde Ajustes (T-0107), castillo sin mundo dentro (T-0102: probar KP4/KP6 en la sala), vuelta del castillo (T-0102), sangre sobre los tiles del castillo (T-0110), decidir dónde se usa el atlas del desierto (T-0111), hojas del arbusto en dos planos (T-0108), puertas sobre el suelo (T-0109) y T-0112 (cajas del castillo, drops y hojas sobre el suelo real, arbustos solo al entrar y corte de New Game); T-0115 (filtro de pantalla del desierto y la nieve, montañas de arena y clima de arena) y después T-0081 (boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
+| Siguiente paso | F5 de Ruben: cementerio (T-0119, fantasma y demonio vuelven a spawnear) y ajustes nuevos (T-0101: VSync, FPS, calidad, idioma EN/ES y remapeo), debug desde Ajustes (T-0107), castillo sin mundo dentro (T-0102: probar KP4/KP6 en la sala), vuelta del castillo (T-0102), sangre sobre los tiles del castillo (T-0110), decidir dónde se usa el atlas del desierto (T-0111), hojas del arbusto en dos planos (T-0108), puertas sobre el suelo (T-0109) y T-0112 (cajas del castillo, drops y hojas sobre el suelo real, arbustos solo al entrar y corte de New Game); T-0115 (filtro de pantalla del desierto y la nieve, montañas de arena y clima de arena) y después T-0081 (boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
 | Ramas | Limpieza 2026-11-26: 13 ramas locales y 6 remotas ya fusionadas borradas; `main` actualizado a `origin/main`. Se conservan `refactor/world-split` y `feat/enemigos-demon-toad-werewolf` porque no están fusionadas, y el worktree viejo `GodotSintesi-vfx` quedó guardado en `stash@{0}` antes de retirarlo. |
 | Bloqueos | Ninguno: tienda completa (T-0078, T-0104), ajustes nuevos (T-0101) y debug desde el panel (T-0107); todo pendiente de F5 |
 
@@ -23,6 +23,10 @@ _Actualizado 2026-12-01 por `buffy`_
 > **T-0114 en `revision` (`buffy`)**: `scripts/world_generator.gd` partido en ocho módulos con
 > golden en verde y digest en juego idéntico. Ya se puede tocar el generador: si algo de este
 > refactor chirría, el sitio natural para anotarlo es el ticket T-0114.
+>
+> **T-0119 en `revision` (`buffy`)**: bioma **cementerio** con vegetación morado/negro/gris,
+> hojas moradas y 1 fantasma + 1 demonio + 2 esqueletos por chunk (peso 0.15, tile 3072).
+> Fantasma y demonio vuelven a ser alcanzables. F5 pendiente.
 
 ## Foco por agente
 
@@ -30,7 +34,7 @@ _Actualizado 2026-12-01 por `buffy`_
 |---|---|---|
 | `humano-ruben` | F5 de la fusión, del castillo y del guardado; decisiones de diseño | — |
 | `opencode-jorge` | T-0080 guardado por piso (hecho, pendiente F5) + revisión y testeo headless de T-0093 | `scripts/world/dungeon_layer.gd`, `scripts/save_game.gd`, `scripts/game.gd`, `scenes/structures/dungeon_test.tscn`, `docs/dungeon.md` |
-| `buffy` | T-0093 VFX ambientales (rondas 4 y 5: suelo por tile, transición por densidad y hojas) + T-0094 sangre de Sprite Fusion + T-0095 castillo de 3–10 plantas + T-0096 hojas interactivas + T-0097 subida automática (revisada headless 2026-11-26) y borde de nieve + T-0098 rectángulos de ataque (hechos, pendientes de F5), más T-0107 (debug apagado), T-0108 (hojas del arbusto en dos planos) y T-0109 (puertas del castillo) | `scripts/player.gd`, `scripts/world/spritefusion_ambient.gd`, `scripts/world/biome_particles.gd`, `scripts/world_generator.gd`, `scripts/fx/spritefusion_blood.gd`, `scripts/fx.gd`, `scripts/structures/castle/dungeon_generator.gd`, `scripts/world/dungeon_layer.gd`, `scripts/world/dungeon_test.gd`, `assets/vfx/spritefusion/`, `docs/player.md`, `docs/fx.md`, `docs/biomes.md`, `docs/world.md`, `docs/decor.md`, `docs/dungeon.md`, `scripts/vfx_settings.gd`, `assets/vfx/spritefusion/leaf_dissolve.gdshader`, `scripts/world/biome_screen_filter.gd` |
+| `buffy` | T-0093 VFX ambientales (rondas 4 y 5: suelo por tile, transición por densidad y hojas) + T-0094 sangre de Sprite Fusion + T-0095 castillo de 3–10 plantas + T-0096 hojas interactivas + T-0097 subida automática (revisada headless 2026-11-26) y borde de nieve + T-0098 rectángulos de ataque (hechos, pendientes de F5), más T-0107 (debug apagado), T-0108 (hojas del arbusto en dos planos), T-0109 (puertas del castillo) y T-0119 (bioma cementerio) | `scripts/player.gd`, `scripts/world/spritefusion_ambient.gd`, `scripts/world/biome_particles.gd`, `scripts/world_generator.gd`, `scripts/fx/spritefusion_blood.gd`, `scripts/fx.gd`, `scripts/structures/castle/dungeon_generator.gd`, `scripts/world/dungeon_layer.gd`, `scripts/world/dungeon_test.gd`, `assets/vfx/spritefusion/`, `docs/player.md`, `docs/fx.md`, `docs/biomes.md`, `docs/world.md`, `docs/decor.md`, `docs/dungeon.md`, `scripts/vfx_settings.gd`, `assets/vfx/spritefusion/leaf_dissolve.gdshader`, `scripts/world/biome_screen_filter.gd` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.

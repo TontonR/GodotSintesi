@@ -1,6 +1,6 @@
 # World — procedural chunk generation
 
-_2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-19 · 2026-11-24 · 2026-11-26 · 2026-12-01 · branch `test/fusion-structure`_
+_2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-19 · 2026-11-24 · 2026-11-26 · 2026-12-01 · 2026-12-03_
 
 ## What it does and where it lives
 
@@ -40,13 +40,13 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
 ## Biomes (2026-11-01 · block transition 2026-11-05 · runs 2026-11-10)
 
 - `scripts/world/biome.gd` (`class_name Biome`, `Resource`): `display_name`, `grass_color`, `forest_color`, `vegetation_color`, `rock_color`, `ambient`, `spawn_weight`, `min_distance_tiles`, `terrain_amplitude_multiplier`, `terrain_frequency_multiplier`, `enemy_scenes`, `enemy_counts` (same order as the scenes).
-- Resources (3): `pradera.tres` (green, 3 orcs + 3 slimes + 1 toad, weight 0.55), `bosque_rojo.tres` (red, 1 wolf + 1 toad, weight 0.3) and `nieve.tres` (blue-white, 2 skeletons + 2 archers + 1 wolf, weight 0.2, unlocked at 4096 tiles). Full reference: [`docs/biomes.md`](biomes.md).
+- Resources (5): `pradera.tres` (green, 3 orcs + 3 slimes + 1 toad, weight 0.55), `bosque_rojo.tres` (red, 1 wolf + 1 toad, weight 0.3), `nieve.tres` (blue-white, 2 skeletons + 2 archers + 1 wolf, weight 0.2, unlocked at 4096 tiles), `desierto.tres` (sand, 2 skeletons + 2 archers, weight 0.25, unlocked at 2048 tiles) and `cementerio.tres` (purple/black/grey, 1 ghost + 1 demon + 2 skeletons, weight 0.15, unlocked at 3072 tiles). Full reference: [`docs/biomes.md`](biomes.md).
 - **Biomes are decided per run, not per block** (2026-11-10, `_biome_index_at_tile()` / `_ensure_biome_runs()`): `_biome_runs` is a cached list of `{start, index, length}` built left to right, and any block resolves to the run containing it. The first run (tile 0) is the safe zone with the first biome; the whole window still blends, so the tint is smooth inside a run.
 - **Run length** (shortened 2026-11-13): rolled between `min_biome_tiles` (512 = 2 chunks) and `max_biome_tiles` (2048 = 8 chunks), rounded to `biome_sector_tiles` (0 = one chunk). Before it was 1024–4096 (4–16 chunks): biomes dragged too long. The 256-tile blend is still narrower than the 512-tile shortest run, so two transitions never overlap.
 - **Order** (2026-11-10): `_roll_biome_at()` picks among the biomes unlocked at that distance (`Biome.min_distance_tiles`, 0 by default; snow is set to 4096 tiles) and never repeats the previous one. `spawn_weight` only biases the pick, and the noise (`biome_frequency` 0.12 per chunk, sampled at the run start, `biome_contrast` 2) only decides the order: the weights no longer let the meadow swallow the map.
 - **Enemies**: they are still per chunk; `_biome_for_chunk()` takes the biome of the central block, so a chunk whose seam falls inside a transition keeps a single enemy set.
 - **Block transition**: `biome_transition_tiles` (0 = `chunk_width_tiles`, i.e. 256). Each block uses the moving average of its window's biome colors (±128 blocks), so the change is a gradient over ~256 blocks, not a step at the chunk seam. The seam can fall in the middle of a chunk: logic and color no longer depend on the edges.
-- **Terrain per biome**: each `Biome` has `terrain_amplitude_multiplier` and `terrain_frequency_multiplier`, but as of T-0051 they only flatten: meadow 0.95, red forest 0.95 and snow 1.0. The red forest used to be 1.35/1.1 ("more marked relief", T-0024) and that is what made the 30–40 tile mountains with endless single-step ramps, so it now matches the meadow and the biome only changes colors, ambient and enemies. `_chunk_biome_data()` blends both with the same 256-block window as the color. `_height_at_with()` uses the already-blended modifiers and the edges of two chunks match because the blend is done in a fixed order and in float64.
+- **Terrain per biome**: each `Biome` has `terrain_amplitude_multiplier` and `terrain_frequency_multiplier`, but as of T-0051 they only flatten: meadow 0.95, red forest 0.95, snow 1.0, desert 0.8 and cemetery 0.9. The red forest used to be 1.35/1.1 ("more marked relief", T-0024) and that is what made the 30–40 tile mountains with endless single-step ramps, so it now matches the meadow and the biome only changes colors, ambient and enemies. `_chunk_biome_data()` blends both with the same 256-block window as the color. `_height_at_with()` uses the already-blended modifiers and the edges of two chunks match because the blend is done in a fixed order and in float64.
 
 ## Grass and tintable forests
 
@@ -156,11 +156,11 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
 
 ## Spawns and persistence
 
-- Per chunk, according to the biome: meadow 3 orcs + 3 slimes + 1 toad, red forest 1 wolf + 1 toad, snow 2 skeletons + 2 archers + 1 wolf (see [`docs/biomes.md`](biomes.md)). `enemy_counts_per_chunk` (`[4 orcs, 2 frogs, 1 wolf, 2 slimes, 2 skeletons, 2 archers]`) remains as a fallback for biomes without `enemy_scenes`. 2 coins per chunk.
+- Per chunk, according to the biome: meadow 3 orcs + 3 slimes + 1 toad, red forest 1 wolf + 1 toad, snow 2 skeletons + 2 archers + 1 wolf, desert 2 skeletons + 2 archers and cemetery 1 ghost + 1 demon + 2 skeletons (see [`docs/biomes.md`](biomes.md)). `enemy_counts_per_chunk` (`[4 orcs, 2 frogs, 1 wolf, 2 slimes, 2 skeletons, 2 archers]`) remains as a fallback for biomes without `enemy_scenes`. 2 coins per chunk.
 - Coins are born `coin_spawn_height` (40 px) above the ground and fall with their own gravity (`scripts/collectables/coin.gd`): they look up the ground once by raycast, bounce with `bounce` 0.4 while the impact exceeds `min_bounce_speed` (40 px/s) and when settling they sway 1 px. Since 2026-11-13 the ray starts 64 px **above** the coin (`GROUND_PROBE_ABOVE`), so a drop born inside the floor finds the surface and pops out instead of staying buried. Before, they appeared already resting (`coin_ground_offset`).
 - Density by distance (`_enemy_count_multiplier(chunk_x)`): chunks 0–1 at 50 % (`enemy_ramp_first_multiplier`), and from there +20 % per chunk (`enemy_ramp_per_chunk`) up to ×1.8 (`enemy_ramp_max_multiplier`).
 - **Even distribution** (2026-11-03): the list of chunk types is assembled and `enemy_min_x..max_x` is split into one slot per enemy; each one falls in the center of its slot with ±25 % slot noise. Before, each enemy picked its X at random and they clumped.
-- **Flyers**: the merge with `feat/biomas` returns them to the biomes (meadow has ghost and red forest demon). `DISABLED_ENEMY_SCENES` remains as an unused reference list.
+- **Flyers**: ghost and demon spawn only in the cemetery (T-0119, 2026-12-03). The old `DISABLED_ENEMY_SCENES` reference list no longer exists; reachability is decided only by each biome's `enemy_scenes`.
 - 2-tile margins; in chunk 0 enemies start at `safe_start_tiles + enemy_safe_gap_tiles` (50 + 20 tiles, ~320 px from the player spawn).
 - The enemy collider's bottom rests on the ground (`_body_bottom`), not the origin: enemies are scaled ×2.
 - Each spawn has a stable id (`e:x:y:index`, `c:x:y:index`). `EnemyBase` emits `died` and `coin.gd` emits `collected`; the generator stores those ids and doesn't instantiate them again.

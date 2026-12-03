@@ -1,13 +1,14 @@
 # Biomes — resources, runs and tinting
 
-_2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-24 · 2026-12-02_
+_2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-24 · 2026-12-02 · 2026-12-03_
 
 ## What it does and where it lives
 
 - `scripts/world/biome.gd` (`class_name Biome`, `Resource`) describes one biome.
-- Three resources in `resources/world/biomes/`, loaded by
+- Five resources in `resources/world/biomes/`, loaded by
   `WorldGenerator.biomes` (the first one is the safe zone):
-  `pradera.tres`, `bosque_rojo.tres` and `nieve.tres`.
+  `pradera.tres`, `bosque_rojo.tres`, `nieve.tres`, `desierto.tres` and
+  `cementerio.tres`.
 - The biome decides the grass/forest/rock tints, the ambient particles, the terrain
   modifiers and **which enemies spawn in its chunks**.
 
@@ -54,12 +55,29 @@ _2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Red Forest (`bosque_rojo`) | `(0.674, 0.196, 0.159)` | `(0.625, 0, 0.036)` | white | red/orange/yellow (6/3/1) | leaves | 0.30 | tile 0 | 1 wolf, 1 toad |
 | Snow (`nieve`) | `(0.93, 0.96, 1)` | `(0.82, 0.88, 0.96)` | `(0.92, 0.94, 0.98)` | 3 near-whites (3/3/2) | snow | 0.20 | tile 4096 | 2 skeleton, 2 archer, 1 wolf |
 | Desert (`desierto`) | `(1, 0.86, 0.62)` — **not painted**, only for the transition | `(1.085, 0.89, 0.55)` | `(1.145, 0.94, 0.62)` | 3 sands (3/2/1) | sand (static drift) | 0.25 | tile 2048 | 2 skeleton, 2 archer |
+| Cemetery (`cementerio`) | `(0.45, 0.38, 0.52)` | `(0.16, 0.13, 0.2)` | `(0.6, 0.6, 0.66)` | purple/near-black/gray (4/3/3) | leaves, density 0.35 (purple) | 0.15 | tile 3072 | 1 ghost, 1 demon, 2 skeleton |
 
 The desert has `has_grass = false` (its own art carries the sand cap) but keeps its
 `grass_color`: the neighbouring biomes fade their grass towards it at the seam.
 
-All three keep `terrain_amplitude_multiplier` at 0.95/0.95/1.0 and
-`terrain_frequency_multiplier` at 1.0: a biome only flattens, it never exaggerates relief.
+Meadow, red forest and snow keep `terrain_amplitude_multiplier` at 0.95/0.95/1.0, the
+desert uses 0.8 and the cemetery 0.9. All five keep `terrain_frequency_multiplier` at 1.0:
+a biome only flattens, it never exaggerates relief.
+
+### Cemetery (2026-12-03, T-0119)
+
+The cemetery is the purple/black/grey biome. Its vegetation is
+`vegetation_color = (0.5, 0.38, 0.6)` over the mountain layer, the grass is
+`(0.45, 0.38, 0.52)`, the background pines go near-black (`forest_color =
+(0.16, 0.13, 0.2)`), the rock is grey `(0.6, 0.6, 0.66)` and the sky is a dark
+purple `(0.28, 0.25, 0.36)`. Bushes and living trees take the three
+`decor_colors` (purple / near-black / grey, weights 4/3/3); the bushes are the
+vegetation that takes them, while the dead trees and rocks keep their own art. The snow cap is hidden (`snow_color` alpha 0) and the
+ambient rain is `leaves` at density 0.35 with a purple `ambient_leaf_color`.
+
+It is also the biome that brings back the two enemies nobody spawned: **ghost,
+demon and skeleton**, `enemy_counts = [1, 1, 2]` per chunk. It unlocks at tile
+3072 (12 chunks) with `spawn_weight` 0.15, so it is rarer than the other four.
 
 ## Decor per biome
 
@@ -68,14 +86,15 @@ Each biome decides how much decoration its chunks get and of which kinds
 weighted (`decor_color_weights`). Kinds are the generator's names (`bush_1`,
 `bush_2`, `tree`, `tree_dead`, `rock_1`, `rock_2`); an unknown name is skipped.
 
-| Biome | Per chunk | Weights (bush 1/2, tree, dead, rock 1/2) | Living trees |
+| Biome | Per chunk | Weights (bush 1/2, tree, dead, rock 1/2) | Trees |
 |---|---|---|---|
-| Meadow | 32 | 4 / 4 / 12 / 1 / 2 / 2 | ~13 |
-| Red Forest | 52 | 4 / 4 / 26 / 4 / 1 / 1 | ~35 |
-| Snow | 24 | 3 / 3 / 8 / 4 / 3 / 3 | ~8 |
+| Meadow | 20 | 3 / 3 / 9 / 1 / 1 / 1 | ~10 living |
+| Red Forest | 26 | 3 / 3 / 12 / 3 / 1 / 1 | ~14 living |
+| Snow | 10 | 2 / 2 / 5 / 0 / 2 / 2 | ~4 (40 % dead) |
+| Cemetery | 16 | 2 / 2 / 0 / 4 / 3 / 3 | ~4 dead, 0 living |
 
-The meadow keeps open air with plenty of trees; the red forest is a dense
-canopy almost twice as thick per chunk. Full reference: [`decor.md`](decor.md).
+The meadow keeps open air with plenty of trees; the red forest is the densest
+canopy per chunk. Full reference: [`decor.md`](decor.md).
 
 `bosque_rojo.tres` still has `enemy_counts = [1, 1, 1, 2]` with only two scenes; the loop
 stops at `scenes.size()`, so the last two counts are ignored. If the demon/slimes are meant
@@ -92,6 +111,7 @@ one or several of them, never two of the same.
 | Meadow | Test Tower 100 %, Test Ruin 25 %, Test Tent 20 % |
 | Red Forest | Test Tower 100 %, Test Ruin 30 %, Test Tent 20 % |
 | Snow | — |
+| Cemetery | — |
 
 The kinds are the `display_name`s of `WorldGenerator.structures`; an unknown name is
 skipped. A biome that lists nothing places nothing. Full reference:
