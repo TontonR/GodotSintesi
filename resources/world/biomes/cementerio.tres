@@ -8,6 +8,7 @@
 [resource]
 script = ExtResource("1_biome")
 display_name = "Cemetery"
+temperature = 0.3
 grass_color = Color(0.45, 0.38, 0.52, 1)
 forest_color = Color(0.16, 0.13, 0.2, 1)
 vegetation_color = Color(0.5, 0.38, 0.6, 1)

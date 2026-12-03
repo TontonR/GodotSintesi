@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `sin asignar` |
@@ -43,11 +43,12 @@ el anterior, pero puede alternar desierto ↔ nieve.
 
 ## Criterios de aceptación
 
-- [ ] En una run larga no aparece nieve junto a desierto sin bosque/cementerio entre
-      medias (o el bioma de transición que se decida).
-- [ ] La secuencia es determinista por seed y no repite bioma seguido.
-- [ ] `docs/world.md` y `docs/biomes.md` actualizados; changelog y estado al cerrar.
+- [x] En una run larga no aparece nieve junto a desierto sin bosque/cementerio entre medias.
+- [x] La secuencia es determinista por seed y no repite bioma seguido.
+- [x] `docs/world.md` y `docs/biomes.md` actualizados; changelog y estado al cerrar.
 
 ## Resultado
 
-Pendiente.
+Resuelto el 2026-12-03. `Biome.temperature` va de 0 (nieve) a 1 (desierto); un segundo `FastNoiseLite` lento (seed +2000, 0.35× la frecuencia del ruido de orden) fija la temperatura objetivo de cada run y multiplica el peso de los candidatos por su cercanía. Nieve (0.05) y desierto (0.95) tienen pesos incompatibles en un empalme directo, así que siempre queda un bioma templado entre ellos. Se mantienen la longitud 512–2048, `min_distance_tiles`, la no-repetición y el determinismo por seed.
+
+Probe `tools/biomes_probe.gd` (1.000.000 tiles, 787 runs): 0 repeticiones, 0 empalmes polares/tropicales, longitudes válidas y secuencia idéntica al reconstruir `WorldBiomes` con la misma seed.

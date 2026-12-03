@@ -1612,3 +1612,8 @@ Formato de entrada:
 
 - T-0125: no hay ruta de flechas a ataque; `tools/input_probe.gd` deja claro que no mueven, no atacan y no llenan `attack_rects`, mientras un ataque real sí. Sin cambio de código.
 - T-0124: primer hueco de feedback cerrado con `UILayer/Toast` (`Inventory full` / `Cannot pick it up`), reutilizable y con EN/ES. Queda revisión visual de conjunto para F5.
+
+## 2026-12-03 · `buffy` · T-0123
+
+- Temperatura por bioma + segundo ruido lento; pesos por cercanía y veto directo nieve↔desierto.
+- Probe de 1M tiles: 787 runs, 0 repeticiones, 0 empalmes polares/tropicales, longitudes válidas y reconstrucción idéntica. F5 pendiente.

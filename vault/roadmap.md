@@ -24,6 +24,7 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0122](tickets/pendientes/T-0122-avanzar-lejos-x64-atraviesa-suelo.md) | player | Avanzar muy lejos a x64 atraviesa el suelo | `revision` |
 | [T-0124](tickets/pendientes/T-0124-ux-y-hud-general.md) | ui | Pasada de UX/HUD y feedback | `revision` |
 | [T-0125](tickets/pendientes/T-0125-flechas-y-fx-hojas.md) | world | Flechas y FX de hojas (no reproducible) | `revision` |
+| [T-0123](tickets/pendientes/T-0123-biomas-por-temperatura.md) | world | Biomas por temperatura; evitar desierto junto a nieve | `revision` |
 | [T-0126](tickets/pendientes/T-0126-noche-mas-oscura.md) | world | Noche más oscura sin tocar el HUD | `revision` |
 | [T-0127](tickets/pendientes/T-0127-contador-metros-recorridos.md) | ui | Contador de metros arriba al centro | `revision` |
 | [T-0128](tickets/pendientes/T-0128-enemigos-escalan-metros-dias-noche.md) | enemies | Enemigos escalan con metros, días y noche | `revision` |

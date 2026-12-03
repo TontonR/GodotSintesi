@@ -13,11 +13,20 @@ extends RefCounted
 ## belongs to the biome; below it, it is off. This makes the switch abrupt near
 ## the biome instead of a long density fade.
 const AMBIENT_SHARE_CUTOFF := 0.8
+## The temperature noise runs slower than the order noise, so climate zones are
+## wider than one biome run (T-0123).
+const TEMPERATURE_FREQUENCY_FACTOR := 0.35
+## Below/above these values a biome is polar/tropical; the two never touch.
+const COLD_BIOME_TEMPERATURE := 0.2
+const HOT_BIOME_TEMPERATURE := 0.8
 
 var _world: WorldGenerator
 ## Noise that decides the order of the biomes: own seed (+1000) and frequency
 ## per block instead of per chunk.
 var _biome_noise := FastNoiseLite.new()
+## Low-frequency climate noise (own seed +2000); its value is the target
+## temperature of the run, not the run order.
+var _temperature_noise := FastNoiseLite.new()
 ## Biome runs already decided, in order: {start, index, length} in tiles.
 var _biome_runs: Array[Dictionary] = []
 ## Raw ambient amount per tile (`Vector2i(tile, 0 = leaves / 1 = snow)`), cached
@@ -43,6 +52,9 @@ func configure_noise() -> void:
 	_biome_noise.noise_type = FastNoiseLite.TYPE_PERLIN
 	# Biome is decided per block: the exported frequency is still per chunk.
 	_biome_noise.frequency = _world.biome_frequency / float(maxi(_world.chunk_width_tiles, 1))
+	_temperature_noise.seed = _world.current_seed() + 2000
+	_temperature_noise.noise_type = FastNoiseLite.TYPE_PERLIN
+	_temperature_noise.frequency = _biome_noise.frequency * TEMPERATURE_FREQUENCY_FACTOR
 
 
 # ==============================================================================
@@ -89,12 +101,17 @@ func _make_biome_run(start_tile: int, previous_index: int) -> Dictionary:
 	return {"start": start_tile, "index": index, "length": length}
 
 
-## Weighted pick among the biomes unlocked at `tile_x`, never the previous one:
-## the noise decides the order, not how long a biome lasts.
+## Weighted pick among the biomes unlocked at `tile_x`, never the previous one.
+## The low-frequency temperature noise shifts the weights towards biomes of a
+## similar climate; a polar and a tropical biome are never allowed to touch.
 func _roll_biome_at(tile_x: int, previous_index: int) -> int:
 	var biomes := _world.biomes
 	var allowed: Array[int] = []
+	var weights: Array[float] = []
 	var total := 0.0
+	var target := clampf(
+		_temperature_noise.get_noise_1d(float(tile_x)) * 0.5 + 0.5, 0.0, 1.0
+	)
 	for i in biomes.size():
 		if i == previous_index:
 			continue
@@ -103,18 +120,34 @@ func _roll_biome_at(tile_x: int, previous_index: int) -> int:
 		var weight := maxf(biomes[i].spawn_weight, 0.0)
 		if weight <= 0.0:
 			continue
+		if previous_index >= 0 and _is_climate_seam(biomes[previous_index], biomes[i]):
+			continue
+		# Affinity 1 at the target temperature, 0 at the opposite end; the floor
+		# keeps every climate reachable without turning the pick into a hard band.
+		var affinity := 1.0 - clampf(absf(biomes[i].temperature - target), 0.0, 1.0)
+		weight *= maxf(affinity, 0.05)
 		allowed.append(i)
+		weights.append(weight)
 		total += weight
 	if allowed.is_empty():
 		return previous_index if previous_index >= 0 else 0
 	var roll := clampf(
 		_biome_noise.get_noise_1d(float(tile_x)) * _world.biome_contrast + 0.5, 0.0, 1.0
 	) * total
-	for i in allowed:
-		roll -= maxf(biomes[i].spawn_weight, 0.0)
+	for i in allowed.size():
+		roll -= weights[i]
 		if roll <= 0.0:
-			return i
+			return allowed[i]
 	return allowed.back()
+
+
+## Polar and tropical biomes cannot share a seam: snow next to desert without a
+## temperate biome between them breaks the climate continuity (T-0123).
+static func _is_climate_seam(a: Biome, b: Biome) -> bool:
+	return (
+		(a.temperature <= COLD_BIOME_TEMPERATURE and b.temperature >= HOT_BIOME_TEMPERATURE)
+		or (a.temperature >= HOT_BIOME_TEMPERATURE and b.temperature <= COLD_BIOME_TEMPERATURE)
+	)
 
 
 ## Chunk biome for enemies and counts: the one at the central block.

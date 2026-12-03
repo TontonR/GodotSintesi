@@ -5,6 +5,9 @@ extends Resource
 
 ## Name shown in the inspector.
 @export var display_name: String = ""
+## Climate position: 0 = coldest (snow), 1 = hottest (desert). The temperature
+## noise uses it to keep neighbouring runs coherent.
+@export_range(0.0, 1.0, 0.01) var temperature: float = 0.5
 ## Grass tint (the texture is gray); white = untinted.
 @export var grass_color: Color = Color.WHITE
 ## Tint of the background forests; independent from the grass.

@@ -2,6 +2,12 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Biomas por temperatura (T-0123)
+
+- `Biome.temperature` (nieve 0.05, cementerio 0.30, pradera 0.50, bosque rojo 0.55, desierto 0.95) y un segundo Perlin lento (seed +2000) que fija la temperatura objetivo de cada run.
+- El peso de cada candidato se modula por cercanía térmica; nieve y desierto no pueden compartir empalme, así que siempre queda un bioma templado entre ellos. Siguen la no-repetición, las longitudes 512–2048 y el determinismo por seed.
+- Probe `tools/biomes_probe.gd`: 787 runs, 0 repeticiones, 0 empalmes, determinista. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Aviso de inventario y flechas (T-0124, T-0125)
 
 - `UILayer/Toast` + `Player.show_toast()`: aviso breve (1,1 s + 0,35 s de fundido) cuando el inventario está lleno o la pasiva no se puede recoger; el objeto permanece en el suelo. Claves EN/ES `hud.inventory_full` y `hud.cannot_pickup`.

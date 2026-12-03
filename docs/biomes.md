@@ -17,6 +17,7 @@ _2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Field | Meaning |
 |---|---|
 | `display_name` | Inspector name only |
+| `temperature` | Climate position, 0 = polar (snow) and 1 = tropical (desert); the second noise uses it to keep runs coherent |
 | `grass_color` | Tint over the gray grass texture (white = untinted) |
 | `forest_color` | Tint of the background pines and the band under the mountains |
 | `vegetation_color` | Tint of the mountain's vegetation layer; alpha 0 keeps `forest_color` |
@@ -130,6 +131,13 @@ skipped. A biome that lists nothing places nothing. Full reference:
 - The next biome is picked by `_roll_biome_at()` among those unlocked at that distance and
   **never repeats the previous one**. `spawn_weight` only biases the pick; the noise
   (`biome_frequency` 0.12 per chunk, `biome_contrast` 2) decides the order.
+- **Temperature (2026-12-03, T-0123):** every `Biome` has `temperature` (snow 0.05, cemetery
+  0.30, meadow 0.50, red forest 0.55, desert 0.95). A second Perlin (`seed + 2000`,
+  `TEMPERATURE_FREQUENCY_FACTOR` 0.35 of the order noise) gives a target climate at the run
+  start; the candidate weights are multiplied by `1 - |biome.temperature - target|` (floor
+  0.05). A polar biome (`<= 0.2`) and a tropical one (`>= 0.8`) can never share a seam, so
+  snow and desert always have a temperate biome between them. The run order is still
+  deterministic for a seed and does not repeat.
 - Enemies stay per chunk: `_biome_for_chunk()` reads the biome of the chunk's central
   block, so a chunk whose seam falls inside a transition keeps one enemy set.
 
