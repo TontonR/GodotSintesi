@@ -1382,19 +1382,32 @@ func _update_snow_prints(delta: float) -> bool:
 		if _snow_print_timer <= 0.0:
 			_snow_print_timer = SNOW_PRINT_INTERVAL
 			var life := SAND_PRINT_LIFE if effect == "sand" else SNOW_PRINT_LIFE
+			# Grains only when a footprint breaks sand that is still intact.
+			# Standing still or re-treading compressed sand (player or enemy)
+			# must not keep throwing particles.
 			for footprint in footprints:
+				var breaks_sand := effect == "sand" and not _print_covers(footprint.x)
 				var mark := SnowPrint.new()
 				mark.x = footprint.x
 				mark.half = footprint.y
 				mark.life = life
 				_snow_prints.append(mark)
-				if effect == "sand":
+				if breaks_sand:
 					_spawn_sand_grains(footprint.x, footprint.y)
 			# Sand adds one mark per enemy every interval, so keep enough
 			# history for the long sand fade.
 			while _snow_prints.size() > 192:
 				_snow_prints.remove_at(0)
 	return active or had_prints or not _snow_prints.is_empty()
+
+
+## True when a live mark already covers `x`: that column is still compressed,
+## so stepping on it again does not break new sand.
+func _print_covers(x: float) -> bool:
+	for mark in _snow_prints:
+		if absf(mark.x - x) <= mark.half:
+			return true
+	return false
 
 
 ## Throws grains out of the drift so walking through sand visibly lifts it.
@@ -1457,21 +1470,25 @@ func _footprints() -> Array[Vector2]:
 	var result: Array[Vector2] = []
 	if not enhanced_physics:
 		return result
-	_add_footprint(result, _player)
+	var player_fp := _footprint_of(_player)
+	if player_fp.is_finite():
+		result.append(player_fp)
 	if effect == "sand":
 		for enemy in get_tree().get_nodes_in_group("enemies"):
-			_add_footprint(result, enemy as Node2D)
+			var enemy_fp := _footprint_of(enemy as Node2D)
+			if enemy_fp.is_finite():
+				result.append(enemy_fp)
 	return result
 
 
-func _add_footprint(result: Array[Vector2], actor: Node2D) -> void:
+func _footprint_of(actor: Node2D) -> Vector2:
 	if actor == null or not is_instance_valid(actor):
-		return
+		return Vector2.INF
 	var rect := _actor_rect(actor)
 	var center := rect.get_center()
 	if absf(rect.end.y - _ground_at(center.x)) > 14.0:
-		return
-	result.append(Vector2(center.x, maxf(rect.size.x * 0.5, 6.0)))
+		return Vector2.INF
+	return Vector2(center.x, maxf(rect.size.x * 0.5, 6.0))
 
 
 # --- Texture building -------------------------------------------------------

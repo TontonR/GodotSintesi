@@ -8,7 +8,7 @@
 | Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-12-02 |
-| Actualizado | 2026-12-02 |
+| Actualizado | 2026-12-03 |
 | Relacionado | T-0115 |
 
 ## Problema
@@ -118,3 +118,18 @@ real (`xvfb-run` + OpenGL) del desierto.
 - Solo con `enhanced_physics` (como el hundimiento) y solo si la huella está en la zona visible, así
   los enemigos lejanos no generan granos fuera de cámara.
 - `--check-only` y captura real con granos verdes. F5 pendiente.
+
+### 2026-12-03 · séptima pasada (Ruben): granos solo al romper arena nueva
+
+> Las partículas se generan siempre, eso es un bug; deberían generarse cuando destruyes el FX
+> de arena al pasar por encima.
+
+- Causa: cada `SNOW_PRINT_INTERVAL` (0,12 s) `_update_snow_prints()` añadía una huella por
+  actor y llamaba a `_spawn_sand_grains()` aunque la columna ya estuviera comprimida. De pie
+  sobre la arena seguía lanzando 12 granos por tick, y los enemigos también.
+- Arreglo: `_print_covers(x)` comprueba si una marca viva ya cubre la columna y los granos solo
+  salen cuando una huella (jugador **o enemigo**) rompe arena nueva. El hundimiento y las marcas
+  no cambian; la arena sigue comprimida bajo los actores y se regenera a los 9 s.
+- Aclaración de Ruben: los enemigos también rompen el FX de arena, así que también deben
+  escupir granos; lo que no puede pasar es que salgan en cada tick sobre arena ya comprimida.
+- Verificación estática del flujo (sin Godot, según la regla del repo). F5 pendiente.

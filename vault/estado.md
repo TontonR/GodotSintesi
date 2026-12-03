@@ -27,6 +27,10 @@ _Actualizado 2026-12-03 por `buffy`_
 > **T-0119 en `revision` (`buffy`)**: bioma **cementerio** con vegetación morado/negro/gris,
 > hojas moradas y 1 fantasma + 1 demonio + 2 esqueletos por chunk (peso 0.15, tile 3072).
 > Fantasma y demonio vuelven a ser alcanzables. F5 pendiente.
+>
+> **T-0118 en `revision` (`buffy`)**: séptima pasada: los granos de arena solo salen cuando una
+> huella (jugador o enemigo) rompe una columna nueva, no en cada tick sobre arena ya comprimida.
+> F5 pendiente.
 
 ## Foco por agente
 
