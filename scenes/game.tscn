@@ -27,6 +27,18 @@
 [ext_resource type="Script" uid="uid://jt252jxvfe1" path="res://scripts/world/spritefusion_ambient.gd" id="31_leaves_back"]
 [ext_resource type="Script" uid="uid://k3kxnspvh6du" path="res://scripts/world/biome_screen_filter.gd" id="32_screen_filter"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_panel"]
+bg_color = Color(0.0392157, 0.0431373, 0.054902, 0.62)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 0.75)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_coin_hud"]
 atlas = ExtResource("28_coin")
 region = Rect2(0, 0, 16, 16)
@@ -38,18 +50,6 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.0156863, 0.0196078, 0.027451, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_panel"]
-bg_color = Color(0.0392157, 0.0431373, 0.054902, 0.62)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0, 0, 0, 0.75)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -188,12 +188,12 @@ script = ExtResource("32_screen_filter")
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=223456789]
 layer = 10
 
-[node name="CoinsPanel" type="Panel" parent="UILayer"]
-mouse_filter = 2
+[node name="CoinsPanel" type="Panel" parent="UILayer" unique_id=1292330063]
 offset_left = 4.0
 offset_top = 24.0
 offset_right = 76.0
 offset_bottom = 44.0
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
 
 [node name="coin_icon" type="TextureRect" parent="UILayer" unique_id=1876716094]
@@ -217,7 +217,7 @@ theme_override_font_sizes/font_size = 12
 text = "0"
 vertical_alignment = 1
 
-[node name="MetersPanel" type="Panel" parent="UILayer"]
+[node name="MetersPanel" type="Panel" parent="UILayer" unique_id=966010106]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
