@@ -1556,3 +1556,19 @@ Formato de entrada:
 - Ruben: el arbusto gigante debe tapar al jugador y bloquear el control durante la caída; al aterrizar el jugador se hace invisible, el arbusto pasa detrás y el jugador aparece con la animación de las puertas del castillo.
 - `FallIntro`: oculta el arbusto del grupo `spawn_cushion`, clona una copia estática delante (`z_index` 11, el jugador es 10), y al aterrizar quita la copia, muestra el arbusto real y hace un tween de `modulate:a` 0 → 1 (`reveal_seconds` 1 s). El control vuelve al terminar.
 - Ficheros: `scripts/world/fall_intro.gd`, `scripts/world/world_decor.gd`, `docs/world.md`, `docs/decor.md`. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0121 / T-0122: step-up a x64 y caída a través del suelo
+
+- Ruben: a x64 el jugador se queda pillado al subir ciertos bloques; avanzando mucho,
+  se rompe. Investigación con `game.tscn`, KP5, D pulsada, `time_scale = 64` y seed
+  fija `map.world_seed = 12345` (las sondas `_walk.gd`/`_far.gd` son de usar y tirar).
+- T-0121: `_try_step_up()` elige lift 15 para un escalón de 16 porque
+  `test_move(destination, DOWN*2)` devuelve `true` también cuando el cuerpo solapa el
+  escalón. Resultado: cuerpo 1 px dentro, parado y rebotando. Reproducido en x ≈ 32856
+  (seed aleatoria). El parón de seed 12345 en x = 21015 es un techo real de
+  `Structure_1_front`, no este bug.
+- T-0122: `delta = 1,067 s` → gravedad 1493 px/frame → `move_and_slide` atraviesa el
+  suelo. Desde x = 1M cae al frame ≈17; desde 10M, al ≈145; a x8/x16 y a x1 no cae (no
+  es precisión de float32). Mitigación parcial: `MAX_FALL_PX_PER_FRAME = 16` en
+  `player.gd` solo si el frame dura más de 1/30 s. 1M x64 arreglado, 10M x64 sigue.
+- Tickets T-0121 y T-0122 abiertos con el repro, el plan y lo que queda.

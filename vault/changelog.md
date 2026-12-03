@@ -2,6 +2,23 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Step-up a x64 y caída a través del suelo (T-0121, T-0122)
+
+- Ruben: a x64 el jugador se queda pillado al subir ciertos bloques y, avanzando
+  mucho, el mundo se rompe. Investigación headless con `game.tscn`, KP5, D pulsada,
+  `Engine.time_scale = 64` y `map.world_seed = 12345`.
+- T-0121: `_try_step_up()` acepta una subida 1 px corta (15 px para un escalón de 16)
+  porque el test de apoyo también da `true` cuando el cuerpo queda solapado con el
+  escalón. El cuerpo queda dentro del bloque, el jugador se para y con delta grande
+  rebota. Repro: x ≈ 32856, `sup = true` desde lift 15.
+- T-0122: con `delta ≈ 1,067 s` la gravedad mete ≈1493 px/frame y `move_and_slide`
+  atraviesa los tiles de 16 px. Desde x = 1M caía al frame ≈17; desde 10M, al ≈145.
+  A x8/x16 no cae; a x1 tampoco, así que no es precisión de `float32`.
+- Mitigación parcial en `scripts/player.gd`: `MAX_FALL_PX_PER_FRAME = 16` cuando el
+  frame dura más de 1/30 s (limita la caída por frame y restaura la velocidad si sigue
+  en el aire). 1M x64 ya no cae; 10M x64 sigue cayendo.
+- Tickets T-0121 y T-0122 abiertos con repro, plan y criterios. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Árbol del spawn: copia frontal y salida con fundido (T-0120, 2.ª pasada)
 
 - `FallIntro` oculta el arbusto real y pone una copia estática delante (`z_index` 11) durante la caída; al aterrizar el jugador pasa a alpha 0, se retira la copia, el arbusto queda en `z_index` −1 y un tween de `modulate:a` 0 → 1 (`reveal_seconds` 1 s) lo hace aparecer, como el fundido de las puertas del castillo.

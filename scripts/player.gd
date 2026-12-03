@@ -25,6 +25,11 @@ signal jumped
 @export var step_height: float = 16.0
 ## Duration of the visual step-up smoothing (s).
 @export var step_duration: float = 0.08
+## Most pixels the body descends in one physics call when the frame is long
+## (debug x64 / a frame spike): the gravity step then covers hundreds of pixels
+## and `move_and_slide` tunnels through the 16 px ground. Frames of 1/30 s or
+## shorter never use it, so normal play keeps its fall speed.
+const MAX_FALL_PX_PER_FRAME := 16.0
 
 # Sprite offset when stepping up: the body jumps up, the drawing does not.
 var _visual_step_offset: float = 0.0
@@ -507,7 +512,16 @@ func _physics_process(delta: float) -> void:
 		_jump_was_pressed = jump_pressed
 
 	var landing_speed := velocity.y
+	# Debug x64 / frame spikes: fall at most `MAX_FALL_PX_PER_FRAME` px per call
+	# so the ground stays solid. The real velocity is restored while airborne.
+	var frame := get_physics_process_delta_time()
+	var capped_fall := frame > 1.0 / 30.0 and landing_speed > 0.0 \
+		and landing_speed * frame > MAX_FALL_PX_PER_FRAME
+	if capped_fall:
+		velocity.y = MAX_FALL_PX_PER_FRAME / frame
 	move_and_slide()
+	if capped_fall and not is_on_floor():
+		velocity.y = landing_speed
 	if not was_on_floor and is_on_floor() and landing_speed > 140.0:
 		_dust_at(_feet_offset(), clampf(landing_speed / 70.0, 3.0, 9.0), 1.0)
 	# Run dust: small and spaced so it doesn't cover the ground.
