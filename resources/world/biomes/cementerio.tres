@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Biome" format=3]
+[gd_resource type="Resource" script_class="Biome" format=3 uid="uid://u6wdoj1o2na5"]
 
 [ext_resource type="Script" uid="uid://ds3uuejorgxyv" path="res://scripts/world/biome.gd" id="1_biome"]
 [ext_resource type="PackedScene" uid="uid://ema1utjheove" path="res://scenes/enemies/ghost.tscn" id="2_fantasma"]

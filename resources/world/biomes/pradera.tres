@@ -8,7 +8,6 @@
 [resource]
 script = ExtResource("1_biome")
 display_name = "Meadow"
-temperature = 0.5
 grass_color = Color(0.72, 1, 0.28, 1)
 forest_color = Color(0.233, 0.388, 0.388, 1)
 snow_color = Color(0.715, 0.675, 0.625, 1)
