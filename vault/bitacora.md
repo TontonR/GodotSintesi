@@ -1584,3 +1584,11 @@ Formato de entrada:
 - Ruben: 1 s desde que toca el suelo hasta que empieza la animación, y que esta sea bastante más lenta.
 - `reveal_delay_seconds = 1.0` + `reveal_seconds = 2.5`; el tween encadena `tween_interval(1 s)` y `modulate:a` 0 → 1. Control y HUD bloqueados hasta el final.
 - Ficheros: `scripts/world/fall_intro.gd`, `docs/world.md`, `docs/decor.md`. F5 pendiente.
+
+## 2026-12-03 · `buffy` · Tickets nuevos del backlog de Ruben
+
+- Abiertos T-0123 (biomas por temperatura: desierto no junto a nieve), T-0124 (UX y
+  HUD general), T-0125 (las flechas alteran los FX de hojas, sospecha `attack_range`),
+  T-0126 (noche más oscura), T-0127 (contador de metros arriba en el centro) y T-0128
+  (enemigos escalan con metros, días y noche). Sin reclamar; cada uno lleva contexto,
+  plan y criterios.
