@@ -46,6 +46,10 @@ _Actualizado 2026-12-03 por `buffy`_
 > spawn por metros/días/noche (tope 2.5×). Probe headless: noche/metros/dificultad PASS.
 > F5 visual pendiente.
 >
+> **T-0130 en `revision` (`buffy`)**: `Test Tower` (la puerta del castillo/dungeon) baja
+> de 1.0 a 0.04 por chunk en bosque rojo y pradera y no aparece en los primeros 512 tiles
+> (`min_distance_tiles`). F5 pendiente.
+>
 > **T-0129 en `revision` (`buffy`)**: `EnemyBase._ready()` recupera las conexiones de
 > `detection_area`/`attack_range`/`flee_area` (T-0128 las había dejado detrás de un
 > `return` inalcanzable y todos los enemigos estaban congelados). La aparición del

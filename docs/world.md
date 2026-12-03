@@ -97,8 +97,10 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
 - **The biome decides**: `structure_kinds` (the structures' `display_name`) and
   `structure_chances` (same order). **Each structure rolls on its own per chunk**, so a
   chunk can get none, some or all of them, but never two of the same; a chance of 0 or an
-  absent kind means it never appears. Meadow: tower 0.15 / ruin 0.25, red forest: ruin 0.30,
-  snow: none.
+  absent kind means it never appears. Meadow: tower 0.04 / ruin 0.25, red forest: tower 0.04 /
+  ruin 0.30, snow: none. The castle gate (T-0130) is deliberately rare (one per ~25 chunks)
+  and does not spawn in the first 512 tiles (`min_distance_tiles`), so the run does not start
+  with castles everywhere.
 - Rolled **after** enemies, coins and decor with the same chunk RNG, so their positions
   never shift; a chance is consumed for every kind even when it fails. A chunk's X is tried
   up to 8 times to keep `block_width()` clear of the chunk edges (`margin_tiles`), of the

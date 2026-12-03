@@ -1617,3 +1617,12 @@ Formato de entrada:
 
 - Temperatura por bioma + segundo ruido lento; pesos por cercanía y veto directo nieve↔desierto.
 - Probe de 1M tiles: 787 runs, 0 repeticiones, 0 empalmes polares/tropicales, longitudes válidas y reconstrucción idéntica. F5 pendiente.
+
+## 2026-12-03 · `buffy` · Castillos menos frecuentes (T-0130)
+
+- Ruben: los castillos salen demasiado. `Test Tower` (puerta del dungeon,
+  `dungeon_entrance.tscn`) estaba a 1.0 por chunk en bosque rojo y pradera, herencia de
+  las pruebas de T-0116/T-0117.
+- Cambio: 0.04 (1 cada ~25 chunks) en `resources/world/biomes/bosque_rojo.tres` y
+  `pradera.tres`, y `min_distance_tiles = 512` en `tower_test.tres` para no tener uno en
+  el spawn. `docs/world.md` al día. F5 pendiente.

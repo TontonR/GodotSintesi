@@ -9,5 +9,6 @@ display_name = "Test Tower"
 scene = ExtResource("2_entrance")
 pixel_size = 64
 size_tiles = 8
+min_distance_tiles = 512
 y_offset_px = 2
 flatten_ground = true

@@ -2,6 +2,15 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Castillos mucho menos frecuentes (T-0130)
+
+- La puerta del dungeon (`Test Tower` / `dungeon_entrance.tscn`) salía con probabilidad 1.0
+  por chunk en bosque rojo y pradera, o sea un castillo cada 4096 px. Baja a 0.04 (≈1 cada
+  25 chunks, ≈102.000 px).
+- `tower_test.tres` añade `min_distance_tiles = 512` (8192 px): la run no empieza con un
+  castillo al lado del spawn. Ruinas, tiendas y tiendas de campaña no cambian.
+- `docs/world.md` actualizado. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Enemigos congelados y aparición corriendo (T-0129)
 
 - Bug grave de T-0128: los helpers de dificultad se insertaron en medio de `EnemyBase._ready()` y las conexiones de `detection_area`/`attack_range`/`flee_area` quedaron detrás de un `return` inalcanzable. Ningún enemigo recibía `_player`: se quedaban en idle para siempre. Vuelven a ver, perseguir y atacar.
