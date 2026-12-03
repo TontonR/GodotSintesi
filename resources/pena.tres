@@ -13,4 +13,6 @@ icon = ExtResource("2_icon")
 value = 170
 required_burns = 3
 extra_ratio = 0.25
+burn_ratio = 0.2
+min_burn_dps = 1.0
 burn_seconds = 5.0

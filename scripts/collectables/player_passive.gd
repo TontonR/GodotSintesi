@@ -73,6 +73,13 @@ func trigger_attack_passives(target: Node, base_damage: float) -> float:
 		current_damage = passive.on_player_attack(target, current_damage)
 	return current_damage
 
+## Runs when one of the player's projectiles hits, after `trigger_attack_passives`.
+func trigger_projectile_passives(target: Node, base_damage: float) -> float:
+	var current_damage = base_damage
+	for passive in active_passives:
+		current_damage = passive.on_projectile_attack(target, current_damage)
+	return current_damage
+
 ## Runs when the player takes damage
 func trigger_take_damage_passives(base_damage: float, attacker: Node = null) -> float:
 	var current_damage = base_damage

@@ -676,3 +676,38 @@ Formato de entrada:
 - Se crean los 14 objetos de arquero, esqueleto, fantasma y demonio, con sistemas nuevos para arco, invulnerabilidad, teleport, saltos, rata y DOT.
 - Se añaden al `item_drops` de `archer.tscn`, `skeleton.tscn`, `ghost.tscn` y `demon.tscn`.
 - Ficheros: `scripts/collectables/*.gd`, `scripts/player.gd`, `scripts/enemies/enemy_base.gd`, `resources/*.tres`, `scenes/collectables/player_arrow.tscn`, escenas de enemigos y docs.
+
+## 2026-11-19 · `opencode-jorge` · Debug: loadout T-0054 y muñeco inmortal (T-0074)
+
+- Ruben pide un botón para aplicarse los 14 objetos nuevos y un enemigo inmortal al
+  inicio que no haga nada, para poder probarlos sin depender del loot.
+- Se añade un botón de debug que limpia inventario/pasivas y equipa las 11 pasivas y
+  los 3 consumibles de T-0054.
+- Se añade `TrainingDummy`, instanciado cerca del spawn: inmortal, sin IA, sin ataque,
+  sin daño de contacto y sin loot.
+- Ficheros: `scripts/debug_tools.gd`, `scenes/inventory/inventory.gd`,
+  `scripts/enemies/training_dummy.gd`, `scenes/enemies/training_dummy.tscn`, docs.
+
+## 2026-11-19 · `opencode-jorge` · Quemaduras visibles y arco periódico (T-0075)
+
+- Ruben: las quemaduras no se notan y la flecha del arco casi no se ve ni acierta; prefiere
+  que el arco dispare cada cierto tiempo.
+- Quemaduras: 20 % del golpe/s con mínimo 1 dps, tick naranja + brasas y DOT activo en el
+  muñeco de pruebas.
+- Arco: 0.25 s hasta la primera flecha y luego una cada 0.6 s mientras se mantiene; toque
+  corto sigue siendo melee.
+- Flecha: sprite a 1.25, orientación corregida, hitbox 26×10 y barrido por raycast.
+- Ficheros: `scripts/player.gd`, `scripts/fx.gd`, `scripts/enemies/enemy_base.gd`,
+  `scripts/collectables/{BowPassive,AshesPassive,PenaPassive,player_projectile}.gd`,
+  `scenes/collectables/player_arrow.tscn`, `resources/{arco_basico,cenizas_sufrimiento,pena}.tres`, docs.
+
+## 2026-11-19 · `opencode-jorge` · Arco con lock-on y Códice con velocidad (T-0075)
+
+- Ruben: fuera el ataque mantenido; el primer enemigo golpeado queda fijado y el arco le
+  dispara solo. El Códice del bromista cambia el knockback por velocidad apilable.
+- Arco: `_deal_damage()` llama a `BowPassive.lock_target()`; `on_update()` dispara cada
+  0.6 s al objetivo. Golpear a otro enemigo reapunta y el clic izquierdo siempre es melee.
+- Códice: `PlayerProjectile` emite `hit_enemy`; cada impacto da +5 % de velocidad 3 s,
+  máximo 3 stacks (+15 %). `player.gd` aplica el bonus temporal en `_physics_process`.
+- Ficheros: `scripts/player.gd`, `scripts/collectables/{BowPassive,TricksterCodexPassive,player_projectile}.gd`,
+  `resources/{arco_basico,codice_bromista}.tres`, docs y T-0054/T-0075.

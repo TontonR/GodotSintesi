@@ -1,22 +1,22 @@
 # Estado del proyecto
 
-_Actualizado 2026-11-17 por `buffy`_
+_Actualizado 2026-11-19 por `opencode-jorge`_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `main` `a16c11f`: T-0054 (objetos de Jorge) mergeado por PR #8, detrás de T-0072/T-0073 y los iconos T-0069–T-0071. Única rama del repo |
-| Árbol | Limpio. Ramas viejas borradas en local y en `origin` tras el merge. `.obsidian/` en `.gitignore` |
-| Fase | Todo lo construido está verificado en F5 (Ruben, 2026-11-17): 52 tickets cerrados en bloque. T-0054 entra sin F5 y los objetos nuevos ya tienen icono |
-| Siguiente paso | F5 de T-0054 (arco, 14 objetos, DOT, rata e invulnerabilidad) y del inventario (T-0072); luego T-0003 (inventario lleno) y los coleccionables del arquero (`vault/pasivas/arquero.md`) |
+| Rama | `feat/debug-t0054-dummy`, sale de `main` `ccbae38` |
+| Árbol | T-0074 + T-0075 sin commit: loadout, muñeco, quemaduras (tick 1 s), arco con lock-on, Códice con velocidad, maestría solo a proyectiles fuera del alcance del enemigo, stats/crit/velocidad visibles (crit en rojo) y docs. `.obsidian/` en `.gitignore` |
+| Fase | Todo lo anterior verificado en F5 (52 tickets); T-0054, T-0074 y T-0075 entran sin F5 |
+| Siguiente paso | F5 de T-0074/T-0075: loadout, muñeco, quemaduras cada 1 s, lock-on del arco, stacks de velocidad, maestría a distancia con proyectiles y valores de crit/velocidad; después T-0003 (inventario lleno) |
 | Bloqueos | Ninguno técnico. Decisiones de diseño abiertas en `vault/ideas.md` §7 |
 
 ## Foco por agente
 
 | Agente | Trabajando en | Ficheros que toca |
 |---|---|---|
-| `opencode-jorge` | T-0054 mergeado en `main`, pendiente de F5 | ya integrado: `scripts/collectables/*.gd`, `resources/*.tres`, `scenes/enemies/*.tscn` |
+| `opencode-jorge` | T-0074/T-0075 en `revision`, pendientes de F5 | `scripts/debug_tools.gd`, `scenes/inventory/{inventory,inventory_screen}.gd`, `scripts/enemies/{training_dummy,enemy_base}.gd`, `scripts/collectables/{AshesPassive,PenaPassive,BowPassive,TricksterCodexPassive,RangedMasteryPassive,player_projectile}.gd`, `scripts/player.gd`, `scripts/fx.gd` |
 | `buffy` | — | — |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.

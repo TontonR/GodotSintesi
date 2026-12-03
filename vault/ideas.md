@@ -163,9 +163,9 @@ en `Items`.
 
 | Objeto | Efecto | Calidad | Estado / notas |
 |---|---|---|---|
-| Arco básico | Mantienes pulsado el ataque un poco más y lanzas una flecha de 5 de daño; +150 % si mantuviste 2 s antes de soltar | — | `hecho`; `arco_basico`, `player_arrow.tscn`. |
+| Arco básico | El primer enemigo que golpeas en melee queda fijado; el arco le dispara una flecha de 5 de daño cada 3 s hasta que muera. Golpear a otro enemigo cambia el objetivo | — | `hecho`; `arco_basico`, `player_arrow.tscn`. |
 | Capa de caza | +10 de vida y +5 de estamina máxima | — | `hecho`; `capa_caza`, confirmado máximo, no regeneración. |
-| Maestría a distancia | Al hacer daño a 80 px o más, infliges un 15 % más | — | `hecho`; `maestria_distancia`. |
+| Maestría a distancia | +15 % de daño con proyectiles al impactar fuera del alcance (`attack_range`) del enemigo | — | `hecho`; `maestria_distancia`. |
 | Fuerza del bosque | Cada 15 s invocas una rata invulnerable de 8 s que hace 3 de daño cada 0.5 s y bloquea proyectiles | — | `hecho`; `fuerza_bosque`. |
 
 **Esqueleto** — implementada:
@@ -184,7 +184,7 @@ como **consumible**:
 |---|---|---|---|
 | Capa de inv | Consumible: esquivas el siguiente ataque recibido dentro de una ventana de 2 s | — | `hecho`; `capa_inv`. |
 | Teleport | Consumible: te teletransportas 96 px hacia delante con 0.6 s de casteo | — | `hecho`; `teleport`; se detiene ante una pared. |
-| Códice del bromista | Tras cada salto (máximo 3), tu siguiente ataque lanza un proyectil por salto (5 % del ataque) con 25 % de empuje | — | `hecho`; `codice_bromista`. |
+| Códice del bromista | Tras cada salto (máximo 3), tu siguiente ataque lanza un proyectil por salto (5 % del ataque); cada impacto da +5 % de velocidad de movimiento durante 3 s, hasta +15 % | — | `hecho`; `codice_bromista`. |
 | Alma en pena | El daño de veneno, quemadura y similares hace que el enemigo reciba un 10 % más de daño de todas las fuentes | — | `hecho`; `alma_pena`, usa `EnemyBase.has_dot()` para los golpes del jugador. |
 
 **Demonio** — implementada; usa el sistema de quemadura de `EnemyBase`:
@@ -192,7 +192,7 @@ como **consumible**:
 | Objeto | Efecto | Calidad | Estado / notas |
 |---|---|---|---|
 | Cadena perpetua | Consumible: quemas al siguiente enemigo que te golpee; si ya está quemado, lo inmovilizas 2 s | — | `hecho`; `cadena_perpetua`, 20 s armado. |
-| Cenizas de sufrimiento | Cada ataque aplica una quemadura del 5 % de tu ataque durante 5 s; se acumula hasta 5 quemaduras activas | — | `hecho`; `cenizas_sufrimiento`. |
+| Cenizas de sufrimiento | Cada ataque aplica una quemadura del 20 % de tu ataque por segundo (mínimo 1 dps) durante 5 s; se acumula hasta 5 quemaduras activas | — | `hecho`; `cenizas_sufrimiento`, `fx.burn_tick()`. |
 | Pena | Si el enemigo tiene más de 3 quemaduras, sufre Pena: una quemadura un 25 % más fuerte que la base, especial y fuera del conteo normal | — | `hecho`; `pena`. |
 
 Fuera de esta tabla siguen existiendo los objetos antiguos del compañero y de T-0017

@@ -1,12 +1,19 @@
 class_name archer_projectile
 extends Area2D
-## Archer's arrow: moves in a straight line and damages the player on impact.
-## The texture is a placeholder from All_Fire_Bullet (arrow-shaped region).
+## Straight-line projectile shared by the archer and by the boss wizard's
+## bolt fan (`wizard_projectile.tscn`): it flies until it touches the player,
+## and the player's own hits destroy it — unless `destructible` is off, which
+## is the wizard's case: guard or parry stops it, nothing destroys it. The
+## cropped regions of All_Fire_Bullet point left, so `setup()` adds PI to the
+## aim; the wizard's orb is round, so that one ignores the extra turn.
 
 @export var speed: float = 240.0
 @export var damage: int = 8
 ## Maximum lifetime before disappearing (s).
 @export var lifetime: float = 4.0
+## Player hits can knock it out of the air. The wizard's orb sets this to
+## false, so it can only be blocked (guard or parry), never destroyed.
+@export var destructible: bool = true
 
 var direction: Vector2 = Vector2.RIGHT
 
@@ -48,12 +55,20 @@ func _on_body_entered(body: Node2D) -> void:
 	queue_free()
 
 
-## Lets the player's projectiles destroy the arrow.
+## Lets the player's hits destroy the arrow. `destructible = false` (the
+## wizard's orb) shrugs them off, so only guard or parry ever stops it.
 func take_damage(_amount: float) -> void:
-	if _spent:
+	if _spent or not destructible:
 		return
 	_spent = true
 	queue_free()
+
+
+## Read by the player's hits before they register: an indestructible shot is
+## not a target at all, so it neither wastes an arrow nor steals the bow
+## lock-on.
+func is_destructible() -> bool:
+	return destructible
 
 
 func _on_lifetime_timeout() -> void:

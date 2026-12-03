@@ -47,6 +47,11 @@ func on_update(player: Node, delta: float) -> void:
 		_active = false
 
 
+## Crit chance shown in the stats panel only while the stamina window is active.
+func display_crit_chance() -> float:
+	return crit_chance if _active else 0.0
+
+
 func on_player_attack(_target: Node, damage: float) -> float:
 	if _active and randf() < crit_chance:
 		return damage * crit_multiplier

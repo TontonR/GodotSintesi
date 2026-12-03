@@ -598,7 +598,7 @@ func _update_dots(delta: float) -> void:
 		_dot_tick = 0.0
 		return
 	_dot_tick += delta
-	if _dot_tick < 0.5:
+	if _dot_tick < 1.0:
 		return
 	var total := 0.0
 	for burn in _burns:
@@ -612,6 +612,9 @@ func _update_dots(delta: float) -> void:
 func _apply_dot_damage(amount: float) -> void:
 	if _is_dead:
 		return
+	var fx := _fx()
+	if fx:
+		fx.call("burn_tick", global_position + Vector2(0.0, -20.0), amount)
 	health = maxf(health - amount, 0.0)
 	if health <= 0.0:
 		_die()

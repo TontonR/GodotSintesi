@@ -1,6 +1,6 @@
 # UI — HUD, passive grid and inventory screen
 
-_2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17_
+_2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17 · 2026-11-19_
 
 ## Passive grid (`PassiveUI` · `UILayer/PassiveBar`)
 
@@ -13,7 +13,8 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 
 - `UILayer/StatsPanel`: **2-column** `GridContainer` anchored top-left at `position (5, 82)`, below the coin line so it doesn't cover it. `player.gd::_ensure_stats_ui()` creates it if missing, just like the health/stamina bars.
 - **Always visible**, 9 px font with shadow and `modulate` alpha **0.6** so it doesn't cover the game. Six rows: `Damage`, `Atk. speed`, `Crit. damage`, `Crit. chance`, `Speed`, `Luck`; values in light gold, right-aligned.
-- It only refreshes when something changes (`_stats_dirty`): it doesn't rewrite labels every frame. The values come from the player's `attack_speed`, `crit_damage`, `crit_chance`, `move_speed` and `luck`.
+- It refreshes every frame but only rewrites labels whose value changed. Speed includes `_temporary_speed_bonus`; Crit. chance combines the base roll with passives exposing `display_crit_chance()` (Critical Amulet, active Vengeance). Damage/Atk. speed/Luck come from the player's base fields. `_update_stats_ui()` rebuilds the panel if `_ready()` ran before `UILayer` existed.
+- **Crit. chance turns red** (`_update_crit_color()`, `player.gd`) while the shown value sits above the base `crit_chance`, so a bonus from an item/passive reads as "not the base stat" instead of looking permanent.
 
 ## Coins (`UILayer/coins` + `UILayer/coin_icon`, 2026-11-12, T-0055)
 
@@ -34,7 +35,7 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 - **3-column layout (2026-10-20, adjusted 2026-11-10)**: left = player portrait (copy of `SpritePivot/AnimatedSprite2D`, `idle` animation) + **Consumables** (3 slots, keys 1-3); center = **Collectables**; right = detail/preview. Each column is a `PanelContainer` with a **fixed width** (168/272/232 px) and its own outline, so it doesn't resize with content. Centered 744×380 window + dimmed background.
 - **Doubled (2026-11-06)**: the viewport became 768×432 (T-0010) and the inventory kept the measurements from the 384×216 one. Everything was doubled in `inventory_screen.tscn`: window, margins (16/8), radii (12/8), borders (2), separations (20 and 8), portrait (144×104) and page sliders (32×32). **Fonts are small on purpose (2026-11-17, T-0072)**: headers 13, page counter 11, item name 15, stats and description 12, preview icon 96; `ItemDescription.clip_text = true` so a long text is clipped to the panel instead of growing the window (without it the window's minimum height went from 248 to 404 px). In `inventory_screen.gd`: `SLOT_SIZE` 40×40 and `COLLECTIBLE_SLOT_SIZE` 32×32.
 - **Collectables = the active passives** (`PlayerPassives.active_passives`, simple or complex, the same as in the HUD). **Paged**: 6-column `GridContainer` × **6 rows per page** (36/page, 16×16 buttons); the header shows **"Collectables"**, the **X/Y** counter and the **← / →** arrows right next to it.
-- **Right** (right panel): 64 px icon, **name**, **stats** line and **description** of the selected item. Stats: health/stamina for consumables; for passives, dynamic properties are read (`bonus`, `reduction`, `heal_per_tick`+`interval`) with `"prop" in item` + `item.get()`.
+- **Right** (right panel): 64 px icon, **name**, **stats** line and **description** of the selected item. Stats: health/stamina for consumables; for passives, dynamic properties are read (`bonus`, `bonus_attack`, `crit_chance`, `crit_multiplier`, `speed_multiplier`, `bonus_speed`, `bonus_max_health`, `max_health_bonus`, `bonus_max_stamina`, `reduction`, `damage_bonus`+`min_distance`, `heal_per_hit`, `heal_per_tick`+`interval`, `burn_ratio`+`burn_seconds`, `base_damage`+`fire_interval`) with `"prop" in item` + `item.get()` — added 2026-11-19 because crit/speed items showed no increase at all.
 - **GUI**: the structure (panels, labels and grids) lives in the `.tscn`; the code only instantiates/fills the dynamic slots (`InventorySlot`) and binds the `Inventory`/`PlayerPassives` data.
 - **Slots (2026-11-17, T-0072)**: `InventorySlot` (`scenes/inventory/inventory_slot.tscn`) is a reusable `Button` with styles in `resources/inventory/` and **`expand_icon = true` in the scene**: the slot keeps its size and the icon scales to fit. Some icons are 32×32 (`Icon12`, `Icon19`, `Icon34`, `sanguine_ruby`) and used to stretch the slot and the HUD bar; the HUD is a fixed 18×18 and the inventory 40×40 (32×32 for collectables). `InventoryScreen` instantiates it via `@export var slot_scene` and `_refresh()` only fills the icon/selection; **HUD**: `InventoryUI` instantiates the same slot with `preload` for the 3 consumables, without creating buttons by hand in `game.tscn`.
 - **Selection (2026-10-20, adjusted 2026-11-10)**: mouse (click on the slot), **A/D** previous/next within the active column and **W/S** up/down within the active column (left: a single row of consumables; center: grid rows). **Tab** toggles between column 1 and 2; column 3 (preview) can never be selected. Highlight = 1 px blue border, same width as the normal one (the slot doesn't change size) and **keeps the blue on mouse hover**. **Pages**: **← / →** and **Q** (previous/left) / **E** (next/right) change page and select the first collectable; the **← / →** buttons are in the header, next to "Collectables". Empty slots = disabled buttons with the same background; `focus_mode = NONE` (Tab is handled by hand to toggle columns).
@@ -63,6 +64,8 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
   - `speed x1 · immortal no · KP7/KP8/KP9 speed half/reset/double · KP4/KP6 quick travel · KP5 immortal` (the keys), and
   - `pos 808, 773 · tile 50, 48 · seed 12345`: the player position in pixels (rounded), the same in tiles (`floori(px / 16)`) and the seed of the run (`WorldGenerator.current_seed()`, random when the menu field was left empty).
 - The second line is rebuilt in `_process` and only written to the label when it changes, so standing still costs nothing and the seed is readable without stopping.
+- **T-0054 button (2026-11-19)**: `DebugTools` also creates `UILayer/DebugLoadoutButton` above the hint, bottom-left. `Apply T-0054 items` calls `Inventory.debug_apply_t0054_loadout()`: it clears inventory/passives and equips the 11 passives + 3 consumables of T-0054. The button text changes to `T-0054 applied` for 1.2 s.
+- `DebugTools` spawns `TrainingDummy` 96 px right of the spawn (see `docs/enemies.md`).
 
 ## Pause menu (2026-11-10)
 

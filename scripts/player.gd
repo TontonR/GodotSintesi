@@ -43,6 +43,10 @@ var _control_lock_timer: float = 0.0
 # Temporary jump multiplier (mucus potion).
 var _jump_bonus_factor: float = 1.0
 var _jump_bonus_timer: float = 0.0
+# Temporary additive movement-speed bonus (0.15 = +15%).
+var _temporary_speed_bonus: float = 0.0
+# Remaining seconds of the ice-axe chill (viking).
+var _viking_curse_timer: float = 0.0
 # Mucus particle emitter; created by passives and the slime potion.
 var _moco_emitter: Node2D
 # Run dust cadence and HUD pulse at low health.
@@ -72,6 +76,15 @@ var stamina: float
 @export var crit_damage: float = 2.0
 ## Luck in percentage points: raises enemy drop chance.
 @export var luck: float = 0.0
+
+@export_group("Viking curse")
+## Seconds the ice-axe chill lasts; every new viking hit restarts the timer.
+@export var viking_curse_duration: float = 3.0
+## Attack speed multiplier while the chill is active.
+@export var viking_curse_attack_speed: float = 0.6
+## Move speed multiplier while the chill is active (it also slows
+## attack-move, which is 38% of move speed).
+@export var viking_curse_move_speed: float = 0.75
 # endregion
 
 # region Stamina mechanics
@@ -149,19 +162,17 @@ var _parry_timer: float = 0.0
 var _parry_cooldown_timer: float = 0.0
 # Invisibility cloak: ignores hits while this is above zero.
 var _invulnerability_timer: float = 0.0
-# Bow charge: the attack button is held before releasing the arrow.
+# Attack button debounce between `_input` and `_unhandled_input`.
 var _attack_button_down: bool = false
-var _bow_charging: bool = false
-var _bow_charge_time: float = 0.0
 # Life sentence: next enemy that hits the player gets burned.
 var _chain_armed: bool = false
 var _chain_timer: float = 0.0
 var _chain_burn_dps: float = 0.0
 var _chain_burn_seconds: float = 0.0
 var _chain_immobilize_seconds: float = 0.0
-# Stats panel: only refreshes when a value changes.
-var _stats_dirty: bool = true
 var _stats_values: Array[Label] = []
+## Gold for the base value; red while the crit chance includes an item bonus.
+var _stats_crit_bonus: bool = false
 # Contact damage: seconds left before each enemy can hit again (instance id → time).
 var _contact_cooldowns: Dictionary = {}
 
@@ -194,8 +205,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _stats_dirty:
-		_update_stats_ui()
+	_update_stats_ui()
 	# Low health: the bar pulses red so it's noticeable without looking at the number.
 	if health_bar == null:
 		return
@@ -241,46 +251,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_attack_button(event.pressed)
 
 
-## Press/release router for the bow. Without a bow it keeps the old behavior:
-## the melee attack starts on press.
+## Melee attack on press; the bow fires on its own after locking a target.
 func _on_attack_button(pressed: bool) -> void:
-	if pressed:
-		if _attack_button_down:
-			return
-		_attack_button_down = true
-		if _is_dead or not control_enabled:
-			return
-		var bow := _bow_passive()
-		if bow != null and not _is_attacking:
-			_bow_charging = true
-			_bow_charge_time = 0.0
-		else:
-			_try_attack()
+	if not pressed:
+		_attack_button_down = false
 		return
-
-	if not _attack_button_down:
+	if _attack_button_down:
 		return
-	_attack_button_down = false
-	if not _bow_charging:
+	_attack_button_down = true
+	if _is_dead or not control_enabled:
 		return
-	_bow_charging = false
-	var bow := _bow_passive()
-	if bow != null and not _is_dead and control_enabled and not _is_attacking:
-		if bool(bow.call("can_fire", _bow_charge_time)):
-			var direction := Vector2(1.0 if _facing_right else -1.0, 0.0)
-			if passives:
-				passives.trigger_attack_started_passives(self, 1, direction)
-			bow.call(
-				"fire_arrow",
-				self,
-				_bow_charge_time,
-				direction
-			)
-			_bow_charge_time = 0.0
-			return
-	_bow_charge_time = 0.0
-	if not _is_dead and control_enabled:
-		_try_attack()
+	_try_attack()
 
 
 func _bow_passive() -> PassiveItems:
@@ -290,6 +271,13 @@ func _bow_passive() -> PassiveItems:
 		if passive != null and passive.has_method("can_fire") and passive.has_method("fire_arrow"):
 			return passive
 	return null
+
+
+## Tells the equipped bow which enemy the player just hit in melee.
+func _lock_bow_target(target: Node) -> void:
+	var bow := _bow_passive()
+	if bow != null and bow.has_method("lock_target"):
+		bow.call("lock_target", target)
 
 
 ## Debug: toggles immortality and returns the new state (KP5).
@@ -331,18 +319,13 @@ func _physics_process(delta: float) -> void:
 
 	_control_lock_timer = maxf(_control_lock_timer - delta, 0.0)
 	_jump_bonus_timer = maxf(_jump_bonus_timer - delta, 0.0)
+	_viking_curse_timer = maxf(_viking_curse_timer - delta, 0.0)
 	_parry_timer = maxf(_parry_timer - delta, 0.0)
 	_parry_cooldown_timer = maxf(_parry_cooldown_timer - delta, 0.0)
 	_invulnerability_timer = maxf(_invulnerability_timer - delta, 0.0)
 	_chain_timer = maxf(_chain_timer - delta, 0.0)
 	if _chain_timer <= 0.0:
 		_chain_armed = false
-	if _bow_charging:
-		if _is_dead or not control_enabled:
-			_bow_charging = false
-			_bow_charge_time = 0.0
-		else:
-			_bow_charge_time += delta
 	if _jump_bonus_timer <= 0.0:
 		_jump_bonus_factor = 1.0
 
@@ -388,7 +371,7 @@ func _physics_process(delta: float) -> void:
 		_visual_step_offset = move_toward(_visual_step_offset, 0.0, step_height / step_duration * delta)
 		sprite_pivot.position.y = _visual_step_offset
 
-	var effective_speed: float = move_speed * (0.38 if _is_attacking else 1.0)
+	var effective_speed: float = effective_move_speed() * (1.0 + _temporary_speed_bonus) * (0.38 if _is_attacking else 1.0)
 	var effective_accel: float = acceleration * (0.38 if _is_attacking else 1.0)
 	
 	if _is_running:
@@ -478,7 +461,7 @@ func _try_attack() -> void:
 	_active_hitbox = _combo_index
 	set_hitbox_active(true)
 	# Attack speed: accelerates the animation (and with it the combo cadence).
-	animated_sprite.speed_scale = attack_speed
+	animated_sprite.speed_scale = effective_attack_speed()
 	animated_sprite.play(anim)
 
 
@@ -510,14 +493,20 @@ func _on_attack_hitbox_area_entered(area: Area2D) -> void:
 func _register_hit(target: Node) -> void:
 	if not _is_attacking or target == self or _hit_targets.has(target):
 		return
+	# Armour a swing cannot dent (the wizard's orb): not a hit at all, so it
+	# neither burns a slot in `_hit_targets` nor steals the bow lock-on.
+	if target.has_method("is_destructible") and not target.is_destructible():
+		return
 	_hit_targets.append(target)
 	_deal_damage(target)
 
 
-## Lets player projectiles run the same damage passives as melee hits.
+## Lets player projectiles run the same damage passives as melee hits,
+## plus the ranged-only ones (`trigger_projectile_passives`).
 func modify_projectile_damage(target: Node, damage: float) -> float:
 	if passives:
-		return passives.trigger_attack_passives(target, damage)
+		var result := passives.trigger_attack_passives(target, damage)
+		return passives.trigger_projectile_passives(target, result)
 	return damage
 
 
@@ -531,6 +520,7 @@ func _deal_damage(target: Node) -> void:
 	if critical:
 		damage *= crit_damage
 	var final_damage := roundi(damage)
+	_lock_bow_target(target)
 	if target.has_method("take_damage"):
 		if target is EnemyBase:
 			target.take_damage(final_damage, critical)
@@ -591,6 +581,12 @@ func is_attack_from_front(attacker_position: Vector2) -> bool:
 	if is_equal_approx(attacker_position.x, global_position.x):
 		return true
 	return (attacker_position.x > global_position.x) == _facing_right
+
+
+## Which way the sprite looks right now (the no-honour warrior rolls to the
+## side the player is not facing).
+func is_facing_right() -> bool:
+	return _facing_right
 
 
 ## Enemies are not solid, so crossing a body costs a contact hit: the space is
@@ -764,43 +760,60 @@ func add_max_stamina(amount: float) -> void:
 ## Flat extra damage per hit (mace or fang type passives).
 func add_attack_bonus(amount: int) -> void:
 	hitbox_damage = maxi(hitbox_damage + amount, 0)
-	_stats_dirty = true
 
 
 ## Flat extra speed in px/s (ogre nail type passives).
 func add_speed_bonus(amount: float) -> void:
 	move_speed = maxf(move_speed + amount, 0.0)
-	_stats_dirty = true
 
 
 ## Speed multiplier (light feet type passives).
 func multiply_move_speed(factor: float) -> void:
 	move_speed = maxf(move_speed * factor, 0.0)
-	_stats_dirty = true
+
+
+## Temporary additive speed bonus (0.15 = +15%); the passive owns its timer.
+func set_temporary_speed_bonus(bonus: float) -> void:
+	_temporary_speed_bonus = maxf(bonus, 0.0)
 
 
 ## Extra attack speed multiplier (1.25 = +25%).
 func add_attack_speed(amount: float) -> void:
 	attack_speed = maxf(attack_speed + amount, 0.1)
-	_stats_dirty = true
+
+
+## Attack speed as the combo should actually run it: the base stat, cut while
+## the ice-axe chill (viking) is active.
+func effective_attack_speed() -> float:
+	return attack_speed * (viking_curse_attack_speed if _viking_curse_timer > 0.0 else 1.0)
+
+
+## Move speed as the body should actually move it: the base stat, cut while the
+## ice-axe chill (viking) is active. Everything derived from `move_speed`
+## (including attack-move) follows automatically.
+func effective_move_speed() -> float:
+	return move_speed * (viking_curse_move_speed if _viking_curse_timer > 0.0 else 1.0)
+
+
+## Ice-axe chill: slows attack and move speed for `viking_curse_duration`.
+## Re-applied by every viking hit, so it restarts instead of stacking.
+func apply_viking_curse() -> void:
+	_viking_curse_timer = viking_curse_duration
 
 
 ## Extra crit chance (0-1).
 func add_crit_chance(amount: float) -> void:
 	crit_chance = clampf(crit_chance + amount, 0.0, 1.0)
-	_stats_dirty = true
 
 
 ## Extra crit damage multiplier.
 func add_crit_damage(amount: float) -> void:
 	crit_damage = maxf(crit_damage + amount, 0.0)
-	_stats_dirty = true
 
 
 ## Extra luck percentage points.
 func add_luck(amount: float) -> void:
 	luck = maxf(luck + amount, 0.0)
-	_stats_dirty = true
 
 
 ## Jump multiplied for `seconds` (mucus potion).
@@ -1230,21 +1243,57 @@ func _ensure_stats_ui() -> void:
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		value.add_theme_font_size_override("font_size", 9)
-		value.add_theme_color_override("font_color", Color(1.0, 0.95, 0.7, 1.0))
+		value.add_theme_color_override("font_color", _stats_value_color(false))
 		value.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 1.0))
 		value.add_theme_constant_override("shadow_offset_x", 1)
 		value.add_theme_constant_override("shadow_offset_y", 1)
 		grid.add_child(value)
 		_stats_values.append(value)
+	_stats_crit_bonus = false
 
 
 func _update_stats_ui() -> void:
-	_stats_dirty = false
+	# Self-heal: if UILayer was not ready during _ready(), build the panel now.
+	if _stats_values.is_empty():
+		_ensure_stats_ui()
 	if _stats_values.size() < 6:
 		return
-	_stats_values[0].text = "%d" % hitbox_damage
-	_stats_values[1].text = "%d%%" % roundi(attack_speed * 100.0)
-	_stats_values[2].text = "%d%%" % roundi(crit_damage * 100.0)
-	_stats_values[3].text = "%d%%" % roundi(crit_chance * 100.0)
-	_stats_values[4].text = "%d" % roundi(move_speed)
-	_stats_values[5].text = "%d%%" % roundi(luck)
+	_set_stats_text(0, "%d" % hitbox_damage)
+	_set_stats_text(1, "%d%%" % roundi(effective_attack_speed() * 100.0))
+	_set_stats_text(2, "%d%%" % roundi(crit_damage * 100.0))
+	_set_stats_text(3, "%d%%" % roundi(_display_crit_chance() * 100.0))
+	_set_stats_text(4, "%d" % roundi(effective_move_speed() * (1.0 + _temporary_speed_bonus)))
+	_set_stats_text(5, "%d%%" % roundi(luck))
+	_update_crit_color()
+
+
+## The crit row turns red while the shown chance is above the base stat,
+## so the player can see the bonus is not part of the base value.
+func _update_crit_color() -> void:
+	var has_bonus := _display_crit_chance() > crit_chance + 0.0001
+	if has_bonus == _stats_crit_bonus:
+		return
+	_stats_crit_bonus = has_bonus
+	_stats_values[3].add_theme_color_override("font_color", _stats_value_color(has_bonus))
+
+
+func _stats_value_color(bonus: bool) -> Color:
+	return Color(1.0, 0.35, 0.3, 1.0) if bonus else Color(1.0, 0.95, 0.7, 1.0)
+
+
+## Rewrites a label only when its value changed; `_process()` calls this every frame.
+func _set_stats_text(index: int, text: String) -> void:
+	if _stats_values[index].text != text:
+		_stats_values[index].text = text
+
+
+## Combined chance of any critical hit from the base roll and equipped passives.
+func _display_crit_chance() -> float:
+	var chance := clampf(crit_chance, 0.0, 1.0)
+	if passives != null:
+		for passive in passives.active_passives:
+			if passive == null or not passive.has_method("display_crit_chance"):
+				continue
+			var extra := clampf(float(passive.call("display_crit_chance")), 0.0, 1.0)
+			chance = 1.0 - (1.0 - chance) * (1.0 - extra)
+	return chance

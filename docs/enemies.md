@@ -1,6 +1,6 @@
 # Enemies — `EnemyBase` and the active catalog
 
-_2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-17_
+_2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-11-27 · 2026-12-01_
 
 ## What it does and where it lives
 
@@ -46,8 +46,10 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   Normal burns stop at `max_stacks`; `special` is separate and only one can be active.
 - `get_burn_count()` counts normal burns; `has_special_burn()` and `has_dot()` expose the state to
   passives (`AlmaPenaPassive`, `PenaPassive`).
-- Ticks every 0.5 s and calls `_apply_dot_damage()`, which bypasses defence and does not flash the
-  sprite. It still triggers `_die()` normally.
+- Ticks every 1 s and calls `_apply_dot_damage()`, which bypasses defence and does not flash the
+  sprite. Each tick calls `fx.burn_tick()` (orange number + embers) and still triggers `_die()` normally.
+  `_dot_tick` accumulates `delta`, so the per-tick number is `dps × elapsed` (double the old 0.5 s tick,
+  same total dps).
 - `apply_immobilize(seconds)` blocks movement and new behavior in `_physics_process()`; it does not
   cancel an attack that was already in progress, nor clear the burn.
 - `ChainPerpetualConsumable` arms the player; on the next enemy hit the player applies a burn and,
@@ -65,11 +67,150 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Mutant toad | `mutant_toad.tscn` / `mutant_toad.gd` | 50 (67.5) | 8 (10) | hop 150 | — | High jumps; every 3 landings fires 3 projectiles |
 | Ghost* | `ghost.tscn` / `ghost.gd` | 40 (54) | 5 (6.25) | 85 | 2.0 | Flying, flee, ranged, teleport; **not spawned** |
 | Demon* | `demon.tscn` / `demon.gd` | 180 (243) | 5 (6.25) | fly 70 | — | Fire jet, guard stuns it; **not spawned** |
+| Viking | `viking.tscn` / `viking.gd` | 45 (60.75) | 12 (15) | 55 | 2.0 | Ice-axe overhead (impact 0.15 s, 0.4 s total); **chills** attack + move speed for 3 s |
+| Bad Faith Wizard | `bad_faith_wizard.tscn` / `bad_faith_wizard.gd` | **750 (1012.5)** | 15 (18.75) | 45 | 2.0 | **Boss**: 3 cast types (golden `attack2` push), pulls 2 small knights, takes 75 % damage while they stand, 50 % invuln phase break |
+| No-honour Warrior | `no_honour_warrior.tscn` / `no_honour_warrior.gd` | 55 (74.25) | 11 (13.75) | 50 | 2.0 | Swing (0.15 / 0.4 s); **parry = roll** to the player's back, ice-cyan FX |
 
 \* Ghost and demon still exist as scenes and scripts but **no biome lists them**, and
-`enemy_scenes` no longer includes them: they are unreachable in a normal run (see
+`enemy_scenes` does not include them: they are unreachable in a normal run (see
 `vault/ideas.md`). To bring one back, add its scene to a biome's `enemy_scenes` **and** a
 count to that biome's `enemy_counts` (same order).
+
+## New trio: viking / wizard / warrior (2026-11-27)
+
+- Names are snake_case taken from the asset folders (`viking`, `Bad Faith Wizard`,
+  `No_honour_warrior`). Each has `idle` + `walk` + `death` in its own `*_frames.tres`,
+  the `body_hitbox` to receive damage and `detection_area` (r=200) to chase the player.
+- **Attacks (2026-12-01)**: each `*_frames.tres` gained an `attack` animation and each
+  scene an `attack_range` Area2D (layer 16 / mask 2) at `position (14,-12)` with a 20×20
+  rect, so `_update_behavior()` reaches `_start_attack()`. **Exception: the wizard** now
+  sits at `(60,-12)` with a `120×48` rect (world 240×96, i.e. 240 px in front, y −72…+24)
+  because it is a ranged boss — see below. Frames come from viking sheet row 8
+  (4 f), wizard `Attack1.png` (8 f), warrior `_Attack.png` (4 f), all at 10 fps. The
+  `_init()` blocks set `attack_animation` plus `attack_impact_delay` / `attack_duration`:
+  viking and warrior `0.15 / 0.4`, wizard `0.4 / 0.8` (wind-up is dodgeable on purpose).
+  The wizard is the exception on variants: `Attack2.png` (8 f, 10 fps) became `attack2`
+  and is picked in `_pick_cast()` **before** the base wind-up, so it starts on frame 1 —
+  see the boss section. The packs still hold unused attack rows.
+- Each `_on_death()` disables `body_hitbox`, plays `death` and awaits `animation_finished`
+  before `queue_free()`; the base `_die()` stops the sprite right before calling it.
+- All three face right (the `sprite_faces_right` default). Per-scene sprite scale and Y put
+  the feet on the collider bottom: viking `0.8` @ `-23`, wizard `0.6` @ `-25`, warrior `1.0`
+  @ `-40` — measured from each sheet's frame content, so do not reuse one value blindly.
+- Taking damage keeps the red `_flash_hit()` flash; no hit animation was added on purpose.
+- Spawned everywhere (2026-12-01): added to `enemy_scenes` in `world_generator.gd` **and**
+  to `pradera`, `bosque_rojo` and `nieve` with count **2**. Every biome defines its own
+  list, so the fallback alone would not spawn them; and `enemy_ramp_first_multiplier` is
+  0.5, so count 1 would yield 0 in the first two chunks.
+- **Warrior parry (2026-12-01: now a roll)**: exports `parry_window` (0.7 s) and
+  `parry_cooldown` (2.5 s). `_update_parry()` ticks them and only while `_player` is valid,
+  so the `parry_ready` cue never spams the map. While the window is open `take_damage()`
+  calls `_start_roll()` instead of taking damage: sparks, `roll` (12 f @ 16 fps = 0.75 s,
+  measured in `_ready()`), and `_roll_target_x = player.x + behind * roll_offset` where
+  `behind` comes from the new `player.is_facing_right()`. During the roll
+  `_physics_process` runs `_step_roll()` instead of `super(delta)` (gravity + fitted dash
+  + `move_and_slide`), the dash speed is capped by `roll_max_speed`, and `take_damage()`
+  returns early — the tumble is i-frames. Burns ignore all of it because
+  `_apply_dot_damage()` never goes through `take_damage()`.
+- **Parry colour**: `fx.parry()` and `fx.parry_ready()` took an optional `tint`
+  (`Color.TRANSPARENT` = default), so the player's gold is untouched and the warrior
+  passes `no_honour_warrior.PARRY_TINT = Color(0.45, 0.85, 1.0)` (ice cyan).
+- **Viking chill (2026-12-01)**: `viking._deal_damage_to()` compares the player's health
+  before/after `super` — a guard, parry or i-frame leaves it untouched, so nothing
+  refreshes — and then calls `player.apply_viking_curse()`. That sets
+  `_viking_curse_timer = viking_curse_duration` (3 s, **restarts**, never stacks) and is
+  read through `effective_attack_speed()` / `effective_move_speed()`, used by the attack
+  `speed_scale`, by `effective_speed` and by both HUD stat lines. The two multipliers are
+  exports (`0.6` attack / `0.75` move) under the `Viking curse` group; since attack-move
+  is `move_speed * 0.38`, slowing `move_speed` slows it too.
+
+## Wizard boss (2026-12-02, second balance pass)
+
+- **HP 750 base** (1012.5 with `health_multiplier` ×1.35). `base_attack` stays 15 (18.75),
+  `ranged_enemy = true`, `projectile_speed = 240`. `damage_taken_multiplier = 0.75`.
+- **Summons**: `summon_scene` = `no_honour_warrior.tscn`, `summon_count = 2`. `_summon_wave()`
+  runs at the end of `_ready()` and again from the phase break, once only
+  (`_second_wave_done`). Knights land `summon_offset` (72 px) to each side with
+  `y = _ground_y_at(x)` (group `world_generator`), and only those kept in `_summons` count —
+  `_living_summons()` prunes invalid / queued / `_is_dead` entries, so the map is never
+  scanned.
+- **Summoned knights are deliberately weaker** (set **after** `add_child`, so
+  `attack_multiplier` ×1.25 cannot touch `summon_base_attack`): `summon_scale` **0.7**
+  (collider, sprite and violet flame all scale together), `summon_base_attack` **8**
+  (a wild one lands 13.75: 11 × `attack_multiplier` 1.25), `summon_attack_cooldown` **2.6**
+  (wild 2.0) and
+  `summon_attack_impact` **0.3** (wild 0.15) — slower to swing, not just softer.
+  They fade in from alpha 0 and carry `summon_tint` (0.5, 0.4, 0.68) on the **root**, so
+  the red hit flash cannot erase it.
+- **Dark portal on arrival**: `summon_portal_scene` = `summon_portal.tscn`, spawned by
+  `_spawn_portal()` at the knight's feet. `summon_portal.gd` builds a near-black tear
+  (`Polygon2D`), a violet `Line2D` rim that snaps open with a back-ease and a
+  `CPUParticles2D` spark burst, then frees itself after `lifetime` (0.7 s). Purely visual.
+- **75 % cut**: `take_damage()` multiplies by `damage_taken_multiplier` while
+  `_living_summons() > 0`, then calls `super`, then checks the phase break (so a killing
+  blow never triggers it). While `_phase_invuln > 0` the hit is ignored outright.
+- **Three casts** picked in `_start_attack()` → `_pick_cast()` (so the chosen
+  `attack_animation` is already set when the base plays it at line 315) and consumed by
+  `_perform_attack()`:
+  - `_shoot_burst()` fans `burst_count` (3) `wizard_projectile`s over `burst_spread_deg`
+    (46°) from `Pivot/projectile_spawn` `(13.5,-43)` (the floating rune orb, measured off
+    `Idle.png` frame content). **12 per ray** (`projectile_damage = 12.0` in `_init()`).
+  - `_spawn_fire_column()` drops `dark_fire_column.tscn` at the player's position with
+    `setup()` **before** `add_child()`. **20 on the eruption, then 2 per tick**
+    (`fire_erupt_damage` / `fire_tick_damage`), tick every `fire_tick` (0.5 s).
+  - `_repel_player()` pushes to the edge of `detection_area` — **0 damage**
+    (`repel_damage = 0.0`): the shove *is* the attack.
+- **Repel gating**: `repel_chance` **0.15** on a roll **plus** the forced trigger inside
+  `repel_forced_range` (70 px), **both gated by `repel_cooldown` (6 s)** —
+  `_repel_cd_left` ticks in `_physics_process()`, so it can never chain while the player
+  hugs the wizard.
+- **Repel tell (no audio in the project yet)**: golden `REPEL_TELL` (1.0, 0.82, 0.32)
+  tweened onto the root modulate by `_set_tell()` during the wind-up and released by
+  `_end_repel_tell()`, plus the **`attack2`** animation (`Attack2.png`, 8 f, 10 fps).
+  `attack2` **is** the push — it is also what the phase break plays.
+- **Repel physics**: `gap = _vision_range() - distance`, `_vision_range()` reads the
+  `CircleShape2D` radius × `global_scale.x` (400 world px), and
+  `shove = sqrt(2 * friction * gap)` — fitted from `player.friction` (1000) so the slide
+  lands *on* the radius instead of overshooting. The hit goes through
+  `take_damage_from(0, pos, 0.0, repel_lock, 0.0, self)` (0 damage, but the control lock
+  still applies), then `velocity.x` is set **afterwards** so a guarded hit still displaces.
+  Note: 400 px ≈ one full screen, so the nova reads as a real get-away. Caveat: guard
+  blocks the damage/lock but **not** the shove.
+- **Parry vs the column**: `dark_fire_column` does a one-connect to `player.parried`
+  (same pattern as the werewolf) and checks `attacker == self` — the column passes
+  **itself** as the attacker (the `demon_fire` convention) so a perfect parry matches back
+  to the right hazard. A match multiplies the remaining burn by `parry_burn_scale` **0.4**,
+  i.e. a clean guard shortens the fire to 40 % of what was left.
+- **50 % phase break** (`_phase_break()`, a coroutine so the beat is real time): sets
+  `_phase_invuln = phase_invuln_time` (0.5 s) and `_second_wave_done`, freezes the AI
+  (`_is_attacking = true`, `_can_attack = false`, `_attack_timer.start(attack_cooldown)`)
+  so `_update_behavior()` cannot overwrite the cue, shows the golden beat for
+  `phase_telegraph` (0.35 s), then plays `attack2`, fires the free push and pulls the
+  second wave — invulnerable, golden and shoving at the same time.
+- **Death**: `_on_death()` calls `_die()` on every living summon before `super._on_death()`.
+- `wizard_projectile.tscn` **reuses `archer_projectile.gd`** (contract
+  `setup(dir, speed, damage, shooter)`); orb region `Rect2(96,0,16,16)` of
+  `All_Fire_Bullet_Pixel_16x16_02.png`, tinted `Color(0.62,0.35,1)`, circle r=5.
+  **Not destructible (2026-12-02)**: the scene sets `destructible = false`, so
+  `archer_projectile.take_damage()` is a no-op — guard and parry still stop the orb on
+  contact (unchanged), but no player hit destroys it. The three attack paths read
+  `is_destructible()` first and treat it as nothing: `player._register_hit()` (melee: no
+  damage, no `_hit_targets` slot, no bow lock-on) and `player_projectile._hit_body()` /
+  `_on_area_entered()` (arrows fly through instead of spending themselves). The archer's
+  own arrow keeps `destructible = true`.
+- `dark_fire_column.gd/.tscn`: `TELEGRAPH` (pulsing `Polygon2D` rune + `Line2D` ring,
+  0.75 s) → `BURN` (tapered tongue + violet `CPUParticles2D`, 1.6 s, first tick after
+  0.5 s, `fx.shake(2.0, 0.18)`), then `set_deferred("monitoring", false)` and `queue_free()`.
+  `setup()` takes 6 args (erupt, tick, caster, telegraph, burn, interval).
+
+## Debug training dummy (2026-11-19)
+
+- `scenes/enemies/training_dummy.tscn` + `scripts/enemies/training_dummy.gd` (`EnemyBase`):
+  immortal, stationary, no attack, no contact damage and no loot. `DebugTools` instances it
+  96 px right of the spawn; it is not part of any biome, chunk or save.
+- It still receives hits and burns so the T-0054 passives can be tested; `take_damage()`
+  restores its health after direct hits and DOT ticks normally, but its huge health keeps it
+  alive. `uses_custom_contact_damage()` returns `true` so the player can walk through it unharmed.
 
 ## Behavior details
 
