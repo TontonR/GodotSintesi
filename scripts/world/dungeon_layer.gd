@@ -19,6 +19,9 @@ const DUNGEON_SCENE := preload("res://scenes/structures/dungeon.tscn")
 @export var door_radius_px: float = 96.0
 
 var _dungeon: DungeonGenerator
+## Layout seeds of castles already visited: a door lets the player in once and
+## then stops offering the prompt (T-0134). Lives with the run, not the chunk.
+var _used_doors: Dictionary = {}
 ## World spot to return to; the entrance belongs to a chunk that gets unloaded.
 var _world_position := Vector2.ZERO
 var _fade: ColorRect
@@ -54,7 +57,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Enters the dungeon behind `entrance`. Called from `_unhandled_input` with the
 ## closest door, and safe to call on a stale state (see the self-heal below).
 func enter(entrance: DungeonEntrance) -> void:
-	if _player == null:
+	if _player == null or _used_doors.has(entrance.dungeon_seed):
 		return
 	if _dungeon != null:
 		# Self-heal: with the world's chunks loaded the player is outside, so a
@@ -88,6 +91,7 @@ func _open_dungeon(layout_seed: int, floor: int) -> bool:
 		push_error("DungeonLayer: dungeon has no spawn_point.")
 		_close_dungeon()
 		return false
+	_used_doors[layout_seed] = true
 	return true
 
 
@@ -159,6 +163,8 @@ func _nearest_door() -> DungeonEntrance:
 	for node in get_tree().get_nodes_in_group("dungeon_entrance"):
 		var door := node as DungeonEntrance
 		if door == null or not is_instance_valid(door):
+			continue
+		if _used_doors.has(door.dungeon_seed):
 			continue
 		var distance := door.global_position.distance_to(_player.global_position)
 		if distance <= best_distance:

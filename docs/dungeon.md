@@ -27,6 +27,11 @@ _2026-11-26 · 2026-11-27 · 2026-12-02 · branch `feat/estructuras-detras-casti
 - Saving inside writes `[dungeon] state` = `{seed, floor, position, world_position}` and keeps `run/position` and `run/meters` in **world** space, so Continue restores the floor and the spot and the exit pad returns to the door.
 - `game.gd` calls `DungeonLayer.restore_from_save()` after `refresh_chunks()`. Saves without the section load in the world as before.
 - A door always starts on floor 0; only a loaded save restores another floor.
+- **One visit per castle** (2026-12-03, T-0134): `DungeonLayer` keeps the layout seeds
+  already opened in `_used_doors`. `_open_dungeon()` marks one as soon as it succeeds
+  (including when a save restores it), `_nearest_door()` skips used seeds so the prompt
+  no longer appears, and `enter()` refuses them too. The mark lives with the run (node
+  memory), not with the chunk: rebuilding or teleporting does not reopen the door.
 
 ## F6 (manual, pending for Ruben)
 

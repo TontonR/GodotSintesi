@@ -2,6 +2,16 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Un castillo solo deja entrar una vez (T-0134)
+
+- `DungeonLayer` recuerda en `_used_doors` el seed de cada castillo abierto y lo marca al
+  arrancar el dungeon (también al restaurar una partida guardada dentro).
+- `_nearest_door()` ignora las puertas usadas, así que el prompt `F: enter` desaparece, y
+  `enter()` las rechaza aunque se llame desde código. El registro es por seed y vive con la
+  run, no con el chunk, así que reconstruir el mundo no reabre la puerta.
+- Sonda headless: entrar → salir → `nearest=null`, prompt oculto y segundo `enter()`
+  bloqueado. `docs/dungeon.md` actualizado. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Los arqueros ya no barren las hojas con el radio de puntería (T-0132)
 
 - `EnemyBase.attack_rects()` devolvía las formas de `attack_range` mientras el enemigo

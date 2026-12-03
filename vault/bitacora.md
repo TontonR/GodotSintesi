@@ -1650,3 +1650,12 @@ Formato de entrada:
 - Arreglo: `attack_rects()` devuelve vacío si `ranged_enemy`; el fantasma también deja de
   barrer hojas. Orco y demás cuerpo a cuerpo conservan su rectángulo (63×60 en la sonda).
   `docs/fx.md` al día. F5 pendiente.
+
+## 2026-12-03 · `buffy` · Un castillo solo deja entrar una vez (T-0134)
+
+- Ruben: tras pasarse un castillo no debería dejar volver a entrar a ese.
+- `DungeonLayer` guarda en `_used_doors` el seed de cada castillo abierto (se marca al
+  arrancar el dungeon, también al restaurar partida). `_nearest_door()` ignora los usados
+  (sin prompt) y `enter()` los rechaza. Vive con la run, no con el chunk.
+- Sonda headless: entrar → `_leave()` → `nearest=null`, prompt oculto, segundo `enter()`
+  bloqueado. `docs/dungeon.md` al día. F5 pendiente.

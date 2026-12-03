@@ -46,6 +46,10 @@ _Actualizado 2026-12-03 por `buffy`_
 > spawn por metros/días/noche (tope 2.5×). Probe headless: noche/metros/dificultad PASS.
 > F5 visual pendiente.
 >
+> **T-0134 en `revision` (`buffy`)**: `DungeonLayer` recuerda los castillos abiertos
+> (`_used_doors` por seed); tras salir, la puerta ya no muestra `F: enter` ni acepta F.
+> Cubre también la restauración de una partida dentro del castillo. F5 pendiente.
+>
 > **T-0132 en `revision` (`buffy`)**: `EnemyBase.attack_rects()` devuelve vacío para
 > `ranged_enemy`; el arquero (y el fantasma) usaban su radio de puntería como caja de
 > impacto y el FX de hojas levantaba 720×720 px con cada disparo. El cuerpo a cuerpo sigue
