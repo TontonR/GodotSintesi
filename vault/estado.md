@@ -95,6 +95,7 @@ _Actualizado 2026-12-03 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-03 | T-0133 (sobre T-0118) | Granos de arena reescritos: una marca viva por columna, un burst cada 0,35 s, 6 granos y tope de 40, solo en cámara. Probe: parado 0, andando pico 12, tras parar 0. F5 pendiente |
 | 2026-12-03 | T-0133 | Subpasos de 16 px a velocidad alta, step-up validado por forma (jugador y enemigos), una marca de arena por columna y pase visual del HUD (paneles de metros/monedas, barras con marco, stats apagado, revelación más corta). Probes y capturas en verde. F5 pendiente |
 | 2026-12-03 | T-0129 | Enemigos congelados (las conexiones de áreas de T-0128 quedaron tras un `return` inalcanzable en `_ready()`) y aparición del spawn con el ciclo de carrera en vez del fundido. Probe headless: intro en `run_right` y orc que persigue (112,5 px). F5 pendiente |
 | 2026-12-03 | T-0123 | Biomas por temperatura: segundo ruido lento y prohibición de empalme nieve↔desierto; 787 runs sin repeticiones ni empalmes, determinista. F5 pendiente |

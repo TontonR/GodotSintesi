@@ -115,12 +115,21 @@ _2026-11-05 · 2026-11-10 · 2026-12-03_
 
 ## Sand grains under movers (2026-12-03, T-0133)
 
-- `spritefusion_ambient.gd::_update_snow_prints()` keeps **one live mark per
-  column**: a footprint whose column is already covered is skipped. Every actor used
-  to add a duplicate mark every interval, the 192-mark history evicted marks that
-  were still live, those columns counted as intact again and sand threw grains
-  forever wherever an enemy stood or walked. The burst still happens on the frame a
-  column is compressed, which is the FX being destroyed.
+- **Emission rewritten** (`spritefusion_ambient.gd::_update_snow_prints()` +
+  `_spawn_sand_grains()`): grains only come from a column a footprint **breaks**,
+  there is **one live mark per column** (a duplicate cannot evict a live mark from
+  the 192 history and turn the same column into "intact" again), at most **one burst
+  every `SAND_BURST_COOLDOWN` (0.35 s) for the whole layer**, `SAND_GRAIN_COUNT` 6,
+  a hard cap of `SAND_GRAIN_MAX` (40) live grains, and only the visible drift emits.
+  Standing still breaks no column, so it never emits.
+- Why: the old code fired a 12-grain burst per footprint interval (0.12 s, i.e. 8 per
+  second) for the player and for **every enemy**. With enemies moving again (T-0129,
+  T-0131) that was a permanent jet of sand behind any group of actors, which is the
+  "grains while running" Ruben kept reporting (T-0118 rounds 8-9).
+- Probe `tools/sand_grains_probe.gd` (desert-only run, enemies removed): standing for
+  180 frames peaks at **0** grains, walking for 240 frames peaks at **12**, 90 frames
+  after stopping back to **0**, 29 marks. Visual check with `tools/sand_shot.gd`
+  (`xvfb-run`): a short trail at the feet instead of a stream.
 
 ## Arrow keys and attack boxes (2026-12-03, T-0125)
 

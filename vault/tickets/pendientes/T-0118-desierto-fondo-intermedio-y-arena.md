@@ -163,3 +163,22 @@ real (`xvfb-run` + OpenGL) del desierto.
 - `_footprints()` incluye a los enemigos también para **nieve** (antes solo arena), así que
   vuelven a hundir el manto y dejar huella en ambos FX.
 - Verificación estática; F5 pendiente.
+
+### 2026-12-03 · décima pasada (Ruben): rehacer la emisión de granos
+
+> "NO HAS ARREGLADO LO DE LAS PARTICULAS DE ARENA; REHAZLO ENTERO POR QUE QUE DE
+> TANTOS PROBLEMAS ES SUPER RARO"
+
+- Por qué seguía: el burst salía una vez por huella y por intervalo (0,12 s) para el
+  jugador **y para cada enemigo**. Con los enemigos moviéndose otra vez (T-0129,
+  T-0131) tres o cuatro actores en el desierto escupían 12 granos cada 0,12 s por
+  cabeza: un chorro permanente. Deduplicar marcas no lo frenaba porque cada actor en
+  movimiento pisa columnas nuevas.
+- Emisión reescrita en `spritefusion_ambient.gd`: una sola marca viva por columna; un
+  burst cada `SAND_BURST_COOLDOWN` (0,35 s) para toda la capa; 6 granos por burst
+  (`SAND_GRAIN_COUNT`), tope duro de 40 vivos (`SAND_GRAIN_MAX`) y solo si la columna
+  está en cámara. Estar quieto no rompe ninguna columna, así que no emite.
+- Probe `tools/sand_grains_probe.gd` (run solo de desierto, sin enemigos): 180 frames
+  parado → **0** granos; 240 frames andando → pico **12**; 90 frames tras parar → **0**.
+  Capturas con `tools/sand_shot.gd` real: rastro corto en los pies.
+- F5 pendiente.

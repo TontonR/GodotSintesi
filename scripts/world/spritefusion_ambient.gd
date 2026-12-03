@@ -76,8 +76,15 @@ const SNOW_PRINT_FALLOFF := 10.0
 
 ## Sand thrown out of the drift when an actor walks through it (enhanced physics).
 const SAND_GRAIN_LIFE := 0.6
-const SAND_GRAIN_COUNT := 12
+const SAND_GRAIN_COUNT := 6
 const SAND_GRAIN_GRAVITY := 220.0
+## Hard cap of live grains: the player plus every enemy can walk the same
+## desert, and the pool must never fill the screen.
+const SAND_GRAIN_MAX := 40
+## Seconds between two bursts of the whole layer. One burst per footprint
+## interval (0.12 s) with 12 grains was a permanent jet behind the feet
+## (T-0118 rounds 8-9); two or three per second reads as sand kicked up.
+const SAND_BURST_COOLDOWN := 0.35
 ## Snow-cap height around a broad, low-frequency noise. The old per-pixel
 ## high-frequency noise made 1 px spikes that read as vertical lines at 4x.
 const SNOW_DRIFT_BASE := 4
@@ -279,6 +286,8 @@ var _flakes: Array[Flake] = []
 var _snow_prints: Array[SnowPrint] = []
 var _sand_grains: Array[SandGrain] = []
 var _snow_print_timer := 0.0
+## Remaining seconds before the sand layer may throw another burst.
+var _sand_cooldown := 0.0
 ## Fancy leaf motion; BiomeParticles mirrors the SettingsPanel toggle here.
 var enhanced_physics := true
 var _player: CharacterBody2D
@@ -1367,6 +1376,7 @@ func _draw() -> void:
 ## back to the normal height. Sand keeps them much longer than snow.
 func _update_snow_prints(delta: float) -> bool:
 	var had_prints := not _snow_prints.is_empty()
+	_sand_cooldown = maxf(_sand_cooldown - delta, 0.0)
 	for i in range(_snow_prints.size() - 1, -1, -1):
 		var mark := _snow_prints[i]
 		mark.life -= delta
@@ -1382,15 +1392,11 @@ func _update_snow_prints(delta: float) -> bool:
 		if _snow_print_timer <= 0.0:
 			_snow_print_timer = SNOW_PRINT_INTERVAL
 			var life := SAND_PRINT_LIFE if effect == "sand" else SNOW_PRINT_LIFE
-			# The grains are the visual of the FX being destroyed: they burst on
-			# the column that this footprint compresses, not when the mark
-			# later expires. A column already held down by a live mark has no
-			# FX left to destroy, so standing still throws nothing (T-0118).
+			# One live mark per column: a duplicate every interval filled the
+			# 192-mark history, evicted marks that were still live and made the
+			# same column count as intact again (T-0133).
+			var broken := Vector2.INF
 			for footprint in footprints:
-				# One live mark per column: adding a duplicate every interval filled
-				# the 192-mark history, evicted marks that were still live and made
-				# the same column count as intact again, so sand threw grains
-				# forever wherever an enemy stood (T-0129).
 				if _print_covers(footprint.x):
 					continue
 				var mark := SnowPrint.new()
@@ -1398,9 +1404,16 @@ func _update_snow_prints(delta: float) -> bool:
 				mark.half = footprint.y
 				mark.life = life
 				_snow_prints.append(mark)
-				if effect == "sand":
-					_spawn_sand_grains(footprint.x, footprint.y)
-			# Sand adds one mark per enemy every interval, so keep enough
+				broken = footprint
+			# The grains are the FX being destroyed: they come from the column
+			# that just broke, at most once per SAND_BURST_COOLDOWN for the whole
+			# layer. A burst per footprint interval while running was the
+			# permanent jet Ruben kept seeing (T-0118 rounds 8-9, T-0133).
+			# Standing still breaks no column, so it never emits.
+			if effect == "sand" and broken.is_finite() and _sand_cooldown <= 0.0:
+				if _spawn_sand_grains(broken.x, broken.y):
+					_sand_cooldown = SAND_BURST_COOLDOWN
+			# Sand adds one mark per actor every interval, so keep enough
 			# history for the long sand fade.
 			while _snow_prints.size() > 192:
 				_snow_prints.remove_at(0)
@@ -1417,15 +1430,19 @@ func _print_covers(x: float) -> bool:
 
 
 ## Throws grains out of the drift so walking through sand visibly lifts it.
-## Enhanced physics only, like the prints.
-func _spawn_sand_grains(center: float, half: float) -> void:
+## Enhanced physics only, like the prints. Returns false when nothing was
+## thrown (off camera or pool full) so the caller does not spend its cooldown.
+func _spawn_sand_grains(center: float, half: float) -> bool:
 	if not enhanced_physics or _drift_colors.is_empty():
-		return
+		return false
 	# Enemies are in the group from anywhere in the world; only the visible
 	# drift needs the splash.
 	if center < _area.position.x - 32.0 or center > _area.end.x + 32.0:
-		return
-	for i in SAND_GRAIN_COUNT:
+		return false
+	var room := SAND_GRAIN_MAX - _sand_grains.size()
+	if room <= 0:
+		return false
+	for i in mini(SAND_GRAIN_COUNT, room):
 		var grain := SandGrain.new()
 		grain.x = center + _rng.randf_range(-half, half)
 		grain.y = _ground_at(grain.x) + 1.0 - _rng.randf_range(0.0, 4.0)
@@ -1434,6 +1451,7 @@ func _spawn_sand_grains(center: float, half: float) -> void:
 		grain.life = SAND_GRAIN_LIFE * _rng.randf_range(0.7, 1.0)
 		grain.color = _drift_colors[SAND_BODY[_rng.randi() % SAND_BODY.size()]]
 		_sand_grains.append(grain)
+	return true
 
 
 func _update_sand_grains(delta: float) -> void:

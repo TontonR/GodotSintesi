@@ -2,6 +2,11 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Granos de arena reescritos (T-0118, T-0133)
+
+- La emisión salía una vez por huella y por intervalo (0,12 s) para el jugador y para cada enemigo; con los enemigos moviéndose otra vez era un chorro permanente. Reescrita: una marca viva por columna, un burst cada 0,35 s para toda la capa, 6 granos por burst, tope de 40 vivos y solo en cámara. Parado no emite.
+- Probe `tools/sand_grains_probe.gd`: parado 180 frames → 0 granos; andando 240 → pico 12; tras parar → 0. Capturas reales con `tools/sand_shot.gd`. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Un castillo solo deja entrar una vez (T-0134)
 
 - `DungeonLayer` recuerda en `_used_doors` el seed de cada castillo abierto y lo marca al
