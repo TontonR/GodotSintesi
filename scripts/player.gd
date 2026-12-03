@@ -25,11 +25,11 @@ signal jumped
 @export var step_height: float = 16.0
 ## Duration of the visual step-up smoothing (s).
 @export var step_duration: float = 0.08
-## Most pixels the body descends in one physics call when the frame is long
-## (debug x64 / a frame spike): the gravity step then covers hundreds of pixels
-## and `move_and_slide` tunnels through the 16 px ground. Frames of 1/30 s or
-## shorter never use it, so normal play keeps its fall speed.
-const MAX_FALL_PX_PER_FRAME := 16.0
+## Most pixels the body travels in one physics call when the frame is long
+## (debug x64 / a frame spike): gravity and speed then cover hundreds of pixels
+## and `move_and_slide` can tunnel through the 16 px ground. Frames of 1/30 s
+## or shorter never use it, so normal play keeps its speed.
+const MAX_MOVE_PX_PER_FRAME := 16.0
 
 # Sprite offset when stepping up: the body jumps up, the drawing does not.
 var _visual_step_offset: float = 0.0
@@ -227,7 +227,11 @@ func _try_step_up(direction: float) -> void:
 	# Use the *first* collision, not the whole frame: at high time scales the
 	# frame reaches two steps and a single probe saw the second one, rejecting
 	# the first. Climbing one step per frame lets the next frame handle the next.
-	var lookahead := maxf(absf(velocity.x) * get_physics_process_delta_time(), 2.0) + 1.0
+	# The lookahead is capped to the same travel the body is allowed per call on
+	# very long frames, so x64 still probes the first 16 px step instead of two.
+	var lookahead := clampf(
+		absf(velocity.x) * get_physics_process_delta_time(), 2.0, MAX_MOVE_PX_PER_FRAME
+	) + 1.0
 	var forward_distance := 0.0
 	for px in range(1, int(ceil(lookahead)) + 1):
 		if test_move(global_transform, Vector2(direction * float(px), 0.0)):
@@ -257,19 +261,22 @@ func _try_step_up(direction: float) -> void:
 		probe.origin.y -= float(px)
 		# `probe` has to clear the whole horizontal motion, not just the
 		# step face: at high speed the body advances several pixels in a frame.
-		if test_move(probe, forward, null, 0.0):
+		# `recovery_as_collision` makes a body that already overlaps the step count
+		# as blocked; without it a 15 px lift for a 16 px step passed the horizontal
+		# test and left the feet 1 px inside the block (T-0121).
+		if test_move(probe, forward, null, 0.0, true):
 			continue
 		# The raised body must have headroom both now and at the destination.
 		var destination := probe
 		destination.origin.x += forward.x
-		if test_move(probe, Vector2.UP, null, 0.0):
+		if test_move(probe, Vector2.UP, null, 0.0, true):
 			continue
-		if test_move(destination, Vector2.UP, null, 0.0):
+		if test_move(destination, Vector2.UP, null, 0.0, true):
 			continue
 		# Check support where the body will land. Checking under the current
 		# position rejected every real step: once raised, the old floor is no
 		# longer below the feet, even though the step ahead is solid.
-		if not test_move(destination, Vector2.DOWN * 2.0, null, 0.0):
+		if not test_move(destination, Vector2.DOWN * 2.0, null, 0.0, true):
 			continue
 		lift = float(px)
 		break
@@ -512,16 +519,25 @@ func _physics_process(delta: float) -> void:
 		_jump_was_pressed = jump_pressed
 
 	var landing_speed := velocity.y
-	# Debug x64 / frame spikes: fall at most `MAX_FALL_PX_PER_FRAME` px per call
-	# so the ground stays solid. The real velocity is restored while airborne.
+	# Debug x64 / frame spikes: cap both axes to 16 px per call so the body cannot
+	# tunnel through the ground sideways or downwards; normal frames (< 1/30 s)
+	# are untouched. The real speed is restored for the next frame (T-0122).
 	var frame := get_physics_process_delta_time()
-	var capped_fall := frame > 1.0 / 30.0 and landing_speed > 0.0 \
-		and landing_speed * frame > MAX_FALL_PX_PER_FRAME
-	if capped_fall:
-		velocity.y = MAX_FALL_PX_PER_FRAME / frame
+	var big_frame := frame > 1.0 / 30.0
+	var real_x := velocity.x
+	var real_y := velocity.y
+	var capped_move := false
+	if big_frame and (absf(velocity.x) * frame > MAX_MOVE_PX_PER_FRAME \
+			or absf(velocity.y) * frame > MAX_MOVE_PX_PER_FRAME):
+		var max_speed := MAX_MOVE_PX_PER_FRAME / frame
+		velocity.x = clampf(velocity.x, -max_speed, max_speed)
+		velocity.y = clampf(velocity.y, -max_speed, max_speed)
+		capped_move = true
 	move_and_slide()
-	if capped_fall and not is_on_floor():
-		velocity.y = landing_speed
+	if capped_move:
+		velocity.x = real_x
+		if velocity.y <= 0.0 or not is_on_floor():
+			velocity.y = real_y
 	if not was_on_floor and is_on_floor() and landing_speed > 140.0:
 		_dust_at(_feet_offset(), clampf(landing_speed / 70.0, 3.0, 9.0), 1.0)
 	# Run dust: small and spaced so it doesn't cover the ground.

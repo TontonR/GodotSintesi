@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `bug` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
@@ -67,5 +67,6 @@ Zonas planas con muro de 32/48 px: pararse es correcto (`step_height = 16`).
 
 ## Resultado
 
-Pendiente. La investigación está hecha y las reproducciones descritas arriba; el
-arreglo no se ha aplicado.
+Resuelto el 2026-12-03. Los tres probes de `_try_step_up()` (horizontal, headroom y apoyo) usan `recovery_as_collision = true`, así que un lift de 15 px para un escalón de 16 se rechaza al solapar el cuerpo en vez de aceptarse por el test de apoyo. El lookahead se limita a `MAX_MOVE_PX_PER_FRAME` (16 px) para seguir viendo el primer escalón cuando el frame es enorme.
+
+Probe headless `tools/player_physics_probe.gd`: escalón sintético de 16 px, x64, D mantenida → sube (min_y -43.27 frente a reposo -27.25) y PASS. F5 visual pendiente.

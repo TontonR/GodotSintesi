@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `bug` |
 | Prioridad | `media` |
 | Dueño | `buffy` |
@@ -67,6 +67,6 @@ Mitigación ya aplicada en `scripts/player.gd`:
 
 ## Resultado
 
-Parcial (2026-12-03): clamp `MAX_FALL_PX_PER_FRAME` en `scripts/player.gd`, que evita
-la caída a x64 en 1M px pero no en 10M. Investigación y método de prueba descritos
-arriba; falta el arreglo completo.
+Resuelto el 2026-12-03. El clamp vertical se generaliza a `MAX_MOVE_PX_PER_FRAME` (16 px) en ambos ejes para frames > 1/30 s: el avance horizontal de ~139 px/frame ya no entra en el terreno y la caída no atraviesa el suelo. La velocidad real se restaura tras `move_and_slide`; a 60/120 FPS no se aplica.
+
+Probe headless `tools/player_physics_probe.gd`: 600 frames desde x = 10.000.000, x64, D mantenida → `fell=false`, `on_floor=true`, holgura mínima 27.2 px (origen sobre el suelo). F5 pendiente.

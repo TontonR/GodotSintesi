@@ -1592,3 +1592,11 @@ Formato de entrada:
   T-0126 (noche más oscura), T-0127 (contador de metros arriba en el centro) y T-0128
   (enemigos escalan con metros, días y noche). Sin reclamar; cada uno lleva contexto,
   plan y criterios.
+
+## 2026-12-03 · `buffy` · T-0121/T-0122: step-up y x64
+
+- Causa T-0121: el test de apoyo con `test_move` daba `true` cuando el cuerpo solapaba el escalón, aceptando lifts de 15 px para 16 y dejando el pie dentro.
+- Arreglo: `recovery_as_collision = true` en horizontal/headroom/apoyo; lookahead limitado a 16 px.
+- Causa T-0122: a x64 el avance horizontal de ~139 px/frame entraba en el terreno; el clamp solo cubría la caída.
+- Arreglo: con frames > 1/30 s se limitan ambos ejes a 16 px por `move_and_slide` y se restaura la velocidad real; 60/120 FPS intactos.
+- Probe `tools/player_physics_probe.gd`: PASS en escalón 16 px a x64 y 600 frames desde 10M sin caer (holgura 27.2 px). F5 pendiente.

@@ -20,6 +20,8 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0104](tickets/pendientes/T-0104-tienda-zona-segura-y-stock-persistente.md) | mundo/UI | Tienda: zona segura alrededor del puesto y stock vendido persistido por `spawn_id` | `resuelto` |
 | [T-0119](tickets/pendientes/T-0119-bioma-cementerio.md) | mundo/enemigos | Bioma cementerio (morado/negro/gris) con fantasma, demonio y esqueletos | `revision` |
 | [T-0120](tickets/pendientes/T-0120-tienda-pequena-y-arbusto-spawn.md) | mundo | Tienda más pequeña (4 tiles), arbusto frontal en el spawn y salida con fundido | `revision` |
+| [T-0121](tickets/pendientes/T-0121-step-up-pillado-y-rebote.md) | player | Step-up que se queda pillado/rebota en escalones de 16 px | `revision` |
+| [T-0122](tickets/pendientes/T-0122-avanzar-lejos-x64-atraviesa-suelo.md) | player | Avanzar muy lejos a x64 atraviesa el suelo | `revision` |
 | [T-0105](tickets/pendientes/T-0105-shop-screen-error-parseo.md) | ui | Error de parseo en `shop_screen.gd` que dejaba la tienda sin abrir | `resuelto` |
 | [T-0078](tickets/resueltos/T-0078-tienda-stock-precios-y-ui.md) | mundo/UI | Tienda: puesto de mercader con stock de 3, precios derivados de stats y ventana de compra con F | `resuelto` |
 | [T-0099](tickets/resueltos/T-0099-estructuras-detras-y-castillo-grande.md) | mundo | Estructuras de sprite detrás del jugador (`z_index` −1), tienda hundida y castillo a 8 tiles | `resuelto` |

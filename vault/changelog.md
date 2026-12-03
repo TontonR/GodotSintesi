@@ -19,6 +19,12 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   en el aire). 1M x64 ya no cae; 10M x64 sigue cayendo.
 - Tickets T-0121 y T-0122 abiertos con repro, plan y criterios. F5 pendiente.
 
+## 2026-12-03 · `buffy` · Step-up y movimiento a x64 (T-0121, T-0122)
+
+- `_try_step_up()` usa `recovery_as_collision = true` en los probes horizontal, de headroom y de apoyo: un lift de 15 px para un escalón de 16 se rechaza al solapar el cuerpo, en vez de aceptarse por el test de apoyo. El lookahead se limita a 16 px.
+- Con `delta > 1/30 s` se limita el movimiento a 16 px por eje y por `move_and_slide`, restaurando la velocidad real después. A 60/120 FPS no se aplica.
+- Probe `tools/player_physics_probe.gd`: escalón sintético de 16 px a x64 PASS; 600 frames desde x=10.000.000 sin caer, holgura mínima 27.2 px. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Arena: granos al destruir el FX y enemigos en nieve (T-0118, 9.ª pasada)
 
 - Los granos vuelven al momento en que una huella (jugador o enemigo) destruye/comprime una columna de arena; no al caducar la marca. `_print_covers()` evita que una columna ya pisada suelte nada, así que estar quieto no genera fuente.
