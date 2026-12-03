@@ -1639,3 +1639,14 @@ Formato de entrada:
 - Arreglo en `scripts/world/spritefusion_ambient.gd`: `is_on_floor()` + aceptar el suelo
   dentro del rectángulo vertical del actor. Sonda headless en nieve (seed 12345): antes
   `fp=(inf, inf)`, después `fp=(x, 14)` y marcas creadas. `docs/fx.md` actualizado.
+
+## 2026-12-03 · `buffy` · Arqueros y hojas: radio de puntería como caja de golpe (T-0132)
+
+- Ruben: los arqueros al disparar levantan las hojas sin tocarlas. No era la flecha
+  (`archer_projectile.gd` no toca FX): `EnemyBase.attack_rects()` devolvía las formas de
+  `attack_range`, que en los enemigos a distancia es solo el radio de puntería (arquero:
+  círculo 180 × escala 2 → caja de 720×720). El FX de hojas levantaba todo lo de dentro
+  mientras duraba la animación (1,1 s).
+- Arreglo: `attack_rects()` devuelve vacío si `ranged_enemy`; el fantasma también deja de
+  barrer hojas. Orco y demás cuerpo a cuerpo conservan su rectángulo (63×60 en la sonda).
+  `docs/fx.md` al día. F5 pendiente.
