@@ -146,8 +146,9 @@ random weight, so a sparse biome cannot come out too alive or too dead.
 - `FallIntro` uses the group: it hides the real bush (`set_process(false)`) and adds a
   static `Sprite2D` copy in front (`z_index` 11, above the player's 10) with the same texture, offset, scale and
   tint. The copy covers the player during the fall and landing; at landing the copy is
-  removed, the real bush is shown and the player fades in in front of it. The copy is
-  local to the intro, so a rebuilt chunk 0 never comes back with a bush in front.
+  removed, the real bush is shown, the player waits `reveal_delay_seconds` (1 s) and then
+  fades in in front of it over `reveal_seconds` (2.5 s). The copy is local to the intro, so a
+  rebuilt chunk 0 never comes back with a bush in front.
 - The per-entry `scale`/`z_index` overrides in `WorldDecor.spawn()` are generic; the
   cushion is the only user today.
 

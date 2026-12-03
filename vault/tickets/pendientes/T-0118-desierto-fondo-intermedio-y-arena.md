@@ -147,3 +147,19 @@ real (`xvfb-run` + OpenGL) del desierto.
 - El polvo normal de caminar (`Player._dust_at()` → `Fx.dust()`) queda intacto. `_print_covers()`
   eliminado.
 - Verificación estática (sin Godot, regla del repo). F5 pendiente.
+
+### 2026-12-03 · novena pasada (Ruben): destrucción al pisar y enemigos en nieve
+
+> "Las partículas deben aparecer cuando se ejecuta lo de la destrucción del FX del suelo
+> cuando una entidad pasa por encima. Ahora no se genera; y en la nieve los enemigos ya no
+> afectan al FX cuando antes sí."
+
+- La octava pasada las movió al caducar la marca: al quedar detrás de la cámara y con la
+  comprobación de huella activa, en la práctica no se veía ninguna. Ruben quiere el burst en
+  el momento en que la huella **destruye/comprime** el FX al pasar por encima.
+- Vuelve `_print_covers()` y los granos salen al estampar una huella sobre una columna que aún
+  no está comprimida (jugador o enemigo); una columna ya pisada no suelta nada, así que estar
+  quieto no genera una fuente. Nada de granos al caducar.
+- `_footprints()` incluye a los enemigos también para **nieve** (antes solo arena), así que
+  vuelven a hundir el manto y dejar huella en ambos FX.
+- Verificación estática; F5 pendiente.

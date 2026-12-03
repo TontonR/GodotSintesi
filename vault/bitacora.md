@@ -1572,3 +1572,15 @@ Formato de entrada:
   es precisión de float32). Mitigación parcial: `MAX_FALL_PX_PER_FRAME = 16` en
   `player.gd` solo si el frame dura más de 1/30 s. 1M x64 arreglado, 10M x64 sigue.
 - Tickets T-0121 y T-0122 abiertos con el repro, el plan y lo que queda.
+
+## 2026-12-03 · `buffy` · T-0118 9.ª pasada: destrucción al pisar y enemigos en nieve
+
+- Ruben: las partículas deben salir cuando la entidad destruye el FX al pasar, no al caducar; con la octava no se generaba nada. Además, los enemigos habían dejado de afectar a la nieve.
+- Vuelve el burst al estampar una huella sobre una columna aún no comprimida; `_print_covers()` evita las columnas ya pisadas. `_footprints()` incluye enemigos para nieve y arena.
+- Ficheros: `scripts/world/spritefusion_ambient.gd`, `docs/fx.md`, `docs/biomes.md`, `docs/world.md`. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0120 3.ª pasada: pausa y fundido lento
+
+- Ruben: 1 s desde que toca el suelo hasta que empieza la animación, y que esta sea bastante más lenta.
+- `reveal_delay_seconds = 1.0` + `reveal_seconds = 2.5`; el tween encadena `tween_interval(1 s)` y `modulate:a` 0 → 1. Control y HUD bloqueados hasta el final.
+- Ficheros: `scripts/world/fall_intro.gd`, `docs/world.md`, `docs/decor.md`. F5 pendiente.

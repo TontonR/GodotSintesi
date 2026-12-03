@@ -23,8 +23,10 @@ extends Node
 @export var fall_speed: float = 620.0
 ## Safety cap (s): when reached, the player lands anyway and control is returned.
 @export var max_seconds: float = 3.0
+## Wait after touching the ground before the fade-in starts (s).
+@export var reveal_delay_seconds: float = 1.0
 ## Fade-in after landing (s), mirroring the castle door reveal.
-@export var reveal_seconds: float = 1.0
+@export var reveal_seconds: float = 2.5
 
 var _player: CharacterBody2D
 var _world: Node
@@ -189,6 +191,7 @@ func _start_reveal() -> void:
 		_cushion.visible = true
 		_cushion.set_process(true)
 	var tween := create_tween()
+	tween.tween_interval(maxf(reveal_delay_seconds, 0.0))
 	tween.tween_property(_player, "modulate:a", 1.0, maxf(reveal_seconds, 0.01))
 	tween.finished.connect(_finish)
 

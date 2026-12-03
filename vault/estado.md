@@ -28,14 +28,15 @@ _Actualizado 2026-12-03 por `buffy`_
 > hojas moradas y 1 fantasma + 1 demonio + 2 esqueletos por chunk (peso 0.15, tile 3072).
 > Fantasma y demonio vuelven a ser alcanzables. F5 pendiente.
 >
-> **T-0118 en `revision` (`buffy`)**: octava pasada: los granos ya no salen al pisar (cada paso
-> rompía arena nueva y parecía constante); se lanzan al caducar la marca, cuando el FX se borra,
-> y solo si ninguna huella actual sigue cubriendo esa columna. F5 pendiente.
+> **T-0118 en `revision` (`buffy`)**: novena pasada: los granos vuelven al momento en que una
+> huella (jugador o enemigo) destruye/comprime el FX al pasar; una columna ya pisada no suelta
+> nada, así que estar quieto no genera fuente. Los enemigos vuelven a comprimir también la
+> nieve, no solo la arena. F5 pendiente.
 >
 > **T-0120 en `revision` (`buffy`)**: tienda a 64 px y arbusto ×2.6 en el spawn. La entrada
 > usa una copia frontal del arbusto (`z_index` 11) que tapa al jugador durante la caída; al
-> aterrizar se retira, el arbusto queda detrás y el jugador aparece con el fundido de las
-> puertas del castillo. Control bloqueado hasta el final. F5 pendiente.
+> aterrizar se retira, el arbusto queda detrás, hay 1 s de pausa y el jugador aparece con un
+> fundido de 2,5 s (el de las puertas del castillo). Control bloqueado hasta el final. F5 pendiente.
 
 ## Foco por agente
 
@@ -53,8 +54,8 @@ _Actualizado 2026-12-03 por `buffy`_
 | Fecha | Ticket | Qué |
 |---|---|---|
 | 2026-12-03 | T-0121 · T-0122 | Investigación del step-up a x64: el jugador se queda pillado/rebota porque `_try_step_up` acepta una subida 1 px corta (el test de apoyo da `true` también cuando el cuerpo solapa el escalón) y, con `delta` de 1,067 s, la gravedad mete ≈1493 px/frame y `move_and_slide` atraviesa el suelo. Mitigación parcial en `player.gd`: `MAX_FALL_PX_PER_FRAME = 16` solo cuando el frame dura más de 1/30 s (x64 en 1M px ya no cae; en 10M sigue). Tickets abiertos con repro (seed 12345, x64), plan y lo que falta. F5 pendiente |
-| 2026-12-03 | T-0118 | Octava pasada: los granos ya no salen al pisar; se lanzan al caducar la marca (el FX se borra) y solo si ninguna huella actual sigue cubriendo la columna. El polvo normal de caminar queda intacto. F5 pendiente |
-| 2026-12-03 | T-0120 | Tienda `shop_test` de 6 a 4 tiles (96 → 64 px, ×0.667) y arbusto `bush_1` ×2.6 fijo en el tile del spawn del chunk 0; una copia frontal (`z_index` 11) tapa al jugador durante la caída, al aterrizar se retira y el cuerpo aparece con el fundido de las puertas. Control bloqueado hasta el final. F5 pendiente |
+| 2026-12-03 | T-0118 | Novena pasada: los granos vuelven al instante en que la huella (jugador o enemigo) destruye/comprime el FX; una columna ya pisada no suelta nada. Los enemigos vuelven a comprimir también la nieve. El polvo normal de caminar queda intacto. F5 pendiente |
+| 2026-12-03 | T-0120 | Tienda `shop_test` de 6 a 4 tiles (96 → 64 px, ×0.667) y arbusto `bush_1` ×2.6 fijo en el tile del spawn del chunk 0; una copia frontal (`z_index` 11) tapa al jugador durante la caída, al aterrizar se retira, hay 1 s de pausa y el cuerpo aparece con un fundido de 2,5 s. Control bloqueado hasta el final. F5 pendiente |
 | 2026-12-02 | T-0118 | Desierto: tintes de fondo a medio camino entre el desierto seco y el arenoso (`forest_color` 1.085/0.89/0.55, `rock_color` 1.145/0.94/0.62, `vegetation_color` 0.835/0.66/0.41) para quitar el amarillo plano, y la arena vuelve a la silueta del manto de nieve (3–7 px de ruido, corte en escalones) con tres dorados por píxel y sin huecos ni motas. 3.ª pasada: mitad del cuerpo en dorado claro, manto más abajo para tapar el borde del tile y hundimiento recuperado. 4.ª pasada: solo los dos dorados claros, borde inferior irregular 3 px abajo, línea oscura fuera, regeneración en 9 s y enemigos que también hunden. 5.ª pasada: huellas estampadas por columna (`_stamp_press`) para que el desierto no hunda los FPS. 6.ª pasada: manto 50 % más alto y granos del color del FX al pisarlo (solo con Enhanced VFX). Captura real del desierto con OpenGL. F5 pendiente |
 | 2026-12-02 | T-0117 | Torre en diagonal: todas las plantas de izquierda a derecha (fuera la paridad que invertía las impares), desplazadas en X para que la subida del piso N caiga en el spawn del N+1, 34 filas de separación vertical, `Leave` solo en la planta 0 y `Entry` solo en 1+, y arcos creados al cargar el piso. Incluye la transición de cámara de T-0116. Probe completo: subir 0→1→2, salir, guardar en la planta 1 y restaurar. F5 pendiente |
 | 2026-12-02 | T-0116 | Torre del castillo terminada: `FLOOR_ROWS` = 16 filas (la altura pintada del hall, sin el hueco morado de 6 filas), puertas alternando extremos para subir recto y transición de cámara con fundido del jugador (`door_transition`, tween 25/50/25). El "no arranca" del WIP era el bloqueo de F de `start()` más `FallIntro` reescribiendo la Y en el probe. Probe completo: entrar, subir 0→1→2, salir, guardar en la planta 1 y restaurar en la misma posición. F5 pendiente |

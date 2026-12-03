@@ -19,6 +19,18 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   en el aire). 1M x64 ya no cae; 10M x64 sigue cayendo.
 - Tickets T-0121 y T-0122 abiertos con repro, plan y criterios. F5 pendiente.
 
+## 2026-12-03 · `buffy` · Arena: granos al destruir el FX y enemigos en nieve (T-0118, 9.ª pasada)
+
+- Los granos vuelven al momento en que una huella (jugador o enemigo) destruye/comprime una columna de arena; no al caducar la marca. `_print_covers()` evita que una columna ya pisada suelte nada, así que estar quieto no genera fuente.
+- `_footprints()` incluye a los enemigos también para la nieve: vuelven a hundir el manto y dejar huella, como en la arena.
+- `docs/fx.md`, `docs/biomes.md` y `docs/world.md` actualizados. Verificación estática; F5 pendiente.
+
+## 2026-12-03 · `buffy` · Entrada del arbusto: 1 s de pausa y fundido de 2,5 s (T-0120, 3.ª pasada)
+
+- Tras tocar el suelo, el jugador queda invisible 1 s (`reveal_delay_seconds`) y después aparece con un fundido de 2,5 s (`reveal_seconds`), el mismo `modulate:a` de las puertas del castillo.
+- El control y el HUD siguen bloqueados durante la pausa y el fundido. La copia frontal se retira al aterrizar y el arbusto real queda detrás.
+- `docs/world.md` y `docs/decor.md` actualizados. Verificación estática; F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Árbol del spawn: copia frontal y salida con fundido (T-0120, 2.ª pasada)
 
 - `FallIntro` oculta el arbusto real y pone una copia estática delante (`z_index` 11) durante la caída; al aterrizar el jugador pasa a alpha 0, se retira la copia, el arbusto queda en `z_index` −1 y un tween de `modulate:a` 0 → 1 (`reveal_seconds` 1 s) lo hace aparecer, como el fundido de las puertas del castillo.

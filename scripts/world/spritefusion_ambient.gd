@@ -1367,35 +1367,34 @@ func _draw() -> void:
 ## back to the normal height. Sand keeps them much longer than snow.
 func _update_snow_prints(delta: float) -> bool:
 	var had_prints := not _snow_prints.is_empty()
-	var footprints := _footprints()
 	for i in range(_snow_prints.size() - 1, -1, -1):
 		var mark := _snow_prints[i]
 		mark.life -= delta
 		if mark.life <= 0.0:
-			# The compressed column springs back as its FX is erased: that is
-			# when the sand lifts its grains, not on every new footprint
-			# (T-0118). A footprint still standing there keeps the column
-			# compressed, so a player waiting on the sand throws nothing.
-			if effect == "sand" and not _footprint_covers(mark.x, footprints):
-				_spawn_sand_grains(mark.x, mark.half)
 			_snow_prints.remove_at(i)
 	if not enhanced_physics:
 		_snow_prints.clear()
 		return had_prints
+	var footprints := _footprints()
 	var active := not footprints.is_empty()
 	if active:
 		_snow_print_timer -= delta
 		if _snow_print_timer <= 0.0:
 			_snow_print_timer = SNOW_PRINT_INTERVAL
 			var life := SAND_PRINT_LIFE if effect == "sand" else SNOW_PRINT_LIFE
-			# The mark only compresses the drift; its grains are thrown when it
-			# expires (top of this function), as the sand springs back.
+			# The grains are the visual of the FX being destroyed: they burst on
+			# the column that this footprint compresses, not when the mark
+			# later expires. A column already held down by a live mark has no
+			# FX left to destroy, so standing still throws nothing (T-0118).
 			for footprint in footprints:
+				var breaks_sand := effect == "sand" and not _print_covers(footprint.x)
 				var mark := SnowPrint.new()
 				mark.x = footprint.x
 				mark.half = footprint.y
 				mark.life = life
 				_snow_prints.append(mark)
+				if breaks_sand:
+					_spawn_sand_grains(footprint.x, footprint.y)
 			# Sand adds one mark per enemy every interval, so keep enough
 			# history for the long sand fade.
 			while _snow_prints.size() > 192:
@@ -1403,11 +1402,11 @@ func _update_snow_prints(delta: float) -> bool:
 	return active or had_prints or not _snow_prints.is_empty()
 
 
-## True when one of the current footprints still covers `x`, so the column is
-## pressed and its old mark is not the one springing back.
-func _footprint_covers(x: float, footprints: Array[Vector2]) -> bool:
-	for footprint in footprints:
-		if absf(footprint.x - x) <= footprint.y:
+## True when a live mark already covers `x`: that column is still compressed,
+## so passing over it again does not destroy more FX.
+func _print_covers(x: float) -> bool:
+	for mark in _snow_prints:
+		if absf(mark.x - x) <= mark.half:
 			return true
 	return false
 
@@ -1466,8 +1465,8 @@ func _stamp_press(press: PackedFloat32Array, first: int, last: int, center: floa
 
 
 ## Footprints that compress the drift while the enhanced physics option is on:
-## the player always, and every enemy standing on the ground for sand. Each
-## entry is x = center and y = half width in pixels.
+## the player and every enemy standing on the ground, for snow and sand. Each
+## entry is x = center and y = half width in pixels (T-0118).
 func _footprints() -> Array[Vector2]:
 	var result: Array[Vector2] = []
 	if not enhanced_physics:
@@ -1475,11 +1474,10 @@ func _footprints() -> Array[Vector2]:
 	var player_fp := _footprint_of(_player)
 	if player_fp.is_finite():
 		result.append(player_fp)
-	if effect == "sand":
-		for enemy in get_tree().get_nodes_in_group("enemies"):
-			var enemy_fp := _footprint_of(enemy as Node2D)
-			if enemy_fp.is_finite():
-				result.append(enemy_fp)
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var enemy_fp := _footprint_of(enemy as Node2D)
+		if enemy_fp.is_finite():
+			result.append(enemy_fp)
 	return result
 
 

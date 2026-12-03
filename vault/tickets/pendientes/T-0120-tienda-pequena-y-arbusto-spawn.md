@@ -62,3 +62,12 @@ spawn ±4, y `WorldChunkBuilder` llama al arbusto después de `outside_structure
 - La copia es local al intro: un chunk 0 reconstruido vuelve con el arbusto en `z_index` −1, así
   que no se queda tapando al jugador para siempre.
 - Verificación estática; F5 pendiente.
+
+### Tercera pasada (Ruben, 2026-12-03): pausa y fundido lento
+
+- Añadido `reveal_delay_seconds` (1 s): desde que el jugador toca el suelo hasta que empieza
+  el fundido no aparece; el arbusto real ya está detrás y el control sigue bloqueado.
+- `reveal_seconds` sube de 1 s a 2,5 s para que la aparición sea bastante más lenta. El tween
+  encadena `tween_interval(1 s)` + `modulate:a` 0 → 1 (2,5 s); el control y el HUD vuelven al
+  terminar.
+- Verificación estática; F5 pendiente.
