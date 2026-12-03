@@ -383,6 +383,11 @@ func attack_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	if not _is_attacking:
 		return rects
+	# Ranged enemies have no melee box: their `attack_range` is only the
+	# targeting radius (the archer's is a 180 px circle scaled ×2), so feeding it
+	# to the leaf FX flipped every leaf in a 720 px square (T-0132).
+	if ranged_enemy:
+		return rects
 	if attack_range != null:
 		for node in attack_range.find_children("*", "CollisionShape2D", true, false):
 			var shape_rect := _collision_rect(node as CollisionShape2D)

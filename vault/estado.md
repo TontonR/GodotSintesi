@@ -46,6 +46,11 @@ _Actualizado 2026-12-03 por `buffy`_
 > spawn por metros/días/noche (tope 2.5×). Probe headless: noche/metros/dificultad PASS.
 > F5 visual pendiente.
 >
+> **T-0132 en `revision` (`buffy`)**: `EnemyBase.attack_rects()` devuelve vacío para
+> `ranged_enemy`; el arquero (y el fantasma) usaban su radio de puntería como caja de
+> impacto y el FX de hojas levantaba 720×720 px con cada disparo. El cuerpo a cuerpo sigue
+> igual. F5 pendiente.
+>
 > **T-0131 en `revision` (`buffy`)**: `_footprint_of()` acepta a cualquier actor con
 > `is_on_floor` cuyo rect contenga el suelo; antes comparaba el fondo del `hurt_rect` con el
 > suelo y los enemigos (caja 28 px bajo los pies) solo comprimían la nieve/arena en las

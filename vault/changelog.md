@@ -2,6 +2,15 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Los arqueros ya no barren las hojas con el radio de puntería (T-0132)
+
+- `EnemyBase.attack_rects()` devolvía las formas de `attack_range` mientras el enemigo
+  atacaba. En los enemigos a distancia ahí está el radio de puntería (arquero: círculo de
+  180 px escalado ×2 → caja de 720×720), y el FX de hojas levantaba todo lo que caía dentro,
+  así que cada flecha sacudía media pantalla sin tocar nada.
+- Ahora devuelve vacío si `ranged_enemy`; el fantasma tampoco. El cuerpo a cuerpo mantiene su
+  rectángulo real (orco: 63×60). `docs/fx.md` actualizado. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Enemigos ya hunden la nieve y la arena (T-0131)
 
 - `_footprint_of()` exigía que `hurt_rect().end.y` quedara a ≤14 px del suelo, pero
