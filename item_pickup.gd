@@ -151,11 +151,23 @@ func _on_body_entered(body: Node2D) -> void:
 		if item.on_pickup(body):
 			_pickup_fx()
 			queue_free()
+		else:
+			_show_pickup_full(body)
 		return
 	var inventory := body.get_node_or_null("Inventory")
 	if inventory and inventory.call("add_item", item):
 		_pickup_fx()
 		queue_free()
+	else:
+		_show_pickup_full(body)
+
+
+## T-0124: the pickup stays on the ground, so say why instead of doing nothing.
+func _show_pickup_full(body: Node) -> void:
+	if not body.has_method("show_toast"):
+		return
+	var key := "hud.inventory_full" if item is Consumable else "hud.cannot_pickup"
+	body.call("show_toast", GameSettings.get_instance().tr_key(key))
 
 
 ## Sparks when picking up the object; the game FX draws them in the world.

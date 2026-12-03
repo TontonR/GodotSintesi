@@ -22,6 +22,8 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0120](tickets/pendientes/T-0120-tienda-pequena-y-arbusto-spawn.md) | mundo | Tienda más pequeña (4 tiles), arbusto frontal en el spawn y salida con fundido | `revision` |
 | [T-0121](tickets/pendientes/T-0121-step-up-pillado-y-rebote.md) | player | Step-up que se queda pillado/rebota en escalones de 16 px | `revision` |
 | [T-0122](tickets/pendientes/T-0122-avanzar-lejos-x64-atraviesa-suelo.md) | player | Avanzar muy lejos a x64 atraviesa el suelo | `revision` |
+| [T-0124](tickets/pendientes/T-0124-ux-y-hud-general.md) | ui | Pasada de UX/HUD y feedback | `revision` |
+| [T-0125](tickets/pendientes/T-0125-flechas-y-fx-hojas.md) | world | Flechas y FX de hojas (no reproducible) | `revision` |
 | [T-0126](tickets/pendientes/T-0126-noche-mas-oscura.md) | world | Noche más oscura sin tocar el HUD | `revision` |
 | [T-0127](tickets/pendientes/T-0127-contador-metros-recorridos.md) | ui | Contador de metros arriba al centro | `revision` |
 | [T-0128](tickets/pendientes/T-0128-enemigos-escalan-metros-dias-noche.md) | enemies | Enemigos escalan con metros, días y noche | `revision` |

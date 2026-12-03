@@ -112,3 +112,13 @@ _2026-11-05 · 2026-11-10 · 2026-12-03_
   cruzada de lado o yendo hacia arriba).
 - Probe: chorro contra un escalón del castillo (seed 12345). Antes, 1592 muestras dibujadas
   dentro de sólidos y gotas hasta 157 px al otro lado del muro; ahora **0**.
+
+## Arrow keys and attack boxes (2026-12-03, T-0125)
+
+- No code path connects the arrow keys to the player: `player.gd` reads `movement`
+  (A/D), Space/W, Shift and the mouse; `ui_left`/`ui_right` only page the passive grid
+  and the inventory. The leaf FX only lifts leaves from `is_attacking_now()` and
+  `attack_rects()`, so arrows cannot shake them.
+- Headless probe `tools/input_probe.gd`: pressing Left/Right/Up/Down leaves the player
+  at x = 808, `is_attacking_now()` false and `attack_rects()` empty; a real `_try_attack()`
+  then fills the rectangles. No gameplay change was needed.

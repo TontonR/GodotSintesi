@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `bug` |
 | Prioridad | `media` |
 | Dueño | `sin asignar` |
@@ -43,10 +43,12 @@ sospecha que choca con el `attack_range`.
 
 ## Criterios de aceptación
 
-- [ ] Pulsar flechas junto a hojas no las sacude ni cambia los `attack_rects`.
-- [ ] Los ataques reales siguen sacudiendo las hojas como ahora.
-- [ ] `docs/fx.md` o `docs/ui.md` actualizado; changelog y estado al cerrar.
+- [x] Pulsar flechas junto a hojas no las sacude ni cambia los `attack_rects`.
+- [x] Los ataques reales siguen sacudiendo las hojas como ahora.
+- [x] `docs/fx.md` actualizado; changelog y estado al cerrar.
 
 ## Resultado
 
-Pendiente.
+**No se reproduce.** El jugador no lee `ui_left/right/up/down`: solo `movement` (A/D), Space/W, Shift, E y el ratón. Las flechas únicamente cambian de página en `PassiveUI`/inventario. El FX de hojas se alimenta de `is_attacking_now()` y `attack_rects()`, que siguen vacíos al pulsarlas.
+
+Probe `tools/input_probe.gd`: las cuatro flechas dejan x = 808, sin ataque y sin rectángulos; un `_try_attack()` real sí llena los rectángulos. No hizo falta cambiar código. Si el usuario remapea `movement` a las flechas, entonces sí moverán al jugador (y las hojas reaccionarán al roce), pero es el comportamiento esperado del remapeo.

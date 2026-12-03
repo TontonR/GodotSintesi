@@ -2,6 +2,11 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Aviso de inventario y flechas (T-0124, T-0125)
+
+- `UILayer/Toast` + `Player.show_toast()`: aviso breve (1,1 s + 0,35 s de fundido) cuando el inventario está lleno o la pasiva no se puede recoger; el objeto permanece en el suelo. Claves EN/ES `hud.inventory_full` y `hud.cannot_pickup`.
+- T-0125 no se reproduce: las flechas no están conectadas al jugador ni a los hitboxes; el FX de hojas solo mira `is_attacking_now()`/`attack_rects()`. Probe `tools/input_probe.gd`: flechas sin ataque, ataque real con rectángulos. F5 visual de la pasada UX pendiente.
+
 ## 2026-12-03 · `buffy` · Noche, metros y dificultad (T-0126, T-0127, T-0128)
 
 - Noche: `night_veil_alpha` 0.18 (antes 0.1) y `NightVeilLayer` en 9, debajo del HUD, que conserva el brillo.

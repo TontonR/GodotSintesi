@@ -17,12 +17,14 @@ func _run() -> void:
 	var meters_ok := await _probe_meters(game)
 	var night_ok := _probe_night(game)
 	var difficulty_ok := _probe_difficulty()
+	var toast_ok := _probe_toast(game)
 	print("T-0126 night=", "PASS" if night_ok else "FAIL",
 		" | T-0127 meters=", "PASS" if meters_ok else "FAIL",
-		" | T-0128 difficulty=", "PASS" if difficulty_ok else "FAIL")
+		" | T-0128 difficulty=", "PASS" if difficulty_ok else "FAIL",
+		" | T-0124 toast=", "PASS" if toast_ok else "FAIL")
 	game.queue_free()
 	await physics_frame
-	quit(0 if meters_ok and night_ok and difficulty_ok else 1)
+	quit(0 if meters_ok and night_ok and difficulty_ok and toast_ok else 1)
 
 
 func _probe_meters(game: Node) -> bool:
@@ -54,6 +56,15 @@ func _probe_night(game: Node) -> bool:
 	print("night: alpha=", cycle.night_veil_alpha, " layer=",
 		veil_layer.layer if veil_layer else -1, " days=", cycle.days_elapsed())
 	return alpha_ok and layer_ok and days_ok
+
+
+func _probe_toast(game: Node) -> bool:
+	var player := game.get_node("player") as Node
+	player.call("show_toast", "Inventory full")
+	var label := game.get_node_or_null("UILayer/Toast") as Label
+	var ok := label != null and label.text == "Inventory full" and label.modulate.a > 0.9
+	print("toast: text=", label.text if label else "<missing>")
+	return ok
 
 
 func _probe_difficulty() -> bool:

@@ -2,6 +2,11 @@
 
 _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17_
 
+## HUD notices (`UILayer/Toast`, 2026-12-03, T-0124)
+
+- One reusable `Label` centered under the meter counter (120×20 at y 30, 11 px, warm gold with shadow, `mouse_filter = IGNORE`), created by `Player._ensure_toast_ui()`.
+- `Player.show_toast(text)` writes it, ignores a repeat of the same visible text, and fades it after 1.1 s over 0.35 s. It is used by `item_pickup.gd` when `on_pickup()` / `Inventory.add_item()` returns false: `Inventory full` for consumables, `Cannot pick it up` for passives; both keys exist in EN/ES. The pickup stays on the ground and can be retried.
+
 ## Passive grid (`PassiveUI` · `UILayer/PassiveBar`)
 
 - **6-column** `GridContainer` anchored top-right (under health/stamina), `grow_horizontal = 0` (adding rows widens it to the left) and `columns = 6`.

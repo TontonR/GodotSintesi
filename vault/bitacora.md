@@ -1607,3 +1607,8 @@ Formato de entrada:
 - Metros: el cálculo existía desde T-0061, pero el nodo `Meters` había desaparecido de `game.tscn`; restaurado.
 - Dificultad: `difficulty_for()` + `_spawn_difficulty()` en `EnemyBase`, días en `DayNightCycle`; solo enemigos nuevos, tope 2.5×.
 - Probe `tools/progression_probe.gd`: noche/metros/dificultad PASS. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0124/T-0125
+
+- T-0125: no hay ruta de flechas a ataque; `tools/input_probe.gd` deja claro que no mueven, no atacan y no llenan `attack_rects`, mientras un ataque real sí. Sin cambio de código.
+- T-0124: primer hueco de feedback cerrado con `UILayer/Toast` (`Inventory full` / `Cannot pick it up`), reutilizable y con EN/ES. Queda revisión visual de conjunto para F5.

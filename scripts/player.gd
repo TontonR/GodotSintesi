@@ -136,6 +136,9 @@ var health_label: Label
 var stamina_bar: ProgressBar
 var stamina_label: Label
 var coins_label: Label
+## Brief HUD notice under the meters (T-0124).
+var _toast_label: Label
+var _toast_tween: Tween
 
 var _hitbox_offsets: Array[Vector2] = []
 var _hitbox_shape_offsets: Array[Vector2] = []
@@ -196,6 +199,7 @@ func _ready() -> void:
 	_ensure_stamina_ui()
 	_ensure_coins_ui()
 	_ensure_stats_ui()
+	_ensure_toast_ui()
 	_update_health_ui()
 	_update_stamina_ui()
 	_update_coins_ui()
@@ -1269,6 +1273,58 @@ func _ensure_coins_ui() -> void:
 		lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
 		ui_layer.add_child(lbl)
 		coins_label = lbl
+
+
+## One label reused for every notice; it fades after a moment so repeated
+## pickups do not stack messages forever.
+func _ensure_toast_ui() -> void:
+	var root = get_parent()
+	if root == null:
+		root = get_tree().current_scene
+	if root == null:
+		return
+	var ui_layer := root.get_node_or_null("UILayer") as CanvasLayer
+	if ui_layer == null:
+		ui_layer = CanvasLayer.new()
+		ui_layer.name = "UILayer"
+		ui_layer.layer = 10
+		root.add_child(ui_layer)
+	_toast_label = ui_layer.get_node_or_null("Toast") as Label
+	if _toast_label != null:
+		return
+	var lbl := Label.new()
+	lbl.name = "Toast"
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	lbl.offset_left = -110.0
+	lbl.offset_top = 30.0
+	lbl.offset_right = 110.0
+	lbl.offset_bottom = 46.0
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55, 1.0))
+	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
+	ui_layer.add_child(lbl)
+	_toast_label = lbl
+
+
+## Shows a short notice under the meter counter, e.g. "Inventory full".
+func show_toast(text: String) -> void:
+	if text.is_empty() or _is_dead:
+		return
+	_ensure_toast_ui()
+	if _toast_label == null:
+		return
+	if _toast_label.text == text and _toast_label.modulate.a > 0.0:
+		return
+	_toast_label.text = text
+	_toast_label.modulate.a = 1.0
+	if _toast_tween:
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.tween_interval(1.1)
+	_toast_tween.tween_property(_toast_label, "modulate:a", 0.0, 0.35)
 
 
 func _get_or_create_bar_label(bar: ProgressBar, text: String) -> Label:
