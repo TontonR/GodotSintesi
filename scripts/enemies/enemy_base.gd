@@ -102,8 +102,17 @@ const ITEM_PICKUP_SCENE: PackedScene = preload("res://item_pickup.tscn")
 ## Radius (px) around a merchant where enemies hold their fire (T-0104).
 const SHOP_SAFE_RADIUS := 96.0
 
+## Global spawn difficulty (T-0128): +2% health/damage per 1000 m, +15% per
+## completed day, +15% at night, capped at 2.5x.
+const DIFFICULTY_PER_1000M := 0.02
+const DIFFICULTY_PER_DAY := 0.15
+const DIFFICULTY_NIGHT := 0.15
+const DIFFICULTY_MAX := 2.5
+
 var health: float = 0.0
 var defence: float = 0.0
+## Global difficulty applied to this enemy when it spawned (1 = base).
+var difficulty_multiplier: float = 1.0
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 
 var _player: CharacterBody2D = null
@@ -131,9 +140,11 @@ func _ready() -> void:
 	# The ambient leaves query this group to react to enemies walking through.
 	add_to_group("enemies")
 	# Global difficulty adjustment: children set their stats in `_init()` and
-	# scenes may override them, so it is applied here, at the end.
-	max_health = maxf(max_health * health_multiplier, 1.0)
-	base_attack = maxf(base_attack * attack_multiplier, 0.0)
+	# scenes may override them, so it is applied here, at the end. The global
+	# spawn multiplier is frozen here: enemies already alive never rescale.
+	difficulty_multiplier = _spawn_difficulty()
+	max_health = maxf(max_health * health_multiplier * difficulty_multiplier, 1.0)
+	base_attack = maxf(base_attack * attack_multiplier * difficulty_multiplier, 0.0)
 	health = max_health
 	defence = base_defense
 
@@ -147,6 +158,35 @@ func _ready() -> void:
 	_attack_timer.wait_time = attack_cooldown
 	_attack_timer.timeout.connect(func(): _can_attack = true)
 	add_child(_attack_timer)
+
+
+## Difficulty for a spawn at `meters` from the start, after `days` completed
+## cycles and at night. Shared by the probe and the debug overlay.
+static func difficulty_for(meters: int, days: int, night: bool) -> float:
+	var distance := maxf(float(meters), 0.0) / 1000.0
+	var total := 1.0 + DIFFICULTY_PER_1000M * distance \
+		+ DIFFICULTY_PER_DAY * float(maxi(days, 0)) \
+		+ (DIFFICULTY_NIGHT if night else 0.0)
+	return minf(total, DIFFICULTY_MAX)
+
+
+## Reads the run state at spawn: distance, completed days and whether it is
+## night. Falls back to 1.0 outside `game.tscn` (tests, dungeon scenes).
+func _spawn_difficulty() -> float:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return 1.0
+	var meters := 0
+	var world := scene.get_node_or_null("map")
+	if world != null and world.has_method("meters_at"):
+		meters = int(world.call("meters_at", global_position.x))
+	var days := 0
+	var night := false
+	var cycle := scene.get_node_or_null("day_night") as DayNightCycle
+	if cycle != null:
+		days = cycle.days_elapsed()
+		night = cycle.is_night()
+	return difficulty_for(meters, days, night)
 
 	if detection_area:
 		detection_area.body_entered.connect(_on_detection_area_body_entered)

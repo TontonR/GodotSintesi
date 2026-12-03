@@ -1600,3 +1600,10 @@ Formato de entrada:
 - Causa T-0122: a x64 el avance horizontal de ~139 px/frame entraba en el terreno; el clamp solo cubría la caída.
 - Arreglo: con frames > 1/30 s se limitan ambos ejes a 16 px por `move_and_slide` y se restaura la velocidad real; 60/120 FPS intactos.
 - Probe `tools/player_physics_probe.gd`: PASS en escalón 16 px a x64 y 600 frames desde 10M sin caer (holgura 27.2 px). F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0126/T-0127/T-0128
+
+- Noche: velo a 0.18, `CanvasLayer` 9 para no oscurecer el HUD.
+- Metros: el cálculo existía desde T-0061, pero el nodo `Meters` había desaparecido de `game.tscn`; restaurado.
+- Dificultad: `difficulty_for()` + `_spawn_difficulty()` en `EnemyBase`, días en `DayNightCycle`; solo enemigos nuevos, tope 2.5×.
+- Probe `tools/progression_probe.gd`: noche/metros/dificultad PASS. F5 pendiente.

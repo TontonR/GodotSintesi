@@ -5,7 +5,7 @@ extends Node
 # DAY / NIGHT CYCLE
 # ==============================================================================
 # Night changes the sky color (viewport background), turns on stars,
-# darkens the mountains and lays a 10% black veil over the whole screen.
+# darkens the mountains and lays an 18% black veil over the world and weather.
 # There is no CanvasModulate: sprites, tiles and the HUD are not darkened.
 
 ## Day duration in seconds (5 min).
@@ -32,10 +32,12 @@ extends Node
 @export var mountains_path: NodePath = ^"../mountains"
 ## World generator that provides the biome sky; empty = keep `day_color`.
 @export var world_path: NodePath = ^"../map"
-## Night: opacity of the black veil covering the screen (0.1 = 10%).
-@export_range(0.0, 0.5, 0.01) var night_veil_alpha: float = 0.1
+## Night: opacity of the black veil covering the world (0.18 = 18%).
+@export_range(0.0, 0.5, 0.01) var night_veil_alpha: float = 0.18
 
 var _elapsed: float = 0.0
+## Full day/night cycles completed since the run started (T-0128).
+var _days: int = 0
 ## Color applied right now; -1 to force the first one in `_ready`.
 var _applied: Color = Color(-1.0, -1.0, -1.0, -1.0)
 var _stars: StarField
@@ -63,6 +65,7 @@ class StarField extends Control:
 func _ready() -> void:
 	# The cycle always starts in daytime.
 	_elapsed = 0.0
+	_days = 0
 	_mountains = get_node_or_null(mountains_path) as CanvasItem
 	_world = _find_world()
 	_build_stars()
@@ -74,7 +77,10 @@ func _process(delta: float) -> void:
 	var cycle := day_duration + night_duration
 	if cycle <= 0.0:
 		return
-	_elapsed = fmod(_elapsed + delta, cycle)
+	var next := _elapsed + delta
+	if next >= cycle:
+		_days += int(next / cycle)
+	_elapsed = fmod(next, cycle)
 	_apply_state(_night_factor_at(_elapsed))
 
 
@@ -99,6 +105,11 @@ func _night_factor_at(time: float) -> float:
 ## True when it is closer to night than to day (used by the passives).
 func is_night() -> bool:
 	return _night_factor_at(_elapsed) >= 0.5
+
+
+## Full day/night cycles completed since the run started (0 on the first day).
+func days_elapsed() -> int:
+	return _days
 
 
 func _apply_state(night: float) -> void:
@@ -172,7 +183,7 @@ func _build_stars() -> void:
 func _build_veil() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "NightVeilLayer"
-	layer.layer = 11  # above the HUD (`UILayer` = 10).
+	layer.layer = 9  # over the world/weather, below the HUD (`UILayer` = 10).
 	add_child(layer)
 	_veil = ColorRect.new()
 	_veil.name = "NightVeil"

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `sin asignar` |
@@ -50,4 +50,6 @@ día/noche.
 
 ## Resultado
 
-Pendiente.
+Resuelto el 2026-12-03. `EnemyBase.difficulty_for(meters, days, night)` centraliza la fórmula: `1 + 0.02 × metros/1000 + 0.15 × días + 0.15 × noche`, tope **2.5×**. `_ready()` la congela en `difficulty_multiplier` y multiplica vida y daño; velocidad y loot no cambian, y un enemigo vivo no se recalcula. `DayNightCycle.days_elapsed()` cuenta ciclos completos. El overlay de debug muestra `diff X.XXx`.
+
+Probe `tools/progression_probe.gd`: base 1.0, 10.000 m + 3 días + noche 1.8, tope 2.5. El reloj de días no se guarda (igual que el ciclo); al cargar, los enemigos nuevos usan el estado actual.

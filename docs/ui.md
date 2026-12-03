@@ -26,7 +26,7 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 
 - Top-center `Label` (centered anchors on X, y 6…26, 16 px, white with shadow) with the blocks traveled: `0 m` at the spawn.
 - `Game._process()` reads the player's X and asks `WorldGenerator.meters_at(x)`: the spawn is `safe_start_tiles` (50) × 16 + 8, so the walk starts at 0 and negative values mean the player went behind the spawn (the left barrier).
-- The text is only rewritten when the block changes, and it lives in `UILayer`, so it is hidden with the HUD during the initial fall.
+- The text is only rewritten when the block changes, and it lives in `UILayer`, so it is hidden with the HUD during the initial fall. **2026-12-03 (T-0127):** the code and `meters_at()` existed but the `UILayer/Meters` node was missing from `game.tscn` (the editor can drop hand-added nodes), so nothing was drawn; the `Label` is back at top-center (120×20, 16 px, shadow, y 6). Headless probe: +160 px shows `10 m`.
 
 ## Inventory screen (`scenes/inventory/inventory_screen.tscn` · `scenes/inventory/inventory_screen.gd`)
 
@@ -61,7 +61,7 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 
 - `scripts/debug_tools.gd` (`debug_tools` node in `game.tscn`) creates `UILayer/DebugHint`, an 11 px label anchored to the **bottom left** (alpha 0.75 + shadow) with two lines:
   - `speed x1 · immortal no · KP7/KP8/KP9 speed half/reset/double · KP4/KP6 quick travel · KP5 immortal` (the keys), and
-  - `pos 808, 773 · tile 50, 48 · seed 12345`: the player position in pixels (rounded), the same in tiles (`floori(px / 16)`) and the seed of the run (`WorldGenerator.current_seed()`, random when the menu field was left empty).
+  - `pos 808, 773 · tile 50, 48 · chunk 2,0 · seed 12345 · diff 1.00x`: the player position in pixels (rounded), the same in tiles (`floori(px / 16)`), the chunk, the seed of the run (`WorldGenerator.current_seed()`, random when the menu field was left empty) and the current enemy spawn difficulty (T-0128).
 - The second line is rebuilt in `_process` and only written to the label when it changes, so standing still costs nothing and the seed is readable without stopping.
 
 ## Pause menu (2026-11-10)

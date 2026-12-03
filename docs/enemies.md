@@ -36,6 +36,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   [`docs/loot.md`](loot.md).
 - Difficulty: `health_multiplier` 1.35 and `attack_multiplier` 1.25 are applied in
   `_ready()`, after the children's `_init()` and the scene overrides.
+- **Global spawn difficulty (2026-12-03, T-0128):** `EnemyBase.difficulty_for(meters, days, night)` returns `1 + 0.02 × meters/1000 + 0.15 × days + 0.15 × night`, capped at **2.5×**. `_ready()` freezes it in `difficulty_multiplier` and multiplies health and attack; speed and loot are untouched. Enemies already alive never rescale. Distance comes from `WorldGenerator.meters_at(global_position.x)`, days from `DayNightCycle.days_elapsed()`; outside `game.tscn` it falls back to 1.0. The debug overlay shows the current `diff X.XXx`.
 - `take_damage(amount, critical = false)` announces criticals to `fx.enemy_hit()`. Any
   override (skeleton) must repeat that signature and pass `critical` to `super`, or the
   scene won't parse.

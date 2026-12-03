@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `sin asignar` |
@@ -41,4 +41,6 @@ Ruben: mostrar arriba en el centro un texto de metros recorridos.
 
 ## Resultado
 
-Pendiente.
+Resuelto el 2026-12-03. El cálculo ya existía (`Game._process()` + `WorldGenerator.meters_at()`, T-0061), pero el nodo `UILayer/Meters` se había perdido de `game.tscn` y `_process` salía sin pintar. Restaurado el `Label` centrado arriba (120×20, 16 px, sombra, y 6), oculto con el HUD durante la caída inicial.
+
+1 tile = 1 m; el mínimo X del jugador desde el spawn da el valor (negativo detrás), así que teleport, quick travel y cargar partida son coherentes sin guardar nada. Probe headless: +160 px muestra `10 m`.

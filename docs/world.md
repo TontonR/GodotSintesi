@@ -181,8 +181,8 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
 - `fade_seconds` (12 s) fades the color on each phase change, clamped to half of the shortest phase; set 0 for a hard cut. The same 0→1 factor (`_night_factor_at`) drives the other three effects, so they enter and leave with the sky.
 - Stars: `StarField` (inner class) in a `CanvasLayer` with `layer = -1`, below the world; fixed `star_size` px points, fixed seed 20261103, upper limit 90% of the screen. `star_count` 110; its alpha is the night factor.
 - Mountains: the `../mountains` node receives `modulate` = white → `mountain_night_tint` (`Color(0.33, 0.36, 0.52)`), noticeably darker at night. The rest of the parallax doesn't change.
-- Veil: black `ColorRect` in a `CanvasLayer` with `layer = 11` (above the HUD, which is at 10), alpha `night_veil_alpha` = 0.1 (10%) scaled by the night. `mouse_filter` set to `IGNORE` so it doesn't block clicks.
-- All values are `@export`: they are changed from the scene without touching code. The clock is `fmod` over `_process`, so it isn't saved between runs.
+- Veil: black `ColorRect` in a `CanvasLayer` with `layer = 9` (above the biome filter and weather, **below** the HUD at 10), alpha `night_veil_alpha` = 0.18 (18%) scaled by the night; the HUD keeps its brightness. `mouse_filter` set to `IGNORE` so it doesn't block clicks. **2026-12-03 (T-0126):** raised from 0.1 to 0.18 and moved below the HUD (it was at 11 and darkened it).
+- All values are `@export`: they are changed from the scene without touching code. The clock is `fmod` over `_process`, so it isn't saved between runs. `days_elapsed()` counts completed cycles (T-0128) and is used by the enemy spawn difficulty; it also resets with the run.
 
 ## Initial fall and loading screen (2026-11-03, rewritten)
 

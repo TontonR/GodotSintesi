@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Noche, metros y dificultad (T-0126, T-0127, T-0128)
+
+- Noche: `night_veil_alpha` 0.18 (antes 0.1) y `NightVeilLayer` en 9, debajo del HUD, que conserva el brillo.
+- HUD: restaurado `UILayer/Meters`; `Game._process()` ya calculaba los metros desde el spawn. Probe: +160 px = `10 m`.
+- Enemigos: `EnemyBase.difficulty_for()` combina metros (+2%/1000 m), días (+15%) y noche (+15%), tope 2.5×; se congela al spawnear y solo afecta vida/daño. `DayNightCycle.days_elapsed()` cuenta ciclos; el overlay muestra `diff X.XXx`.
+- Probe `tools/progression_probe.gd`: PASS en los tres. F5 visual pendiente.
+
 ## 2026-12-03 · `buffy` · Step-up a x64 y caída a través del suelo (T-0121, T-0122)
 
 - Ruben: a x64 el jugador se queda pillado al subir ciertos bloques y, avanzando

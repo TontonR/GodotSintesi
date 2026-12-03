@@ -276,6 +276,16 @@ func _info_text() -> String:
 	var chunk := "-"
 	if _world and _world.has_method("chunk_at_world_x"):
 		chunk = str(_world.call("chunk_at_world_x", pos.x))
-	return "pos %d, %d · tile %d, %d · chunk %s · seed %d" % [
-		roundi(pos.x), roundi(pos.y), tile.x, tile.y, chunk, seed_value
+	var meters := 0
+	if _world and _world.has_method("meters_at"):
+		meters = int(_world.call("meters_at", pos.x))
+	var days := 0
+	var night := false
+	var cycle := get_parent().get_node_or_null("day_night") as DayNightCycle
+	if cycle != null:
+		days = cycle.days_elapsed()
+		night = cycle.is_night()
+	var difficulty := EnemyBase.difficulty_for(meters, days, night)
+	return "pos %d, %d · tile %d, %d · chunk %s · seed %d · diff %.2fx" % [
+		roundi(pos.x), roundi(pos.y), tile.x, tile.y, chunk, seed_value, difficulty
 	]

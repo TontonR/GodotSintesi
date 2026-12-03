@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `cambio` |
 | Prioridad | `baja` |
 | Dueño | `sin asignar` |
@@ -39,4 +39,6 @@ Ruben: de noche el fondo se oscurece poco; quiere que se note más.
 
 ## Resultado
 
-Pendiente.
+Resuelto el 2026-12-03. El velo nocturno pasa de `0.1` a `0.18` y su `CanvasLayer` baja de 11 a 9: sigue cubriendo mundo, decor, clima y filtro de bioma, pero queda **por debajo del HUD** (10), que conserva el brillo. El cielo y las montañas mantienen su tinte.
+
+Probe `tools/progression_probe.gd`: `alpha=0.18`, `layer=9`, `days=1` tras simular un ciclo. Comparación visual día/noche pendiente (F5).
