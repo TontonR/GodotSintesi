@@ -202,15 +202,17 @@ skipped. A biome that lists nothing places nothing. Full reference:
   over the ground, ended by block steps) with the tiles' golds (`SAND_TONES`, from rows 0–2 of
   `desert_ground_tiles.png`). Half of the body pixels stay light (the tile's top gold) and the
   rest mix the two lightest golds (`SAND_BODY`), so it is not a flat band; there are no hashed
-  gaps or loose specks (the first pass had them and read as weird shapes). The drift is drawn
-  2–3 px lower than the snow (3 px plus a 0–1 px per-column drop) so it covers the tile's gold
-  cap and its border pixel, and its bottom edge is not a straight line. It lives in layer 5,
-  over the desert tiles, and **compresses under the player and the enemies**
-  (`_footprints`/`_snow_prints`): footprints last `SAND_PRINT_LIFE` 9 s and fade over
-  `SAND_PRINT_FADE` 3 s (snow: 3.5 s/1 s), with Enhanced VFX physics. Nothing falls or recycles,
-  so it never reads as snow. Footprints are stamped into a per-column max once per redraw
-  (`_stamp_press`), so cost grows with the number of footprints, not footprints × columns — the
-  sand's 9 s/192-mark history is what made the naive loop drop the frame rate (T-0118).
+  gaps or loose specks (the first pass had them and read as weird shapes). The drift is 1.5× the
+  snow's height (growing upwards, lowest row fixed) and drawn 2–3 px lower than the snow (3 px
+  plus a 0–1 px per-column drop) so it covers the tile's gold cap and its border pixel, and its
+  bottom edge is not a straight line. It lives in layer 5, over the desert tiles, and
+  **compresses under the player and the enemies** (`_footprints`/`_snow_prints`): footprints last
+  `SAND_PRINT_LIFE` 9 s and fade over `SAND_PRINT_FADE` 3 s (snow: 3.5 s/1 s), and each
+  compression throws `SAND_GRAIN_COUNT` 12 one-pixel grains (`_sand_grains`, 0.6 s, with gravity)
+  in the sand golds, only with Enhanced VFX physics. Nothing falls or recycles, so it never reads
+  as snow. Footprints are stamped into a per-column max once per redraw (`_stamp_press`), so cost
+  grows with the number of footprints, not footprints × columns — the sand's 9 s/192-mark history
+  is what made the naive loop drop the frame rate (T-0118).
 
 ## Adding a biome
 

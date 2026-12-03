@@ -48,6 +48,8 @@ Feedback de Ruben sobre T-0115:
       tarda 9 s en regenerarse y también se hunde bajo los enemigos.
 - [x] Pasar por el desierto con Enhanced VFX no hunde los FPS: las huellas se estampan una vez por
       columna en lugar de recorrer todas las marcas por columna.
+- [x] El manto de arena es un 50 % más alto que el de nieve creciendo hacia arriba, y al pisarlo
+      salen granos del color del FX (solo con Enhanced VFX).
 - [x] `docs/biomes.md` y `docs/fx.md` actualizados; changelog y estado al cerrar.
 - [ ] F5 con Ruben.
 
@@ -102,3 +104,17 @@ real (`xvfb-run` + OpenGL) del desierto.
   (`_stamp_press`, que solo recorre su tramo ±`SNOW_PRINT_FALLOFF`) y el bucle de dibujo lee
   `press_by_column`. El coste pasa a ser por huella, no huella × columna. Aplica a nieve y arena.
 - `--check-only` verde. F5 pendiente.
+
+### 2026-12-03 · sexta pasada (Ruben): manto más alto y granos al pisarlo
+
+> Ampliar la Y del manto un 50 % hacia arriba sin mover el píxel más bajo, y que al pisar y
+> quitar arena salgan muchas partículas del color del FX (con Enhanced activo).
+
+- Arena 50 % más alta: `_snow_drift_height()` × 1,5 solo en `sand` (de 3–7 a ~4–11 px). Crece
+  hacia arriba porque el píxel inferior es la fila `top`; el más bajo no se mueve.
+- Granos: `SandGrain` + `_sand_grains`. Cada huella estampada lanza `SAND_GRAIN_COUNT` 12 píxeles
+  con gravedad (220 px/s²), vida 0,6 s y uno de los dorados del manto. `_update_sand_grains()` los
+  integra y los mata al caer al suelo; se dibujan en `_draw()` sobre el manto.
+- Solo con `enhanced_physics` (como el hundimiento) y solo si la huella está en la zona visible, así
+  los enemigos lejanos no generan granos fuera de cámara.
+- `--check-only` y captura real con granos verdes. F5 pendiente.

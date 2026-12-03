@@ -1529,3 +1529,12 @@ Formato de entrada:
 - Arreglo: `_stamp_press()` estampa cada huella una vez en un array por columna (solo su tramo) y
   el bucle de dibujo lee el máximo ya calculado. Nieve y arena.
 - `--check-only` verde. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0118 6.ª pasada: manto más alto y granos al pisar
+
+- Ruben: ampliar la Y del manto un 50 % hacia arriba (el píxel más bajo quieto) y que al pisar
+  salgan muchas partículas del color del FX con Enhanced activo.
+- `_draw()`: altura × 1,5 solo para `sand` (crece hacia arriba; `top` no cambia).
+- Nuevo `SandGrain` + `_sand_grains`: 12 granos por huella con gravedad y 0,6 s, actualizados en
+  `_process` y dibujados sobre el manto. Solo Enhanced VFX y solo en la zona visible.
+- `--check-only` y captura real con granos verdes. F5 pendiente.

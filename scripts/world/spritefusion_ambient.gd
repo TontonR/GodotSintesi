@@ -73,6 +73,11 @@ const SAND_PRINT_LIFE := 9.0
 const SAND_PRINT_FADE := 3.0
 const SNOW_PRINT_INTERVAL := 0.12
 const SNOW_PRINT_FALLOFF := 10.0
+
+## Sand thrown out of the drift when an actor walks through it (enhanced physics).
+const SAND_GRAIN_LIFE := 0.6
+const SAND_GRAIN_COUNT := 12
+const SAND_GRAIN_GRAVITY := 220.0
 ## Snow-cap height around a broad, low-frequency noise. The old per-pixel
 ## high-frequency noise made 1 px spikes that read as vertical lines at 4x.
 const SNOW_DRIFT_BASE := 4
@@ -220,6 +225,16 @@ class SnowPrint:
 	var life := 0.0
 
 
+## Sand kicked out of the drift while an actor compresses it.
+class SandGrain:
+	var x := 0.0
+	var y := 0.0
+	var vx := 0.0
+	var vy := 0.0
+	var life := 0.0
+	var color := Color.WHITE
+
+
 var _px := 1.0
 ## Requested on/off state; `_start()` applies it after the deferred build.
 var _enabled := true
@@ -262,6 +277,7 @@ var _litter: Dictionary = {}
 var _litter_pool: Array[GroundLeaf] = []
 var _flakes: Array[Flake] = []
 var _snow_prints: Array[SnowPrint] = []
+var _sand_grains: Array[SandGrain] = []
 var _snow_print_timer := 0.0
 ## Fancy leaf motion; BiomeParticles mirrors the SettingsPanel toggle here.
 var enhanced_physics := true
@@ -348,8 +364,10 @@ func _process(delta: float) -> void:
 		_react_to_actors()
 	else:
 		_update_snow(delta)
+		if effect == "sand":
+			_update_sand_grains(delta)
 		# Snow and sand both compress under the player.
-		if _update_snow_prints(delta):
+		if _update_snow_prints(delta) or not _sand_grains.is_empty():
 			queue_redraw()
 
 
@@ -1283,9 +1301,9 @@ func _extend_snow_cover(cover: PackedByteArray, first: int, edge_index: int, ste
 ## stepped ground, so block edges end it instead of drawing a diagonal seam, and
 ## its broad noise keeps the top irregular without the old spikes. Its edge
 ## comes from `cover`, not from the particle probability, so the blanket stays
-## solid while flakes fade. Sand shares the exact shape and the footprint
-## compression; it only shifts down 1 px (to cover the ground's border pixel)
-## and mixes its own golds, with a light pixel every other column.
+## solid while flakes fade. Sand shares the exact shape, the footprint
+## compression and its own kicked-out grains; it is 1.5x taller (growing
+## upwards), shifts 2–3 px down, mixes its own golds and draws no base line.
 func _draw() -> void:
 	if (effect != "snow" and effect != "sand") or _drift_colors.is_empty() or _share_world.is_empty() or _cover_world.is_empty():
 		return
@@ -1312,6 +1330,10 @@ func _draw() -> void:
 		var center_x := x + 0.5
 		var ground := roundf(_ground_at(center_x))
 		var height := _snow_drift_height(center_x)
+		if sand:
+			# Sand is 50 % taller than the snow cap, growing upwards: the
+			# bottom row stays where it was.
+			height = maxi(2, roundi(float(height) * 1.5))
 		var press := press_by_column[column - first]
 		if press > 0.0:
 			height = maxi(1, int(round(float(height) * (1.0 - press * 0.85))))
@@ -1336,6 +1358,8 @@ func _draw() -> void:
 			draw_rect(Rect2(x, top - float(r), 1.0, 1.0), color)
 		if not sand:
 			draw_rect(Rect2(x, ground, 1.0, 1.0), _drift_colors[2])
+	for grain in _sand_grains:
+		draw_rect(Rect2(roundf(grain.x), roundf(grain.y), 1.0, 1.0), grain.color)
 
 
 ## Updates the temporary low trail. The current footprints are immediate; marks
@@ -1364,11 +1388,47 @@ func _update_snow_prints(delta: float) -> bool:
 				mark.half = footprint.y
 				mark.life = life
 				_snow_prints.append(mark)
+				if effect == "sand":
+					_spawn_sand_grains(footprint.x, footprint.y)
 			# Sand adds one mark per enemy every interval, so keep enough
 			# history for the long sand fade.
 			while _snow_prints.size() > 192:
 				_snow_prints.remove_at(0)
 	return active or had_prints or not _snow_prints.is_empty()
+
+
+## Throws grains out of the drift so walking through sand visibly lifts it.
+## Enhanced physics only, like the prints.
+func _spawn_sand_grains(center: float, half: float) -> void:
+	if not enhanced_physics or _drift_colors.is_empty():
+		return
+	# Enemies are in the group from anywhere in the world; only the visible
+	# drift needs the splash.
+	if center < _area.position.x - 32.0 or center > _area.end.x + 32.0:
+		return
+	for i in SAND_GRAIN_COUNT:
+		var grain := SandGrain.new()
+		grain.x = center + _rng.randf_range(-half, half)
+		grain.y = _ground_at(grain.x) + 1.0 - _rng.randf_range(0.0, 4.0)
+		grain.vx = _rng.randf_range(-26.0, 26.0)
+		grain.vy = _rng.randf_range(-80.0, -32.0)
+		grain.life = SAND_GRAIN_LIFE * _rng.randf_range(0.7, 1.0)
+		grain.color = _drift_colors[SAND_BODY[_rng.randi() % SAND_BODY.size()]]
+		_sand_grains.append(grain)
+
+
+func _update_sand_grains(delta: float) -> void:
+	if not enhanced_physics:
+		_sand_grains.clear()
+		return
+	for i in range(_sand_grains.size() - 1, -1, -1):
+		var grain := _sand_grains[i]
+		grain.life -= delta
+		grain.vy += SAND_GRAIN_GRAVITY * delta
+		grain.x += grain.vx * delta
+		grain.y += grain.vy * delta
+		if grain.life <= 0.0 or grain.y > _ground_at(grain.x) + 2.0:
+			_sand_grains.remove_at(i)
 
 
 func _snow_press(x: float, center: float, half: float) -> float:

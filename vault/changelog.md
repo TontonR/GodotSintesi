@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Desierto: manto 50 % más alto y granos al pisarlo (T-0118, 6.ª pasada)
+
+- Manto de arena 50 % más alto que el de nieve: `_snow_drift_height()` × 1,5 solo para `sand`
+  (3–7 → ~4–11 px). Crece hacia arriba, así que el píxel inferior (la fila `top`) no se mueve.
+- Granos al comprimirlo: `SandGrain`/`_sand_grains` + `_update_sand_grains()`. Cada huella
+  estampada lanza 12 píxeles en los dorados del manto, con gravedad y 0,6 s de vida; se dibujan
+  sobre el manto en `_draw()`. Solo con Enhanced VFX physics y solo dentro de la zona visible
+  (los enemigos lejanos no generan granos fuera de cámara).
+- `docs/biomes.md` y `docs/fx.md` actualizados; `--check-only` y captura real verdes. F5
+  pendiente.
+
 ## 2026-12-02 · `buffy` · Desierto: arreglado el bajón de FPS de la arena (T-0118, 5.ª pasada)
 
 - Ruben: al pasar por el desierto con Enhanced VFX el rendimiento cae en picado (apagado va
