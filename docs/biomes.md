@@ -70,10 +70,10 @@ The cemetery is the purple/black/grey biome. Its vegetation is
 `vegetation_color = (0.5, 0.38, 0.6)` over the mountain layer, the grass is
 `(0.45, 0.38, 0.52)`, the background pines go near-black (`forest_color =
 (0.16, 0.13, 0.2)`), the rock is grey `(0.6, 0.6, 0.66)` and the sky is a dark
-purple `(0.28, 0.25, 0.36)`. Bushes and living trees take the three
-`decor_colors` (purple / near-black / grey, weights 4/3/3); the bushes are the
-vegetation that takes them, while the dead trees and rocks keep their own art. The snow cap is hidden (`snow_color` alpha 0) and the
-ambient rain is `leaves` at density 0.35 with a purple `ambient_leaf_color`.
+purple `(0.28, 0.25, 0.36)`. The bushes take the three `decor_colors`
+(purple / near-black / grey, weights 4/3/3); the dead trees and rocks keep their
+own art. The snow cap is hidden (`snow_color` alpha 0) and the ambient rain is
+`leaves` at density 0.35 with a purple `ambient_leaf_color`.
 
 It is also the biome that brings back the two enemies nobody spawned: **ghost,
 demon and skeleton**, `enemy_counts = [1, 1, 2]` per chunk. It unlocks at tile
