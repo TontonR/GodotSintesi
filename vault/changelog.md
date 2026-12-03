@@ -2,6 +2,12 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-03 · `buffy` · Enemigos congelados y aparición corriendo (T-0129)
+
+- Bug grave de T-0128: los helpers de dificultad se insertaron en medio de `EnemyBase._ready()` y las conexiones de `detection_area`/`attack_range`/`flee_area` quedaron detrás de un `return` inalcanzable. Ningún enemigo recibía `_player`: se quedaban en idle para siempre. Vuelven a ver, perseguir y atacar.
+- La aparición del spawn ya no es un fundido: `Player.spawn_run_animation` fuerza `run_right` durante la caída y la revelación, y `FallIntro` la apaga al devolver el control.
+- Probe `tools/spawn_intro_probe.gd`: `intro_run=PASS` y `enemies=PASS` (orc a 220 px cierra 112,5 px). Antes: 0 px en 600 frames. F5 pendiente.
+
 ## 2026-12-03 · `buffy` · Biomas por temperatura (T-0123)
 
 - `Biome.temperature` (nieve 0.05, cementerio 0.30, pradera 0.50, bosque rojo 0.55, desierto 0.95) y un segundo Perlin lento (seed +2000) que fija la temperatura objetivo de cada run.

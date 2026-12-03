@@ -13,8 +13,9 @@ extends Node
 #
 # Spawn cushion (T-0120): the giant bush of chunk 0 is hidden and a copy is put
 # in front of the player, so the landing happens behind it. On landing the copy
-# is removed, the real bush stays behind and the player fades in with the same
-# `modulate:a` tween the castle doors use (T-0116); control returns at the end.
+# is removed, the real bush stays behind and the player appears running on the
+# spot (`spawn_run_animation`), instead of the old fade; control returns at the
+# end.
 
 @export_group("Fall")
 ## Height above the landing spot from which the fall starts (px).
@@ -23,9 +24,9 @@ extends Node
 @export var fall_speed: float = 620.0
 ## Safety cap (s): when reached, the player lands anyway and control is returned.
 @export var max_seconds: float = 3.0
-## Wait after touching the ground before the fade-in starts (s).
+## Wait after touching the ground before the run reveal starts (s).
 @export var reveal_delay_seconds: float = 1.0
-## Fade-in after landing (s), mirroring the castle door reveal.
+## Seconds the player runs on the spot before control returns (s).
 @export var reveal_seconds: float = 2.5
 
 var _player: CharacterBody2D
@@ -78,6 +79,9 @@ func _ready() -> void:
 	_player.set("camera_follow_enabled", false)
 	_player.set("_cam_y", _target_y)
 	_player.set("fall_speed_cap", fall_speed)
+	# The appearance is the run cycle: it plays from the fall and stays on the
+	# spot after landing, until control is handed back.
+	_player.set("spawn_run_animation", true)
 	_place_camera()
 	if _ui_layer:
 		_ui_layer.visible = false
@@ -171,9 +175,9 @@ func _setup_cushion() -> void:
 	_cushion_front = front
 
 
-## Landing: the player is already behind the copy. Make him invisible in the
-## same frame, remove the copy, reveal the real bush behind him and fade the
-## body in with the castle door tween (T-0116). Control stays off until it ends.
+## Landing: the player is already behind the copy. Remove the copy in the same
+## frame, reveal the real bush behind him and let the run cycle play on the spot
+## for the reveal. Control stays off until it ends.
 func _start_reveal() -> void:
 	if _revealing:
 		return
@@ -183,7 +187,7 @@ func _start_reveal() -> void:
 	if _cushion == null or not is_instance_valid(_cushion):
 		_finish()
 		return
-	_player.modulate.a = 0.0
+	_player.modulate.a = 1.0
 	if _cushion_front != null and is_instance_valid(_cushion_front):
 		_cushion_front.queue_free()
 	_cushion_front = null
@@ -191,14 +195,14 @@ func _start_reveal() -> void:
 		_cushion.visible = true
 		_cushion.set_process(true)
 	var tween := create_tween()
-	tween.tween_interval(maxf(reveal_delay_seconds, 0.0))
-	tween.tween_property(_player, "modulate:a", 1.0, maxf(reveal_seconds, 0.01))
+	tween.tween_interval(maxf(reveal_delay_seconds, 0.0) + maxf(reveal_seconds, 0.0))
 	tween.finished.connect(_finish)
 
 
 func _finish() -> void:
 	if is_instance_valid(_player):
 		_player.modulate.a = 1.0
+		_player.set("spawn_run_animation", false)
 		_player.set("_cam_y", _target_y)
 		_place_camera()
 		_player.set("control_enabled", true)

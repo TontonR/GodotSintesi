@@ -127,3 +127,4 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - A new ranged enemy must assign `projectile` (not `projectile_scene`) and its scene root
   must be a `Node2D` with `setup(direction, speed, damage, shooter)`.
 - Clearing `enemy_scenes` while biomes still define theirs changes nothing: the biome wins.
+- **`_ready()` connections are load-bearing (2026-12-03, T-0129)**: `detection_area`, `attack_range` and `flee_area` are wired in `_ready()`. When the T-0128 difficulty helpers were inserted in the middle of it, the connections ended up after an unreachable `return` and every enemy stood still (no `_player`, no chase, no attack). Keep the block inside `_ready()`; `tools/spawn_intro_probe.gd` teleports the player next to an orc and fails if it does not close the distance.

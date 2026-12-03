@@ -46,6 +46,12 @@ _Actualizado 2026-12-03 por `buffy`_
 > spawn por metros/días/noche (tope 2.5×). Probe headless: noche/metros/dificultad PASS.
 > F5 visual pendiente.
 >
+> **T-0129 en `revision` (`buffy`)**: `EnemyBase._ready()` recupera las conexiones de
+> `detection_area`/`attack_range`/`flee_area` (T-0128 las había dejado detrás de un
+> `return` inalcanzable y todos los enemigos estaban congelados). La aparición del
+> jugador usa `run_right` durante la caída y la revelación (`spawn_run_animation`), sin
+> fundido. Probe `tools/spawn_intro_probe.gd` en verde. F5 pendiente.
+>
 > **T-0121 · T-0122 en `revision` (`buffy`)**: step-up con `recovery_as_collision` para
 > rechazar lifts que dejan el cuerpo 1 px dentro del escalón, y movimiento limitado a 16 px
 > por eje/call cuando el frame dura más de 1/30 s. Probe headless: escalón de 16 px a x64
@@ -71,6 +77,7 @@ _Actualizado 2026-12-03 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-03 | T-0129 | Enemigos congelados (las conexiones de áreas de T-0128 quedaron tras un `return` inalcanzable en `_ready()`) y aparición del spawn con el ciclo de carrera en vez del fundido. Probe headless: intro en `run_right` y orc que persigue (112,5 px). F5 pendiente |
 | 2026-12-03 | T-0123 | Biomas por temperatura: segundo ruido lento y prohibición de empalme nieve↔desierto; 787 runs sin repeticiones ni empalmes, determinista. F5 pendiente |
 | 2026-12-03 | T-0124 · T-0125 | Aviso `UILayer/Toast` para inventario lleno/pasiva no recogible; flechas verificadas sin ataque (probe PASS). Pasada UX acotada, F5 visual pendiente |
 | 2026-12-03 | T-0126 · T-0127 · T-0128 | Noche a 0.18 bajo el HUD, metros restaurados y dificultad de enemigos por metros/días/noche (tope 2.5×); debug muestra `diff`. Probe headless PASS. F5 pendiente |

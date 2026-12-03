@@ -45,6 +45,9 @@ var camera_follow_enabled: bool = true
 var door_transition: bool = false
 ## Fall speed cap with control disabled (0 = no cap, px/s).
 var fall_speed_cap: float = 0.0
+## Spawn intro: keep the run cycle while control is off, so the appearance is
+## the player running instead of an idle frame (`FallIntro`).
+var spawn_run_animation: bool = false
 ## Debug immortality (KP5): while active, takes no damage.
 var immortal: bool = false
 # Seconds of control lock after a knockup (wolf).
@@ -1122,6 +1125,10 @@ func _update_camera() -> void:
 
 func _update_animation() -> void:
 	if _is_dead or _is_attacking:
+		return
+	# Spawn intro: the run cycle plays even in the air and with no input.
+	if spawn_run_animation:
+		animated_sprite.play("run_right")
 		return
 	if _is_guarding:
 		animated_sprite.play("defend")

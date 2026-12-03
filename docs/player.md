@@ -55,6 +55,7 @@ _2026-10-20 · 2026-11-13 · branch `feat/skills-and-complex-passives` · 2026-1
 - With `control_enabled = false`, `_physics_process` cuts before stamina/combat: it brakes X, applies gravity ×1.6, limits Y and calls `move_and_slide()`. The animation keeps updating.
 - **Large frames** (T-0122): when `delta > 1/30 s` (debug x64 or a frame spike), both axes are capped to `MAX_MOVE_PX_PER_FRAME` (16 px) for that `move_and_slide`, restoring the real velocity afterwards. At 60/120 FPS the cap is never used. Headless: 600 frames at x = 10,000,000 with x64 and D held, no fall (minimum ground clearance 27.2 px); the probe is `tools/player_physics_probe.gd`.
 - By default all three stay at their normal value (`true`, `true`, `0`): outside the intro the player behaves as before.
+- **Spawn reveal is the run cycle (2026-12-03, T-0129)**: `FallIntro` sets `spawn_run_animation` while control is off, so the fall and the landing reveal play `run_right` instead of an idle frame; the old `modulate:a` fade (1 s hidden + 2.5 s fade) is gone. `_update_animation()` returns early on that flag, and `_finish()` clears it with control back on. Timings stay in `reveal_delay_seconds` + `reveal_seconds`.
 
 ## Debug (temporary, 2026-11-03)
 

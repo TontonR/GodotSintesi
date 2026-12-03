@@ -159,6 +159,23 @@ func _ready() -> void:
 	_attack_timer.timeout.connect(func(): _can_attack = true)
 	add_child(_attack_timer)
 
+	if detection_area:
+		detection_area.body_entered.connect(_on_detection_area_body_entered)
+		detection_area.body_exited.connect(_on_detection_area_body_exited)
+
+	if attack_range:
+		# Store the original offset so it can be mirrored when turning.
+		_attack_range_offset_x = absf(attack_range.position.x)
+		attack_range.body_entered.connect(_on_attack_range_body_entered)
+		attack_range.body_exited.connect(_on_attack_range_body_exited)
+
+	if flee_area:
+		flee_area.body_entered.connect(_on_flee_area_body_entered)
+		flee_area.body_exited.connect(_on_flee_area_body_exited)
+
+	if projectile_spawn:
+		_projectile_spawn_offset_x = absf(projectile_spawn.position.x)
+
 
 ## Difficulty for a spawn at `meters` from the start, after `days` completed
 ## cycles and at night. Shared by the probe and the debug overlay.
@@ -187,23 +204,6 @@ func _spawn_difficulty() -> float:
 		days = cycle.days_elapsed()
 		night = cycle.is_night()
 	return difficulty_for(meters, days, night)
-
-	if detection_area:
-		detection_area.body_entered.connect(_on_detection_area_body_entered)
-		detection_area.body_exited.connect(_on_detection_area_body_exited)
-
-	if attack_range:
-		# Store the original offset so it can be mirrored when turning.
-		_attack_range_offset_x = absf(attack_range.position.x)
-		attack_range.body_entered.connect(_on_attack_range_body_entered)
-		attack_range.body_exited.connect(_on_attack_range_body_exited)
-
-	if flee_area:
-		flee_area.body_entered.connect(_on_flee_area_body_entered)
-		flee_area.body_exited.connect(_on_flee_area_body_exited)
-
-	if projectile_spawn:
-		_projectile_spawn_offset_x = absf(projectile_spawn.position.x)
 
 
 func _physics_process(delta: float) -> void:
