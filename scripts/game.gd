@@ -94,6 +94,9 @@ func _on_player_died() -> void:
 ## Top-center meter counter: blocks traveled from the spawn point. Only the
 ## text is rewritten, and only when the block changes.
 func _process(_delta: float) -> void:
+	var dungeon_layer := get_node_or_null("DungeonLayer")
+	if dungeon_layer != null and dungeon_layer.has_method("is_inside") and bool(dungeon_layer.call("is_inside")):
+		return
 	var label := get_node_or_null("UILayer/Meters") as Label
 	if label == null:
 		return

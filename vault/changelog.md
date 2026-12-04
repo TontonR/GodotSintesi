@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · HUD del castillo: el contador muestra el piso y bossbar (T-0157)
+
+- Dentro del castillo el contador de metros pasa a mostrar `Floor N`; en la arena del
+  boss se sustituye por una bossbar grande con la vida del boss, refrescada cada frame.
+- `DungeonGenerator` expone `current_floor()`, `is_boss_floor()` y `boss()`.
+- `game.gd` deja de sobrescribir el label mientras se está dentro del castillo.
+- Sin F5.
+
 ## 2026-12-04 · `buffy` · Biomas un poco más pequeños y curación pequeña para no-consumibles (T-0156)
 
 - **Biomas**: `min_biome_tiles` 512→384 y `max_biome_tiles` 2048→1536 en `scripts/world_generator.gd`.
@@ -9,6 +17,29 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   en vez del nodo `SpriteFusionHeal`. `Player.heal(amount, big_fx = false)` propaga el flag.
   Sólo los consumibles (`consumable.gd`) pasan `true`; las pasivas siguen con el default.
 - Docs `biomes`, `world` y `fx` al día. Sin F5.
+
+## 2026-12-04 · `buffy` · Wizard of the Rot: boss de veneno del castillo de pradera (T-0152)
+
+- **El castillo ya sabe su bioma**: `DungeonLayer.enter()` lee `biome_at_world_x()` en la
+  puerta antes de descargar el mundo y lo pasa a `DungeonGenerator.start(seed, floor,
+  biome_name)`; `save_state()` guarda `{seed, floor, biome}` y `restore_from_save()` lo
+  devuelve, así que cargar dentro no cambia de variante. `BOSS_BY_BIOME` mapea `Meadow` →
+  `poison_wizard.tscn`; el resto de biomas sigue con el morado y el portal de la arena se
+  pinta verde en un castillo de pradera.
+- **`poison_wizard.gd`** (hereda `bad_faith_wizard`, sin tocar el base): ropa y sangre verdes
+  (tinte, sin arte nuevo), esporas alrededor del cuerpo y tell verde en la nova. Orbe de
+  veneno en lugar del abanico, charco telegrafiado en lugar de la columna de fuego oscuro y
+  **2 slimes** en lugar de los caballeros, sin fuego oscuro. Se mantienen la fase del 50 %,
+  el 75 % de daño con invocaciones vivas, la nova y la muerte conjunta de los summons.
+- **`poison_orb.gd/.tscn`**: orbe dibujado en código a 140 px/s y 8 de daño directo que
+  estalla en una nube de veneno de 26 px.
+- **`poison_puddle.gd`**: runa de 0,6 s y charco de 3 s que cada 0,5 s hace 2 de daño por
+  `take_damage_from` (guardia y parry cuentan), deja 2 dps / 3 s de veneno y ralentiza un
+  20 %; máximo 3 a la vez y un parry perfecto lo apaga.
+- **`poison_cloud.gd` generalizada** con `setup(...)` y `hits_player`/`hits_enemies`: la
+  pasiva de los túberculos se comporta exactamente igual. **`Player.apply_slow()`**: slow
+  genérico de hazard que multiplica en `effective_move_speed()`, no se acumula y se renueva.
+- Docs `enemies`, `dungeon`, `fx` y `player` al día. Sin F5 y sin texturas nuevas.
 
 ## 2026-12-04 · `buffy` · FX de ataque un 15 % más grandes (T-0155)
 

@@ -33,12 +33,18 @@ var _prompt: Label
 @onready var _world: Node = get_node_or_null("../map")
 @onready var _ambient: CanvasLayer = get_node_or_null("../biome_particles") as CanvasLayer
 @onready var _meters: Label = get_node_or_null("../UILayer/Meters") as Label
+var _boss_bar: ProgressBar
+var _boss_bar_label: Label
 
 
 func _ready() -> void:
 	add_to_group("dungeon_layer")
 	_build_fade()
 	_build_prompt()
+	_build_boss_bar()
+
+func is_inside() -> bool:
+	return _dungeon != null
 
 
 ## Doors are just markers: the closest one in `door_radius_px` gets the prompt
@@ -46,6 +52,8 @@ func _ready() -> void:
 ## a door without input.
 func _process(_delta: float) -> void:
 	_update_prompt()
+	if _dungeon != null:
+		_update_boss_bar()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -71,24 +79,28 @@ func enter(entrance: DungeonEntrance) -> void:
 	_world_position = _player.global_position
 	# Read before unloading: the door is a chunk child and dies with its chunk.
 	var dungeon_seed: int = entrance.dungeon_seed
+	# Same reason: the biome of the door picks the boss variant (T-0152).
+	var biome_name := _biome_name_at(entrance.global_position.x)
 	# Black on this same frame, so the world never leaks into the dungeon frame.
 	_set_fade(1.0)
-	if not _open_dungeon(dungeon_seed, 0):
+	if not _open_dungeon(dungeon_seed, 0, biome_name):
 		_fade_in()
 		return
 	_teleport(_dungeon.spawn_point.global_position)
 	_fade_in()
 
 
-## Frees the world and raises the dungeon for `layout_seed`/`floor`. False when
-## the scene has no spawn point; the caller then leaves the door usable.
-func _open_dungeon(layout_seed: int, floor: int) -> bool:
+## Frees the world and raises the dungeon for `layout_seed`/`floor`, with
+## `biome_name` choosing its boss variant. False when the scene has no spawn
+## point; the caller then leaves the door usable.
+func _open_dungeon(layout_seed: int, floor: int, biome_name: String = "") -> bool:
 	_unload_world()
 	_dungeon = DUNGEON_SCENE.instantiate() as DungeonGenerator
 	add_child(_dungeon)
 	_dungeon.exit_requested.connect(_leave)
 	_dungeon.floor_changed.connect(_on_floor_changed)
-	_dungeon.start(layout_seed, floor)
+	_dungeon.start(layout_seed, floor, biome_name)
+	_update_castle_hud()
 	if _dungeon.spawn_point == null:
 		push_error("DungeonLayer: dungeon has no spawn_point.")
 		_close_dungeon()
@@ -102,6 +114,7 @@ func _open_dungeon(layout_seed: int, floor: int) -> bool:
 ## rises to the next door (the camera follows the body) and the player fades back
 ## in on the floor above.
 func _on_floor_changed(_floor: int) -> void:
+	_update_castle_hud()
 	if _dungeon == null or _player == null:
 		return
 	var target := _dungeon.spawn_point.global_position
@@ -150,7 +163,11 @@ func restore_from_save(state: Dictionary) -> void:
 	if _player == null or state.is_empty():
 		return
 	_world_position = state.get("world_position", _world_position)
-	if not _open_dungeon(int(state.get("seed", 0)), int(state.get("floor", 0))):
+	if not _open_dungeon(
+		int(state.get("seed", 0)),
+		int(state.get("floor", 0)),
+		String(state.get("biome", ""))
+	):
 		return
 	var target: Vector2 = state.get("position", _dungeon.spawn_point.global_position)
 	_teleport(target)
@@ -192,11 +209,90 @@ func _update_prompt() -> void:
 	_prompt.visible = true
 
 
+## Builds the boss health bar shown on the arena floor (hidden otherwise).
+func _build_boss_bar() -> void:
+	_boss_bar = ProgressBar.new()
+	_boss_bar.name = "BossBar"
+	_boss_bar.theme = UI_THEME
+	_boss_bar.theme_type_variation = &"HudHealthBar"
+	_boss_bar.show_percentage = false
+	_boss_bar.step = 1.0
+	_boss_bar.min_value = 0.0
+	_boss_bar.max_value = 100.0
+	_boss_bar.value = 100.0
+	_boss_bar.anchor_left = 0.5
+	_boss_bar.anchor_right = 0.5
+	_boss_bar.anchor_top = 0.0
+	_boss_bar.offset_left = -150.0
+	_boss_bar.offset_right = 150.0
+	_boss_bar.offset_top = 2.0
+	_boss_bar.offset_bottom = 24.0
+	_boss_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_boss_bar.visible = false
+	var ui := get_node_or_null("../UILayer")
+	if ui != null:
+		ui.add_child(_boss_bar)
+	_boss_bar_label = Label.new()
+	_boss_bar_label.theme = UI_THEME
+	_boss_bar_label.theme_type_variation = &"HudSmall"
+	_boss_bar_label.text = "Boss"
+	_boss_bar_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_bar_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_boss_bar_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_boss_bar.add_child(_boss_bar_label)
+
+## Refreshes the meters label inside the castle: shows the current floor, or a
+## large boss bar on the arena floor.
+func _update_castle_hud() -> void:
+	if _meters == null or _dungeon == null:
+		return
+	var floor_idx := _dungeon.current_floor()
+	var is_boss := _dungeon.is_boss_floor()
+	if is_boss:
+		_meters.visible = false
+		_show_boss_bar()
+	else:
+		_meters.visible = true
+		_meters.text = "Floor %d" % (floor_idx + 1)
+		_hide_boss_bar()
+
+func _show_boss_bar() -> void:
+	if _boss_bar != null:
+		_boss_bar.visible = true
+	_update_boss_bar()
+
+func _hide_boss_bar() -> void:
+	if _boss_bar != null:
+		_boss_bar.visible = false
+
+func _update_boss_bar() -> void:
+	if _boss_bar == null or _dungeon == null:
+		return
+	var boss := _dungeon.boss()
+	if boss == null or not is_instance_valid(boss) or boss.health <= 0.0:
+		_boss_bar.visible = false
+		return
+	_boss_bar.max_value = boss.max_health
+	_boss_bar.value = boss.health
+	if _boss_bar_label != null:
+		_boss_bar_label.text = "Boss  %d / %d" % [int(boss.health), int(boss.max_health)]
+
 ## True when the chunk under the player exists, i.e. the player is in the world.
 func _world_loaded() -> bool:
 	if _world == null or not _world.has_method("is_ready_at"):
 		return false
 	return bool(_world.call("is_ready_at", _player.global_position.x))
+
+
+## `Biome.display_name` under `world_x`, or "" when the world cannot answer
+## (no generator, no biome there). Read on the way in, before the chunks go.
+func _biome_name_at(world_x: float) -> String:
+	if _world == null or not _world.has_method("biome_at_world_x"):
+		return ""
+	var biome = _world.call("biome_at_world_x", world_x)
+	if biome == null:
+		return ""
+	return String(biome.get("display_name"))
 
 
 ## Empties the world for the dungeon: the chunks are freed (their terrain would
@@ -233,6 +329,7 @@ func _close_dungeon() -> void:
 		_ambient.visible = true
 	if _meters != null:
 		_meters.visible = true
+	_hide_boss_bar()
 	_restore_world_view()
 
 
