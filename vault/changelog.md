@@ -2,6 +2,34 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Rotura de cajas con VFX de Sprite Fusion y su loot table
+
+- **Efecto**: `SpriteFusionCrate` (`scripts/fx/spritefusion_crate.gd`) dibuja la rotura
+  píxel a píxel con dither Bayer: destello blanco de 0.08 s sobre la huella 16×16, 13 tablas
+  y astillas que voltean (cambian ancho por alto), rebotan una vez en la línea del suelo
+  (+8 px) y se asientan, 12 bocanadas de polvo y 6 destellos dorados. Paleta sacada del
+  propio `crate.png`, `z_index` 4 y 1.1 s de vida; el nodo se libera solo.
+  `fx.crate_break()` lo instancia y mantiene el shake; el golpe sigue con el `_burst` barato.
+- **Loot**: `BreakableBlock.collectible_drops` (`Array[LootEntry]`, la misma forma que los
+  `item_drops` de los enemigos) suma las probabilidades y elige una fila ponderada, en una
+  tirada independiente de la del consumible. Tabla en `scenes/world/breakable_block.tscn`:
+  amuleto de ataque, anillo de vigor y pies ligeros al 3 %, corazón de hierro y talismán de
+  regeneración al 2 % (13 % en total).
+- Docs `fx` y `loot` al día. Sin F5.
+
+## 2026-12-04 · `buffy` · Parry con el VFX `impact` de Sprite Fusion (T-0153)
+
+- **`SpriteFusionParry`** (`scripts/fx/spritefusion_parry.gd`) porta la receta `impact`
+  (MIT, `assets/vfx/spritefusion/impact.ts`), variante `hit`: estrella de 8 púas, 4 esquirlas
+  curvas, anillo que abre a 20 px, chispas con estela que caen y un pop caliente de 50 ms.
+  Todo dibujado en código con dither Bayer, sin texturas, en `z_index` 5.
+- **`fx.parry()`** lo instancia y le pasa su `tint` (dorado por defecto, cian en el guerrero
+  sin honor) y conserva `PARRY!`, la sacudida y el destello. `parry_ready()` no cambia.
+- **Ajustes sobre la receta**: la estrella dura 4 frames en vez de 2 (a 60 fps era un
+  parpadeo) y el anillo pasa a 1 px y color ascua, porque a 1:1 se leía como una burbuja.
+- Docs `fx` al día y receta añadida al índice de `assets/vfx/spritefusion/`. Revisado con
+  `tools/parry_shot.gd` (dorado a 1×, cian y 2×). Sin F5.
+
 ## 2026-12-04 · `buffy` · Consumibles sueltos por el mapa
 
 - `WorldGenerator` estrena grupo **Consumables**: `consumable_scene` (el `item_pickup.tscn`

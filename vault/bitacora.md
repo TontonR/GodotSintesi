@@ -1984,3 +1984,30 @@ Formato de entrada:
   como recogido en la persistencia, así que no reaparece ni al recargar el chunk ni al cargar
   la partida.
 - Docs `loot` y `world` actualizados.
+
+## 2026-12-04 · `buffy` · Rotura de cajas más vistosa y coleccionables
+
+- Petición de Ruben: que romper una caja luzca estilo Sprite Fusion y que pueda soltar
+  consumible y, a veces, coleccionables aleatorios de su propia loot table.
+- `scripts/fx/spritefusion_crate.gd` (`SpriteFusionCrate`): destello, tablas que voltean y
+  rebotan en el suelo de la caja, polvo y destellos, todo a píxel con dither y la paleta del
+  `crate.png`. `fx.crate_break()` lo crea; el nodo se libera a los 1.1 s y baja sus counts
+  con la calidad.
+- `BreakableBlock`: `collectible_drops` (`Array[LootEntry]`) con tirada propia, suma de
+  probabilidades y elección ponderada, igual que los enemigos; `_spawn_item()` centraliza
+  el pickup para consumible y coleccionable. Tabla de 5 pasivas genéricas en la escena de
+  la caja (13 % total).
+- Docs `fx` y `loot` actualizados.
+
+## 2026-12-04 · `buffy` · Parry con el VFX `impact` de Sprite Fusion (T-0153)
+
+- Petición de Ruben: un efecto con estilo Sprite Fusion para el parry.
+- `SpriteFusionParry` (`scripts/fx/spritefusion_parry.gd`): receta `impact` (MIT,
+  `assets/vfx/spritefusion/impact.ts`) variante `hit` — estrella de 8 púas, 4 esquirlas
+  curvas, anillo, chispas con estela y pop caliente — dibujada píxel a píxel con dither.
+- `fx.parry()` la instancia con su `tint` (dorado, cian en el guerrero) y mantiene `PARRY!`,
+  sacudida y destello; `parry_ready()` sigue con su `_burst` pequeño.
+- Ajustes sobre la receta, vistos en las capturas: la estrella dura 4 frames (2 era un
+  parpadeo a 60 fps) y el anillo pasa a 1 px y ascua, porque a 1:1 se leía como una
+  burbuja alrededor del jugador.
+- Verificado con `tools/parry_shot.gd` (dorado 1×, cian y 2×, `/tmp/parry_*.png`). Sin F5.

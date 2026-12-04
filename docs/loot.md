@@ -43,6 +43,14 @@ _2026-11-09 · 2026-11-12 · 2026-11-13 · 2026-12-03 · 2026-12-04_
 
 - `scripts/world/breakable_block.gd` (`BreakableBlock`, the ruins' crates) drops `coin_min`–`coin_max` coins (1–3) and makes **one extra roll** with `item_drop_chance` (**0.3**) for a consumable, independent from the coins like the enemies' two rolls.
 - The consumable comes from `item_pool` when the scene sets it; otherwise the built-in `CONSUMABLE_PATHS` list loads the 9 potions/tonics. The pickup is the legacy root `item_pickup.tscn`, with `item` assigned **before** `add_child` so `_ready()` paints the icon.
+- **Collectables** (2026-12-04): a third, independent roll over the crate's own
+  `collectible_drops` (`Array[LootEntry]`, the same shape as the enemies' `item_drops`): the
+  chances are summed and exactly one row is picked, weighted by its own chance. The table
+  lives in `scenes/world/breakable_block.tscn`: Attack Amulet, Vigor Ring and Light Feet at
+  3 % each, Iron Heart and Regeneration Talisman at 2 % (total 13 %). A passive the player
+  already owns can roll; the pickup then refuses it like any duplicate (T-0124).
+- Both item drops are born around the crate with `drop_spread` and never more than one copy
+  per break each; the coins and the two item rolls stay independent from each other.
 
 ## World consumables
 

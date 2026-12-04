@@ -202,12 +202,13 @@ func crate_hit(world_position: Vector2) -> void:
 	_burst(world_position, Color(0.9, 0.84, 0.7, 0.7), 3, 35.0, 0.3, 1.0, 200.0, 3.0)
 
 
-## Crate broken: explosion of planks (aligned to their velocity), a dust cloud,
-## a few golden chips and a short camera shake.
+## Crate broken: the Sprite Fusion style burst of `SpriteFusionCrate` (white
+## flash, tumbling planks bouncing on the crate's ground line, dithered dust
+## and glints) plus a short camera shake.
 func crate_break(world_position: Vector2) -> void:
-	_burst(world_position, Color(0.68, 0.47, 0.26), 26, 260.0, 0.85, 1.5, 620.0, 6.0, 180.0, true)
-	_burst(world_position, Color(0.9, 0.82, 0.66, 0.85), 14, 65.0, 0.6, 2.2, 80.0, 8.0)
-	_burst(world_position, Color(1.0, 0.92, 0.62), 8, 150.0, 0.3, 0.7, 340.0, 2.5)
+	var burst := SpriteFusionCrate.new()
+	add_child(burst)
+	burst.play(world_position)
 	shake(1.2, 0.09)
 
 
@@ -238,17 +239,18 @@ func leaves(world_position: Vector2, color: Color, amount: int = 7) -> void:
 	_burst(world_position, color, amount, 45.0, 0.65, 0.9, 150.0, 2.5, 70.0)
 
 
-## Parry: white and golden sparks, floating notice, short shake and flash.
-## `tint` (transparent = default) recolours every spark, so an enemy parry can
-## read as its own move instead of the player's golden window.
+## Parry: the Sprite Fusion `impact` clash (star, shards, ring, sparks and a
+## hot pop), floating notice, short shake and flash. `tint` (transparent =
+## default) recolours the whole impact, so an enemy parry can read as its own
+## move instead of the player's golden window.
 func parry(world_position: Vector2, tint: Color = Color.TRANSPARENT) -> void:
 	var tinted := tint.a > 0.0
-	var white := tint.lightened(0.3) if tinted else Color(1.0, 1.0, 0.92)
-	var gold := tint if tinted else Color(1.0, 0.86, 0.42)
 	var notice := tint if tinted else Color(1.0, 0.95, 0.65)
 	var flash := tint if tinted else Color(1.0, 0.95, 0.72)
-	_burst(world_position, white, 16, 180.0, 0.35, 1.2, 60.0, 5.0)
-	_burst(world_position, gold, 10, 120.0, 0.5, 0.9, 240.0, 4.0)
+	var impact := SpriteFusionParry.new()
+	impact.tint = tint
+	add_child(impact)
+	impact.play(world_position)
 	_number(world_position + Vector2(0.0, -12.0), "PARRY!", notice)
 	shake(1.2, 0.1)
 	damage_flash(flash, 0.16)

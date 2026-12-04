@@ -13,9 +13,9 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - HUD: `add_coin()` gives the counter a scale pop; the health bar pulses red below 30 %.
 - To hook more effects: `fx.enemy_hit()`, `fx.enemy_death()`, `fx.player_hit()`, `fx.coin_pickup()`, `fx.item_pickup()`, `fx.heal()`, `fx.dust()`, `fx.shake()`. Consumers look up the node through the `fx` group.
 - Dust: the player emits it at `_feet_offset()` (bottom half of its hitbox, 27 px below the origin), so it comes out at ground level when jumping, landing and running, with its own gravity (240) to stay down. The color is no longer fixed: `dust()` asks for the biome at that X from `WorldGenerator.biome_at_world_x()` and uses its `grass_color` lightened by 35 % (green in meadow, reddish in red forest, whitish in snow); without a generator it falls back to the previous toasted gray.
-- Crates (`scripts/world/breakable_block.gd`): `fx.crate_hit(pos)` throws 6 wood splinters (streak texture aligned to velocity) plus a little dust on every sword hit; `fx.crate_break(pos)` fires a 26-plank explosion with a dust cloud, golden chips and `shake(1.2, 0.09)` when it breaks. Both receive the crate's center (`global_position + (8,-8)`) and are called through the `fx` group with `has_method`, so a crate still works without the node.
-- Parry: `fx.parry()` launches two bursts (16 fast white sparks + 10 gold ones with gravity), a floating `PARRY!`, `shake(1.2, 0.1)` and a warm flash at alpha 0.16. It is triggered by the player when the just-raised guard stops a frontal hit (`parry_window`, 0.2 s, with a 0.3 s cooldown).
-- Window-open notice: `fx.parry_ready()` releases 4 small gold sparks with no text or shake, to read the timing.
+- Crates (`scripts/world/breakable_block.gd`): `fx.crate_hit(pos)` throws 6 wood splinters (streak texture aligned to velocity) plus a little dust on every sword hit. `fx.crate_break(pos)` creates a `SpriteFusionCrate` (see below) and adds `shake(1.2, 0.09)`. Both receive the crate's center (`global_position + (8,-8)`) and are called through the `fx` group with `has_method`, so a crate still works without the node.
+- Parry: `fx.parry()` fires the Sprite Fusion `impact` clash (see the last section) plus a floating `PARRY!`, `shake(1.2, 0.1)` and a warm flash at alpha 0.16. It is triggered by the player when the just-raised guard stops a frontal hit (`parry_window`, 0.2 s, with a 0.3 s cooldown), and by the no-honour warrior with its ice-cyan tint.
+- Window-open notice: `fx.parry_ready()` releases 4 small gold sparks with no text or shake, to read the timing (it keeps the old `_burst`, not the impact).
 - Critical: `fx.enemy_hit(pos, damage, critical)` with `critical = true` switches to 14 gold sparks + 6 white, a 12 px amber number and `shake(1.0, 0.06)`. `_number()` accepts an optional font size (9 by default).
 - Burn tick: `fx.burn_tick(pos, damage)` throws 3 small embers and a decimal orange number. `EnemyBase._apply_dot_damage()` calls it every 1 s, so burn damage is visible even though the sprite does not flash.
 - Enemy death: since 2026-11-26 the burrito comes from `scripts/fx/spritefusion_blood.gd` (see the blood bullet below) plus a light spark burst and `shake(1.4, 0.12)`. `_burst()` still accepts `gravity`, `radius`, `spread` and `align_to_velocity` for the other effects.
@@ -251,6 +251,23 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   strength were tuned: the first pass filled the screen with gas and made the slime a lit
   blob, so the pool is 14 px half-width, gas is capped at 18 puffs and the band tops at 0.38.
 
+## Crate break (2026-12-04)
+
+- **Effect**: `SpriteFusionCrate` (`scripts/fx/spritefusion_crate.gd`), built in the style
+  of the free (MIT) Sprite Fusion recipes already ported: everything is drawn per pixel
+  with Bayer dithering, no textures and no node per particle.
+- **Layers**: a white flash on the 16×16 crate footprint for the first 0.08 s; 13 planks and
+  splinters flying outwards, tumbling (their rect swaps width/height), with a light rim and
+  the crate's outline on the underside, bouncing once on the crate's own ground line (+8 px)
+  and settling; 12 dust puffs opening outwards behind them; 6 golden glints with a cross
+  twinkle. Everything lives 1.1 s and the node frees itself.
+- **Palette**: the four tones of the crate art (`#b07a42`, `#8b5a2b`, `#5c3a1c`, `#2a1a10`,
+  sampled from `assets/map/structures/crate.png`), lifted towards the light for the dust and
+  golden for the glints. `z_index` 4: over the ground and the enemies, under the player.
+- **Quality**: counts scale with `GameSettings.particle_scale()` (low quality keeps a
+  minimum of 4 shards / 3 puffs / 2 glints). `fx.crate_break()` is the only entry point;
+  the hit keeps the cheap `_burst` so a sword hit does not build a node.
+
 ## Healing VFX (2026-12-04, T-0144)
 
 - **Effect**: the free (MIT) `heal` recipe from Sprite Fusion
@@ -322,3 +339,28 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   medium; low quality drops the fog entirely (`SpriteFusionFog.set_active(false)`).
   `tools/fog_probe.gd` checks density outside/inside the biome and the fixed pool;
   `tools/fog_shot.gd` saves `/tmp/fog_1x_*.png` and `/tmp/fog_2x_*.png`.
+
+## Parry impact (2026-12-04, T-0153)
+
+- **Effect**: the free (MIT) `impact` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/impact, source in
+  `assets/vfx/spritefusion/impact.ts`), ported to `scripts/fx/spritefusion_parry.gd`
+  (`SpriteFusionParry`). It is the clash `fx.parry()` fires: no textures, every pixel drawn
+  in code with Bayer dithering, `z_index` 5 (over the blood sprays' 4).
+- **Layers** (the recipe's `hit` kind, the free-floating one; a parry has no surface, so
+  there are no chips, dust or smoke): a star of 8 spikes on the contact point, longer along
+  the aim, 4 crescent shards thrown outwards from the longest ones, a ring that opens to
+  20 px, sparks with pixel trails that fall with gravity, and a hot 50 ms pop.
+- **Tuning against the recipe**: its star only lasts the first two 60 fps frames, which at
+  this frame rate is a single blink, so the parry holds it **4 frames**, thinning out; its
+  ring is drawn thick against a 2× pixel grid, so at one world pixel it is now **1 px and
+  ember-coloured** and closes at 0.16 s, otherwise it read as a bubble around the player.
+- **Colour**: `tint` (transparent = default) rebuilds the recipe's six tones from it, exactly
+  like the old bursts did: gold for the player, ice cyan (`no_honour_warrior.PARRY_TINT`)
+  for the enemy. `PARRY!`, `shake(1.2, 0.1)` and the warm flash at 0.16 are unchanged;
+  `parry_ready()` keeps its small `_burst`.
+- **Cost**: ~50 pixels of star, a ~100-pixel ring and 18 sparks drawn for 0.3 s;
+  `GameSettings.particle_scale()` cuts the sparks on low quality.
+- **Review**: `tools/parry_shot.gd` fires the parry on the real player (gold at 1×, cyan and
+  2×) and saves `/tmp/parry_*.png`; `xvfb-run -a godot --path . --rendering-driver opengl3
+  --script res://tools/parry_shot.gd`. It is how the star hold and the ring were tuned.
