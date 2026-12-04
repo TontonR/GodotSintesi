@@ -2,6 +2,23 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Efecto de recogida de Sprite Fusion (T-0138)
+
+- **Nuevo**: `PickupMagnet` (`scripts/collectables/pickup_magnet.gd`, movimiento y helpers de
+  jugador) y `PickupSparkles` (`scripts/fx/pickup_sparkles.gd`, dibujo píxel a píxel), port de
+  la receta `pickup` (MIT) con la fuente en `assets/vfx/spritefusion/pickup.ts`.
+- **Monedas y objetos se recogen volando**: dentro de `magnet_radius` (40 px monedas, 44 px
+  objetos) suben 8 px y trazan un arco con Bézier cuadrática en 0.34 s (ease 2.2) hasta el
+  centro del hurt box del jugador; las monedas giran sobre su eje y ambos dejan estela de 7
+  puntos.
+- **Flotando**: dos motas en órbita, destello de 4 puntas cada 1.3 s y sombra oscura que respira
+  en el suelo. **Al llegar**: flash, anillo de 20 px, 14 chispas que se curvan hacia el jugador
+  y motas que suben. `fx.coin_pickup()` y `fx.item_pickup()` siguen igual.
+- **Sin pago doble** (`body_entered` ignorado en vuelo) y **sin spam** de inventario lleno: el
+  objeto vuelve a su sitio y no se reintenta hasta que el jugador se aleja.
+- `docs/fx.md`, `docs/loot.md` y `docs/items.md` actualizados. **Sin F5**: no se ha abierto
+  Godot.
+
 ## 2026-12-04 · `buffy` · Documentación completa al día tras la fusión
 
 - **12 docs corregidos** contra el código de `fusion-ruben-forge`: `fx` (granos de arena acotados a la destrucción de columna, vida 18/8 s y sangre por enemigo con `has_blood`/`blood_color`), `world` (nieve con viking, enemigos de estructura, arena con granos), `biomes` (nieve 2 viking, castillos al 4 %, `bosque_rojo` con `[1, 1]`), `player` (panel de stats apagado por defecto), `ui` (paleta pizarra + `game_theme.tres`), `dungeon` (arena y sus dos huecos), `enemies` (fantasma/demon ya no están «disabled», trío sin loot), `passives` (**catálogo real de 46**, antes 35), `items` (12 consumibles + 46 pasivas, «27 con drop»), `loot` (tablas vacías del boss y los nuevos), `shop` (zona segura y stock ya hechos, panel sin duplicar) e `historial` (6 lecciones nuevas de 2026-12).

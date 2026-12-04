@@ -197,7 +197,7 @@ and `Wolf Claws` use `Icon34.png` and `Icon12.png`.
 - There are no shared pools or presets: a new variant copies or rebuilds its table. The 2 coins per chunk from the generator are independent pickups.
 - The archer, the skeleton, the ghost and the demon now have their own entries.
 - The drop is parented first and then receives `global_position`; assigning it before made the chunk offset add up twice.
-- Physics (`item_pickup.gd`): gravity 900, bounce 0.45 until <35 px/s, sway 1.5 px, `z_index` 1. Pickup with a 32 px icon, `HALF_HEIGHT` 16 and radius 16. Tooltip at 40 px.
+- Physics (`item_pickup.gd`): gravity 900, bounce 0.45 until <35 px/s, sway 1.5 px, `z_index` 1. Pickup with a 32 px icon, `HALF_HEIGHT` 16 and radius 16. Tooltip at 40 px. Inside `magnet_radius` (44 px) the item flies into the player instead of waiting to be touched (`docs/fx.md`).
 
 ## New item icons (2026-11-17)
 

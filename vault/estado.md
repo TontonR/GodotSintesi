@@ -6,13 +6,18 @@ _Actualizado 2026-12-04 por `buffy`_
 
 | Campo | Valor |
 |---|---|
-| Rama | `fusion-ruben-forge` **fusionada en `main`** (squash, 2026-12-04): cadena de Ruben (T-0110…T-0134) + trabajo de Jorge (`BOSSCODING+NEWITEMS`: boss, viking, guerrero, loadout T-0054) + arena del boss en la cima del castillo + paleta pizarra de la UI |
-| Árbol | `revision`: documentación completa auditada contra el código (12 docs corregidos, catálogo de pasivas reescrito a 46), tickets duplicados renumerados y carpetas ordenadas. Sigue pendiente el F5 de Ruben de todo lo marcado `revision` |
-| Fase | Ruben en F5; `buffy` cerró documentación, vault y la fusión. PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
-| Siguiente paso | F5 de Ruben sobre la fusión: arena del boss (matar, portal, guardar/cargar), viking y no-honour warrior en sus nuevos spawns, sangre por enemigo, paleta de la UI, más los 29 tickets en `revision` (cementerio, tienda, noche/metros/dificultad, x64, ajustes…). Después T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
-| Ramas | `main` actualizado con la fusión. `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar. Las ramas locales de Ruben y Jorge ya están dentro |
-| Bloqueos | Ninguno: las tres ramas de trabajo están en `main`; todo lo pendiente depende del F5 |
+| Rama | `feat/pickup-vfx` sobre `main` `c47efbf` (fusión de la cadena de Ruben + trabajo de Jorge, ya en `main`) |
+| Árbol | `revision`: T-0138 (efecto de recogida de Sprite Fusion) implementado y documentado, **sin F5**. La doc de la fusión sigue auditada y el vault al día |
+| Fase | Ruben en F5 de la fusión; `buffy` acaba de cerrar T-0138. PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
+| Siguiente paso | F5 de T-0138 en partida (radio del imán, arco, pop y el aviso de inventario lleno), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
+| Ramas | `main` con la fusión. `feat/pickup-vfx` con T-0138 (sin PR). `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar |
+| Bloqueos | Ninguno: lo pendiente depende del F5 |
 
+> **T-0138 en `revision` (`buffy`)**: `PickupMagnet` (`scripts/collectables/pickup_magnet.gd`)
+> y `PickupSparkles` (`scripts/fx/pickup_sparkles.gd`) portan la receta `pickup` (MIT) de
+> Sprite Fusion (`assets/vfx/spritefusion/pickup.ts`). Monedas (40 px) y objetos (44 px) se
+> recogen volando al pecho del jugador con destellos, sombra, estela y pop. Falta el F5.
+>
 > **T-0137 en `revision` (`buffy`)**: la arena del boss no guarda `boss_defeated`. `save_state()`
 > es `{seed, floor}` y `_generate()` resetea `_boss_spawned`/`_boss_defeated`/`_portal_pad`, así
 > que cargar dentro de la arena revive al mago y rebloquea el portal. Documentado en
@@ -21,12 +26,6 @@ _Actualizado 2026-12-04 por `buffy`_
 > **T-0135 · T-0136 en `revision` (Jorge)**: renumerados el 2026-12-04 porque sus ids chocaban
 > con `T-0074`/`T-0075` (estructuras por chunk y por bloques, ya resueltos). Loadout T-0054 +
 > muñeco inmortal, y quemaduras/arco con lock-on/Códice.
->
-> **Fusión 2026-12-04**: arena del boss en la última planta (`build_arena()`, `ArenaSky`,
-> portal bloqueado hasta `died`), `viking` solo en nieve, `no_honour_warrior` en castillos y
-> ruinas, `bad_faith_wizard` fuera del mundo abierto, sangre por enemigo (`has_blood`,
-> `blood_color`), granos de arena solo al destruir columna y paleta pizarra en HUD/inventario
-> con `resources/ui/game_theme.tres` para los menús.
 
 ## Foco por agente
 
@@ -34,7 +33,7 @@ _Actualizado 2026-12-04 por `buffy`_
 |---|---|---|
 | `humano-ruben` | F5 de la fusión y del castillo; decisiones de diseño y merge | — |
 | `opencode-jorge` | T-0135 y T-0136 (F5 pendiente); su base sigue 113 commits por detrás | `scripts/enemies/`, `scripts/collectables/`, `scenes/inventory/` |
-| `buffy` | Auditoría de documentación y fusión a `main` (2026-12-04). Siguiente: T-0137 | `docs/*`, `vault/*`, `scripts/structures/castle/dungeon_generator.gd` |
+| `buffy` | T-0138 (efecto de recogida de Sprite Fusion, sin F5). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `docs/*`, `vault/*` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.
@@ -43,6 +42,7 @@ _Actualizado 2026-12-04 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-04 | T-0138 | Efecto `pickup` de Sprite Fusion para monedas y objetos: imán a 40/44 px, arco al pecho con ease 2.2, motas en órbita, destello, sombra que respira, estela y pop con anillo y chispas absorbidas. Sin pago doble y sin spam con el inventario lleno. `docs/fx`, `loot` e `items` al día. Sin F5 |
 | 2026-12-04 | — (fusión) | Docs al día tras la fusión: `fx` (granos de arena nuevos y sangre por enemigo), `world`/`biomes` (viking, spawns por estructura, castillos al 4 %), `player` (panel de stats apagado), `ui` (paleta pizarra y theme), `dungeon` (arena y huecos), `enemies` (fantasma/demon ya no están «disabled»), `passives` (catálogo real de 46), `items`, `loot`, `shop`, `historial`. Vault: tickets T-0074/75 → T-0135/136, T-0103…T-0106 y T-0130 a `resueltos/`, T-0137 abierto. Sin F5 |
 | 2026-12-04 | — (fusión) | `fusion-ruben-forge` a `main` por squash: la cadena de Ruben (63 commits, T-0110…T-0134) y el trabajo de Jorge (boss, viking, guerrero, loadout T-0054), más arena del boss, spawns exclusivos, sangre por tipo, granos de arena y paleta de UI |
 | 2026-12-04 | — (fusión) | `opencode`: fusión de las dos cadenas con criterio «código de Ruben donde ya hay refactor, lo de Jorge que aporta». 5 docs y `inventory.gd`, `debug_tools.gd`, `fx.gd`, `player.gd` resueltos a mano; 0 marcadores, 0 rutas rotas, 0 `class_name` duplicados |
@@ -66,9 +66,14 @@ _Actualizado 2026-12-04 por `buffy`_
 ## Riesgos vivos
 
 - El proyecto no tiene tests: cada cambio se verifica con F5 o un script headless desechable.
-  Los `tools/*_probe.gd` son la red de seguridad; no hay CI.
+  Los `tools/*_probe.gd` son la red de seguridad; no hay CI. **T-0138 no se ha abierto en
+  Godot**: el parseo y las sensaciones del efecto están sin comprobar.
 - `AGENTS.md` llama legacy a `item_pickup.gd/.tscn`, pero es el pickup **vivo**
-  (`scripts/enemies/enemy_base.gd`). No borrar (T-0004).
+  (`scripts/enemies/enemy_base.gd`). No borrar (T-0004). Además ahora lleva el imán y los
+  destellos, así que no es código muerto de ninguna manera.
+- `PickupSparkles` dibuja con `_draw()` a píxel de mundo: un `Camera2D.zoom` distinto de 1
+  escalaría el efecto con el mundo. El hijo cancela la escala del recogible (moneda 0.72×),
+  no la de la cámara.
 - **Ningún bioma puede subir `terrain_amplitude_multiplier` ni `terrain_frequency_multiplier`
   por encima de 1.0**: con el tope de ±1 salen rampas de un escalón por columna (T-0051).
   Un bioma solo aplana.
@@ -87,6 +92,7 @@ _Actualizado 2026-12-04 por `buffy`_
   y `ArenaSky` van en z = -5, por encima del parallax y por debajo de `Back` (-4).
 - 16 enemigos por chunk maduro: si baja el rendimiento, `enemy_ramp_max_multiplier` y
   `decor_per_chunk` son las palancas. La fusión añade invocaciones del boss y VFX extra: medir.
+  T-0138 añade un nodo por recogible con `_draw()` (motas y sombra): barato, pero sin medir.
 - Volver a meter un enemigo en un bioma exige tocar a la vez `enemy_scenes` y
   `enemy_counts` (mismo orden); ya no existe `DISABLED_ENEMY_SCENES`.
 - La mazmorra es autónoma: `DungeonLayer` vacía los chunks y pausa `map`. Guardar dentro

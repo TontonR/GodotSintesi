@@ -133,6 +133,45 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   footprint interval with a 192-mark cap, so snow and sand compress and fade as before
   except for the longer sand life above.
 
+## Pickup magnet and sparkles (2026-12-04, T-0138)
+
+- **Effect**: the free (MIT) `pickup` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/pickup, source in
+  `assets/vfx/spritefusion/pickup.ts`). It is split in two: `PickupMagnet`
+  (`scripts/collectables/pickup_magnet.gd`) owns the motion and the shared player helpers;
+  `PickupSparkles` (`scripts/fx/pickup_sparkles.gd`) draws every pixel in code.
+- **Idle**: two specks orbit the object on a flat 9×2.6 ellipse (2.6 rad/s; the one whose
+  sine is negative is drawn behind and the other in front), a four-point star twinkles every
+  1.3 s at the upper left, and a dark shadow (`#0b0814`) sits on the ground, narrower and
+  fainter the higher the object is. The shadow follows the bob, not the sprite.
+- **Collection**: within `magnet_radius` (40 px on coins, 44 px on items; `0` turns it off)
+  the object hops 8 px in 0.1 s and then flies into the middle of the player's hurt box
+  (`PickupMagnet.chest_point()`) along a quadratic Bézier in 0.34 s with an ease of 2.2, its
+  control point `max(40, distance × 0.35)` px above both ends. Coins spin on their Y axis
+  (`|cos(5.2 t)|` with a 0.15 floor) and both leave a 7-point trail.
+- **Pop**: at the player the pickup pays out (coin `add_coin`, item `on_pickup()` or
+  `Inventory.add_item()`) and the sparkles detach to the `fx` node (which draws over the
+  world at z 60; the pop goes to 3, below the blood sprays' 4) with their scale reset to one
+  world pixel, so they outlive the pickup: white flash shrinking in 0.08 s, ring expanding to
+  20 px in 0.4 s, 14 sparks
+  (150–300 px/s) that fly free for 0.12 s and then curve into the chest at
+  `380 + 900·age` px/s, plus 2 motes per absorbed spark. Ring outlines walk the
+  circumference instead of testing a filled disc, so a frame costs ~260 pixels.
+  `fx.coin_pickup()` (10 sparks + `+1`) and `fx.item_pickup()` (14 green sparks) are
+  unchanged and fire on the same frame.
+- **No double pickup**: `body_entered` is ignored while the flight is active, so a coin that
+  overlaps the player on the way cannot pay twice.
+- **Refusal** (T-0124): with a full inventory or a passive the player already has, the item
+  returns to its rest spot and is not offered again until the player leaves the radius, so
+  the toast cannot loop while he stands on it. A flight that ends without a player
+  (respawn, chunk unload) also puts the pickup back on its spot.
+- **Pixels**: one world pixel per art pixel. The coin's own 0.72 scale is cancelled inside
+  the child; the item (2× sprite) passes `half_width`/`half_height` 16 so its shadow and
+  twinkle keep their size. Palettes are the recipe's `coin` gold and `orb` green (5 tones),
+  both in the scripts, not in the `.tres` files.
+- **Limits**: the effect draws in world pixels, so a camera zoom other than 1 would scale it
+  with the world; the pop only survives while the `fx` node exists.
+
 ## Arrow keys and attack boxes (2026-12-03, T-0125)
 
 - No code path connects the arrow keys to the player: `player.gd` reads `movement`

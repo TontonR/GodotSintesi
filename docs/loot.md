@@ -74,7 +74,9 @@ The items themselves (stats, effects, quality) are catalogued in
   impact exceeds 35 px/s, idle bob 1.5 px at 2.5 rad/s, `z_index` 1. Ground is searched
   **once** by raycast on the first physics tick (1024 px down). Auto pickup on
   `body_entered` with the player; the item's `on_pickup()` decides slot/passive and returns
-  false if the inventory is full (the pickup stays).
+  false if the inventory is full (the pickup stays). Within `magnet_radius` (44 px) the item
+  also leaves the ground and flies into the player's chest first, and the payout happens on
+  arrival (`docs/fx.md`).
 - Lifetime: 60 s since spawn, but the 30 s "seen" clock only runs while the pickup is
   inside the camera; it blinks for the last 5 s (`BLINK_START` 25, `SEEN_LIFETIME` 30).
   A tooltip with name and description appears when the player is near.
@@ -82,8 +84,9 @@ The items themselves (stats, effects, quality) are catalogued in
   settle + 1 px bob; ground searched by raycast with up to 30 retries while the freshly
   painted chunk registers its collision. Since 2026-11-13 the ray starts 64 px above the
   coin: a drop born a few pixels inside the floor (`loot_drop_y` ±15 around the corpse)
-  now detects the surface and pops out instead of settling underground. Touching gives
-  `add_coin(coin_value)` and fires `fx.coin_pickup()`.
+  now detects the surface and pops out instead of settling underground. Touching — or
+  getting within `magnet_radius` (40 px) and flying into the player — gives
+  `add_coin(coin_value)` and fires `fx.coin_pickup()` (`docs/fx.md`).
 - Both live on the chunk node and are freed with it (after `KEEP_CHUNKS_SIDE` = 2 chunks).
 
 ## Drops that never sink (2026-12-01)

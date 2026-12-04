@@ -1751,3 +1751,18 @@ Formato de entrada:
 - `fusion-ruben-forge` fusionada en `main` por squash tras el commit de docs; sin F5.
 - Ficheros: `docs/*`, `vault/{estado,changelog,bitacora,roadmap,items,enemies,documentacion,planning-estructuras}.md`,
   `vault/items/*.md`, `vault/tickets/**`.
+
+## 2026-12-04 · `buffy` · Efecto de recogida de Sprite Fusion (T-0138)
+
+- Ruben pasa la página del efecto `pickup` de Sprite Fusion y pide implementarlo para
+  recoger objetos y monedas. Portado sin arte nuevo: `PickupMagnet` para el salto y el arco
+  (0.1 + 0.34 s, ease 2.2) y `PickupSparkles` para las motas, la sombra, la estela y el pop,
+  todo dibujado en `_draw()` a un píxel de mundo por píxel de arte.
+- `coin.gd` (`magnet_radius` 40) y `item_pickup.gd` (`magnet_radius` 44) se enganchan al
+  imán; el pago sigue en `add_coin()` / `on_pickup()` y ahora ocurre al llegar. El rechazo
+  por inventario lleno devuelve el objeto a su sitio y desarma el imán hasta que el jugador
+  se aleja.
+- Fuente de la receta en `assets/vfx/spritefusion/pickup.ts` (MIT) y fila en el README de
+  esa carpeta. `docs/fx.md`, `docs/loot.md` y `docs/items.md` actualizados.
+- Rama `feat/pickup-vfx`; no se ha abierto Godot: F5 pendiente de sensaciones (radio, arco y
+  pop).
