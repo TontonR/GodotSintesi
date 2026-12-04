@@ -2,6 +2,20 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Slash de Sprite Fusion en los ataques del jugador (T-0139)
+
+- **Nuevo**: `scripts/fx/player_slash.gd` (`PlayerSlash`), port de la receta `slash` (MIT) con
+  la fuente en `assets/vfx/spritefusion/slash.ts`: creciente principal + eco interior, estela,
+  destello en la punta, 10 chispas y 16 virutas de acero con `fx.shake(0.6, 0.05)`.
+- **Encuadrado con la hitbox**: `Player._spawn_slash()` toma el centro (`_hitbox_offsets`
+  espejado por la dirección) y la mitad del tamaño de la hitbox activa, así que el arco queda
+  **inscrito** en el rectángulo del ataque (1 y 2: 36×37 en (20, −1.5)/(20, −1); 3: 37×26 en
+  (19.5, 0), más plano y bajo). No hay offsets a mano: mover la hitbox mueve el arco.
+- **Duración = animación**: `frames / fps / speed_scale` (0.5 s en el ataque 1, 0.286 s en 2 y
+  3) con las proporciones sweep/hold/trail de la receta, así que la velocidad de ataque acorta
+  también el barrido. Sólo el jugador; los enemigos no cambian.
+- `docs/fx.md` y `docs/player.md` actualizados. **Sin F5**: no se ha abierto Godot.
+
 ## 2026-12-04 · `buffy` · Efecto de recogida de Sprite Fusion (T-0138)
 
 - **Nuevo**: `PickupMagnet` (`scripts/collectables/pickup_magnet.gd`, movimiento y helpers de

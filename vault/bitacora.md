@@ -1766,3 +1766,16 @@ Formato de entrada:
   esa carpeta. `docs/fx.md`, `docs/loot.md` y `docs/items.md` actualizados.
 - Rama `feat/pickup-vfx`; no se ha abierto Godot: F5 pendiente de sensaciones (radio, arco y
   pop).
+
+## 2026-12-04 · `buffy` · Slash del jugador con Sprite Fusion (T-0139)
+
+- Ruben pasa la página del efecto `slash` y pide encuadrarlo con los ataques del jugador,
+  sólo para él. `PlayerSlash` (`scripts/fx/player_slash.gd`) inscribe el creciente en la
+  hitbox del ataque activo: centro `_hitbox_offsets` espejado, radio = mitad del ancho y
+  `squash` = mitad del alto / radio; la duración sale de la animación
+  (`frames / fps / speed_scale`), así que la velocidad de ataque también acorta el barrido.
+- `player.gd`: `_spawn_slash()` en `_try_attack()` y `_attack_seconds()`. El nodo cuelga del
+  jugador (lo acompaña mientras se mueve atacando) y se libera solo al acabar las partículas.
+- Fuente de la receta en `assets/vfx/spritefusion/slash.ts` (MIT) y fila en el README de esa
+  carpeta. `docs/fx.md` y `docs/player.md` actualizados. Sin Godot: F5 pendiente del encuadre
+  exacto en los tres ataques y en las dos direcciones.

@@ -595,6 +595,38 @@ func _try_attack() -> void:
 	# Attack speed: accelerates the animation (and with it the combo cadence).
 	animated_sprite.speed_scale = effective_attack_speed()
 	animated_sprite.play(anim)
+	_spawn_slash(_active_hitbox, anim)
+
+
+## Sprite Fusion `slash` (T-0139), fitted to the hitbox of the attack that just
+## started: same centre, same half width and height and the animation's own
+## duration, so the arc always lines up with the swing. Player only.
+func _spawn_slash(index: int, anim: String) -> void:
+	if index < 0 or index >= hitbox_shapes.size():
+		return
+	var shape_node := hitbox_shapes[index]
+	if shape_node == null or not (shape_node.shape is RectangleShape2D):
+		return
+	var size := (shape_node.shape as RectangleShape2D).size * shape_node.scale
+	size = Vector2(absf(size.x), absf(size.y))
+	var offset := _hitbox_offsets[index]
+	var mirror := 1.0 if _facing_right else -1.0
+	var slash := PlayerSlash.new()
+	slash.name = "PlayerSlash"
+	add_child(slash)
+	slash.play(Vector2(offset.x * mirror, offset.y), size * 0.5, _facing_right, _attack_seconds(anim))
+
+
+## Real duration of an attack animation with the current attack speed (s).
+func _attack_seconds(anim: String) -> float:
+	var frames := animated_sprite.sprite_frames
+	if frames == null:
+		return 0.3
+	var count := frames.get_frame_count(anim)
+	var speed := frames.get_animation_speed(anim)
+	if count <= 0 or speed <= 0.0:
+		return 0.3
+	return float(count) / speed / maxf(animated_sprite.speed_scale, 0.05)
 
 
 func _on_attack_finished() -> void:

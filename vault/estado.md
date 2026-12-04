@@ -7,12 +7,16 @@ _Actualizado 2026-12-04 por `buffy`_
 | Campo | Valor |
 |---|---|
 | Rama | `feat/pickup-vfx` sobre `main` `c47efbf` (fusión de la cadena de Ruben + trabajo de Jorge, ya en `main`) |
-| Árbol | `revision`: T-0138 (efecto de recogida de Sprite Fusion) implementado y documentado, **sin F5**. La doc de la fusión sigue auditada y el vault al día |
-| Fase | Ruben en F5 de la fusión; `buffy` acaba de cerrar T-0138. PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
-| Siguiente paso | F5 de T-0138 en partida (radio del imán, arco, pop y el aviso de inventario lleno), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
-| Ramas | `main` con la fusión. `feat/pickup-vfx` con T-0138 (sin PR). `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar |
+| Árbol | `revision`: T-0138 (efecto de recogida) y T-0139 (slash del jugador) implementados y documentados, **sin F5**. La doc de la fusión sigue auditada y el vault al día |
+| Fase | Ruben en F5 de la fusión; `buffy` acaba de cerrar T-0138 y T-0139. PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
+| Siguiente paso | F5 de T-0138 (radio del imán, arco, pop y aviso de inventario lleno) y de T-0139 (encuadre del slash en los tres ataques y en ambas direcciones), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
+| Ramas | `main` con la fusión. `feat/pickup-vfx` con T-0138 y T-0139 (sin PR). `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar |
 | Bloqueos | Ninguno: lo pendiente depende del F5 |
 
+> **T-0139 en `revision` (`buffy`)**: `PlayerSlash` (`scripts/fx/player_slash.gd`) porta la
+> receta `slash` (MIT) y la inscribe en la hitbox del ataque activo: centro y mitad del tamaño
+> de `player.tscn`, duración de la animación (con `speed_scale`). Sólo el jugador. Falta el F5.
+>
 > **T-0138 en `revision` (`buffy`)**: `PickupMagnet` (`scripts/collectables/pickup_magnet.gd`)
 > y `PickupSparkles` (`scripts/fx/pickup_sparkles.gd`) portan la receta `pickup` (MIT) de
 > Sprite Fusion (`assets/vfx/spritefusion/pickup.ts`). Monedas (40 px) y objetos (44 px) se
@@ -33,7 +37,7 @@ _Actualizado 2026-12-04 por `buffy`_
 |---|---|---|
 | `humano-ruben` | F5 de la fusión y del castillo; decisiones de diseño y merge | — |
 | `opencode-jorge` | T-0135 y T-0136 (F5 pendiente); su base sigue 113 commits por detrás | `scripts/enemies/`, `scripts/collectables/`, `scenes/inventory/` |
-| `buffy` | T-0138 (efecto de recogida de Sprite Fusion, sin F5). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `docs/*`, `vault/*` |
+| `buffy` | T-0138 y T-0139 (efectos de Sprite Fusion, sin F5). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `scripts/player.gd`, `docs/*`, `vault/*` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.
@@ -42,6 +46,7 @@ _Actualizado 2026-12-04 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-04 | T-0139 | `slash` de Sprite Fusion en los tres ataques del jugador, inscrito en la hitbox activa (centro, ancho, alto y duración de la animación), con chispas, virutas y destello. Sólo el jugador. Sin F5 |
 | 2026-12-04 | T-0138 | Efecto `pickup` de Sprite Fusion para monedas y objetos: imán a 40/44 px, arco al pecho con ease 2.2, motas en órbita, destello, sombra que respira, estela y pop con anillo y chispas absorbidas. Sin pago doble y sin spam con el inventario lleno. `docs/fx`, `loot` e `items` al día. Sin F5 |
 | 2026-12-04 | — (fusión) | Docs al día tras la fusión: `fx` (granos de arena nuevos y sangre por enemigo), `world`/`biomes` (viking, spawns por estructura, castillos al 4 %), `player` (panel de stats apagado), `ui` (paleta pizarra y theme), `dungeon` (arena y huecos), `enemies` (fantasma/demon ya no están «disabled»), `passives` (catálogo real de 46), `items`, `loot`, `shop`, `historial`. Vault: tickets T-0074/75 → T-0135/136, T-0103…T-0106 y T-0130 a `resueltos/`, T-0137 abierto. Sin F5 |
 | 2026-12-04 | — (fusión) | `fusion-ruben-forge` a `main` por squash: la cadena de Ruben (63 commits, T-0110…T-0134) y el trabajo de Jorge (boss, viking, guerrero, loadout T-0054), más arena del boss, spawns exclusivos, sangre por tipo, granos de arena y paleta de UI |
@@ -66,8 +71,11 @@ _Actualizado 2026-12-04 por `buffy`_
 ## Riesgos vivos
 
 - El proyecto no tiene tests: cada cambio se verifica con F5 o un script headless desechable.
-  Los `tools/*_probe.gd` son la red de seguridad; no hay CI. **T-0138 no se ha abierto en
-  Godot**: el parseo y las sensaciones del efecto están sin comprobar.
+  Los `tools/*_probe.gd` son la red de seguridad; no hay CI. **T-0138 y T-0139 no se han
+  abierto en Godot**: el parseo y las sensaciones de los dos efectos están sin comprobar.
+- `PlayerSlash` se inscribe en la hitbox del ataque, así que **si se mueve o se redimensiona
+  una hitbox en `player.tscn` el arco la sigue**: no hace falta tocar el efecto. Si se añade
+  un ataque nuevo, `_ATTACK_ANIMS` y `hitbox_shapes` tienen que crecer a la vez.
 - `AGENTS.md` llama legacy a `item_pickup.gd/.tscn`, pero es el pickup **vivo**
   (`scripts/enemies/enemy_base.gd`). No borrar (T-0004). Además ahora lleva el imán y los
   destellos, así que no es código muerto de ninguna manera.

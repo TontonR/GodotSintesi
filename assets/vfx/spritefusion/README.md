@@ -10,6 +10,7 @@ ports them to Godot.
 | Snow | https://www.spritefusion.com/pixel-art-vfx/snow | https://www.spritefusion.com/downloads/pixel-art-vfx/snow.zip |
 | Blood | https://www.spritefusion.com/pixel-art-vfx/blood | https://www.spritefusion.com/downloads/pixel-art-vfx/blood.zip |
 | Pickup | https://www.spritefusion.com/pixel-art-vfx/pickup | https://www.spritefusion.com/downloads/pixel-art-vfx/pickup.zip |
+| Slash | https://www.spritefusion.com/pixel-art-vfx/slash | https://www.spritefusion.com/downloads/pixel-art-vfx/slash.zip |
 
 License: MIT, free for commercial use (see `LICENSE`). The MCP/API channel was
 not used: the ZIPs are public downloads and the library endpoints need an

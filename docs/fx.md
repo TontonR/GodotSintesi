@@ -172,6 +172,34 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - **Limits**: the effect draws in world pixels, so a camera zoom other than 1 would scale it
   with the world; the pop only survives while the `fx` node exists.
 
+## Player slash (2026-12-04, T-0139)
+
+- **Effect**: the free (MIT) `slash` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/slash, source in
+  `assets/vfx/spritefusion/slash.ts`), ported to `scripts/fx/player_slash.gd`
+  (`PlayerSlash`) and used **only by the player's attacks**. Enemy swings keep their own
+  tells.
+- **Fitted to the hitbox, not to the sprite**: `Player._spawn_slash()` reads the active
+  hitbox (`hitbox_shapes[_active_hitbox]`) at the moment the animation starts and passes its
+  centre (`_hitbox_offsets[i]`, mirrored by facing) and half size. The crescent is an
+  ellipse **inscribed in that rectangle**, so attack 1 and 2 (36×37 at (20, −1.5) / (20, −1))
+  get a rounder arc than attack 3 (37×26 at (19.5, 0), flatter and lower). No hand-tuned
+  offsets: moving a hitbox in `player.tscn` moves the slash with it.
+- **Timing is the animation's**: `_attack_seconds()` = frames / fps / `speed_scale`, so
+  attack speed passives shorten the sweep too. Its shares are the recipe's
+  (sweep 0.167, hold 0.167, trail 0.666 of the total); the crescent is drawn twice (main
+  band plus a thin inner echo 20 % later) and the trail fades along the arc.
+- **Burst**: when the sweep lands, 10 hot sparks leave the tip (speed `radius × 9…22`, life
+  0.12–0.35 s, gravity 520) and 16 steel shavings fly outwards from the arc (life
+  0.25–0.55 s), plus a small glint at the tip and `fx.shake(0.6, 0.05)`.
+- **Placement**: the node is a child of the player, so it follows him during the attack;
+  `z_index` 4 keeps it over the sprite. It mirrors by angles (`PI − a` when facing left)
+  rather than by scale, so the pixels stay on the art grid, and it frees itself once the
+  particles are gone.
+- **Cost**: the crescent tests the pixels of its own ellipse (41×41 at radius 18) per frame
+  for the length of the swing; the echo doubles it. Noticeable only in bursts of ~0.3–0.5 s
+  and never measured in game.
+
 ## Arrow keys and attack boxes (2026-12-03, T-0125)
 
 - No code path connects the arrow keys to the player: `player.gd` reads `movement`
