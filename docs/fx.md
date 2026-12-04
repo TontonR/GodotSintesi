@@ -1,6 +1,6 @@
 # FX and combat feedback
 
-_2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03_
+_2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 
 - `scripts/fx.gd` (`fx` node in `game.tscn`, `fx` group): creates particles, damage numbers and screen layers in code. No new scenes or textures: the particles' white pixel is generated with `Image`.
 - World particles (single-use `CPUParticles2D`): sparks when hitting an enemy, burst on death, dust when jumping/landing/running and sparks when picking up coins, items or healing.
@@ -19,11 +19,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03_
 - Critical: `fx.enemy_hit(pos, damage, critical)` with `critical = true` switches to 14 gold sparks + 6 white, a 12 px amber number and `shake(1.0, 0.06)`. `_number()` accepts an optional font size (9 by default).
 - Burn tick: `fx.burn_tick(pos, damage)` throws 3 small embers and a decimal orange number. `EnemyBase._apply_dot_damage()` calls it every 1 s, so burn damage is visible even though the sprite does not flash.
 - Enemy death: since 2026-11-26 the burrito comes from `scripts/fx/spritefusion_blood.gd` (see the blood bullet below) plus a light spark burst and `shake(1.4, 0.12)`. `_burst()` still accepts `gravity`, `radius`, `spread` and `align_to_velocity` for the other effects.
-- **Blood per enemy** (2026-11-10, now in the spray): `fx.enemy_death(pos, blood_color)` and `fx.enemy_hit(...)` pass the color to the spray, which derives its whole 6-tone ramp from it. `EnemyBase.blood_color` is exported and defaults to `fx.BLOOD_COLOR` (`0.82, 0.11, 0.1`); set it per enemy scene to change only that enemy.
+- **Blood per enemy** (2026-11-10, extended 2026-12-04): `fx.enemy_hit(pos, damage, critical, blood_color, has_blood)` and `fx.enemy_death(pos, blood_color, has_blood)` pass the color to the spray, which derives its whole 6-tone ramp from it; with `has_blood = false` neither the drop nor the death spray is created (the spark burst and the shake stay). `EnemyBase` exports both: `has_blood` (default `true`, **off** on skeleton and ghost) and `blood_color` (default `fx.BLOOD_COLOR` `0.82, 0.11, 0.1`; **green** on slime `0.25, 0.85, 0.3` and toad `0.35, 0.78, 0.25`, **dark purple** on demon `0.55, 0.12, 0.45`, **arcane violet** on the wizard `0.58, 0.22, 0.98`). Set them per scene; `viking`, `no_honour_warrior` and the rest keep the base red.
 - Mucus (`scripts/collectables/moco_emitter.gd`): 14×48 px box emission covering the player's hitbox, so it drips from the whole body instead of a central point.
 - Biome particles (`scripts/world/biome_particles.gd`): leaves and snowflakes carry sideways wind and no longer pop in abruptly when crossing the border. There is no alpha crossfade: the layer is never translucent (2026-11-26).
 - Ambient VFX (**2026-11-25, T-0093**): `scripts/world/spritefusion_ambient.gd` replaces the generated 5×5 leaf and 3×3 flake with the free MIT pixel-art effects from Sprite Fusion (`falling-leaves`, `snow`, sources in `assets/vfx/spritefusion/`). Leaves use 3 shapes × 4 autumn palettes, pendulum sway, flipping and 108 particles; snow uses four tones, three depths (260/150/30), animated 7×7 crystals, wind noise and the recipe's speeds (26/52/86 px/s). Each art pixel is 1 screen px (`pixel_scale`). The meadow runs the leaf recipe at density 0.2 and tints open-sky leaves and litter green (`ambient_leaf_color`), while the red forest keeps the full autumn cloud.
-- **Sand layer** (2026-12-01, T-0115 · 2026-12-02, T-0118): the desert uses `ambient = "sand"`; `SpriteFusionAmbient` builds **no flakes** for it and draws the **snow drift's own shape** (`_draw()`, 3–7 px of broad noise over the ground, ended by block steps) with the ground art's own gold (`SAND_TONES`). Half of the body pixels stay light and the rest mix the two lightest golds (`SAND_BODY`), so the fringe has colour variation without hashed gaps or loose specks (the first pass had both and read as weird shapes). It is drawn 2–3 px lower than the snow (3 px + a 0–1 px per-column drop) so it covers the tile cap and its border pixel without a straight bottom edge, and it is 1.5× taller than the snow drift (growing upwards, lowest row fixed). It **compresses under the player and every enemy** (`_footprints` covers the `enemies` group for snow and sand): sand marks live 9 s and fade over 3 s (snow 3.5 s/1 s), so the sand recovers slowly. **Sand throws no particles**: the `_sand_grains` system was deleted in T-0118 after several rounds of it spraying where it should not; the fringe compresses and recovers, nothing flies. Normal walk dust is untouched. Marks are stamped into a per-column max once per redraw (`_stamp_press`), so the cost scales with footprints, not footprints × columns; the naive loop with the sand's long history was what tanked the frame rate (T-0118). Nothing falls or recycles, so it never looks like snow. It is drawn in layer 5, over the desert tiles.
+- **Sand layer** (2026-12-01, T-0115 · 2026-12-02, T-0118): the desert uses `ambient = "sand"`; `SpriteFusionAmbient` builds **no flakes** for it and draws the **snow drift's own shape** (`_draw()`, 3–7 px of broad noise over the ground, ended by block steps) with the ground art's own gold (`SAND_TONES`). Half of the body pixels stay light and the rest mix the two lightest golds (`SAND_BODY`), so the fringe has colour variation without hashed gaps or loose specks (the first pass had both and read as weird shapes). It is drawn 2–3 px lower than the snow (3 px + a 0–1 px per-column drop) so it covers the tile cap and its border pixel without a straight bottom edge, and it is 1.5× taller than the snow drift (growing upwards, lowest row fixed). It **compresses under the player and every enemy** (`_footprints` covers the `enemies` group for snow and sand): sand marks live **18 s** and fade over **8 s** (snow 3.5 s/1 s), so the sand recovers slowly and keeps the trail of the whole run (2026-12-04). **Compressing a covered column throws a small puff of sand**: every intact→pressed transition spawns 3 `SandGrain` pixels (gravity 190, life 0.32–0.65 s, pool capped at `SAND_GRAIN_MAX` 180) in the drift's golds; standing still throws nothing and nothing emits outside the desert. Normal walk dust is untouched. Marks are stamped into a per-column max once per redraw (`_stamp_press`), so the cost scales with footprints, not footprints × columns; the naive loop with the sand's long history was what tanked the frame rate (T-0118). Nothing falls or recycles, so it never looks like snow. It is drawn in layer 5, over the desert tiles.
 - **World-space, not screen-space** (T-0093 round 3): `biome_particles.gd` copies `get_canvas_transform()` into the `CanvasLayer.transform` every frame and the effects spawn/recycle around the visible world rect (from the camera, not the player). Walking scrolls the particles with the terrain instead of dragging them; the ground is `ground_y_at()` per tile column, sampled every 0.1 s. Without a generator (dungeon) the bottom of the view is the ground.
 - **Ground layers**: the leaf recipe's litter is generated deterministically per 18 px world slot (shape/palette/angle from a hash), so it never slides; the snow recipe's drift is drawn with `_draw()` from a per-pixel ground line and the same colours (#e9f0ff/#c3cff0/#8e9ccc). Leaves and the two near snow layers land and rest 1–5 s; leaves now dissolve pixel by pixel, the near snow layers keep their short fade, and background flakes vanish on contact.
 - **Per-pixel snow drift** (2026-11-26, T-0096): the ground is sampled once per 16 px tile (`GROUND_STEP`), and `_draw()` paints the drift one world pixel at a time, like the first version: no full-width tile bands. The cap follows the stepped ground and takes its height (3–7 px) from a broad low-frequency noise, so the surface undulates without the dense 1 px spikes that used to read as lines at 4x. At a block edge it ends on the upper ledge and restarts on the lower one, with no diagonal seam. Resting flakes also use `_ground_at()`. With **Enhanced VFX physics** the player's and every enemy's footprint compress the cap to 1 px and leave a low trail that lasts 3.5 s after leaving, then fades back. Only an actor with `is_on_floor` whose body rect contains the sampled ground counts (T-0131: enemies merge a default hurt box 28 px below their feet, so the old rect-bottom-vs-ground check only matched on block corners and enemies erased nothing on flat drift). Without the toggle it keeps its normal height.
@@ -114,16 +114,24 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03_
 - Probe: chorro contra un escalón del castillo (seed 12345). Antes, 1592 muestras dibujadas
   dentro de sólidos y gotas hasta 157 px al otro lado del muro; ahora **0**.
 
-## Sand grains: removed (2026-12-03, T-0133)
+## Sand grains: one puff per destroyed column (2026-12-04, T-0118)
 
-- **The kicked-up sand particles no longer exist.** `_sand_grains`, `SandGrain`,
-  `_spawn_sand_grains()`, `_update_sand_grains()`, their constants, the draw loop and
-  their probes were deleted. The desert keeps the snow-shaped fringe and the footprint
-  compression, and throws nothing. Do not re-add them: five rounds of tuning (T-0118)
-  never made them read right.
-- The rest of the FX is unchanged and matches the pre-T-0133 behaviour:
-  `_update_snow_prints()` is the original mark loop (one mark per footprint interval,
-  192-mark cap, no biome filter), so snow and sand compress and fade exactly as before.
+- **Ten rounds of history, now settled.** T-0118 tuned kicked-up sand five times, T-0133
+  deleted the whole system (`_sand_grains`, `SandGrain`, spawner, updater, draw loop and
+  probes) because it sprayed where it should not, and the fusion brings it back **only**
+  on the destruction of a column, never from entities.
+- `SpriteFusionAmbient._collect_press_by_column()` samples the compression of every
+  covered column of the visible span. When a column with `_cover_at(center_x)` goes from
+  intact to `press >= SAND_PRESS_THRESHOLD`, it is marked in `_sand_destroyed` and
+  `_spawn_sand_grain()` throws **3 grains** in that column (a live pool capped at
+  `SAND_GRAIN_MAX` 180). `_update_sand_grains()` integrates gravity 190 and expires them
+  at `SAND_GRAIN_LIFE_MIN/MAX` 0.32/0.65 s; they are drawn over the drift in `_draw()`.
+- Standing still emits nothing (a destroyed column is not destroyed again), walking in
+  snow/meadow/forest emits nothing (no cover there) and the player's normal walk dust is
+  untouched. The snow drift keeps its own behaviour, no grains.
+- Marks are still the pre-T-0133 loop: `_update_snow_prints()` stamps one mark per
+  footprint interval with a 192-mark cap, so snow and sand compress and fade as before
+  except for the longer sand life above.
 
 ## Arrow keys and attack boxes (2026-12-03, T-0125)
 

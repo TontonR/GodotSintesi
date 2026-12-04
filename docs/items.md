@@ -1,6 +1,6 @@
 # Items and inventory — catalog
 
-_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 12 consumables, no skills, no weapons_
+_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 12 consumables + 46 passives, no skills, no weapons_
 
 ## Hierarchy
 
@@ -66,7 +66,7 @@ fields changed.
 | `teleport` | `assets/items/iconos/swirlW.png` |
 | `cadena_perpetua` | `assets/items/item1197.png` |
 
-## Passives dropped by enemies (28)
+## Passives dropped by enemies (27)
 
 Each enemy has its own `item_drops` table; see “Drops”.
 

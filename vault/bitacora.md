@@ -1736,3 +1736,18 @@ Formato de entrada:
 - Arena FX: 3 granos por columna (`SAND_GRAIN_MAX = 180`), `SAND_PRINT_LIFE = 18.0` y `SAND_PRINT_FADE = 8.0`.
 - Tamaños y spawns: `no_honour_warrior` a `1.3` solo en castillos y ruinas; `viking` a `1.6` solo en `nieve.tres`.
 - Sangre: `EnemyBase.has_blood` (`false` en esqueleto y fantasma) y `blood_color` verde en slime/sapo, violeta en demonio/mago. Sin F5.
+
+## 2026-12-04 · `buffy` · Auditoría de documentación y fusión a `main`
+
+- Ruben pide dejar toda la doc al día y fusionar la rama. Auditoría completa de `docs/`
+  contra el código de `fusion-ruben-forge`: 12 ficheros corregidos (arena de granos, nieve con
+  viking, castillos al 4 %, panel de stats apagado, paleta de UI, arena del boss, catálogo de
+  pasivas a 46, 12 consumibles + 46 pasivas, tablas de loot vacías, tienda y historial).
+- Vault: `items.md` a 58 objetos con 14 fichas nuevas, `enemies.md` con los 4 enemigos que
+  faltaban y spawns corregidos, `documentacion.md` con `dungeon`/`shop`/`decor` y sin la fila
+  falsa de "morir respawnea". Tickets T-0074/T-0075 → T-0135/T-0136 (ids ya usados por
+  estructuras), T-0103…T-0106 y T-0130 a `resueltos/`, T-0137 abierto para el boss que no se
+  guarda.
+- `fusion-ruben-forge` fusionada en `main` por squash tras el commit de docs; sin F5.
+- Ficheros: `docs/*`, `vault/{estado,changelog,bitacora,roadmap,items,enemies,documentacion,planning-estructuras}.md`,
+  `vault/items/*.md`, `vault/tickets/**`.

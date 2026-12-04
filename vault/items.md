@@ -1,6 +1,6 @@
 # Items — catálogo, drops y estado
 
-_2026-11-13 · generado desde `resources/*.tres` y los `item_drops` de `scenes/enemies/*.tscn` · 44 objetos
+_2026-11-13 · actualizado 2026-12-04 · generado desde `resources/*.tres` y los `item_drops` de `scenes/enemies/*.tscn` · **58 objetos** (12 consumibles + 46 pasivas)
 
 Catálogo vivo de objetos. Cada fila enlaza a su ficha en [`items/`](items/) y cada drop al enemigo que lo suelta en [`enemies/`](enemies/). La verdad técnica está en [`docs/items.md`](../docs/items.md), [`docs/passives.md`](../docs/passives.md) y [`docs/loot.md`](../docs/loot.md); si este catálogo contradice al código, gana el código.
 
@@ -15,7 +15,7 @@ Catálogo vivo de objetos. Cada fila enlaza a su ficha en [`items/`](items/) y c
 | `por revisar` | Terminado, pendiente de F5 o de revisión de otro agente. |
 | `listo` | Verificado en el juego y con textura final. |
 
-> **Los 44 objetos están en `icono asignado`**: todos los `.tres` usan ya su `item###.png` (o pociones del pack) definitivo, aunque el arte todavía puede cambiar. `listo` exige además F5.
+> **Los 58 objetos están en `icono asignado`**: todos los `.tres` usan ya su `item###.png` (o pociones del pack) definitivo, aunque el arte todavía puede cambiar. `listo` exige además F5. Los 14 últimos son los de T-0054 (arco, esqueleto, fantasma y demonio), fusionados en `main` el 2026-12-04.
 
 Dos tipos y ninguno más: **consumibles** (huecos 1/2/3) y **coleccionables** (una pasiva siempre activa o condicional, fuera del inventario). En las tablas aparecen como `Consumible` y `Pasiva` (nombre del código); el nombre de diseño del segundo es *coleccionable*. **No hay armas ni skills.**
 
@@ -75,6 +75,20 @@ Dos tipos y ninguno más: **consumibles** (huecos 1/2/3) y **coleccionables** (u
 | **Skin Tubercles** | Pasiva | `Rare` | [Rana](enemies/rana.md) · 2 % | `items/item910.png` | `icono asignado` | [tuberculos_cutaneos](items/tuberculos_cutaneos.md) |
 | **Ogre Nail** | Pasiva | `Normal` | [Orco](enemies/orco.md) · 10 % | `items/item778.png` | `icono asignado` | [una_ogro](items/una_ogro.md) |
 | **Vampirism** | Pasiva | `Normal` | — (sin drop) | `items/item1173.png` | `icono asignado` | [vampirismo](items/vampirismo.md) |
+| **Basic Bow** | Pasiva | `Normal` | [Arquero](enemies/arquero.md) · 10 % | `items/item1.png` | `icono asignado` | [arco_basico](items/arco_basico.md) |
+| **Hunter's Cloak** | Pasiva | `Normal` | [Arquero](enemies/arquero.md) · 10 % | `items/item240.png` | `icono asignado` | [capa_caza](items/capa_caza.md) |
+| **Ranged Mastery** | Pasiva | `Normal` | [Arquero](enemies/arquero.md) · 10 % | `items/item8.png` | `icono asignado` | [maestria_distancia](items/maestria_distancia.md) |
+| **Forest's Might** | Pasiva | `Normal` | [Arquero](enemies/arquero.md) · 10 % | `items/item541.png` | `icono asignado` | [fuerza_bosque](items/fuerza_bosque.md) |
+| **Flail** | Pasiva | `Normal` | [Esqueleto](enemies/esqueleto.md) · 10 % | `items/item195.png` | `icono asignado` | [mangual](items/mangual.md) |
+| **Vengeance** | Pasiva | `Normal` | [Esqueleto](enemies/esqueleto.md) · 10 % | `items/item688.png` | `icono asignado` | [venganza](items/venganza.md) |
+| **Skull** | Pasiva | `Normal` | [Esqueleto](enemies/esqueleto.md) · 10 % | `items/item1167.png` | `icono asignado` | [craneo](items/craneo.md) |
+| **Trickster's Codex** | Pasiva | `Normal` | [Fantasma](enemies/fantasma.md) · 10 % | `items/item663.png` | `icono asignado` | [codice_bromista](items/codice_bromista.md) |
+| **Wandering Soul** | Pasiva | `Normal` | [Fantasma](enemies/fantasma.md) · 10 % | `items/item1169.png` | `icono asignado` | [alma_pena](items/alma_pena.md) |
+| **Cloak of Invisibility** | Consumible | `Normal` | [Fantasma](enemies/fantasma.md) · 10 % | `items/item241.png` | `icono asignado` | [capa_inv](items/capa_inv.md) |
+| **Teleport** | Consumible | `Normal` | [Fantasma](enemies/fantasma.md) · 10 % | `items/iconos/swirlW.png` | `icono asignado` | [teleport](items/teleport.md) |
+| **Ashes of Suffering** | Pasiva | `Normal` | [Demonio](enemies/demonio.md) · 10 % | `items/iconos/fireW.png` | `icono asignado` | [cenizas_sufrimiento](items/cenizas_sufrimiento.md) |
+| **Sorrow** | Pasiva | `Normal` | [Demonio](enemies/demonio.md) · 10 % | `items/item1179.png` | `icono asignado` | [pena](items/pena.md) |
+| **Life Sentence** | Consumible | `Normal` | [Demonio](enemies/demonio.md) · 10 % | `items/item1197.png` | `icono asignado` | [cadena_perpetua](items/cadena_perpetua.md) |
 
 ## Reparto por enemigo
 

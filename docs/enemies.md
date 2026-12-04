@@ -1,6 +1,6 @@
 # Enemies — `EnemyBase` and the active catalog
 
-_2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-11-27 · 2026-12-01 · 2026-12-03_
+_2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-11-27 · 2026-12-01 · 2026-12-03 · 2026-12-04_
 
 ## What it does and where it lives
 
@@ -102,7 +102,10 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   the feet on the collider bottom: viking `0.8` @ `-23`, wizard `0.6` @ `-25`, warrior `1.0`
   @ `-40` — measured from each sheet's frame content, so do not reuse one value blindly.
 - Taking damage keeps the red `_flash_hit()` flash; no hit animation was added on purpose.
-- Spawned by biome/structure (updated 2026-12-04): `viking` (scale 1.6) spawns exclusively in `nieve.tres`; `no_honour_warrior` (scale 1.3) spawns only inside castles (`DungeonGenerator`, 2 per floor) and abandoned ruins (`WorldChunkBuilder`, 1–2 per ruin); `bad_faith_wizard` is the castle top-floor boss.
+- Spawned by biome/structure (updated 2026-12-04): `viking` (scale 1.6) spawns exclusively in `nieve.tres`; `no_honour_warrior` (scale 1.3) spawns only inside castles (`DungeonGenerator`, 2 per floor) and abandoned ruins (`WorldChunkBuilder`, 1–2 per ruin);   `bad_faith_wizard` is the castle top-floor boss.
+- **No exclusive loot yet** (T-0081/T-0084): `viking`, `no_honour_warrior` and
+  `bad_faith_wizard` ship with an empty `item_drops`, so they only roll the base coin
+  chance. The boss loot and the exclusive structure items are still open.
 - **Warrior parry (2026-12-01: now a roll)**: exports `parry_window` (0.7 s) and
   `parry_cooldown` (2.5 s). `_update_parry()` ticks them and only while `_player` is valid,
   so the `parry_ready` cue never spams the map. While the window is open `take_damage()`
@@ -236,10 +239,10 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Mutant toad**: its own IDLE/JUMP/ATTACK loop; hops with `jump_force` −420 and
   `hop_speed` 150, waits 0.8–1.4 s between jumps and every 3rd landing fires a 3-projectile
   fan (`toad_projectile`, one hit destroys each).
-- **Ghost** (disabled): teleports to an elliptical ring between its flee and attack ranges,
+- **Ghost** (cemetery, T-0119): teleports to an elliptical ring between its flee and attack ranges,
   never above the player (`offset.y = minf(offset.y, 0)`), `tp_cooldown` 8 s,
   `tp_min_travel` 80, 12 attempts, invulnerable while teleporting; `charge_time` 0.4.
-- **Demon** (disabled): flies `fly_height` 80 above its spawn in 3 s cycles, then a 0.75 s
+- **Demon** (cemetery, T-0119): flies `fly_height` 80 above its spawn in 3 s cycles, then a 0.75 s
   warning and a 3 s jet of `demon_fire` that stretches to the ground; blocking the jet with
   the guard stuns it for 5 s or until 3 hits.
 

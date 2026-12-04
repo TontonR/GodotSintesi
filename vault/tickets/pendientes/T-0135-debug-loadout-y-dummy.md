@@ -1,4 +1,4 @@
-# T-0074 · Debug: aplicar el loadout T-0054 y un muñeco inmortal
+# T-0135 · Debug: aplicar el loadout T-0054 y un muñeco inmortal
 
 | Campo | Valor |
 |---|---|
@@ -9,7 +9,7 @@
 | Sistema | ui / enemies / inventory |
 | Creado | 2026-11-19 |
 | Actualizado | 2026-11-19 |
-| Relacionado | T-0054 |
+| Relacionado | T-0054 · renumerado 2026-12-04 (nació como T-0074, id ya usado por «Estructuras por chunk») |
 
 ## Problema
 

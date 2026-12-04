@@ -1,4 +1,4 @@
-# T-0075 · Quemaduras visibles, arco con lock-on y Códice con velocidad
+# T-0136 · Quemaduras visibles, arco con lock-on y Códice con velocidad
 
 | Campo | Valor |
 |---|---|
@@ -9,7 +9,7 @@
 | Sistema | player / enemies / fx |
 | Creado | 2026-11-19 |
 | Actualizado | 2026-11-19 |
-| Relacionado | T-0054, T-0074 |
+| Relacionado | T-0054, T-0135 · renumerado 2026-12-04 (nació como T-0075, id ya usado por «Estructuras por bloques») |
 
 ## Problema
 

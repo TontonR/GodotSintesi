@@ -33,6 +33,10 @@ Punto de entrada a los enemigos. Cada fila enlaza a su ficha completa en [`enemi
 | **Sapo mutante** (rana) | Frog Saliva 10 %, Frog Tongue 10 %, Frog Bubble 10 %, Skin Tubercles 2 % · **32 %** | 50 → 67.5 HP · 8 → 10 dmg · salto 150 px/s | Salta alto (`jump_force` −420), espera 0.8–1.4 s y cada 3 aterrizajes dispara 3 proyectiles en abanico | `por revisar` | [rana](enemies/rana.md) |
 | **Fantasma** | Trickster's Codex 10 %, Wandering Soul 10 %, Cloak of Invisibility 10 %, Teleport 10 % · **40 %** | 40 → 54 HP · 5 → 6.25 dmg · 85 spd · cd 2.0 s | Vuela, huye, dispara y se teletransporta a un anillo entre sus rangos; invulnerable al teletransportarse. **Aparece en el cementerio** | `por revisar` | [fantasma](enemies/fantasma.md) |
 | **Demonio** | Ashes of Suffering 10 %, Sorrow 10 %, Life Sentence 10 % · **30 %** | 180 → 243 HP · 5 → 6.25 dmg · vuela a 70 | Ciclos de 3 s volando a 80 px, 0.75 s de aviso y 3 s de chorro de fuego; bloquearlo con la guardia lo aturde 5 s o 3 golpes. **Aparece en el cementerio** | `por revisar` | [demonio](enemies/demonio.md) |
+| **Viking** | — (sin drops) | 45 → 60.75 HP · 12 → 15 dmg · 55 spd · cd 2.0 s | Hacha de hielo por encima (impacto 0.15 s, 0.4 s); **maleficio** que frena ataque y movimiento 3 s. Escala 1.6 y **solo en nieve** | `por revisar` | — |
+| **No-honour Warrior** | — (sin drops) | 55 → 74.25 HP · 11 → 13.75 dmg · 50 spd · cd 2.0 s | Golpe (0.15/0.4 s); el **parry lo convierte en voltereta** a la espalda del jugador, FX cian. Escala 1.3, **solo castillos (2/planta) y ruinas (1–2)** | `por revisar` | — |
+| **Bad Faith Wizard** | — (sin drops; T-0081) | 750 → 1012.5 HP · 15 → 18.75 dmg · 45 spd · cd 2.0 s | **Boss de la arena** de la última planta: 3 conjuros, invoca 2 caballeros, recibe 75 % de daño con ellos vivos y rompe fase al 50 % con empuje e invulnerabilidad | `por revisar` | — |
+| **Training Dummy** | — (nunca) | inmortal | Inmóvil, sin ataque, sin daño de contacto y sin loot; recibe golpes y DOT para probar pasivas. Solo lo instancia el debug | `por revisar` | — |
 
 Fantasma y demonio volvieron a las runs con el bioma **cementerio** (T-0119, 2026-12-03): es el único que los lista, junto con esqueletos. Para quitarlos, edita a la vez `enemy_scenes` y `enemy_counts` de ese bioma (mismo orden); `DISABLED_ENEMY_SCENES` ya no existe.
 
@@ -49,14 +53,15 @@ Fantasma y demonio volvieron a las runs con el bioma **cementerio** (T-0119, 202
 | Bioma | Enemigos (`enemy_scenes`) | Densidad (`enemy_counts`) |
 |---|---|---|
 | Pradera | orco, slime, sapo | 3 orcos, 3 slimes, 1 sapo |
-| Bosque rojo | lobo, sapo | `[1, 1, 1, 2]` — array con más valores que escenas, ver [`docs/biomes.md`](../docs/biomes.md) |
-| Nieve | esqueleto, arquero, lobo | 2 esqueletos, 2 arqueros, 1 lobo |
+| Bosque rojo | lobo, sapo | 1 lobo, 1 sapo |
+| Nieve | esqueleto, arquero, lobo, viking | 2 esqueletos, 2 arqueros, 1 lobo, 2 viking |
 | Desierto | esqueleto, arquero | 2 esqueletos, 2 arqueros |
 | Cementerio | fantasma, demonio, esqueleto | 1 fantasma, 1 demonio, 2 esqueletos |
 
 - Chunks 0–1 al ×0.5, luego +20 % por chunk hasta ×1.8; el número final es `floori(base × multiplier)`.
 - Reparto en ranuras iguales a lo ancho del chunk con ±25 % de ruido; 2 tiles de margen; ids estables `e:x:y:index` guardados en la run (los muertos no vuelven).
 - El bioma de un chunk manda: `enemy_scenes`/`enemy_counts_per_chunk` de `world_generator.gd` es solo respaldo.
+- **Fuera de biomas** (2026-12-04): el no-honour warrior sale de `WorldChunkBuilder` (1–2 por ruina) y de `DungeonGenerator` (2 por planta); el Bad Faith Wizard es el boss de la arena y ya no aparece en el mundo abierto; el muñeco solo lo crea el debug. El `viking` es el único de los tres que está en un `.tres` de bioma.
 
 ## Cómo mantenerlo
 

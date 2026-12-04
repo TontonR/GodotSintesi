@@ -1,6 +1,6 @@
 # Shop — merchant stalls
 
-_2026-11-27 · branch `feat/estructuras-detras-castillo-grande` · T-0078_
+_2026-11-27 · branch `feat/estructuras-detras-castillo-grande` · T-0078 · 2026-12-04_
 
 ## What it does and where it lives
 
@@ -43,17 +43,19 @@ _2026-11-27 · branch `feat/estructuras-detras-castillo-grande` · T-0078_
   unpauses, so a freed scene never leaves the game frozen.
 - Keys: W/S or up/down to pick, E/Enter or a click to buy, F or Esc to leave. `_input_lock`
   (0.2 s) stops the F that opened the window from buying anything.
-- `docs/ui.md` conventions still apply: the panel is 232×156 px so it fits the 384×216
-  viewport, small fonts (9/11) and the meadow green (`0.72, 1, 0.28`) marks the selection.
+- `docs/ui.md` conventions still apply, with a caveat: the panel is still 232×156 px with
+  9/11 fonts, laid out for the old 384×216 viewport. The game runs at 768×432 and the
+  inventory was doubled in T-0034, so the shop reads small next to it; the `0.72, 1, 0.28`
+  green marks the selection. Its near-black panel with a gold border is its own style, not
+  the HUD's slate palette (2026-12-04).
 
 ## Not done yet
 
-- Safe zone: enemies keep walking and can hit you at the stall, and the hit waits while the
-  tree is paused. Pending in **T-0101** along with the sold stock below.
 - Stock is the same catalogue for every biome; no rarity tiers, no exclusive items (T-0083,
-  T-0084) and no art from Jorge (T-0085).
-- Reopening a stall after its chunk was unloaded gives the stock back (**T-0101**: `[world]
-  sold` keyed by `spawn_id`, like `broken`).
+  T-0084) and no art from Jorge (T-0085). The 64 px stall is still a placeholder sprite.
+- The safe zone and the sold stock are **done** (2026-11-27, T-0104; see the section below).
+  They were briefly tracked as T-0101, which is why older notes still mention it: ignore
+  those and follow this file.
 
 ## Safe zone and sold stock (2026-11-27, T-0104)
 

@@ -10,7 +10,7 @@
 | Rama | — (entrega PNGs; los mete `opencode-jorge`) |
 | Creado | 2026-11-24 |
 | Actualizado | 2026-11-24 |
-| Relacionado | T-0076, T-0085, [`planning-estructuras.md`](../planning-estructuras.md) |
+| Relacionado | T-0076, T-0085, [`planning-estructuras.md`](../../planning-estructuras.md) |
 
 ## Problema
 

@@ -13,11 +13,11 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 |---|---|---|---|
 | [T-0101](tickets/pendientes/T-0101-ajustes-de-verdad.md) | ui | Ajustes: remapeo de controles, VSync, tope de FPS, calidad gráfica, idioma y debug | `revision` |
 | [T-0102](tickets/pendientes/T-0102-mundo-del-castillo.md) | mundo | Castillo como escena limpia: vuelta al mundo sin quedarse arriba, partículas de bioma dentro y puertas alineadas en la misma X | `revision` |
-| [T-0103](tickets/pendientes/T-0103-mas-vfx.md) | fx | Hojas nuevas al entrar y salir del arbusto, con más partículas al salir | `resuelto` |
+| [T-0103](tickets/resueltos/T-0103-mas-vfx.md) | fx | Hojas nuevas al entrar y salir del arbusto, con más partículas al salir | `resuelto` |
 | [T-0107](tickets/pendientes/T-0107-debug-hud-nunca.md) | player | El aviso de debug no puede aparecer en una partida normal y las herramientas se encienden en Ajustes | `revision` |
 | [T-0109](tickets/pendientes/T-0109-puertas-castillo-volando.md) | world | Puertas del castillo a veces en el aire: el suelo no llegaba al marco derecho | `revision` |
 | [T-0108](tickets/pendientes/T-0108-arbusto-hojas-profundidad.md) | fx | Hojas del arbusto: menos, repartidas delante y detrás y desde el jugador, con más física | `revision` |
-| [T-0104](tickets/pendientes/T-0104-tienda-zona-segura-y-stock-persistente.md) | mundo/UI | Tienda: zona segura alrededor del puesto y stock vendido persistido por `spawn_id` | `resuelto` |
+| [T-0104](tickets/resueltos/T-0104-tienda-zona-segura-y-stock-persistente.md) | mundo/UI | Tienda: zona segura alrededor del puesto y stock vendido persistido por `spawn_id` | `resuelto` |
 | [T-0119](tickets/pendientes/T-0119-bioma-cementerio.md) | mundo/enemigos | Bioma cementerio (morado/negro/gris) con fantasma, demonio y esqueletos | `revision` |
 | [T-0120](tickets/pendientes/T-0120-tienda-pequena-y-arbusto-spawn.md) | mundo | Tienda más pequeña (4 tiles), arbusto frontal en el spawn y salida con fundido | `revision` |
 | [T-0121](tickets/pendientes/T-0121-step-up-pillado-y-rebote.md) | player | Step-up que se queda pillado/rebota en escalones de 16 px | `revision` |
@@ -28,13 +28,14 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0126](tickets/pendientes/T-0126-noche-mas-oscura.md) | world | Noche más oscura sin tocar el HUD | `revision` |
 | [T-0127](tickets/pendientes/T-0127-contador-metros-recorridos.md) | ui | Contador de metros arriba al centro | `revision` |
 | [T-0128](tickets/pendientes/T-0128-enemigos-escalan-metros-dias-noche.md) | enemies | Enemigos escalan con metros, días y noche | `revision` |
-| [T-0105](tickets/pendientes/T-0105-shop-screen-error-parseo.md) | ui | Error de parseo en `shop_screen.gd` que dejaba la tienda sin abrir | `resuelto` |
+| [T-0105](tickets/resueltos/T-0105-shop-screen-error-parseo.md) | ui | Error de parseo en `shop_screen.gd` que dejaba la tienda sin abrir | `resuelto` |
 | [T-0078](tickets/resueltos/T-0078-tienda-stock-precios-y-ui.md) | mundo/UI | Tienda: puesto de mercader con stock de 3, precios derivados de stats y ventana de compra con F | `resuelto` |
 | [T-0099](tickets/resueltos/T-0099-estructuras-detras-y-castillo-grande.md) | mundo | Estructuras de sprite detrás del jugador (`z_index` −1), tienda hundida y castillo a 8 tiles | `resuelto` |
 | [T-0100](tickets/resueltos/T-0100-puertas-negras-y-contenido-mazmorra.md) | mundo | Puertas negras del castillo usadas con F (`enter`/`exit`) y cajas, monedas y arqueros por planta | `resuelto` |
 | [T-0092](tickets/pendientes/T-0092-investigar-sprite-fusion.md) | docs | Investigar Sprite Fusion: export a Godot, MCP/API de pixel art, coste y claves | `abierto` |
-| [T-0075](tickets/T-0075-quemaduras-y-arco-periodico.md) | player / enemies | Quemaduras a 1 s, arco con lock-on, Códice con velocidad y flecha fiable (Jorge) | `revision` |
-| [T-0074](tickets/T-0074-debug-loadout-y-dummy.md) | debug | Botón de loadout T-0054 y muñeco inmortal para probar los objetos (Jorge) | `revision` |
+| [T-0136](tickets/pendientes/T-0136-quemaduras-y-arco-periodico.md) | player / enemies | Quemaduras a 1 s, arco con lock-on, Códice con velocidad y flecha fiable (Jorge) | `revision` |
+| [T-0135](tickets/pendientes/T-0135-debug-loadout-y-dummy.md) | debug | Botón de loadout T-0054 y muñeco inmortal para probar los objetos (Jorge) | `revision` |
+| [T-0137](tickets/pendientes/T-0137-boss-derrotado-no-se-guarda.md) | mundo/guardado | La arena del boss no guarda que el mago esté muerto: al cargar revive y el portal se bloquea | `revision` |
 | `T-0077` | mundo | Enemigos exclusivos y loot table por estructura simple (previsto) | `abierto` |
 | `T-0081` | enemigos | Boss, arena y loot exclusivo (previsto) | `abierto` |
 | `T-0082` | docs | F5 en bloque y documentación (previsto) | `abierto` |

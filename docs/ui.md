@@ -1,6 +1,20 @@
 # UI — HUD, passive grid and inventory screen
 
-_2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-03_
+_2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-03 · 2026-12-04_
+
+## Slate palette and shared theme (2026-12-04)
+
+- The HUD, the consumable bar, the passive grid and the inventory screen now share one
+  palette: slate-blue fills, a 1 px lighter top edge and near-black borders, so the UI reads
+  as one piece over grass, snow and sand. The in-game styles are still inline
+  `StyleBoxFlat` sub-resources in `scenes/game.tscn`, `scenes/inventory/inventory_screen.tscn`
+  and `resources/inventory/slot_{normal,hover,selected}.tres`: they were retinted, not moved
+  to a theme.
+- `resources/ui/game_theme.tres` is the new `Theme` for the **menus**: `scenes/ui/pause_menu.tscn`,
+  `scenes/ui/settings_panel.tscn` and `scenes/ui/death_screen.tscn` set it as their root theme,
+  so the three dialogs share buttons and panel without a stylebox per scene. If the palette
+  changes again, edit the theme **and** the three slot resources; the HUD does not read the
+  theme yet.
 
 ## HUD panels and bars (2026-12-03, T-0133)
 
@@ -62,7 +76,7 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 - UI in `CanvasLayer` 10: centered `VBoxContainer` with the title (44 px Label, shadow) and **New Game / Continue / Load / Settings / Quit**. `NewGame` is focused on start, so Enter/Space work; arrows move between buttons.
 - **Seed dialog (2026-11-10, T-0048)**: New Game hides the buttons and shows `Menu/SeedDialog` (a `PanelContainer` styled like the settings panel): title, a `LineEdit` with `Empty = random`, and **Back** / **Start**. Enter starts too, **Esc** goes back. An empty field or text that is not an integer means random. The number is stored in `SaveGame.pending_seed` (static, like `pending_load`) because the scene change happens after; `WorldGenerator._ready()` consumes it and clears it. The debug overlay shows the live seed, so typing it back reproduces the world. When the three slots are taken, **Start** opens `Menu/LoadDialog` in overwrite mode instead of starting.
 - **Run slots (2026-11-13, T-0060)**: three overwritable runs in `user://run_slot_1.cfg` … `run_slot_3.cfg` (`SaveGame.SLOT_COUNT`). **Continue** loads `SaveGame.latest_slot()` (the file written most recently, i.e. the last run closed) and only appears when there is at least one save. **Load** opens `Menu/LoadDialog`: three rows with `Slot N — M m · C coins` (empty ones disabled), `Erase` to free a slot and `Back`/Esc to close. **New Game** asks for the seed and writes into the first free slot; if the three are taken, **Start** opens the same dialog in overwrite mode (`No free slots — overwrite which run?`) with every slot enabled and `Erase` hidden, and the chosen run is erased the moment the new one starts (a crash or death before the first save cannot bring it back). The new Game root (`scripts/game.gd`) applies the loaded data; starting a run cancels any pending load.
-- **Settings (2026-11-10, VFX 2026-11-26)**: `scenes/ui/settings_panel.tscn` + `scripts/ui/settings_panel.gd` (`class_name SettingsPanel`), instanced both here and in the pause menu. Hidden until Settings is pressed, closes with `Back` or **Esc** and emits `closed`. Four rows: **Window mode** (`Windowed`, `Fullscreen` = exclusive, `Borderless fullscreen`), **Resolution**, **Leaf particles** and **Enhanced VFX physics**. Everything applies immediately; display goes to `[display]` and the two VFX toggles to `[vfx] leaves` / `[vfx] enhanced_physics` in `user://settings.cfg` through the `VfxSettings` autoload.
+- **Settings (2026-11-10, VFX 2026-11-26)**: `scenes/ui/settings_panel.tscn` + `scripts/ui/settings_panel.gd` (`class_name SettingsPanel`), instanced both here and in the pause menu. Hidden until Settings is pressed, closes with `Back` or **Esc** and emits `closed`. It started with four rows (window mode, resolution, leaf particles, enhanced VFX physics) and since T-0101 it is the **two-column** panel described in § Settings, language and controls: video adds VSync, FPS cap, graphics quality and the debug switch, gameplay adds language and key remapping. Everything applies immediately; display goes to `[display]`, the VFX toggles to `[vfx]` through the `VfxSettings` autoload, and the rest to `[video]`/`[language]`/`[input]`/`[debug]` through `GameSettings`.
 - **Window handling (2026-11-10, T-0046)**: `window/stretch/mode="canvas_items"` and `content_scale_stretch = 1` (`integer`) never change. The panel changes the OS window (`window_set_mode()` / `window_set_size()`) **and the size of the game viewport** (`_apply_layout()`). Fullscreen reads `screen_get_size()`, windowed uses the chosen size; the viewport becomes `size / factor`, with `factor` the largest whole pixel size that still leaves 768×432 for the UI (`_best_factor()`). Every art pixel is exactly `factor` screen pixels, so the texel size is constant (no shimmer) and the leftover space is **more visible world, never black bars**. At most `factor - 1` px is left when the size is not divisible (1 px at 2×, e.g. the 1079-tall borderless window).
 - **Why not fractional (T-0045)**: forcing `fractional` to fill the screen was what made the mountains judder — at 2.5× the nearest-filtered texels change size every frame. Integer + adaptive viewport gets a full screen and crisp pixels at the same time.
 - Resolution list (2026-11-10, T-0046): 18 window sizes (`1024×576` … `3840×2160`, including `1366×768`, `1680×1050`, `1920×1200`, `2560×1600` and `3440×1440`), filtered to those that fit in the usable screen area and disabled outside windowed mode. A size saved by an older build is validated against the list and falls back to 2×.

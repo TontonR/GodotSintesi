@@ -1,6 +1,6 @@
 # Passives — `PlayerPassives` and catalog
 
-_2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12_
+_2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12 · 2026-11-19 · 2026-12-04_
 
 ## What it does and where it lives
 
@@ -17,6 +17,8 @@ _2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12_
   The design name for these items is **coleccionable** (code keeps `PassiveItems`): each
   one grants exactly one passive ability, either always-on or conditional — e.g.
   `tapoarrabos` always adds stats, `garras_lobo` only below 30 % health.
+- Catalog totals (2026-12-04): **58 items = 46 passives + 12 consumables**. The
+  consumables are listed in [`docs/items.md`](items.md); this file covers the 46 passives.
 
 ## Hooks
 
@@ -26,22 +28,42 @@ _2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12_
 |---|---|
 | `on_equip(player)` / `on_unequip(player)` | Added / removed |
 | `on_player_attack(target, damage) -> float` | Damage pipeline; each passive returns the modified value |
-| `on_projectile_attack(target, damage) -> float` | Player projectile hit, **after** `on_player_attack` (2026-11-19); ranged-only passives override it |
+| `on_projectile_attack(target, damage) -> float` | Player projectile hit, **after** `on_player_attack`; ranged-only passives override it |
 | `on_player_take_damage(amount, attacker) -> float` | Incoming damage pipeline |
 | `on_player_attack_started(player, step, direction)` | Start of each attack (`step` 1–3 of the combo) |
 | `on_player_blocked(player)` | A frontal hit is blocked by the guard |
 | `on_enemy_killed(player, enemy)` | Any enemy death |
 | `on_update(player, delta)` | Every frame, for timers/regeneration |
 
-`trigger_*` wrappers exist for each event; `signals passives_changed` refreshes
-`UILayer/PassiveBar` and the inventory screen. Maxima changes (`bonus_max_health`,
-`bonus_max_stamina`) happen at equip, so health is not healed unless the passive says so.
+`trigger_*` wrappers exist for each event (`trigger_attack_passives()`,
+`trigger_projectile_passives()`, `trigger_kill_passives()`…); `signals
+passives_changed` refreshes `UILayer/PassiveBar` and the inventory screen. Maxima changes
+(`bonus_max_health`, `bonus_max_stamina`) happen at equip, so health is not healed unless the
+passive says so.
 
-## Catalog (35 passives + 1 shared consumable)
+## Behaviour added in the fusion (2026-11-19 · 2026-12-04)
+
+- **Basic Bow**: melee is always the left click. The first enemy hit is passed to
+  `BowPassive.lock_target()` and the bow then fires at it every `fire_interval` (3 s)
+  until it dies; hitting another enemy retargets. The passive spawns `player_arrow.tscn`.
+- **Ashes of Suffering / Sorrow**: burn is `20 %` of the hit per second with a `1 dps`
+  floor, 5 s and 5 normal stacks; `Sorrow` adds a separate `+25 %` special burn once more
+  than three normal burns are active. Each tick shows `fx.burn_tick()` (orange number +
+  embers); `EnemyBase._apply_dot_damage()` runs every **1 s**.
+- **Trickster's Codex**: its projectiles emit `hit_enemy` and each impact adds
+  `player.set_temporary_speed_bonus()` (+5 %, 3 s, max 3 = +15 %). The knockback was
+  removed: the reward is speed.
+- **Ranged Mastery** uses the new `on_projectile_attack()` hook and only pays while the
+  player is **outside** the enemy's `attack_range` (`Area2D.overlaps_body`); `min_distance`
+  (24 px) is the fallback when the enemy has no such area. Melee never triggers it.
+- **Crit display**: passives exposing `display_crit_chance()` (Critical Amulet, active
+  Vengeance) are read by the stats panel, which paints Crit. chance **red** while it sits
+  above the base `crit_chance`. Speed shows the temporary bonus too.
+
+## Catalog (46 passives)
 
 Each enemy's table lives in its scene (`item_drops`); chances and the roll rules are in
-[`docs/loot.md`](loot.md). All icons are provisional files from `assets/` (the "missing
-texture" note is obsolete).
+[`docs/loot.md`](loot.md). All icons are assigned (the old "missing texture" note is gone).
 
 ### Orc / ogre (5)
 
@@ -84,6 +106,37 @@ The emitter is `MocoEmitter` (`scripts/collectables/moco_emitter.gd`), a `CPUPar
 box over the player's hitbox with a code-generated drop texture; defense per level is
 subtracted in `player._apply_damage()`.
 
+### Archer (4)
+
+| Passive | Effect | Quality |
+|---|---|---|
+| Basic Bow | 5 damage, one arrow every 3 s at the locked target | Normal |
+| Hunter's Cloak | +10 max health, +5 max stamina | Normal |
+| Ranged Mastery | +15 % projectile damage while outside the enemy's `attack_range` | Normal |
+| Forest's Might | A rat every 15 s for 8 s: 3 damage per 0.5 s, invulnerable, blocks projectiles | Normal |
+
+### Skeleton (3)
+
+| Passive | Effect | Quality |
+|---|---|---|
+| Flail | +2 attack | Normal |
+| Vengeance | 20 s window of +20 % crit; opens at 0 stamina and closes above 75 % | Normal |
+| Skull | −20 max health, reflects 5 % of current health on every hit taken | Normal |
+
+### Ghost (2)
+
+| Passive | Effect | Quality |
+|---|---|---|
+| Trickster's Codex | 3 jumps, 5 % attack per projectile, +5 % speed per hit (3 s, max +15 %) | Normal |
+| Wandering Soul | +10 % damage against targets with any DOT | Normal |
+
+### Demon (2)
+
+| Passive | Effect | Quality |
+|---|---|---|
+| Ashes of Suffering | Every hit applies a burn: 20 % of damage/s (min 1 dps), 5 s, max 5 | Normal |
+| Sorrow | +25 % special burn, triggered above three normal burns (outside the limit) | Rare |
+
 ### Neutral (19, no drop assigned yet)
 
 They are in the debug list (`KP2`) and can be added to any `item_drops`.
@@ -121,7 +174,10 @@ They are in the debug list (`KP2`) and can be added to any `item_drops`.
 ## Traps
 
 - Save/Continue stores `resource_path` and re-runs `on_equip`; a passive without a saved
-  `.tres` path can't come back. Internal state (levels, timers, stacks) is **not** saved.
+  `.tres` path can't come back. Internal state (levels, timers, stacks, the bow's lock and
+  cadence) is **not** saved.
 - `_process` iterates every equipped passive each frame; keep `on_update` cheap.
 - The inventory screen preview reads dynamic fields with `"prop" in item` + `item.get()`;
   a new field with a different name won't show in the preview.
+- Ranged-only passives must override `on_projectile_attack()`, not
+  `on_player_attack()`: otherwise the melee combo would apply them too.

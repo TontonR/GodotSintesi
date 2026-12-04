@@ -10,15 +10,18 @@ el código y se corrige el doc en esa tarea.
 
 | Sistema | Doc | Estado | Qué incluye |
 |---|---|---|---|
-| Enemigos | [`docs/enemies.md`](../docs/enemies.md) | reescrito 2026-11-12 | Base, catálogo de los 8 con stats, comportamiento, spawn y trampas |
+| Enemigos | [`docs/enemies.md`](../docs/enemies.md) | actualizado 2026-12-04 | Base, catálogo de los 11 (boss y muñeco incluidos), comportamiento, spawn y trampas |
 | Loot y recogida | [`docs/loot.md`](../docs/loot.md) | nuevo 2026-11-12 | Monedas, tirada única de objetos, tablas reales por enemigo, física y persistencia |
 | Biomas | [`docs/biomes.md`](../docs/biomes.md) | nuevo 2026-11-12 | Campos del `.tres`, los 5 biomas, runs, transiciones, tintes y ambiente |
-| Pasivas | [`docs/passives.md`](../docs/passives.md) | nuevo 2026-11-12 | `PlayerPassives`, hooks, catálogo de 35 pasivas y cómo añadir una |
-| Items e inventario | [`docs/items.md`](../docs/items.md) | reescrito 2026-11-12 | Jerarquía, 3 slots, 9 consumibles reales, iconos y debug |
+| Pasivas | [`docs/passives.md`](../docs/passives.md) | reescrito 2026-12-04 | `PlayerPassives`, hooks, catálogo real de 46 pasivas y cómo añadir una |
+| Items e inventario | [`docs/items.md`](../docs/items.md) | actualizado 2026-12-04 | Jerarquía, 3 slots, 12 consumibles + 46 pasivas, iconos y debug |
 | Mundo | [`docs/world.md`](../docs/world.md) | corregido 2026-11-12 | Chunks, terreno, pared izquierda, biomas (resumen), día/noche y caída |
 | Jugador | [`docs/player.md`](../docs/player.md) | corregido 2026-11-12 | Movimiento, combo, guardia/parry, stats y debug |
-| UI | [`docs/ui.md`](../docs/ui.md) | corregido 2026-11-12 | HUD, monedas, rejilla de pasivas, inventario, menús, pausa y guardado |
-| FX | [`docs/fx.md`](../docs/fx.md) | al día | Partículas, números de daño, shake, parry y sangre |
+| UI | [`docs/ui.md`](../docs/ui.md) | actualizado 2026-12-04 | HUD, paleta pizarra y theme, monedas, rejilla de pasivas, inventario, menús, pausa y guardado |
+| FX | [`docs/fx.md`](../docs/fx.md) | actualizado 2026-12-04 | Partículas, números de daño, shake, parry, sangre por enemigo y granos de arena |
+| Mazmorra / castillo | [`docs/dungeon.md`](../docs/dungeon.md) | actualizado 2026-12-04 | Torre diagonal, puertas, arena del boss, guardado por piso y trampas |
+| Tienda | [`docs/shop.md`](../docs/shop.md) | actualizado 2026-12-04 | Puesto, stock determinista, precios, zona segura y ventana de compra |
+| Decoración | [`docs/decor.md`](../docs/decor.md) | al día | Arbustos, árboles y rocas: spawn, capas, tintes y arbusto del spawn |
 | Historial | [`docs/historial.md`](../docs/historial.md) | ampliado 2026-11-12 | Bugs que ya mordieron (drops, HUD, relieve, enemigos) |
 | Pasivas por enemigo | [`vault/pasivas/`](pasivas/README.md) | corregido 2026-11-12 | Reparto de Jorge con probabilidades reales (histórico) |
 | Cómo correr y controles | [`README.md`](../README.md) | corregido 2026-11-12 | F5, controles reales (1-3 consumibles) y debug |
@@ -36,7 +39,9 @@ puntos y no existía referencia de tres sistemas completos:
    `PlayerPassives`, los hooks, el catálogo completo y cómo añadir una.
 4. **Catálogo de enemigos**: `docs/enemies.md` hablaba de "4 orcos + 1 fantasma" pero los
    biomas ya no usan fantasmas ni demonios. Se reescribió con stats y comportamiento real.
-5. **Items**: decía "missing texture" en las 44 filas; los 44 `.tres` ya tienen icono.
+5. **Items**: decía "missing texture" en las 44 filas; los 44 `.tres` ya tienen icono. Tras
+   la fusión del 2026-12-04 el catálogo es de **58 objetos** (12 consumibles + 46 pasivas)
+   y esta tabla ya no lleva cifras fijas.
    También se corrigieron la Maza (+2) y el Colmillo de lobo (+3).
 6. **README**: los controles seguían hablando de skills 1-2 y consumibles 3-5 (ahora son
    consumibles 1-3) y del botón "Play" (ahora "New Game").
@@ -48,9 +53,8 @@ No se inventan docs para sistemas que no existen o no están cerrados:
 | Hueco | Por qué no hay doc |
 |---|---|
 | Audio / música | No hay sistema ni assets de audio en el proyecto |
-| Muerte y respawn del jugador | `_die()` es un placeholder que respawnea lleno (idea en `roadmap.md`) |
-| Skills / habilidades activas | Eliminadas del código; solo queda el ticket T-0002 |
-| Jefe de zona, salas especiales | Ideas sin implementar |
+| Skills / habilidades activas | Eliminadas del código; T-0002 quedó descartado |
+| Jefe de zona, salas especiales | La arena del boss ya existe ([`docs/dungeon.md`](../docs/dungeon.md)); falta el loot exclusivo (T-0081) y la salida con cuerda |
 | Progresión (niveles, subir stats) | Ideas sin implementar |
 | Balance fino | Los números están en los `.tres`/escenas y se cambian ahí; no se copian aquí |
 | Formato de assets y arte | Depende del pack; pendiente de un `docs/assets.md` si crece |
