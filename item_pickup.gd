@@ -3,10 +3,14 @@ extends Area2D
 
 ## Half the sprite height (px): the item rests with its base on the ground
 const HALF_HEIGHT: float = 16.0
-## Physics layer of the world (ground and platforms)
-const WORLD_LAYER: int = 1
 ## Maximum distance (px) searched downwards for the ground when spawning
 const GROUND_SEARCH_DISTANCE: float = 1024.0
+## Distance above the pickup searched when it was born inside a solid (an enemy
+## or crate drop): the surface is looked up from above and the pickup placed on
+## top of it instead of staying buried.
+const GROUND_PROBE_ABOVE: float = 512.0
+## Search attempts before settling in the air (no world under the drop at all).
+const GROUND_SEARCH_TRIES: int = 90
 ## Seconds the pickup exists since it spawns (even if nobody sees it).
 const SPAWN_LIFETIME: float = 60.0
 ## Seconds since first seen until the pickup starts blinking.
@@ -42,7 +46,7 @@ var _velocity_y: float = 0.0
 var _rest_y: float = 0.0
 ## Known ground surface height; negative until the spawn search succeeds
 var _ground_y: float = -1.0
-var _ground_searched: bool = false
+var _ground_tries: int = 0
 var _phase: float = 0.0
 var _time: float = 0.0
 ## Time alive since spawn (`SPAWN_LIFETIME` safety net).
@@ -75,20 +79,18 @@ func _physics_process(delta: float) -> void:
 	if _update_expiry(delta):
 		return
 
-	# The ground is searched once on the first tick (with the real position already
-	# assigned) and the landing is compared against that fixed height. Before, a
-	# short ray was cast every frame: slow impacts were not detected and
-	# min_bounce_speed was unreachable, so the item never settled.
-	if not _ground_searched:
-		_ground_searched = true
+	# The ground is searched on the first ticks (with the real position already
+	# assigned) and the landing is compared against that fixed height. It is
+	# retried while the freshly painted chunk has no collision yet: settling in
+	# the air left many items flying.
+	if _ground_y < 0.0:
 		_find_ground()
+		if _ground_y < 0.0:
+			return
 
 	if _state == State.FLOATING:
 		_time += delta
 		global_position.y = _rest_y + sin(_time * float_speed + _phase) * float_height
-		return
-
-	if _ground_y < 0.0:
 		return
 
 	_velocity_y += fall_gravity * delta
@@ -149,11 +151,23 @@ func _on_body_entered(body: Node2D) -> void:
 		if item.on_pickup(body):
 			_pickup_fx()
 			queue_free()
+		else:
+			_show_pickup_full(body)
 		return
 	var inventory := body.get_node_or_null("Inventory")
 	if inventory and inventory.call("add_item", item):
 		_pickup_fx()
 		queue_free()
+	else:
+		_show_pickup_full(body)
+
+
+## T-0124: the pickup stays on the ground, so say why instead of doing nothing.
+func _show_pickup_full(body: Node) -> void:
+	if not body.has_method("show_toast"):
+		return
+	var key := "hud.inventory_full" if item is Consumable else "hud.cannot_pickup"
+	body.call("show_toast", GameSettings.get_instance().tr_key(key))
 
 
 ## Sparks when picking up the object; the game FX draws them in the world.
@@ -183,29 +197,23 @@ func _setup_tooltip() -> void:
 	if desc_label:
 		desc_label.text = item.description
 
-## Searches for the ground at spawn time; settles at once when the item is
-## already at (or below) rest height
+## Searches the real ground at spawn time. An item born inside the floor or a
+## crate is lifted to the surface above it; settling at once when the item is
+## already at (or below) rest height keeps it from sinking.
 func _find_ground() -> void:
-	var surface := _cast_ray(global_position + Vector2(0, GROUND_SEARCH_DISTANCE))
-	if surface < 0.0:
-		surface = _cast_ray(global_position + Vector2(0, -64.0))
-	if surface < 0.0:
-		# No ground nearby: it stays floating where it appears
-		_settle(global_position.y)
+	var space := get_world_2d().direct_space_state
+	var surface := GroundProbe.rest_surface(
+		space, global_position, GROUND_PROBE_ABOVE, GROUND_SEARCH_DISTANCE
+	)
+	if is_nan(surface):
+		_ground_tries += 1
+		if _ground_tries >= GROUND_SEARCH_TRIES:
+			_settle(global_position.y)
 		return
 	_ground_y = surface
 	# It only settles if it is already falling: with the initial hop it is still rising.
 	if _velocity_y >= 0.0 and global_position.y >= _ground_y - HALF_HEIGHT:
 		_settle(_ground_y - HALF_HEIGHT)
-
-## Casts a ray against the world layer; returns the hit height or -1
-func _cast_ray(destiny: Vector2) -> float:
-	var space := get_world_2d().direct_space_state
-	var query := PhysicsRayQueryParameters2D.create(global_position, destiny, WORLD_LAYER)
-	var hit := space.intersect_ray(query)
-	if hit.is_empty():
-		return -1.0
-	return hit["position"].y
 
 ## Stops the item at the given height and enables the idle bob
 func _settle(y: float) -> void:

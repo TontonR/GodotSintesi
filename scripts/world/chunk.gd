@@ -78,7 +78,9 @@ func paint(
 		floor_row: int,
 		swap_left_right: bool,
 		grass_tints: PackedColorArray = PackedColorArray(),
-		left_heights: PackedInt32Array = PackedInt32Array()
+		left_heights: PackedInt32Array = PackedInt32Array(),
+		surface_row: int = ROW_SURFACE,
+		fill_row: int = ROW_FILL
 ) -> void:
 	_solid.clear()
 	_solid.tile_set = tile_set
@@ -110,7 +112,7 @@ func paint(
 		var right_surface := left_heights[j + 1] if j + 1 < left_count else heights[0]
 		for y in range(surface, floor_row):
 			var col := _edge_col(y, left_surface, right_surface, swap_left_right)
-			var row := ROW_SURFACE if y == surface else ROW_FILL
+			var row := surface_row if y == surface else fill_row
 			_solid.set_cell(
 				Vector2i(x, y),
 				source_id,
@@ -131,7 +133,7 @@ func paint(
 
 		for y in range(surface, floor_row):
 			var col := _edge_col(y, left_surface, right_surface, swap_left_right)
-			var row := ROW_SURFACE if y == surface else ROW_FILL
+			var row := surface_row if y == surface else fill_row
 
 			_solid.set_cell(
 				Vector2i(x, y),
@@ -154,7 +156,7 @@ func paint(
 	var next_left := heights[width - 1]
 	for y in range(next_surface, floor_row):
 		var col := _edge_col(y, next_left, edge_right_next, swap_left_right)
-		var row := ROW_SURFACE if y == next_surface else ROW_FILL
+		var row := surface_row if y == next_surface else fill_row
 		_solid.set_cell(Vector2i(width, y), source_id, atlas_origin + Vector2i(col, row))
 	if grass_texture != null:
 		var grass_col := _edge_col(next_surface, next_left, edge_right_next, swap_left_right)

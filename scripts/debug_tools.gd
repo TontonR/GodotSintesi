@@ -151,7 +151,8 @@ func _teleport(direction: float) -> void:
 ## KP3: jumps to the next structure whose center is right of the player.
 func _teleport_to_structure() -> void:
 	var player := _player_node()
-	if player == null:
+	if player == null or _dungeon_node() != null:
+		# Inside the castle the world is unloaded: there is no structure to reach.
 		return
 	var world := _world_node()
 	if world == null or not world.has_method("next_structure_x"):
@@ -164,7 +165,8 @@ func _teleport_to_structure() -> void:
 ## KP0: jumps to the start of the next biome run right of the player.
 func _teleport_to_biome() -> void:
 	var player := _player_node()
-	if player == null:
+	if player == null or _dungeon_node() != null:
+		# Same reason as KP3: no biomes inside the castle.
 		return
 	var world := _world_node()
 	if world == null or not world.has_method("next_biome_start_x"):
@@ -175,14 +177,22 @@ func _teleport_to_biome() -> void:
 
 
 ## Moves the player to `target_x`, `teleport_above_ground_tiles` above the
-## destination's ground, and generates the chunks before the landing.
+## destination's ground, and generates the chunks before the landing. Inside the
+## castle the height comes from the hall and the world is left alone: asking it
+## for a chunk would rebuild the terrain that entering removed (T-0102).
 func _travel_to_x(target_x: float) -> void:
 	var player := _player_node()
 	if player == null:
 		return
+	var dungeon := _dungeon_node()
+	# Only the world outside the castle has chunks to stream.
+	var world: Node = null
+	if dungeon == null:
+		world = _world_node()
 	var target_y := player.global_position.y
-	var world := _world_node()
-	if world and world.has_method("ground_y_at"):
+	if dungeon != null and dungeon.has_method("ground_y_at"):
+		target_y = float(dungeon.call("ground_y_at", target_x)) - teleport_above_ground_tiles * TILE_SIZE
+	elif world != null and world.has_method("ground_y_at"):
 		target_y = float(world.call("ground_y_at", target_x)) - teleport_above_ground_tiles * TILE_SIZE
 	var offset := Vector2(target_x - player.global_position.x, target_y - player.global_position.y)
 	if player.has_method("debug_teleport"):
@@ -191,7 +201,7 @@ func _travel_to_x(target_x: float) -> void:
 		player.global_position += offset
 	# Generate the destination chunks now, or the landing would fall through the
 	# ground for a frame.
-	if world and world.has_method("refresh_chunks"):
+	if world != null and world.has_method("refresh_chunks"):
 		world.call("refresh_chunks")
 
 
@@ -207,6 +217,12 @@ func _world_node() -> Node:
 	if world == null:
 		world = get_parent().get_node_or_null("map")
 	return world
+
+
+## The open castle, or null in the world. `DungeonGenerator` joins the `dungeon`
+## group in `_ready()`, so its internals stay private here.
+func _dungeon_node() -> Node:
+	return get_tree().get_first_node_in_group("dungeon")
 
 
 func _build_label() -> void:
@@ -260,6 +276,16 @@ func _info_text() -> String:
 	var chunk := "-"
 	if _world and _world.has_method("chunk_at_world_x"):
 		chunk = str(_world.call("chunk_at_world_x", pos.x))
-	return "pos %d, %d · tile %d, %d · chunk %s · seed %d" % [
-		roundi(pos.x), roundi(pos.y), tile.x, tile.y, chunk, seed_value
+	var meters := 0
+	if _world and _world.has_method("meters_at"):
+		meters = int(_world.call("meters_at", pos.x))
+	var days := 0
+	var night := false
+	var cycle := get_parent().get_node_or_null("day_night") as DayNightCycle
+	if cycle != null:
+		days = cycle.days_elapsed()
+		night = cycle.is_night()
+	var difficulty := EnemyBase.difficulty_for(meters, days, night)
+	return "pos %d, %d · tile %d, %d · chunk %s · seed %d · diff %.2fx" % [
+		roundi(pos.x), roundi(pos.y), tile.x, tile.y, chunk, seed_value, difficulty
 	]

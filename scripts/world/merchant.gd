@@ -174,7 +174,7 @@ func _update_prompt() -> void:
 		_prompt.visible = false
 		return
 	var screen := get_viewport().get_canvas_transform() * global_position
-	_prompt.position = Vector2(roundf(screen.x - 40.0), roundf(screen.y - 104.0))
+	_prompt.position = Vector2(roundf(screen.x - 40.0), roundf(screen.y - 72.0))
 	_prompt.visible = true
 
 

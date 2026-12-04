@@ -1,13 +1,13 @@
 # Dungeon — explorable structure MVP (type 3)
 
-_2026-11-26 · 2026-11-27 · branch `feat/estructuras-detras-castillo-grande` · T-0079, T-0087, T-0088, T-0093, T-0095, T-0080, T-0100_
+_2026-11-26 · 2026-11-27 · 2026-12-02 · branch `feat/estructuras-detras-castillo-grande` · T-0079, T-0087, T-0088, T-0093, T-0095, T-0080, T-0100, T-0116, T-0117_
 
 ## What it does and where it lives
 
 - `scenes/structures/dungeon.tscn` + `scripts/structures/castle/dungeon_generator.gd` (`DungeonGenerator`): one side-view castle hall per floor, built from a seed, independent from the chunked world. It never instantiates nor keeps the player.
 - Split: `CastleLayout` (pure data), `CastleTiles` (atlas + collision), `CastlePainter` (layers), `DungeonGenerator` (lifecycle, seed/floor, spawn, exit). `WorldGenerator`, `WorldStructure` and `BlockStructure` stay untouched.
 - `DungeonLayer`/`DungeonEntrance` are the world side: door detection, fade, unload/rebuild of the chunks.
-- `start(seed, floor)` rebuilds the hall (`seed ^ (floor * 7919)`, never the global RNG); `save_state()` is `{seed, floor}`.
+- `start(seed, floor)` builds the **whole tower** at once (`seed ^ (floor * 7919)`, never the global RNG): every floor is painted `FLOOR_ROWS` above and one hall to the right of the previous one (a diagonal tower, T-0117) and `save_state()` is `{seed, floor, position}` with the position absolute in the tower.
 - **Floor count is seed-derived** (3..10): always at least 3 (`min_floors`), then each extra floor up to 10 (`max_floors`) requires an independent 50 % roll in a cascade (floor 4 needs roll1, floor 5 needs roll1 AND roll2, etc.). Same seed → same floor count always. `_compute_floor_count(seed)` uses salt `0xDEAD_F100R` so it doesn't collide with per-floor layout seeds.
 
 ## Hall composition
@@ -18,15 +18,20 @@ _2026-11-26 · 2026-11-27 · branch `feat/estructuras-detras-castillo-grande` ·
 - `CastlePainter._paint_solid_grid()` builds a boolean `solid[x, y]` grid (frame + floor blocks) and autotiles every cell from its 8 neighbors using `SOLID_FILL` (`25`, `#423a51`), borders `20/24/19/22`, outer corners `18/21/26/23` and inner corners `28/29/27/30`.
 - `Back` paints stone `41` inside the frame; outside shows `DungeonVoid` (`Polygon2D`, z = -5, `#423a51`), above world parallax (z = -100) and below `Back` (z = -4).
 - `Walls` is solid (full-square collision on layer 1). `Platforms` is one-way (top 10 px only). `Back`/`Decor` are physics-free.
-- **Two black doors, F to use them** (2026-11-27, T-0100): the pad at the end of the hall (`Exit` in `dungeon.tscn`) climbs one floor and on the **top floor** emits `exit_requested` and returns to the world; the new `Leave` pad sits `LEAVE_GAP_TILES` (4) tiles behind the spawn, clamped to tile 2 so it is always on floor. Both are black `Polygon2D` rectangles of 32×64 px at `z = -1` (behind the player) and **nothing is automatic any more**: they only carry a position, and `DungeonGenerator._unhandled_input` reads the `interact` action when the player is within `INTERACT_RADIUS_PX` (56 px) of the closest one. Climbing emits `floor_changed(floor)` — the hall is already rebuilt, so `DungeonLayer` fades, teleports to the new `spawn_point` and fades back in.
+- **Black doors, F to use them** (2026-11-27, T-0100; T-0117): every floor has the stairs at the end of the hall (`Exit`) which climb one floor and, on the **top floor**, emit `exit_requested` and return to the world. Only **floor 0** has the `Leave` pad back to the world, `LEAVE_GAP_TILES` (4) tiles behind the spawn clamped to tile 2; floors 1+ have no way out except the stairs. The `Entry` ghost door is drawn only on floors 1+ (on floor 0 the player arrives from the world behind it, so it would be a dead black rectangle). Doors are black `Polygon2D` rectangles of 32×64 px at `z = -1` (behind the player) and **nothing is automatic**: they only carry a position, and `DungeonGenerator._unhandled_input` reads the `interact` action when the player is within `INTERACT_RADIUS_PX` (56 px) of the closest one. Climbing emits `floor_changed(floor)`; the next hall is already painted above, so `DungeonLayer` fades the player out and rises the body to the new `spawn_point`.
 - **Prompt**: `F: enter` over the stairs, `F: exit` over the door behind the spawn (and over the stairs on the top floor, where they are the way out). Own `CanvasLayer` (`PadPrompt`, layer 8, same style as the world door prompt); `DungeonLayer` hides its own while inside. `INTERACT_LOCK_SECONDS` (0.35 s) ignores F right after a rebuild, so the press that entered cannot leave and one climb cannot chain two floors.
-- **Contents per floor** (2026-11-27, T-0100): `crates_per_floor` (3), `coins_per_floor` (6) and `archers_per_floor` (3) are rolled with `seed ^ (floor * 7919) ^ 0x00C0FFEE` over the free columns — never within 3 tiles of the spawn nor 2 of the stairs — under a `Contents` node emptied on every `start()`. Crates are the ruins' `BreakableBlock` at ×2 (32 px, the atlas scale) and drop coins/consumables; coins are the world's `coin.tscn`, born 40 px above the floor so their own raycast settles them (dungeon tiles are on physics layer 1); archers are `archer.tscn`, rested on the floor with the same body-bottom helper `WorldGenerator` uses. Everything is rebuilt per floor, so nothing carries between floors or survives leaving.
+- **Contents per floor** (2026-11-27, T-0100; T-0117): `crates_per_floor` (3) and `coins_per_floor` (6) are rolled for the whole tower at `start()`, with `seed ^ (floor * 7919) ^ 0x00C0FFEE` over the free columns — never within 3 tiles of the spawn nor 2 of the stairs — under a `Contents` node emptied on every `start()`. Crates are the ruins' `BreakableBlock` at ×2 (32 px, the atlas scale) and drop coins/consumables; coins are the world's `coin.tscn`, born 40 px above the floor so their own raycast settles them (dungeon tiles are on physics layer 1). **Archers (`archers_per_floor` = 3) spawn only when their floor is loaded** (`_spawn_floor_archers()` from `start()` for the current floor and from `_step_forward()` as the climb starts, before the fade), tracked in `_archers_spawned` so a reload never duplicates them; they use `archer.tscn` rested on the floor with the same body-bottom helper `WorldGenerator` uses.
 
 ## Save and load (T-0080)
 
 - Saving inside writes `[dungeon] state` = `{seed, floor, position, world_position}` and keeps `run/position` and `run/meters` in **world** space, so Continue restores the floor and the spot and the exit pad returns to the door.
 - `game.gd` calls `DungeonLayer.restore_from_save()` after `refresh_chunks()`. Saves without the section load in the world as before.
 - A door always starts on floor 0; only a loaded save restores another floor.
+- **One visit per castle** (2026-12-03, T-0134): `DungeonLayer` keeps the layout seeds
+  already opened in `_used_doors`. `_open_dungeon()` marks one as soon as it succeeds
+  (including when a save restores it), `_nearest_door()` skips used seeds so the prompt
+  no longer appears, and `enter()` refuses them too. The mark lives with the run (node
+  memory), not with the chunk: rebuilding or teleporting does not reopen the door.
 
 ## F6 (manual, pending for Ruben)
 
@@ -78,3 +83,41 @@ _2026-11-26 · 2026-11-27 · branch `feat/estructuras-detras-castillo-grande` ·
 - It also drops the camera smoothing so the view lands on the player in that frame, and if
   the chunk under the player is still not built it repeats `refresh_chunks()` on the next
   idle frame instead of leaving an empty world.
+
+## The world cannot come back from inside (2026-11-27, T-0102)
+
+- **Why the old world reappeared frozen**: the debug quick travel (KP4/KP6) called
+  `WorldGenerator.refresh_chunks()` and then read `ground_y_at()`. Disabling the node's
+  `process_mode` only pauses its `_process`; a direct method call still ran, so the chunks
+  of the world were rebuilt around the origin. Chunks draw whether they process or not, and
+  they sit at `z = 0` while the hall layers are `-1..-4`, so the old terrain was painted on
+  top of the castle, motionless.
+- `WorldGenerator` now has a **streaming lock**: `unload_chunks()` sets `_unloaded = true`,
+  `_update_chunks()` and `refresh_chunks()` return immediately while it is set, and only
+  `resume_streaming()` (called by `DungeonLayer._close_dungeon()`) clears it. `is_unloaded()`
+  lets the FX know the world is not there.
+- `DebugTools` asks for the open castle first (`DungeonGenerator` joins the `dungeon` group):
+  the quick travel takes its height from `DungeonGenerator.ground_y_at()` (clamped to the
+  hall, `NAN` when no floor is painted), never touches the world and never refreshes chunks;
+  KP3 (structures) and KP0 (biomes) do nothing inside, because neither exists there.
+- The hall is the only ground inside: nothing of the world survives the trip.
+
+## Cajas del castillo (2026-11-27, T-0112)
+
+- `DungeonGenerator._add_crate()` ya no escala la caja ×2: usa su tamaño nativo de 16 px como las ruinas. Las celdas del castillo son de 32 px, pero el jugador no escala, así que una caja de 32 se veía el doble de ancha que el personaje. Sigue siendo sólida y rompible.
+
+## El tileset del castillo vive en código (2026-12-01, T-0110)
+
+- No hay `.tres` ni TileMap pintado en el editor: `scripts/structures/castle/castle_tiles.gd` construye el `TileSet` en tiempo de ejecución (`build_walls`, `build_platforms`, `build_plain`) y `CastlePainter` pinta las celdas. Por eso no aparece buscándolo en `scenes/`.
+- **La colisión es un cuadrado completo de 32×32** en cada tile sólido (`_full_polygon()`): `STONE_BODY` (41), `SOLID_FILL` (25) y todos los bordes (`18–30`). Las plataformas de madera (`11–14`) son one-way de 10 px. Comprobado con un probe headless que vuelca los polígonos de cada tile usado: no hay bloques sin hitbox.
+- El morado de la cara frontal es `SOLID_FILL = 25`, el fondo morado original del atlas, horneado en los tiles de borde. No es un hueco ni un tile sin colisión: es arte. Por eso la sangre dibujada encima se leía como "flotando en el vacío" (ver `docs/fx.md`).
+
+## The tower climbs in one camera move (2026-12-02, T-0116 · T-0117)
+
+- **One tower, not one hall**: `DungeonGenerator._generate()` paints every floor of `_layouts` in one go, each `FLOOR_ROWS` above and `_floor_step_tiles()` to the right of the previous one, plus its doors. `start()` and `_step_forward()` only move `_floor_index`/`spawn_point`; nothing is rebuilt on a climb, so the next hall is already there while the camera rises.
+- **All halls go left → right** (`CastleLayout`: spawn at `ENTRY_COLUMN` 4, stairs at `width - EXIT_MARGIN` 59), never mirrored: the diagonal shift is what puts the stairs of floor N above the spawn of floor N+1 (`col_shift = floor * (exit_x - spawn_x)`), the game direction stays right, and the tower still climbs straight up in the camera (probe: spawn X = previous stairs X for every floor).
+- `FLOOR_ROWS` = `HALL_HEIGHT + 12` = **34 rows** (1088 px): the painted hall (22) plus a 12-row shaft, so from any hall the camera can never glimpse the floor above. (16 rows, T-0116, left the halls flush; the user wanted more height between floors.)
+- **Transition** (`DungeonLayer._on_floor_changed`): the player freezes (`Player.door_transition`: no physics, collisions or input, `run_right` looping in place) and a tween fades it out (25 %), tweens `global_position` to the next `spawn_point` (50 %, `floor_transition_seconds` 0.9 s) and fades it back in (25 %). The camera is a child of the body, so the view rises with it; `_finish_door_transition()` returns control. The door lock (`INTERACT_LOCK_SECONDS` / `floor_transition_seconds`) stops a second F mid-climb.
+- **Doors live in code** (`Doors` node, `_add_door()`), no `Exit`/`Leave` in `dungeon.tscn` any more: the scene is just layers + `spawn_point`. `Leave` is created only on floor 0, `Entry` only on floors 1+ (T-0117).
+- **Saves**: `{seed, floor, position, world_position}`; the position is absolute in the tower, so a save on floor 2 restores on floor 2 at the same spot (`restore_from_save()` reopens the tower and teleports). Probe: enter, climb 0→1→2, leave to the world, re-enter, save on floor 1, leave, restore → floor 1, same position.
+- **The WIP "transition does not start" was a probe artifact**: `start()` locks F for 0.35 s, and opening the castle during the initial fall makes `FallIntro` keep rewriting the player's Y. With the intro finished and the lock expired, the climb runs (probe: `door_transition` true, `modulate.a` 1→0→1, player at the next spawn).

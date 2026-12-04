@@ -5,7 +5,7 @@ extends Node
 # DAY / NIGHT CYCLE
 # ==============================================================================
 # Night changes the sky color (viewport background), turns on stars,
-# darkens the mountains and lays a 10% black veil over the whole screen.
+# darkens the mountains and lays an 18% black veil over the world and weather.
 # There is no CanvasModulate: sprites, tiles and the HUD are not darkened.
 
 ## Day duration in seconds (5 min).
@@ -14,7 +14,9 @@ extends Node
 @export var night_duration: float = 180.0
 ## Fade seconds on each phase change. 0 = hard cut.
 @export var fade_seconds: float = 12.0
-## Day sky color (the one in `project.godot`: `default_clear_color`).
+## Day sky color. Only used when no biome provides one: the sky of the biome
+## under the player (`WorldGenerator.sky_color_at_world_x`) wins while it is
+## opaque, and the night is still blended on top of it.
 @export var day_color: Color = Color(0.50980395, 0.7882353, 0.99215686, 1)
 ## Night sky color.
 @export var night_color: Color = Color(0.043137, 0.062745, 0.164706, 1)
@@ -28,15 +30,20 @@ extends Node
 @export var mountain_night_tint: Color = Color(0.33, 0.36, 0.52, 1)
 ## Night: mountains node that gets darkened.
 @export var mountains_path: NodePath = ^"../mountains"
-## Night: opacity of the black veil covering the screen (0.1 = 10%).
-@export_range(0.0, 0.5, 0.01) var night_veil_alpha: float = 0.1
+## World generator that provides the biome sky; empty = keep `day_color`.
+@export var world_path: NodePath = ^"../map"
+## Night: opacity of the black veil covering the world (0.18 = 18%).
+@export_range(0.0, 0.5, 0.01) var night_veil_alpha: float = 0.18
 
 var _elapsed: float = 0.0
+## Full day/night cycles completed since the run started (T-0128).
+var _days: int = 0
 ## Color applied right now; -1 to force the first one in `_ready`.
 var _applied: Color = Color(-1.0, -1.0, -1.0, -1.0)
 var _stars: StarField
 var _veil: ColorRect
 var _mountains: CanvasItem
+var _world: Node
 
 
 # ==============================================================================
@@ -58,7 +65,9 @@ class StarField extends Control:
 func _ready() -> void:
 	# The cycle always starts in daytime.
 	_elapsed = 0.0
+	_days = 0
 	_mountains = get_node_or_null(mountains_path) as CanvasItem
+	_world = _find_world()
 	_build_stars()
 	_build_veil()
 	_apply_state(_night_factor_at(_elapsed))
@@ -68,7 +77,10 @@ func _process(delta: float) -> void:
 	var cycle := day_duration + night_duration
 	if cycle <= 0.0:
 		return
-	_elapsed = fmod(_elapsed + delta, cycle)
+	var next := _elapsed + delta
+	if next >= cycle:
+		_days += int(next / cycle)
+	_elapsed = fmod(next, cycle)
 	_apply_state(_night_factor_at(_elapsed))
 
 
@@ -95,8 +107,16 @@ func is_night() -> bool:
 	return _night_factor_at(_elapsed) >= 0.5
 
 
+## Full day/night cycles completed since the run started (0 on the first day).
+func days_elapsed() -> int:
+	return _days
+
+
 func _apply_state(night: float) -> void:
-	var color := day_color.lerp(night_color, night)
+	var day := _biome_sky()
+	if day.a <= 0.0:
+		day = day_color
+	var color := day.lerp(night_color, night)
 	if color != _applied:
 		_applied = color
 		# The only place in the game that touches the background: the viewport clear color.
@@ -111,6 +131,31 @@ func _apply_state(night: float) -> void:
 		_veil.color.a = night_veil_alpha * night
 	if _mountains:
 		_mountains.modulate = Color.WHITE.lerp(mountain_night_tint, night)
+
+
+## Day sky of the biome under the player, already blended across the transition
+## window. Transparent means "no biome sky": keep `day_color`.
+func _biome_sky() -> Color:
+	if _world == null:
+		return Color(0, 0, 0, 0)
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player == null:
+		return Color(0, 0, 0, 0)
+	return _world.sky_color_at_world_x(player.global_position.x)
+
+
+## Node that exposes `sky_color_at_world_x`. Looks it up by `world_path` and,
+## if the name ever changes, by scanning the siblings for the method.
+func _find_world() -> Node:
+	var node := get_node_or_null(world_path)
+	if node != null and node.has_method("sky_color_at_world_x"):
+		return node
+	if get_parent() == null:
+		return null
+	for child in get_parent().get_children():
+		if child.has_method("sky_color_at_world_x"):
+			return child
+	return null
 
 
 func _build_stars() -> void:
@@ -138,7 +183,7 @@ func _build_stars() -> void:
 func _build_veil() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "NightVeilLayer"
-	layer.layer = 11  # above the HUD (`UILayer` = 10).
+	layer.layer = 9  # over the world/weather, below the HUD (`UILayer` = 10).
 	add_child(layer)
 	_veil = ColorRect.new()
 	_veil.name = "NightVeil"

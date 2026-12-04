@@ -25,6 +25,11 @@ signal jumped
 @export var step_height: float = 16.0
 ## Duration of the visual step-up smoothing (s).
 @export var step_duration: float = 0.08
+## Most pixels the body travels in one physics call when the frame is long
+## (debug x64 / a frame spike): gravity and speed then cover hundreds of pixels
+## and `move_and_slide` can tunnel through the 16 px ground. Frames of 1/30 s
+## or shorter never use it, so normal play keeps its speed.
+const MAX_MOVE_PX_PER_FRAME := 16.0
 
 # Sprite offset when stepping up: the body jumps up, the drawing does not.
 var _visual_step_offset: float = 0.0
@@ -34,8 +39,15 @@ var _cam_y: float = NAN
 var control_enabled: bool = true
 ## If false the camera does not follow the player (used by the fall intro).
 var camera_follow_enabled: bool = true
+## Castle door transition: gravity, collisions and input are off (the door
+## layer carries the player between floors) and the run cycle keeps looping on
+## the spot, as if walking inside the doorway.
+var door_transition: bool = false
 ## Fall speed cap with control disabled (0 = no cap, px/s).
 var fall_speed_cap: float = 0.0
+## Spawn intro: keep the run cycle while control is off, so the appearance is
+## the player running instead of an idle frame (`FallIntro`).
+var spawn_run_animation: bool = false
 ## Debug immortality (KP5): while active, takes no damage.
 var immortal: bool = false
 # Seconds of control lock after a knockup (wolf).
@@ -72,6 +84,9 @@ var stamina: float
 @export var crit_damage: float = 2.0
 ## Luck in percentage points: raises enemy drop chance.
 @export var luck: float = 0.0
+## Debug stats panel on the left of the HUD. Off by default: it covered the
+## world with damage/speed numbers in every run (T-0133).
+@export var show_stats_panel: bool = false
 # endregion
 
 # region Stamina mechanics
@@ -127,6 +142,9 @@ var health_label: Label
 var stamina_bar: ProgressBar
 var stamina_label: Label
 var coins_label: Label
+## Brief HUD notice under the meters (T-0124).
+var _toast_label: Label
+var _toast_tween: Tween
 
 var _hitbox_offsets: Array[Vector2] = []
 var _hitbox_shape_offsets: Array[Vector2] = []
@@ -187,6 +205,7 @@ func _ready() -> void:
 	_ensure_stamina_ui()
 	_ensure_coins_ui()
 	_ensure_stats_ui()
+	_ensure_toast_ui()
 	_update_health_ui()
 	_update_stamina_ui()
 	_update_coins_ui()
@@ -218,7 +237,11 @@ func _try_step_up(direction: float) -> void:
 	# Use the *first* collision, not the whole frame: at high time scales the
 	# frame reaches two steps and a single probe saw the second one, rejecting
 	# the first. Climbing one step per frame lets the next frame handle the next.
-	var lookahead := maxf(absf(velocity.x) * get_physics_process_delta_time(), 2.0) + 1.0
+	# The lookahead is capped to the same travel the body is allowed per call on
+	# very long frames, so x64 still probes the first 16 px step instead of two.
+	var lookahead := clampf(
+		absf(velocity.x) * get_physics_process_delta_time(), 2.0, MAX_MOVE_PX_PER_FRAME
+	) + 1.0
 	var forward_distance := 0.0
 	for px in range(1, int(ceil(lookahead)) + 1):
 		if test_move(global_transform, Vector2(direction * float(px), 0.0)):
@@ -248,19 +271,29 @@ func _try_step_up(direction: float) -> void:
 		probe.origin.y -= float(px)
 		# `probe` has to clear the whole horizontal motion, not just the
 		# step face: at high speed the body advances several pixels in a frame.
-		if test_move(probe, forward, null, 0.0):
+		# `recovery_as_collision` makes a body that already overlaps the step count
+		# as blocked; without it a 15 px lift for a 16 px step passed the horizontal
+		# test and left the feet 1 px inside the block (T-0121).
+		if test_move(probe, forward, null, 0.0, true):
 			continue
 		# The raised body must have headroom both now and at the destination.
 		var destination := probe
 		destination.origin.x += forward.x
-		if test_move(probe, Vector2.UP, null, 0.0):
+		# `test_move` cannot see a body that is already 1 px inside the step
+		# (there is no motion left to collide with), and the ground at 7000 m
+		# ended up accepting a 15 px lift for a 16 px step: the player climbed
+		# half a pixel, fell back and repeated forever (T-0129). The destination
+		# is checked with a real shape query instead.
+		if _shape_overlaps_solid(destination):
 			continue
-		if test_move(destination, Vector2.UP, null, 0.0):
+		if test_move(probe, Vector2.UP, null, 0.0, true):
+			continue
+		if test_move(destination, Vector2.UP, null, 0.0, true):
 			continue
 		# Check support where the body will land. Checking under the current
 		# position rejected every real step: once raised, the old floor is no
 		# longer below the feet, even though the step ahead is solid.
-		if not test_move(destination, Vector2.DOWN * 2.0, null, 0.0):
+		if not test_move(destination, Vector2.DOWN * 2.0, null, 0.0, false):
 			continue
 		lift = float(px)
 		break
@@ -272,6 +305,46 @@ func _try_step_up(direction: float) -> void:
 	# (noticeable at high time scales), leaving it 1 px below the next edge.
 	velocity.y = 0.0
 	_visual_step_offset += lift
+
+
+## True when the body collider, moved to `probe`, overlaps any solid. Touching
+## the surface of the step (feet exactly on top) does not count as overlap.
+func _shape_overlaps_solid(probe: Transform2D) -> bool:
+	if body_collision.shape == null:
+		return false
+	var params := PhysicsShapeQueryParameters2D.new()
+	params.shape = body_collision.shape
+	params.transform = probe * body_collision.transform
+	params.collide_with_areas = false
+	params.collide_with_bodies = true
+	params.exclude = [get_rid()]
+	var space := get_world_2d().direct_space_state
+	return not space.intersect_shape(params, 1).is_empty()
+
+
+## Splits a long physics frame into sub-steps that each advance at most
+## `MAX_MOVE_PX_PER_FRAME`, so the body never tunnels through the 16 px ground.
+## The velocity is restored afterwards: the player keeps the speed of the frame
+## instead of being clamped to one step (T-0129). Frames of 1/30 s or shorter
+## (normal play) are a single `move_and_slide`.
+func _move_and_slide_substepped() -> void:
+	var frame := get_physics_process_delta_time()
+	var travel := maxf(absf(velocity.x), absf(velocity.y)) * frame
+	var steps := clampi(ceili(travel / MAX_MOVE_PX_PER_FRAME), 1, 64)
+	if frame <= 1.0 / 30.0 or steps <= 1:
+		move_and_slide()
+		return
+	var real := velocity
+	velocity = real / float(steps)
+	for _i in steps:
+		move_and_slide()
+		if is_on_wall():
+			break
+	velocity.x = real.x
+	# Vertical speed is only restored when it is not pressing into the floor
+	# (same rule as the old clamp): otherwise the body would sink 1 px and the
+	# next step-up would start from inside the ground.
+	velocity.y = real.y if real.y <= 0.0 or not is_on_floor() else 0.0
 
 
 func _input(event: InputEvent) -> void:
@@ -359,6 +432,18 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	if door_transition:
+		# Castle floor change: the door layer tweens the position, so there is
+		# no physics and no collision here. The walk cycle loops in place and
+		# the camera follows the body exactly (no step smoothing).
+		velocity = Vector2.ZERO
+		_cam_y = NAN
+		if camera_follow_enabled:
+			_update_camera()
+		animated_sprite.speed_scale = 1.0
+		animated_sprite.play("run_right")
+		return
+
 	# No control (fall intro): no input, jump, attack or guard; the
 	# fall speed is capped with `fall_speed_cap` so it's predictable.
 	if not control_enabled:
@@ -366,7 +451,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y += gravity * delta * fall_gravity_multiplier
 		if fall_speed_cap > 0.0:
 			velocity.y = minf(velocity.y, fall_speed_cap)
-		move_and_slide()
+		_move_and_slide_substepped()
 		if camera_follow_enabled:
 			_update_camera()
 		_update_animation()
@@ -491,7 +576,11 @@ func _physics_process(delta: float) -> void:
 		_jump_was_pressed = jump_pressed
 
 	var landing_speed := velocity.y
-	move_and_slide()
+	# Debug x16-x64 / frame spikes: the frame is split into sub-steps of 16 px,
+	# so the body cannot tunnel through the ground and still covers the real
+	# distance (T-0129). Before, the velocity was clamped instead and the player
+	# crawled at x64.
+	_move_and_slide_substepped()
 	if not was_on_floor and is_on_floor() and landing_speed > 140.0:
 		_dust_at(_feet_offset(), clampf(landing_speed / 70.0, 3.0, 9.0), 1.0)
 	# Run dust: small and spaced so it doesn't cover the ground.
@@ -1073,6 +1162,10 @@ func _update_camera() -> void:
 func _update_animation() -> void:
 	if _is_dead or _is_attacking:
 		return
+	# Spawn intro: the run cycle plays even in the air and with no input.
+	if spawn_run_animation:
+		animated_sprite.play("run_right")
+		return
 	if _is_guarding:
 		animated_sprite.play("defend")
 		return
@@ -1225,6 +1318,58 @@ func _ensure_coins_ui() -> void:
 		coins_label = lbl
 
 
+## One label reused for every notice; it fades after a moment so repeated
+## pickups do not stack messages forever.
+func _ensure_toast_ui() -> void:
+	var root = get_parent()
+	if root == null:
+		root = get_tree().current_scene
+	if root == null:
+		return
+	var ui_layer := root.get_node_or_null("UILayer") as CanvasLayer
+	if ui_layer == null:
+		ui_layer = CanvasLayer.new()
+		ui_layer.name = "UILayer"
+		ui_layer.layer = 10
+		root.add_child(ui_layer)
+	_toast_label = ui_layer.get_node_or_null("Toast") as Label
+	if _toast_label != null:
+		return
+	var lbl := Label.new()
+	lbl.name = "Toast"
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	lbl.offset_left = -110.0
+	lbl.offset_top = 30.0
+	lbl.offset_right = 110.0
+	lbl.offset_bottom = 46.0
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55, 1.0))
+	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
+	ui_layer.add_child(lbl)
+	_toast_label = lbl
+
+
+## Shows a short notice under the meter counter, e.g. "Inventory full".
+func show_toast(text: String) -> void:
+	if text.is_empty() or _is_dead:
+		return
+	_ensure_toast_ui()
+	if _toast_label == null:
+		return
+	if _toast_label.text == text and _toast_label.modulate.a > 0.0:
+		return
+	_toast_label.text = text
+	_toast_label.modulate.a = 1.0
+	if _toast_tween:
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.tween_interval(1.1)
+	_toast_tween.tween_property(_toast_label, "modulate:a", 0.0, 0.35)
+
+
 func _get_or_create_bar_label(bar: ProgressBar, text: String) -> Label:
 	var lbl: Label = bar.get_node_or_null("Label") as Label
 	if lbl == null:
@@ -1274,8 +1419,10 @@ func _parry_ready_cue() -> void:
 		fx.call("parry_ready", global_position + Vector2(0.0, -26.0))
 
 
-## Stats panel on the left, always visible and translucent.
+## Stats panel on the left; translucent and only built when the export is on.
 func _ensure_stats_ui() -> void:
+	if not show_stats_panel:
+		return
 	var root = get_parent()
 	if root == null:
 		root = get_tree().current_scene

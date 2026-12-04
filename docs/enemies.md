@@ -1,6 +1,6 @@
 # Enemies — `EnemyBase` and the active catalog
 
-_2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-17_
+_2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-17 · 2026-12-03_
 
 ## What it does and where it lives
 
@@ -13,6 +13,8 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   plus `spawn_y_offset` (the ghost rises 6 px because its tail draws below the collider).
 - They find the player through the `player` group and only collide with the world
   (`collision_mask` 1): ground enemies walk through each other and cannot be climbed.
+  The flyers are the exception: ghost and demon use mask 0 (they pass through the world);
+  their sword hurtboxes are on layers 4 and 3 respectively.
   The player walks through them too (2026-11-13: slime, skeleton and archer still had
   mask 3 and got shoved by the player), and crossing a body costs the player a contact
   hit (see `docs/player.md`). Damage travels through `Area2D`, never through bodies.
@@ -34,6 +36,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   [`docs/loot.md`](loot.md).
 - Difficulty: `health_multiplier` 1.35 and `attack_multiplier` 1.25 are applied in
   `_ready()`, after the children's `_init()` and the scene overrides.
+- **Global spawn difficulty (2026-12-03, T-0128):** `EnemyBase.difficulty_for(meters, days, night)` returns `1 + 0.02 × meters/1000 + 0.15 × days + 0.15 × night`, capped at **2.5×**. `_ready()` freezes it in `difficulty_multiplier` and multiplies health and attack; speed and loot are untouched. Enemies already alive never rescale. Distance comes from `WorldGenerator.meters_at(global_position.x)`, days from `DayNightCycle.days_elapsed()`; outside `game.tscn` it falls back to 1.0. The debug overlay shows the current `diff X.XXx`.
 - `take_damage(amount, critical = false)` announces criticals to `fx.enemy_hit()`. Any
   override (skeleton) must repeat that signature and pass `critical` to `super`, or the
   scene won't parse.
@@ -63,13 +66,13 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Archer | `archer.tscn` / `archer.gd` | 30 (40.5) | 8 (10) | 55 | 2.2 | Ranged, arrow at 240 px/s |
 | Werewolf | `werewolf.tscn` / `werewolf.gd` | 60 (81) | 10 (12.5) | 75 | — | Roams, charges at 140; after 2 charges, a jump ×2; a perfect parry stuns it 0.8 s |
 | Mutant toad | `mutant_toad.tscn` / `mutant_toad.gd` | 50 (67.5) | 8 (10) | hop 150 | — | High jumps; every 3 landings fires 3 projectiles |
-| Ghost* | `ghost.tscn` / `ghost.gd` | 40 (54) | 5 (6.25) | 85 | 2.0 | Flying, flee, ranged, teleport; **not spawned** |
-| Demon* | `demon.tscn` / `demon.gd` | 180 (243) | 5 (6.25) | fly 70 | — | Fire jet, guard stuns it; **not spawned** |
+| Ghost | `ghost.tscn` / `ghost.gd` | 40 (54) | 5 (6.25) | 85 | 2.0 | Flying, flee, ranged, teleport; **cemetery** |
+| Demon | `demon.tscn` / `demon.gd` | 180 (243) | 5 (6.25) | fly 70 | — | Fire jet, guard stuns it; **cemetery** |
 
-\* Ghost and demon still exist as scenes and scripts but **no biome lists them**, and
-`enemy_scenes` no longer includes them: they are unreachable in a normal run (see
-`vault/ideas.md`). To bring one back, add its scene to a biome's `enemy_scenes` **and** a
-count to that biome's `enemy_counts` (same order).
+Ghost and demon were unreachable until T-0119 (2026-12-03): the **cemetery** lists both
+again, together with the skeleton. To remove one, delete its scene from that biome's
+`enemy_scenes` **and** its count from `enemy_counts` (same order); there is no
+`DISABLED_ENEMY_SCENES` list any more.
 
 ## Behavior details
 
@@ -124,3 +127,5 @@ count to that biome's `enemy_counts` (same order).
 - A new ranged enemy must assign `projectile` (not `projectile_scene`) and its scene root
   must be a `Node2D` with `setup(direction, speed, damage, shooter)`.
 - Clearing `enemy_scenes` while biomes still define theirs changes nothing: the biome wins.
+- **Step assist (2026-12-03, T-0133)**: `_try_step_up()` scans for the first contact ahead, then lifts 1..`step_height+1` px and accepts the lowest lift where the raised body does not overlap a solid (`intersect_shape` with the body collider) and has ground within 2 px below. The old blind 17 px lift flew over half steps and got stuck against some faces. Probe `tools/enemy_step_probe.gd`: an orc climbs a 16 px block and reaches the player.
+- **`_ready()` connections are load-bearing (2026-12-03, T-0129)**: `detection_area`, `attack_range` and `flee_area` are wired in `_ready()`. When the T-0128 difficulty helpers were inserted in the middle of it, the connections ended up after an unreachable `return` and every enemy stood still (no `_player`, no chase, no attack). Keep the block inside `_ready()`; `tools/spawn_intro_probe.gd` teleports the player next to an orc and fails if it does not close the distance.

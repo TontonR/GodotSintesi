@@ -68,8 +68,12 @@ const SNOW_SWAY := [8.0, 16.0, 30.0]
 ## Compressed footprints left by the player and how long they stay low.
 const SNOW_PRINT_LIFE := 3.5
 const SNOW_PRINT_FADE := 1.0
+## Sand keeps the footprint much longer, so it recovers slowly.
+const SAND_PRINT_LIFE := 9.0
+const SAND_PRINT_FADE := 3.0
 const SNOW_PRINT_INTERVAL := 0.12
 const SNOW_PRINT_FALLOFF := 10.0
+
 ## Snow-cap height around a broad, low-frequency noise. The old per-pixel
 ## high-frequency noise made 1 px spikes that read as vertical lines at 4x.
 const SNOW_DRIFT_BASE := 4
@@ -78,6 +82,11 @@ const SNOW_DRIFT_MAX := 7
 ## World pixels between two ground samples: one tile, so the weather steps
 ## with the blocks and never draws a diagonal.
 const GROUND_STEP := 16.0
+## The rest surface comes from a physics cast that starts this far above the
+## view and looks this far down: leaves and snow land on the real collision
+## (terrain, crates, castle floors), never on a buried analytic height.
+const GROUND_CAST_ABOVE := 240.0
+const GROUND_CAST_DOWN := 1400.0
 const GROUND_REFRESH_SECONDS := 0.1
 const OFFSCREEN_MARGIN := 80.0
 ## World pixels sampled around the view for the ground and biome-share lookups.
@@ -114,10 +123,18 @@ const SNOW_CRYSTALS: Array = [
 
 ## Drift colours from snow.ts.
 const DRIFT_HEX := ["e9f0ff", "c3cff0", "8e9ccc"]
+## Sand tones measured from `assets/map/tile/desert_ground_tiles.png` (rows 0–2
+## of the surface tiles): the static sand fringe is drawn with the tiles' own
+## gold, so it never reads as a flat colour on top of the ground.
+const SAND_TONES := ["f0b858", "ffd57c", "985a24", "be8347", "a96f37"]
+## Body golds of the sand drift: one per pixel, so the fringe is not a flat
+## band. The two lightest keep it close to the tan ground (T-0118 follow-up).
+const SAND_BODY := [0, 3]
 
 @export_group("Effect")
-## Ambient effect to draw: leaves for the red forest, snow for the snow biome.
-@export_enum("leaves", "snow") var effect: String = "leaves"
+## Ambient effect to draw: leaves for the red forest, snow for the snow biome
+## and sand for the desert (the snow recipe with the sand palette).
+@export_enum("leaves", "snow", "sand") var effect: String = "leaves"
 ## Multiplies the recipe's particle count; 1.0 is the library default.
 @export_range(0.1, 3.0, 0.05) var density: float = 1.0
 ## Probability multiplier applied on top of the biome quota. The graphics
@@ -165,6 +182,10 @@ class GroundLeaf:
 	var sprite: Sprite2D
 	var material: ShaderMaterial
 	var slot := -999999
+	## Density roll decided once when the slot is assigned. It used to be rolled
+	## again every refresh, so leaves vanished the moment the biome share moved
+	## instead of living out their lifetime (T-0112).
+	var eligible := true
 	var base_x := 0.0
 	var base_y := 0.0
 	var base_rotation := 0.0
@@ -200,7 +221,12 @@ class SnowPrint:
 	var life := 0.0
 
 
+
 var _px := 1.0
+## Requested on/off state; `_start()` applies it after the deferred build.
+var _enabled := true
+## False until `_start()` has built the pool and the first scatter.
+var _started := false
 ## Screen pixels per art pixel for the leaves and the litter (see LEAF_SCALE).
 var _leaf_px := 1.0
 ## Distance at which particles are recycled; the leaves use their spawn margin.
@@ -257,18 +283,38 @@ func _ready() -> void:
 	_refresh_area()
 	_rng.seed = rng_seed
 	modulate.a = 1.0
+	# The map is a later sibling, so its `_ready()` (and the biome share of the
+	# first frame) does not exist yet: building here scattered snow in the
+	# meadow. One deferred idle frame is enough, and the very first frame stays
+	# clean for the menu-to-run cut.
+	visible = false
+	set_process(false)
+	call_deferred("_start")
+
+
+## Builds the pool and fills the view once the world, its biomes and the
+## settings are available.
+func _start() -> void:
+	if not is_inside_tree():
+		return
+	_started = true
+	_refresh_ground()
 	if effect == "leaves":
 		_build_leaves()
 	else:
 		_build_snow()
 	_scatter()
-	visible = true
-	set_process(true)
+	visible = _enabled
+	set_process(_enabled)
 
 
 ## Turns the effect fully on or off. There is no fade: the layer is never
 ## translucent, the per-tile spawn probability is what thins the weather out.
 func set_active(enabled: bool) -> void:
+	_enabled = enabled
+	if not _started:
+		# Requested before the deferred build: `_start()` applies it.
+		return
 	var was_active := visible and is_processing()
 	visible = enabled
 	set_process(enabled)
@@ -304,6 +350,7 @@ func _process(delta: float) -> void:
 		_react_to_actors()
 	else:
 		_update_snow(delta)
+		# Snow and sand both compress under the player.
 		if _update_snow_prints(delta):
 			queue_redraw()
 
@@ -411,12 +458,25 @@ func _refresh_ground() -> void:
 		_cover_world.fill(1)
 	else:
 		_ground_origin = float(first) * GROUND_STEP
+		var space := get_world_2d().direct_space_state
+		var cast_top := _area.position.y - GROUND_CAST_ABOVE
 		for i in columns:
 			var center_x := _ground_origin + (float(i) + 0.5) * GROUND_STEP
-			_ground_world[i] = float(_world.call("ground_y_at", center_x))
+			# The real collision wins. The generator height is only the fallback
+			# for the frame before a chunk exists (this layer's `_ready` runs
+			# before the map's) and when the surface is out of cast range.
+			var surface := GroundProbe.cast_down(
+				space, Vector2(center_x, cast_top), GROUND_CAST_DOWN
+			)
+			if is_nan(surface):
+				surface = float(_world.call("ground_y_at", center_x))
+			_ground_world[i] = surface
 			_share_world[i] = _biome_share(center_x)
-			var cover := 1.0 if effect == "snow" else 0.0
-			if effect == "snow" and _world.has_method("ambient_share_at_world_x"):
+			# Both snow and sand lay a solid cap on their own ground; its edge is
+			# extended over flat runs and the particles fade on their own.
+			var blanket := effect == "snow" or effect == "sand"
+			var cover := 1.0 if blanket else 0.0
+			if blanket and _world.has_method("ambient_share_at_world_x"):
 				cover = float(_world.call("ambient_share_at_world_x", center_x, effect))
 			_cover_world[i] = 1 if cover >= 0.5 else 0
 	_place_litter()
@@ -546,7 +606,7 @@ func _place_litter() -> void:
 			ground = _litter_pool.pop_back()
 			_init_ground_leaf(ground, slot, x)
 			_litter[slot] = ground
-		if ground.dead or _hash(slot, 7) > _share_at(x):
+		if ground.dead or not ground.eligible:
 			ground.sprite.visible = false
 			continue
 		ground.sprite.visible = true
@@ -558,6 +618,8 @@ func _init_ground_leaf(ground: GroundLeaf, slot: int, x: float) -> void:
 	ground.slot = slot
 	ground.base_x = x
 	ground.dead = false
+	# Rolled once: from here on the leaf stays until its life runs out.
+	ground.eligible = _hash(slot, 7) <= _share_at(x)
 	ground.life = _rng.randf_range(GROUND_LIFE_MIN, GROUND_LIFE_MAX)
 	ground.reaction_cd = 0.0
 	ground.kick_x = 0.0
@@ -798,7 +860,10 @@ func _update_leaves(delta: float) -> void:
 				_reset_leaf(leaf, leaf.top)
 			continue
 		if _out_of_area(leaf.x, leaf.y):
-			_reset_leaf(leaf, true)
+			# Falling out of the bottom restarts at the top; leaving through a
+			# side while running fast is refilled mid-air, or the whole pool
+			# piled up in a band at the top of the screen (T-0112).
+			_reset_leaf(leaf, leaf.y > _area.end.y)
 			continue
 		if leaf.kicked:
 			_step_kicked_leaf(leaf, delta)
@@ -1059,19 +1124,20 @@ func _actor_rect(actor: Node2D) -> Rect2:
 
 # --- Snow -------------------------------------------------------------------
 
+## Builds the falling weather and its ground cap. The desert (`effect ==
+## "sand"`) builds no flakes at all: its layer is only the static sand fringe
+## on the tiles, so nothing falls, recycles or reads as snow.
 func _build_snow() -> void:
-	var colors := {
-		"W": Color(1.0, 1.0, 1.0),
-		"w": Color(227.0 / 255.0, 237.0 / 255.0, 1.0),
-		"b": Color(159.0 / 255.0, 177.0 / 255.0, 230.0 / 255.0),
-		"d": Color(108.0 / 255.0, 124.0 / 255.0, 184.0 / 255.0),
-	}
+	var sand := effect == "sand"
+	for hex in (SAND_TONES if sand else DRIFT_HEX):
+		_drift_colors.append(Color(hex))
+	if sand:
+		return
+	var colors := _snow_colors()
 	_snow_dots = [_make_texture(["d"], colors), _make_texture(["b"], colors)]
 	_snow_flake = _make_texture(["Ww", "wb"], colors)
 	for crystal in SNOW_CRYSTALS:
 		_snow_crystals.append(_make_texture(crystal, colors))
-	for hex in DRIFT_HEX:
-		_drift_colors.append(Color(hex))
 	for layer in SNOW_COUNTS.size():
 		var count := int(round(SNOW_COUNTS[layer] * density))
 		for i in count:
@@ -1080,6 +1146,16 @@ func _build_snow() -> void:
 			flake.sprite = _new_sprite(_snow_flake, layer - 2)
 			_flakes.append(flake)
 			_reset_flake(flake, false)
+
+
+## Snow tones of the falling recipe; the sand layer draws no flakes.
+func _snow_colors() -> Dictionary:
+	return {
+		"W": Color(1.0, 1.0, 1.0),
+		"w": Color(227.0 / 255.0, 237.0 / 255.0, 1.0),
+		"b": Color(159.0 / 255.0, 177.0 / 255.0, 230.0 / 255.0),
+		"d": Color(108.0 / 255.0, 124.0 / 255.0, 184.0 / 255.0),
+	}
 
 
 func _reset_flake(flake: Flake, top: bool) -> void:
@@ -1121,7 +1197,9 @@ func _update_snow(delta: float) -> void:
 				_reset_flake(flake, true)
 			continue
 		if _out_of_area(flake.x, flake.y):
-			_reset_flake(flake, true)
+			# Same as the leaves: a flake culled by a fast camera restarts
+			# mid-air instead of joining a pile at the top.
+			_reset_flake(flake, flake.y > _area.end.y)
 			continue
 		if flake.rest >= 0.0:
 			flake.rest -= delta
@@ -1202,18 +1280,33 @@ func _extend_snow_cover(cover: PackedByteArray, first: int, edge_index: int, ste
 	return cover
 
 
-## Snow drift drawn one world pixel at a time, like the first version: no
-## full-width tile bands. The cap sits on the stepped ground, so block edges
-## end it instead of drawing a diagonal seam, and its broad noise keeps the
-## top irregular without the old spikes. Its edge comes from `cover`, not from
-## the particle probability, so the blanket stays solid while flakes fade.
+## Snow drift (and the desert sand fringe, T-0118) drawn one world pixel at a
+## time, like the first version: no full-width tile bands. The cap sits on the
+## stepped ground, so block edges end it instead of drawing a diagonal seam, and
+## its broad noise keeps the top irregular without the old spikes. Its edge
+## comes from `cover`, not from the particle probability, so the blanket stays
+## solid while flakes fade. Sand shares the exact shape and the footprint
+## compression; it is 1.5x taller (growing upwards), shifts 2–3 px down, mixes
+## its own golds and draws no base line. It throws no particles (T-0118).
 func _draw() -> void:
-	if effect != "snow" or _drift_colors.is_empty() or _share_world.is_empty() or _cover_world.is_empty():
+	if (effect != "snow" and effect != "sand") or _drift_colors.is_empty() or _share_world.is_empty() or _cover_world.is_empty():
 		return
-	var footprint := _snow_footprint()
+	var sand := effect == "sand"
 	var first := floori(_area.position.x - 16.0)
 	var last := ceili(_area.end.x + 16.0)
 	var cover := _snow_cover_columns(first, last)
+	var fade := SAND_PRINT_FADE if sand else SNOW_PRINT_FADE
+	# Stamp every footprint into a per-column max once: asking every mark for
+	# every column was the frame cost once the sand kept 190 marks (T-0118).
+	var press_by_column := PackedFloat32Array()
+	press_by_column.resize(last - first + 1)
+	for footprint in _footprints():
+		_stamp_press(press_by_column, first, last, footprint.x, footprint.y, 1.0)
+	if enhanced_physics:
+		for mark in _snow_prints:
+			var strength := clampf(mark.life / fade, 0.0, 1.0)
+			if strength > 0.0:
+				_stamp_press(press_by_column, first, last, mark.x, mark.half, strength)
 	for column in range(first, last + 1):
 		if cover[column - first] == 0:
 			continue
@@ -1221,24 +1314,40 @@ func _draw() -> void:
 		var center_x := x + 0.5
 		var ground := roundf(_ground_at(center_x))
 		var height := _snow_drift_height(center_x)
-		var press := 0.0
-		if not is_inf(footprint.x):
-			press = _snow_press(center_x, footprint.x, footprint.y)
-		if enhanced_physics:
-			for mark in _snow_prints:
-				var strength := clampf(mark.life / SNOW_PRINT_FADE, 0.0, 1.0)
-				press = maxf(press, _snow_press(center_x, mark.x, mark.half) * strength)
+		if sand:
+			# Sand is 50 % taller than the snow cap, growing upwards: the
+			# bottom row stays where it was.
+			height = maxi(2, roundi(float(height) * 1.5))
+		var press := press_by_column[column - first]
 		if press > 0.0:
 			height = maxi(1, int(round(float(height) * (1.0 - press * 0.85))))
+		# Sand sits 3 px lower, covering the tile's own gold cap, and draws no
+		# dark base line. Its bottom edge also moves 0-1 px per column so the
+		# meeting with the ground body is not a straight line.
+		var top := ground - 1.0
+		if sand:
+			top = ground + 2.0 + float(int(_hash(column, 50) * 2.0))
 		for r in height:
-			var color: Color = _drift_colors[0] if r == height - 1 else _drift_colors[1]
-			draw_rect(Rect2(x, ground - 1.0 - float(r), 1.0, 1.0), color)
-		draw_rect(Rect2(x, ground, 1.0, 1.0), _drift_colors[2])
+			var color: Color
+			if r == height - 1:
+				color = _drift_colors[1] if sand else _drift_colors[0]
+			elif sand:
+				# Half of the body stays light; the rest mixes the three golds.
+				var light := _hash(column * 31 + r, 49) < 0.5
+				color = _drift_colors[1] if light else _drift_colors[
+					SAND_BODY[int(_hash(column * 53 + r, 48) * SAND_BODY.size())]
+				]
+			else:
+				color = _drift_colors[1]
+			draw_rect(Rect2(x, top - float(r), 1.0, 1.0), color)
+		if not sand:
+			draw_rect(Rect2(x, ground, 1.0, 1.0), _drift_colors[2])
 
 
-## Updates the temporary low trail. The current footprint is immediate; marks
-## left behind keep the snow compressed for a few seconds after the player
-## leaves, then fade back to the normal height.
+## Compressed footprints: the current ones are immediate and the marks left
+## behind keep the ground low after the actor leaves, then fade. Sand keeps them
+## much longer than snow. The kicked-up sand grains were removed (T-0118): the
+## mantle still compresses under actors but throws no particles.
 func _update_snow_prints(delta: float) -> bool:
 	var had_prints := not _snow_prints.is_empty()
 	for i in range(_snow_prints.size() - 1, -1, -1):
@@ -1249,18 +1358,22 @@ func _update_snow_prints(delta: float) -> bool:
 	if not enhanced_physics:
 		_snow_prints.clear()
 		return had_prints
-	var footprint := _snow_footprint()
-	var active := not is_inf(footprint.x)
+	var footprints := _footprints()
+	var active := not footprints.is_empty()
 	if active:
 		_snow_print_timer -= delta
 		if _snow_print_timer <= 0.0:
 			_snow_print_timer = SNOW_PRINT_INTERVAL
-			var mark := SnowPrint.new()
-			mark.x = footprint.x
-			mark.half = footprint.y
-			mark.life = SNOW_PRINT_LIFE
-			_snow_prints.append(mark)
-			if _snow_prints.size() > 32:
+			var life := SAND_PRINT_LIFE if effect == "sand" else SNOW_PRINT_LIFE
+			for footprint in footprints:
+				var mark := SnowPrint.new()
+				mark.x = footprint.x
+				mark.half = footprint.y
+				mark.life = life
+				_snow_prints.append(mark)
+			# Sand adds one mark per actor every interval, so keep enough
+			# history for the long fade.
+			while _snow_prints.size() > 192:
 				_snow_prints.remove_at(0)
 	return active or had_prints or not _snow_prints.is_empty()
 
@@ -1272,15 +1385,51 @@ func _snow_press(x: float, center: float, half: float) -> float:
 	return clampf(1.0 - maxf(0.0, dist - half) / SNOW_PRINT_FALLOFF, 0.0, 1.0)
 
 
-## Player footprint that compresses the drift while the enhanced physics option
-## is on. Returns x = center (INF when inactive) and y = half width in pixels.
-func _snow_footprint() -> Vector2:
-	if not enhanced_physics or _player == null or not is_instance_valid(_player):
-		return Vector2(INF, 0.0)
-	var rect := _actor_rect(_player)
+## Max of `_snow_press` over the columns the footprint can reach, written in
+## place. Only touches that slice, so the cost is per footprint, not per column.
+func _stamp_press(press: PackedFloat32Array, first: int, last: int, center: float, half: float, strength: float) -> void:
+	var from := maxi(first, floori(center - half - SNOW_PRINT_FALLOFF))
+	var to := mini(last, ceili(center + half + SNOW_PRINT_FALLOFF))
+	for column in range(from, to + 1):
+		var value := _snow_press(float(column) + 0.5, center, half) * strength
+		var index := column - first
+		if value > press[index]:
+			press[index] = value
+
+
+## Footprints that compress the drift while the enhanced physics option is on:
+## the player and every enemy standing on the ground, for snow and sand. Each
+## entry is x = center and y = half width in pixels (T-0118).
+func _footprints() -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	if not enhanced_physics:
+		return result
+	var player_fp := _footprint_of(_player)
+	if player_fp.is_finite():
+		result.append(player_fp)
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var enemy_fp := _footprint_of(enemy as Node2D)
+		if enemy_fp.is_finite():
+			result.append(enemy_fp)
+	return result
+
+
+func _footprint_of(actor: Node2D) -> Vector2:
+	if actor == null or not is_instance_valid(actor):
+		return Vector2.INF
+	# Only an actor resting on the ground compresses it. `is_on_floor` is exact;
+	# the hurt rect is not, because enemies merge a default box that hangs 28 px
+	# below their feet, so comparing its bottom with the ground only matched on
+	# block corners (T-0131).
+	if actor is CharacterBody2D and not (actor as CharacterBody2D).is_on_floor():
+		return Vector2.INF
+	var rect := _actor_rect(actor)
 	var center := rect.get_center()
-	if absf(rect.end.y - _ground_at(center.x)) > 14.0:
-		return Vector2(INF, 0.0)
+	var ground := _ground_at(center.x)
+	# The ground has to cross the body: an actor standing on it has the surface
+	# inside its rect, wherever its origin happens to be.
+	if ground < rect.position.y or ground > rect.end.y + 1.0:
+		return Vector2.INF
 	return Vector2(center.x, maxf(rect.size.x * 0.5, 6.0))
 
 

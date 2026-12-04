@@ -19,6 +19,9 @@ const DUNGEON_SCENE := preload("res://scenes/structures/dungeon.tscn")
 @export var door_radius_px: float = 96.0
 
 var _dungeon: DungeonGenerator
+## Layout seeds of castles already visited: a door lets the player in once and
+## then stops offering the prompt (T-0134). Lives with the run, not the chunk.
+var _used_doors: Dictionary = {}
 ## World spot to return to; the entrance belongs to a chunk that gets unloaded.
 var _world_position := Vector2.ZERO
 var _fade: ColorRect
@@ -54,7 +57,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Enters the dungeon behind `entrance`. Called from `_unhandled_input` with the
 ## closest door, and safe to call on a stale state (see the self-heal below).
 func enter(entrance: DungeonEntrance) -> void:
-	if _player == null:
+	if _player == null or _used_doors.has(entrance.dungeon_seed):
 		return
 	if _dungeon != null:
 		# Self-heal: with the world's chunks loaded the player is outside, so a
@@ -88,17 +91,35 @@ func _open_dungeon(layout_seed: int, floor: int) -> bool:
 		push_error("DungeonLayer: dungeon has no spawn_point.")
 		_close_dungeon()
 		return false
+	_used_doors[layout_seed] = true
 	return true
 
 
-## `floor_changed` from the dungeon scene: the door climbed one floor and the
-## hall is already rebuilt. Fade, drop the player on the new spawn, fade back.
+## `floor_changed` from the dungeon scene: the next hall is already painted one
+## floor above, so the player walks in place inside the door, fades out, the view
+## rises to the next door (the camera follows the body) and the player fades back
+## in on the floor above.
 func _on_floor_changed(_floor: int) -> void:
 	if _dungeon == null or _player == null:
 		return
-	_set_fade(1.0)
-	_teleport(_dungeon.spawn_point.global_position)
-	_fade_in()
+	var target := _dungeon.spawn_point.global_position
+	var total := maxf(float(_dungeon.floor_transition_seconds), 0.05)
+	_player.set("door_transition", true)
+	_player.velocity = Vector2.ZERO
+	var tween := create_tween()
+	tween.tween_property(_player, "modulate:a", 0.0, total * 0.25)
+	tween.tween_property(_player, "global_position", target, total * 0.5) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_player, "modulate:a", 1.0, total * 0.25)
+	tween.finished.connect(_finish_door_transition)
+
+
+## Hands the body back to physics once the view has arrived at the new door.
+func _finish_door_transition() -> void:
+	if _player == null:
+		return
+	_player.set("door_transition", false)
+	_player.modulate.a = 1.0
 
 
 ## `exit_requested` from the dungeon scene (top floor).
@@ -142,6 +163,8 @@ func _nearest_door() -> DungeonEntrance:
 	for node in get_tree().get_nodes_in_group("dungeon_entrance"):
 		var door := node as DungeonEntrance
 		if door == null or not is_instance_valid(door):
+			continue
+		if _used_doors.has(door.dungeon_seed):
 			continue
 		var distance := door.global_position.distance_to(_player.global_position)
 		if distance <= best_distance:
@@ -202,7 +225,8 @@ func _close_dungeon() -> void:
 	_set_dust_color(Color(0, 0, 0, 0))
 	if _world != null:
 		_world.process_mode = Node.PROCESS_MODE_INHERIT
-		_world.call("refresh_chunks")
+		# The streaming was locked on the way in: this is the only way back.
+		_world.call("resume_streaming")
 	if _ambient != null:
 		_ambient.visible = true
 	if _meters != null:
@@ -296,4 +320,6 @@ func _fade_in() -> void:
 ## The player's debug teleport also cuts inertia, the step offset and the cached
 ## camera Y, so entering and leaving never drags the camera.
 func _teleport(target: Vector2) -> void:
+	_player.set("door_transition", false)
+	_player.modulate.a = 1.0
 	_player.call("debug_teleport", target - _player.global_position)

@@ -1,6 +1,6 @@
 # Fantasma
 
-_Enemigo · volador, huida, teletransporte · **desactivado** · `por revisar` · 2026-11-13_
+_Enemigo · volador, huida, teletransporte · **activo** · `por revisar` · 2026-12-03_
 
 | Campo | Valor |
 |---|---|
@@ -9,9 +9,9 @@ _Enemigo · volador, huida, teletransporte · **desactivado** · `por revisar` �
 | Script | `res://scripts/enemies/ghost.gd` |
 | Proyectil | `res://scenes/enemies/ghost_projectile.tscn` |
 | Base | `EnemyBase` |
-| Estado | `por revisar` · **no aparece en runs** |
-| Spawn | Ninguno: ningún bioma lo lista y `enemy_scenes` no lo incluye |
-| Capa / máscara | Capa 3 · máscara 1 (no colisiona con el jugador) |
+| Estado | `por revisar` (F5 pendiente) |
+| Spawn | Cementerio, 1 por chunk |
+| Capa / máscara | Capa 4 (golpeable por la espada) · máscara 0 (vuela a través del mundo) |
 | Doc técnica | [`docs/enemies.md`](../../docs/enemies.md) |
 
 ## Stats
@@ -37,29 +37,33 @@ _Enemigo · volador, huida, teletransporte · **desactivado** · `por revisar` �
   nunca por encima del jugador (`offset.y = minf(offset.y, 0)`). Es **invulnerable
   mientras se teletransporta**; si no encuentra sitio en 12 intentos, no se mueve.
 - `tp_cooldown` 8 s y `tp_min_travel` 80 px para no repetir salto en el sitio.
-- Sin drops de objeto: solo moneda (45 %) si algún día se activa.
+- Drops: Trickster's Codex, Wandering Soul, Cloak of Invisibility y Teleport al 10 % cada uno (tirada única de 40 %).
 
-## Por qué está desactivado
+## Reactivación (T-0119, 2026-12-03)
 
-- `ghost.tscn` y su script siguen en el proyecto, pero **ningún `.tres` de bioma lo
-  incluye** y `enemy_scenes` de `world_generator.gd` ya no lo lista.
-- Para devolverlo a una run hay que añadir su escena a `enemy_scenes` **y** su cuenta a
-  `enemy_counts` del bioma (mismo orden) y quitarlo de `DISABLED_ENEMY_SCENES`.
-- Antes de activarlo, revisar el balance: vuela, huye y se teletransporta a la vez.
+- `cementerio.tres` lo lista junto al demonio y dos esqueletos (`enemy_counts = [1, 1, 2]`).
+- Sigue siendo el enemigo más evasivo (vuela, huye y se teletransporta a la vez): el F5
+  tiene que confirmar que el cementerio no se vuelve injugable.
+- Para quitarlo, edita a la vez `enemy_scenes` y `enemy_counts` del cementerio (mismo orden).
 
 ## Drops
 
 | Objeto | Prob. |
 |---|---|
-| — | **0 %** (no tiene `item_drops`) |
+| Trickster's Codex | 10 % |
+| Wandering Soul | 10 % |
+| Cloak of Invisibility | 10 % |
+| Teleport | 10 % |
 
-## Cómo comprobarlo (si se reactiva)
+- Tirada única: **40 %** de que caiga uno de los cuatro (ponderado).
+
+## Cómo comprobarlo (F5)
 
 - [ ] Vuela sin caer y mantiene distancia con el jugador.
 - [ ] Se teletransporta dentro del anillo, nunca encima del jugador.
 - [ ] Es invulnerable durante el teletransporte y vuelve a ser hittable al aparecer.
 - [ ] Dispara el proyectil y acierta al jugador en movimiento.
-- [ ] Al morir solo suelta moneda.
+- [ ] Al morir suelta moneda (45 %) y, a veces, uno de sus cuatro objetos.
 
 ## Enlaces
 

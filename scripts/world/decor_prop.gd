@@ -10,11 +10,10 @@ extends Sprite2D
 @export var sway_radius_px: float = 48.0
 ## Maximum bend, in radians (0.1 ≈ 6°).
 @export var sway_angle: float = 0.1
-## Leaves thrown on entry. Half of T-0103's 7: the burst was too busy (T-0107).
-@export var leaves_per_burst: int = 4
-## Leaves thrown when the player leaves the bush: more than on entry, but
-## fewer than T-0103's 18 (T-0107).
-@export var leaves_on_exit: int = 9
+## Leaves thrown when the player walks into the bush. Half of T-0103's 7 and
+## three instead of four: the burst was still too busy and leaving the bush
+## used to throw a second, bigger one (T-0112).
+@export var leaves_per_burst: int = 3
 ## Share of the burst drawn behind the bush; the rest is drawn in front, so the
 ## shrub reads as a volume instead of a flat cut-out (T-0107).
 @export_range(0.0, 1.0, 0.05) var leaves_behind_share: float = 0.45
@@ -58,9 +57,9 @@ func _process(delta: float) -> void:
 		target = clampf(1.0 - absf(dx) / sway_radius_px, 0.15, 1.0)
 	_bend = lerpf(_bend, target, clampf(delta * 12.0, 0.0, 1.0))
 	rotation = sin(_time * 8.5 + _phase) * sway_angle * _bend
-	if near != _was_near:
-		# Entering sheds a few leaves; leaving shakes the whole bush.
-		_emit_leaves(leaves_per_burst if near else leaves_on_exit)
+	if near and not _was_near:
+		# Only entering sheds leaves; walking out no longer shakes the bush.
+		_emit_leaves(leaves_per_burst)
 	_was_near = near
 
 

@@ -1,9 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/structures/castle/dungeon_generator.gd" id="1_dungeon"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
-size = Vector2(32, 64)
 
 [node name="Dungeon" type="Node2D"]
 script = ExtResource("1_dungeon")
@@ -19,31 +16,5 @@ z_index = -2
 
 [node name="Platforms" type="TileMapLayer" parent="."]
 z_index = -1
-
-[node name="Exit" type="Area2D" parent="."]
-collision_layer = 0
-collision_mask = 2
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
-position = Vector2(0, -32)
-shape = SubResource("RectangleShape2D_exit")
-
-[node name="Visual" type="Polygon2D" parent="Exit"]
-z_index = -1
-color = Color(0, 0, 0, 1)
-polygon = PackedVector2Array(-16, -64, 16, -64, 16, 0, -16, 0)
-
-[node name="Leave" type="Area2D" parent="."]
-collision_layer = 0
-collision_mask = 2
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Leave"]
-position = Vector2(0, -32)
-shape = SubResource("RectangleShape2D_exit")
-
-[node name="Visual" type="Polygon2D" parent="Leave"]
-z_index = -1
-color = Color(0, 0, 0, 1)
-polygon = PackedVector2Array(-16, -64, 16, -64, 16, 0, -16, 0)
 
 [node name="spawn_point" type="Marker2D" parent="."]
