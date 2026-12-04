@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `revision` |
+| Estado | `cerrado` |
 | Tipo | `fix` |
 | Prioridad | `media` |
 | Dueño | `buffy` |
@@ -41,6 +41,10 @@ aparece de golpe al aterrizar.
 - [x] Docs actualizados y `changelog.md` / `estado.md` al cerrar.
 
 ## Resultado
+
+> **Descartado el mismo día por T-0142, antes de fusionar**: Ruben pidió quitar toda la
+> invisibilidad y que el arbusto tape siempre al jugador, que sale andando solo hacia la
+> derecha. El fundido y el `modulate.a = 0` se retiran con T-0142.
 
 - `scripts/world/fall_intro.gd`: el cuerpo arranca en `modulate.a = 0` y `_start_reveal()`
   encadena `tween_interval(reveal_delay_seconds)` + `tween_property(modulate:a, 1.0,

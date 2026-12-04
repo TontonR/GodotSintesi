@@ -48,6 +48,9 @@ var fall_speed_cap: float = 0.0
 ## Spawn intro: keep the run cycle while control is off, so the appearance is
 ## the player running instead of an idle frame (`FallIntro`).
 var spawn_run_animation: bool = false
+## Spawn intro: while control is off, the body walks itself to the right until
+## it is out of the bush (`FallIntro`, T-0142).
+var spawn_auto_walk: bool = false
 ## Debug immortality (KP5): while active, takes no damage.
 var immortal: bool = false
 # Seconds of control lock after a knockup (wolf).
@@ -435,7 +438,10 @@ func _physics_process(delta: float) -> void:
 	# No control (fall intro): no input, jump, attack or guard; the
 	# fall speed is capped with `fall_speed_cap` so it's predictable.
 	if not control_enabled:
-		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+		# Spawn intro: no input, but once on the ground the body runs himself to
+		# the right until he leaves the bush (T-0142).
+		var walk_speed := effective_move_speed() if spawn_auto_walk and is_on_floor() else 0.0
+		velocity.x = move_toward(velocity.x, walk_speed, acceleration * delta)
 		velocity.y += gravity * delta * fall_gravity_multiplier
 		if fall_speed_cap > 0.0:
 			velocity.y = minf(velocity.y, fall_speed_cap)

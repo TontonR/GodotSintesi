@@ -2,6 +2,21 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · El arbusto tapa el spawn y el jugador sale andando (T-0142)
+
+- **Fuera la invisibilidad del spawn** (T-0141, descartado el mismo día): no hay
+  `modulate.a = 0` ni fundido. La copia frontal del arbusto (`z_index` 11) tapa al jugador
+  durante la caída, el aterrizaje y la salida.
+- **Salida andando**: al tocar el suelo `FallIntro` activa `spawn_auto_walk` y el cuerpo corre
+  solo a la derecha con física normal hasta pasar el borde derecho de la copia +
+  `exit_margin_px` (24 px); entonces se quita la copia, el arbusto real vuelve detrás y se
+  entrega el control. `max_walk_seconds` 2.5 s devuelve el control si algo lo bloquea.
+- `Player.spawn_auto_walk`: en la rama de control desactivado la X tiende a
+  `effective_move_speed()` al estar en el suelo (antes frenaba a 0). La cámara acompaña en
+  horizontal durante la salida, así que el cambio de mando no salta.
+- Se van los exports `reveal_delay_seconds` / `reveal_seconds`. Docs `player`, `world` y
+  `decor` reescritos. **Sin F5**.
+
 ## 2026-12-04 · `buffy` · Spawn invisible con fundido y monedas desde lejos (T-0141, T-0138)
 
 - `scripts/world/fall_intro.gd`: el cuerpo arranca en `modulate.a = 0`, así que la **caída es

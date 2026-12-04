@@ -1802,3 +1802,16 @@ Formato de entrada:
 - `coin.gd`: `magnet_radius` 40 → 64 (los objetos siguen en 24 desde T-0140).
 - Docs `player`/`world`/`decor` corregidos (decían que el fundido ya no existía y seguían en
   1 s / 2.5 s), `fx`/`loot` con el radio. F5 pendiente del fundido y del imán.
+
+## 2026-12-04 · `buffy` · Spawn: el arbusto tapa y el jugador sale andando (T-0142)
+
+- Ruben da marcha atrás a T-0141: nada de invisibilidad. El arbusto tiene que tapar siempre y
+  el jugador salir andando solo hacia la derecha; luego se juega.
+- `fall_intro.gd` reescrito: sin `modulate` ni fundidos; al aterrizar `spawn_auto_walk` y el
+  cuerpo corre hasta pasarse del borde derecho de la copia del arbusto (+24 px), momento en
+  que se retira la copia, vuelve el arbusto real y se entrega el control. `max_walk_seconds`
+  2.5 de red. La cámara sigue la X durante la salida para no saltar al cambiar de mando.
+- `player.gd`: `spawn_auto_walk` hace que la rama sin control tienda a `effective_move_speed()`
+  en el suelo en vez de frenar.
+- T-0141 movido a `resueltos/` como descartado (no llegó a fusionarse) y T-0142 abierto en su
+  lugar. Docs `player`/`world`/`decor` reescritos. F5 pendiente de la salida y del encuadre.
