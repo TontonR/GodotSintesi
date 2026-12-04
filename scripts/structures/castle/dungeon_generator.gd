@@ -26,11 +26,9 @@ const UI_THEME := preload("res://resources/ui/game_theme.tres")
 const ARCHER_SCENE := preload("res://scenes/enemies/archer.tscn")
 const WARRIOR_SCENE := preload("res://scenes/enemies/no_honour_warrior.tscn")
 const BOSS_SCENE := preload("res://scenes/enemies/bad_faith_wizard.tscn")
-## Boss variant of each biome, by `Biome.display_name` (T-0152). A biome without
-## an entry, or a castle opened without one, keeps the purple wizard.
-const BOSS_BY_BIOME := {
-	"Meadow": preload("res://scenes/enemies/poison_wizard.tscn"),
-}
+## Boss of a meadow castle: the poison variant (T-0152). Every other biome, and
+## a castle opened without a biome, keeps `BOSS_SCENE` (the purple wizard).
+const POISON_BOSS_SCENE := preload("res://scenes/enemies/poison_wizard.tscn")
 const TILE_SIZE := 32
 ## Violet of the portal that opens on the arena after the boss dies.
 const PORTAL_COLOR := Color(0.62, 0.24, 1.0, 1.0)
@@ -147,7 +145,7 @@ func start(seed: int, floor: int = 0, biome_name: String = "") -> void:
 		return
 	_dungeon_seed = seed
 	_biome_name = biome_name
-	_boss_scene = BOSS_BY_BIOME.get(biome_name, BOSS_SCENE)
+	_boss_scene = _boss_scene_for(biome_name)
 	_floor_index = clampi(floor, 0, floor_count() - 1)
 	_interact_lock = INTERACT_LOCK_SECONDS
 	_exit_emitted = false
@@ -162,9 +160,6 @@ func floor_count() -> int:
 	return _compute_floor_count(_dungeon_seed)
 
 ## Public accessors used by the HUD (DungeonLayer) and probes.
-func current_floor() -> int:
-	return _floor_index
-
 func is_boss_floor() -> bool:
 	return _is_arena_floor(_floor_index)
 
@@ -601,9 +596,19 @@ func _is_arena_floor(floor_index: int) -> bool:
 	return not _layouts.is_empty() and floor_index == _layouts.size() - 1
 
 
+## Boss scene of a biome by its `Biome.display_name` (T-0152). Only the meadow
+## has a variant so far; an unknown or empty name falls back to the base wizard.
+func _boss_scene_for(biome_name: String) -> PackedScene:
+	match biome_name:
+		"Meadow":
+			return POISON_BOSS_SCENE
+		_:
+			return BOSS_SCENE
+
+
 ## Portal colour of the arena: green in a poison castle, violet in the rest.
 func _arena_portal_color() -> Color:
-	return POISON_PORTAL_COLOR if _biome_name == "Meadow" else PORTAL_COLOR
+	return POISON_PORTAL_COLOR if _boss_scene == POISON_BOSS_SCENE else PORTAL_COLOR
 
 
 ## Boss of the arena, spawned once when its floor is loaded. It takes the
