@@ -5,6 +5,7 @@ extends EnemyBase
 
 
 func _init() -> void:
+	blood_color = Color(0.25, 0.85, 0.3)
 	max_health = 20.0
 	base_attack = 6.0
 	speed_movement = 35.0

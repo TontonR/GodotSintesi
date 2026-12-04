@@ -9,6 +9,8 @@ extends RefCounted
 ## Each module always consumes its rolls, even for what it discards, so the rest
 ## of the chunk never moves.
 
+const WARRIOR_SCENE := preload("res://scenes/enemies/no_honour_warrior.tscn")
+
 var _world: WorldGenerator
 var _biomes: WorldBiomes
 var _terrain: WorldTerrain
@@ -64,6 +66,21 @@ func build(coord: Vector2i) -> Dictionary:
 	# Structures are rolled last so enemies, coins and decor keep their positions.
 	# The biome decides the count; a chunk of a biome with 0 places nothing.
 	var structures_here := _structures.roll(coord, biome, heights, enemies, rng)
+	# Abandoned ruins (pattern structures) house 1..2 knights inside their span.
+	for s_idx in structures_here.size():
+		var s_entry: Dictionary = structures_here[s_idx]
+		if s_entry.get("cells", []).is_empty():
+			continue
+		var center_x := int(s_entry["x"])
+		var span_half := maxi(int(s_entry["half"]) - 1, 1)
+		var w_count := rng.randi_range(1, 2)
+		for k in w_count:
+			var tile_x := clampi(center_x + rng.randi_range(-span_half, span_half), 1, width - 2)
+			enemies.append({
+				"id": "e:%d:%d:r%d_%d" % [coord.x, coord.y, s_idx, k],
+				"scene": WARRIOR_SCENE,
+				"position": Vector2(tile_x * WorldGenerator.TILE_SIZE, heights[tile_x] * WorldGenerator.TILE_SIZE),
+			})
 	# Level the footprint of the structures that ask for it (tents): the span goes
 	# flat at its highest column before the chunk is painted, so the sprite is
 	# never buried by a slope. Enemies and coins inside move up with the ground.

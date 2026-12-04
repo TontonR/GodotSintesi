@@ -1,6 +1,6 @@
 # Loot — coins, item drops and pickups
 
-_2026-11-09 · 2026-11-12 · 2026-11-13 · 2026-12-03_
+_2026-11-09 · 2026-11-12 · 2026-11-13 · 2026-12-03 · 2026-12-04_
 
 ## Where it lives
 
@@ -118,3 +118,6 @@ The items themselves (stats, effects, quality) are catalogued in
 - A drop that flickers at ~7 Hz means the ground ray is being cast every frame instead of
   once: keep the cached `_ground_y` comparison.
 - Don't use `loot_table`: the field is `item_drops`, and an empty array is valid.
+- **Empty tables are real** (2026-12-04): `viking`, `no_honour_warrior`, `bad_faith_wizard`
+  and `training_dummy` ship with no `item_drops`, so they only roll the base coin chance (the
+  dummy rolls nothing). The boss's exclusive loot is still pending (T-0081/T-0084).

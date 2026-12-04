@@ -696,8 +696,6 @@ Formato de entrada:
 - Se añaden al `item_drops` de `archer.tscn`, `skeleton.tscn`, `ghost.tscn` y `demon.tscn`.
 - Ficheros: `scripts/collectables/*.gd`, `scripts/player.gd`, `scripts/enemies/enemy_base.gd`, `resources/*.tres`, `scenes/collectables/player_arrow.tscn`, escenas de enemigos y docs.
 
----
-
 ## 2026-11-17 · `buffy` · Abierto T-0074: estructuras por chunk
 
 - Abierto [T-0074](tickets/resueltos/T-0074-estructuras-por-chunk.md) a petición de Ruben: que se
@@ -748,6 +746,42 @@ Formato de entrada:
   24 nov / 1 dic / 8 dic / 11 dic, backlog T-0075…T-0085 con estimaciones, ruta crítica,
   decisiones pendientes (tienda), recortes y definición de "hecho".
 - Roadmap P1 lista los tickets previstos sin abrir; se crean al arrancar cada fase.
+
+## 2026-11-19 · `opencode-jorge` · Debug: loadout T-0054 y muñeco inmortal (T-0074)
+
+- Ruben pide un botón para aplicarse los 14 objetos nuevos y un enemigo inmortal al
+  inicio que no haga nada, para poder probarlos sin depender del loot.
+- Se añade un botón de debug que limpia inventario/pasivas y equipa las 11 pasivas y
+  los 3 consumibles de T-0054.
+- Se añade `TrainingDummy`, instanciado cerca del spawn: inmortal, sin IA, sin ataque,
+  sin daño de contacto y sin loot.
+- Ficheros: `scripts/debug_tools.gd`, `scenes/inventory/inventory.gd`,
+  `scripts/enemies/training_dummy.gd`, `scenes/enemies/training_dummy.tscn`, docs.
+
+## 2026-11-19 · `opencode-jorge` · Quemaduras visibles y arco periódico (T-0075)
+
+- Ruben: las quemaduras no se notan y la flecha del arco casi no se ve ni acierta; prefiere
+  que el arco dispare cada cierto tiempo.
+- Quemaduras: 20 % del golpe/s con mínimo 1 dps, tick naranja + brasas y DOT activo en el
+  muñeco de pruebas.
+- Arco: 0.25 s hasta la primera flecha y luego una cada 0.6 s mientras se mantiene; toque
+  corto sigue siendo melee.
+- Flecha: sprite a 1.25, orientación corregida, hitbox 26×10 y barrido por raycast.
+- Ficheros: `scripts/player.gd`, `scripts/fx.gd`, `scripts/enemies/enemy_base.gd`,
+  `scripts/collectables/{BowPassive,AshesPassive,PenaPassive,player_projectile}.gd`,
+  `scenes/collectables/player_arrow.tscn`, `resources/{arco_basico,cenizas_sufrimiento,pena}.tres`, docs.
+
+## 2026-11-19 · `opencode-jorge` · Arco con lock-on y Códice con velocidad (T-0075)
+
+- Ruben: fuera el ataque mantenido; el primer enemigo golpeado queda fijado y el arco le
+  dispara solo. El Códice del bromista cambia el knockback por velocidad apilable.
+- Arco: `_deal_damage()` llama a `BowPassive.lock_target()`; `on_update()` dispara cada
+  0.6 s al objetivo. Golpear a otro enemigo reapunta y el clic izquierdo siempre es melee.
+- Códice: `PlayerProjectile` emite `hit_enemy`; cada impacto da +5 % de velocidad 3 s,
+  máximo 3 stacks (+15 %). `player.gd` aplica el bonus temporal en `_physics_process`.
+- Ficheros: `scripts/player.gd`, `scripts/collectables/{BowPassive,TricksterCodexPassive,player_projectile}.gd`,
+  `resources/{arco_basico,codice_bromista}.tres`, docs y T-0054/T-0075.
+---
 
 ## 2026-11-19 · `opencode-jorge` · T-0075: estructuras por bloques (tipo 2)
 
@@ -1659,3 +1693,61 @@ Formato de entrada:
   (sin prompt) y `enter()` los rechaza. Vive con la run, no con el chunk.
 - Sonda headless: entrar → `_leave()` → `nearest=null`, prompt oculto, segundo `enter()`
   bloqueado. `docs/dungeon.md` al día. F5 pendiente.
+
+## 2026-12-04 · `opencode` · Fusión de la cadena de Ruben y del trabajo de Jorge
+
+- main recibe la cadena de Ruben por el PR #17 (`feat/ruben-consolidado`): desierto,
+  cementerio, torre, paso a x64, noche/metros y T-0110…T-0134. Rama nueva
+  `fusion-ruben-forge` encima de `main` con `BOSSCODING+NEWITEMS` (Jorge, commit
+  `aef4620`) ya fusionado.
+- Conflictos resueltos a mano: 5 `docs/*`, `inventory.gd`, `debug_tools.gd`, `fx.gd`,
+  `player.gd` y los 4 ficheros del vault. Criterio: se queda el código y la documentación
+  de Ruben donde ya hay refactor (stats panel con `show_stats_panel`, sangre de
+  `SpriteFusionBlood`, debug apagado por defecto) y se conserva lo de Jorge que aporta
+  (`burn_tick`, maldición del viking, loadout T-0054 + muñeco, enemigos nuevos).
+- Ojo, Jorge: su base es `ccbae38` (2026-11-17), 113 commits por detrás. Su boss y sus
+  enemigos nuevos están en `enemy_scenes`/`enemy_counts` de pradera, bosque rojo y nieve
+  (2 + 2 + 2 por chunk, boss de 750 HP incluido). Su versión del panel de stats quedó
+  sustituida por la de Ruben (i18n, `show_stats_panel` y crit en rojo) sin perder sus
+  multiplicadores, y sus docs tocaban un `world_generator` de antes de T-0114.
+- Comprobado en estático: 0 marcadores, 0 rutas `res://` rotas (345), 0 `class_name`
+  duplicados (101), 0 funciones duplicadas por fichero, 0 `.uid` duplicados. Sin F5.
+
+## 2026-12-04 · `opencode` (continuado) · Arena del boss en la última planta del castillo
+
+- El `BadFaithWizard` deja de spawnear en el mundo abierto (`world_generator.gd`,
+  `pradera.tres`, `bosque_rojo.tres`, `nieve.tres`) y pasa a ser el jefe exclusivo de la
+  última planta de cada castillo.
+- `CastleLayout.build_arena()` crea una sala plana de 28×22 (`arena = true`),
+  `CastlePainter` deja libre su fondo y `DungeonGenerator` añade `ArenaSky` (`z_index = -5`
+  siguiendo `RenderingServer.get_default_clear_color()`, o azul diurno en `dungeon_test`),
+  bloquea el portal violeta (`PORTAL_COLOR`) hasta `died` y evita cajas/monedas/arqueros allí.
+- Rematado antes de commitear: `DungeonGenerator.clamp_x_to_hall()` para que las
+  invocaciones del mago no nazcan dentro de las paredes o en el vacío cuando pelea en un
+  borde, y guardia contra `NAN` en `bad_faith_wizard._ground_y_at()`. Sin F5.
+
+## 2026-12-04 · `fusion-ruben-forge` · Partículas de arena por destrucción de columna (T-0118)
+
+- `SpriteFusionAmbient` detecta la transición intacta → aplastada (`_sand_destroyed`) por columna donde `_cover_at()` es verdadero y genera `SandGrain` (máx. 40) justo en la columna destruida. Sin emitir desde entidades ni fuera del desierto. Sin F5.
+
+
+## 2026-12-04 · `fusion-ruben-forge` · Arena más densa/lenta, spawns y sangre por enemigo
+
+- Arena FX: 3 granos por columna (`SAND_GRAIN_MAX = 180`), `SAND_PRINT_LIFE = 18.0` y `SAND_PRINT_FADE = 8.0`.
+- Tamaños y spawns: `no_honour_warrior` a `1.3` solo en castillos y ruinas; `viking` a `1.6` solo en `nieve.tres`.
+- Sangre: `EnemyBase.has_blood` (`false` en esqueleto y fantasma) y `blood_color` verde en slime/sapo, violeta en demonio/mago. Sin F5.
+
+## 2026-12-04 · `buffy` · Auditoría de documentación y fusión a `main`
+
+- Ruben pide dejar toda la doc al día y fusionar la rama. Auditoría completa de `docs/`
+  contra el código de `fusion-ruben-forge`: 12 ficheros corregidos (arena de granos, nieve con
+  viking, castillos al 4 %, panel de stats apagado, paleta de UI, arena del boss, catálogo de
+  pasivas a 46, 12 consumibles + 46 pasivas, tablas de loot vacías, tienda y historial).
+- Vault: `items.md` a 58 objetos con 14 fichas nuevas, `enemies.md` con los 4 enemigos que
+  faltaban y spawns corregidos, `documentacion.md` con `dungeon`/`shop`/`decor` y sin la fila
+  falsa de "morir respawnea". Tickets T-0074/T-0075 → T-0135/T-0136 (ids ya usados por
+  estructuras), T-0103…T-0106 y T-0130 a `resueltos/`, T-0137 abierto para el boss que no se
+  guarda.
+- `fusion-ruben-forge` fusionada en `main` por squash tras el commit de docs; sin F5.
+- Ficheros: `docs/*`, `vault/{estado,changelog,bitacora,roadmap,items,enemies,documentacion,planning-estructuras}.md`,
+  `vault/items/*.md`, `vault/tickets/**`.

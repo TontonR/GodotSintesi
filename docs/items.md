@@ -1,6 +1,6 @@
 # Items and inventory — catalog
 
-_2026-10-14 · 2026-11-13 · 2026-11-17 · 12 consumables, no skills, no weapons_
+_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 12 consumables + 46 passives, no skills, no weapons_
 
 ## Hierarchy
 
@@ -66,7 +66,7 @@ fields changed.
 | `teleport` | `assets/items/iconos/swirlW.png` |
 | `cadena_perpetua` | `assets/items/item1197.png` |
 
-## Passives dropped by enemies (28)
+## Passives dropped by enemies (27)
 
 Each enemy has its own `item_drops` table; see “Drops”.
 
@@ -111,9 +111,9 @@ Each enemy has its own `item_drops` table; see “Drops”.
 
 | Name | `.tres` | Stats | Passive / effect | State |
 | --- | --- | --- | --- | --- |
-| Basic Bow | `arco_basico` | 5 damage, +150 % at 2 s | Hold attack to fire; short tap is melee | assigned icon |
+| Basic Bow | `arco_basico` | 5 damage, one arrow every 3 s | First melee hit locks a target; the bow fires at it automatically | assigned icon |
 | Hunter's Cloak | `capa_caza` | +10 max health, +5 max stamina | Flat bonus | assigned icon |
-| Ranged Mastery | `maestria_distancia` | +15 % at 80 px or more | Distance bonus | assigned icon |
+| Ranged Mastery | `maestria_distancia` | Projectile hits while outside the enemy's `attack_range`: +15 % | Distance bonus | assigned icon |
 | Forest's Might | `fuerza_bosque` | rat every 15 s, 8 s, 3 / 0.5 s | Invulnerable rat, blocks projectiles | assigned icon |
 
 ### Skeleton (3)
@@ -128,7 +128,7 @@ Each enemy has its own `item_drops` table; see “Drops”.
 
 | Name | `.tres` | Stats | Passive / effect | State |
 | --- | --- | --- | --- | --- |
-| Trickster's Codex | `codice_bromista` | 3 jumps, 5 % attack per projectile | Projectiles on next attack, 25 % push | assigned icon |
+| Trickster's Codex | `codice_bromista` | 3 jumps, 5 % attack per projectile, +5 % speed per hit | Projectiles on next attack; speed stacks last 3 s, max +15 % | assigned icon |
 | Wandering Soul | `alma_pena` | +10 % damage | Against targets with any DOT | assigned icon |
 | Cloak of Invisibility | `capa_inv` | 2 s | The next hit received is ignored | assigned icon |
 | Teleport | `teleport` | 96 px, 0.6 s cast | Moves forward, stops before a wall | assigned icon |
@@ -137,7 +137,7 @@ Each enemy has its own `item_drops` table; see “Drops”.
 
 | Name | `.tres` | Stats | Passive / effect | State |
 | --- | --- | --- | --- | --- |
-| Ashes of Suffering | `cenizas_sufrimiento` | 5 % attack/s, 5 s, max 5 | Every hit applies a burn | assigned icon |
+| Ashes of Suffering | `cenizas_sufrimiento` | 20 % attack/s (min 1 dps), 5 s, max 5 | Every hit applies a burn | assigned icon |
 | Sorrow | `pena` | +25 % special burn | Triggers above 3 normal burns, outside the limit | assigned icon |
 | Life Sentence | `cadena_perpetua` | 20 s armed | Burns next attacker; immobilizes if already burning | assigned icon |
 
@@ -217,8 +217,9 @@ All are unique and none repeats an icon already used by another `.tres`.
 
 - **Disabled since 2026-11-27** (T-0005): `DEBUG_TOOLS = false`, so no numpad key reaches the game. The code stays for T-0002, which wants `KP 3`.
 - When enabled: numpad `0` empties inventory and passives; `1` adds a random consumable; `2` a random passive.
+- `DebugTools` adds the bottom-left button `Apply T-0054 items` (2026-11-19). It calls `Inventory.debug_apply_t0054_loadout()`: clears both lists and equips the 11 passives + 3 consumables from T-0054, so all 14 can be tested at once.
 - They are added directly (consumables to the 3 slots, passives to `PlayerPassives`); if the inventory is full, the item is discarded.
-- To remove it: `DEBUG_TOOLS = false` (or delete `_handle_debug_key`, `_clear_debug_items` and `_give_debug_item`).
+- To remove it: `DEBUG_TOOLS = false` (or delete `_handle_debug_key`, `_clear_debug_items`, `_give_debug_item`, the T-0054 arrays and `debug_apply_t0054_loadout`).
 
 ## Base fields (`Items`)
 

@@ -1,6 +1,6 @@
 # Biomes — resources, runs and tinting
 
-_2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-24 · 2026-12-02 · 2026-12-03_
+_2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-24 · 2026-12-02 · 2026-12-03 · 2026-12-04_
 
 ## What it does and where it lives
 
@@ -54,8 +54,8 @@ _2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 |---|---|---|---|---|---|---|---|---|
 | Meadow (`pradera`) | `(0.72, 1, 0.28)` | `(0.233, 0.388, 0.388)` | white | 3 greens (4/4/3) | leaves, density 0.2 | 0.55 | tile 0 | 3 orc, 3 slime, 1 toad |
 | Red Forest (`bosque_rojo`) | `(0.674, 0.196, 0.159)` | `(0.625, 0, 0.036)` | white | red/orange/yellow (6/3/1) | leaves | 0.30 | tile 0 | 1 wolf, 1 toad |
-| Snow (`nieve`) | `(0.93, 0.96, 1)` | `(0.82, 0.88, 0.96)` | `(0.92, 0.94, 0.98)` | 3 near-whites (3/3/2) | snow | 0.20 | tile 4096 | 2 skeleton, 2 archer, 1 wolf |
-| Desert (`desierto`) | `(1, 0.86, 0.62)` — **not painted**, only for the transition | `(1.085, 0.89, 0.55)` | `(1.145, 0.94, 0.62)` | 3 sands (3/2/1) | sand (static drift) | 0.25 | tile 2048 | 2 skeleton, 2 archer |
+| Snow (`nieve`) | `(0.93, 0.96, 1)` | `(0.82, 0.88, 0.96)` | `(0.92, 0.94, 0.98)` | 3 near-whites (3/3/2) | snow | 0.20 | tile 4096 | 2 skeleton, 2 archer, 1 wolf, 2 viking |
+| Desert (`desierto`) | `(1, 0.86, 0.62)` — **not painted**, only for the transition | `(1.085, 0.89, 0.55)` | `(1.145, 0.94, 0.62)` | 3 sands (3/2/1) | sand (drift + grain puffs) | 0.25 | tile 2048 | 2 skeleton, 2 archer |
 | Cemetery (`cementerio`) | `(0.45, 0.38, 0.52)` | `(0.16, 0.13, 0.2)` | `(0.6, 0.6, 0.66)` | purple/near-black/gray (4/3/3) | leaves, density 0.35 (purple) | 0.15 | tile 3072 | 1 ghost, 1 demon, 2 skeleton |
 
 The desert has `has_grass = false` (its own art carries the sand cap) but keeps its
@@ -97,9 +97,10 @@ weighted (`decor_color_weights`). Kinds are the generator's names (`bush_1`,
 The meadow keeps open air with plenty of trees; the red forest is the densest
 canopy per chunk. Full reference: [`decor.md`](decor.md).
 
-`bosque_rojo.tres` still has `enemy_counts = [1, 1, 1, 2]` with only two scenes; the loop
-stops at `scenes.size()`, so the last two counts are ignored. If the demon/slimes are meant
-to come back, their scenes must be added first.
+`bosque_rojo.tres` is back to `enemy_scenes = [wolf, toad]` with `enemy_counts = [1, 1]`, so
+every count matches its scene again (the leftover `[1, 1, 1, 2]` from 2026-13-11 was cleaned
+up). To bring an enemy back into a biome, add its scene **and** its count in the same
+position; the loop stops at `scenes.size()`, so tail counts without a scene are ignored.
 
 ## Structures per biome (2026-11-18, T-0074)
 
@@ -109,8 +110,8 @@ one or several of them, never two of the same.
 
 | Biome | Kinds (chance per chunk) |
 |---|---|
-| Meadow | Test Tower 100 %, Test Ruin 25 %, Test Tent 20 % |
-| Red Forest | Test Tower 100 %, Test Ruin 30 %, Test Tent 20 % |
+| Meadow | Test Tower 4 %, Test Ruin 25 %, Test Tent 20 % |
+| Red Forest | Test Tower 4 %, Test Ruin 30 %, Test Tent 20 % |
 | Snow | — |
 | Cemetery | — |
 
@@ -225,8 +226,8 @@ skipped. A biome that lists nothing places nothing. Full reference:
   longer wash the whole screen yellow. `vegetation_color = (0.835, 0.66, 0.41)` keeps the
   mountain's vegetation clumps a darker sand, so the layers separate. `snow_color` alpha 0
   removes the cap.
-- Sand layer (2026-12-02, T-0118): `ambient = "sand"` builds **no particles** in
-  `SpriteFusionAmbient`; it is the **snow drift's own shape** (`_draw()`, 3–7 px of broad noise
+- Sand layer (2026-12-02, T-0118 · 2026-12-04): `ambient = "sand"` builds **no falling
+  particles** in `SpriteFusionAmbient`; it is the **snow drift's own shape** (`_draw()`, 3–7 px of broad noise
   over the ground, ended by block steps) with the tiles' golds (`SAND_TONES`, from rows 0–2 of
   `desert_ground_tiles.png`). Half of the body pixels stay light (the tile's top gold) and the
   rest mix the two lightest golds (`SAND_BODY`), so it is not a flat band; there are no hashed
@@ -235,12 +236,15 @@ skipped. A biome that lists nothing places nothing. Full reference:
   plus a 0–1 px per-column drop) so it covers the tile's gold cap and its border pixel, and its
   bottom edge is not a straight line. It lives in layer 5, over the desert tiles, and
   **compresses under the player and the enemies** (`_footprints`/`_snow_prints`): footprints last
-  `SAND_PRINT_LIFE` 9 s and fade over `SAND_PRINT_FADE` 3 s (snow: 3.5 s/1 s). **It throws
-  no particles at all** (T-0118: the kicked-up grains were removed). Nothing falls or
-  recycles, so it never reads
-  as snow. Footprints are stamped into a per-column max once per redraw (`_stamp_press`), so cost
-  grows with the number of footprints, not footprints × columns — the sand's 9 s/192-mark history
-  is what made the naive loop drop the frame rate (T-0118).
+  `SAND_PRINT_LIFE` **18 s** and fade over `SAND_PRINT_FADE` **8 s** (snow: 3.5 s/1 s), so the
+  desert keeps a long trail. **Each destroyed column throws a puff**: an intact→pressed
+  transition on a covered column spawns 3 grains (gravity 190, life 0.32–0.65 s, pool cap 180);
+  standing still and the other biomes emit nothing, and no entity emits sand directly (the
+  five T-0118 rounds that did were deleted in T-0133 and came back scoped in the fusion).
+  Nothing falls or recycles from the sky, so it never reads as snow. Footprints are stamped
+  into a per-column max once per redraw (`_stamp_press`), so cost grows with the number of
+  footprints, not footprints × columns — the sand's long history is what made the naive loop
+  drop the frame rate (T-0118).
 
 ## Adding a biome
 

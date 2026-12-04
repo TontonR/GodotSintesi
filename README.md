@@ -5,7 +5,7 @@
 ## Run
 
 1. Open `project.godot` with Godot 4.7.
-2. Press **F5**. The main scene is `scenes/main_menu.tscn`: **New Game** (click or Enter) loads `scenes/game.tscn`, where the player falls from the sky into the generated world. **Continue** appears when there is a save, and **Settings** holds window mode and resolution.
+2. Press **F5**. The main scene is `scenes/main_menu.tscn`: **New Game** (click or Enter) loads `scenes/game.tscn`, where the player falls from the sky into the generated world. **Continue** appears when there is a save, **Load** lists the three run slots, and **Settings** holds video (window, VSync, FPS cap, quality), gameplay (language EN/ES, remappable keys) and the debug tools switch.
 
 ## Controls
 
@@ -16,6 +16,7 @@
 | Run | `Shift` |
 | Attack | Left click |
 | Guard | Right click / `E` |
+| Interact (castle door, stairs, shop, bush) | `F` |
 | Open inventory | `Tab` / `I` |
 | Close inventory | `Esc` / `I` |
 | Toggle inventory column | `Tab` (column 1 ↔ 2; the preview cannot be selected) |
@@ -39,7 +40,9 @@ notice can appear. While they are on the keys below work and the current speed s
 | Key | Effect |
 |---|---|
 | `KP 4` / `KP 6` | Fast travel left / right (64 tiles), landing a few tiles above the ground |
+| `KP 5` | Toggle immortality |
 | `KP 7` / `KP 8` / `KP 9` | Game speed halved / reset to x1 / doubled (`Engine.time_scale`, no cap) |
+| `Apply T-0054 items` (on-screen button) | Clear inventory/passives and equip the 14 T-0054 items; also spawns the immortal `TrainingDummy` next to the spawn |
 
 The notice's second line is `pos · tile · chunk · seed`, so any world can be reproduced
 from the seed dialog. Turning the box off removes the notice and restores `time_scale` to

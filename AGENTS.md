@@ -44,7 +44,7 @@ This is the only file always in context. **Do not read anything else "just in ca
 - GDScript with tabs; `class_name`; `##` above every `@export`; group into `@export_group`.
 - Scenes in `scenes/`, scripts in `scripts/`; all inventory lives in `scenes/inventory/` and its styles in `resources/inventory/`. Legacy at the root: `player.tscn`, `item_pickup.gd/.tscn`, `documentation.md`.
 - Enemies extend `EnemyBase` (`scripts/enemies/enemy_base.gd`); player in the `player` group.
-- 2D layers: 1 world, 2 player, 3 enemies, 4 player attack. Viewport 384×216.
+- 2D layers: 1 world, 2 player, 3 enemies, 4 player attack. Viewport 768×432 (window 1536×864, integer scale).
 - Ghost scene exports: `projectile` (not `projectile_scene`).
 
 ## Saving knowledge (always)

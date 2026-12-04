@@ -9,6 +9,11 @@ extends PassiveItems
 @export var crit_multiplier: float = 1.8
 
 
+## Crit chance shown in the stats panel.
+func display_crit_chance() -> float:
+	return crit_chance
+
+
 func on_player_attack(_target: Node, damage: float) -> float:
 	if randf() >= crit_chance:
 		return damage

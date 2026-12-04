@@ -1,42 +1,78 @@
 class_name BowPassive
 extends PassiveItems
-## Basic bow: holding the attack button charges an arrow.
-## A short tap still performs the normal melee attack.
+## Basic bow: the first melee hit locks an enemy and the bow then fires
+## arrows at that target until it dies or another enemy is hit.
 
 @export_group("Bow")
 ## Arrow scene; its root must implement `setup(direction, speed, damage, shooter)`.
 @export var arrow_scene: PackedScene
-## Damage of a fully charged arrow before the hold bonus.
+## Damage of each arrow before attack passives.
 @export var base_damage: float = 5.0
-## Extra damage at `full_hold` (1.5 = +150%).
-@export_range(0.0, 5.0, 0.05) var full_bonus: float = 1.5
-## Minimum hold time to fire instead of a melee hit (s).
-@export var min_hold: float = 0.25
-## Hold time that unlocks the full bonus (s).
-@export var full_hold: float = 2.0
+## Seconds between arrows at the locked target.
+@export var fire_interval: float = 3.0
 ## Arrow speed in px/s.
 @export var projectile_speed: float = 420.0
 ## Spawn offset from the player, mirrored with the facing direction.
 @export var spawn_offset: Vector2 = Vector2(24.0, -12.0)
 
+## Enemy currently locked by the bow; null until the first melee hit.
+var _target: Node2D = null
+var _fire_timer: float = 0.0
 
-## The player asks this before deciding between an arrow and a melee hit.
-func can_fire(hold_time: float) -> bool:
-	return arrow_scene != null and hold_time >= min_hold
+
+func on_unequip(_player: Node) -> void:
+	_target = null
+	_fire_timer = 0.0
 
 
-## Called by the player on release. `hold_time` is already accumulated.
-func fire_arrow(player: Node, hold_time: float, direction: Vector2) -> void:
-	if not can_fire(hold_time):
+## Locks the enemy hit in melee. Hitting a different enemy switches the target;
+## repeated hits on the same enemy keep the current firing cadence.
+func lock_target(target: Node) -> void:
+	var enemy := _find_enemy(target)
+	if enemy == null or enemy == _target:
+		return
+	_target = enemy
+	_fire_timer = 0.0
+
+
+## Fires at the locked target every `fire_interval` seconds.
+func on_update(player: Node, delta: float) -> void:
+	if _target != null and (not is_instance_valid(_target) or _target.is_queued_for_deletion()):
+		_target = null
+		_fire_timer = 0.0
+	if _target == null or not can_fire():
+		return
+	_fire_timer = maxf(_fire_timer - delta, 0.0)
+	if _fire_timer > 0.0:
+		return
+	var player_2d := player as Node2D
+	if player_2d == null:
+		return
+	var direction := _target.global_position - player_2d.global_position
+	if direction.length_squared() < 0.01:
+		return
+	fire_arrow(player, direction.normalized())
+	_fire_timer = get_fire_interval()
+
+
+## True when the bow can actually spawn an arrow.
+func can_fire() -> bool:
+	return arrow_scene != null
+
+
+## Cadence between arrows at the locked target.
+func get_fire_interval() -> float:
+	return maxf(fire_interval, 0.05)
+
+
+## Spawns an arrow toward the given direction.
+func fire_arrow(player: Node, direction: Vector2) -> void:
+	if not can_fire():
 		return
 	var player_2d := player as Node2D
 	var parent := player.get_parent()
 	if player_2d == null or parent == null:
 		return
-
-	var damage := base_damage
-	if hold_time >= full_hold:
-		damage *= 1.0 + full_bonus
 
 	var horizontal := 1.0 if direction.x >= 0.0 else -1.0
 	var spawn_position := player_2d.global_position + Vector2(spawn_offset.x * horizontal, spawn_offset.y)
@@ -46,4 +82,16 @@ func fire_arrow(player: Node, hold_time: float, direction: Vector2) -> void:
 	parent.add_child(projectile)
 	projectile.global_position = spawn_position
 	if projectile.has_method("setup"):
-		projectile.call("setup", direction.normalized(), projectile_speed, damage, player_2d)
+		projectile.call("setup", direction.normalized(), projectile_speed, base_damage, player_2d)
+
+
+## Walks up from a collision shape to the damageable enemy node.
+func _find_enemy(target: Node) -> Node2D:
+	var node := target
+	for _i in 4:
+		if node == null:
+			return null
+		if node is Node2D and node.has_method("take_damage"):
+			return node as Node2D
+		node = node.get_parent()
+	return null

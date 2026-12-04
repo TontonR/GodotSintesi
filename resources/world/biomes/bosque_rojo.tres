@@ -22,4 +22,4 @@ ambient = "leaves"
 spawn_weight = 0.3
 terrain_amplitude_multiplier = 0.95
 enemy_scenes = Array[PackedScene]([ExtResource("2_lobo"), ExtResource("3_sapo")])
-enemy_counts = Array[int]([1, 1, 1, 2])
+enemy_counts = Array[int]([1, 1])

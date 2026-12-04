@@ -26,14 +26,16 @@ los suelta. `Fragmento` queda fuera porque sigue `por definir`.
 - `craneo.tres`: -20 vida máxima y reflejo del 5 % de la vida actual.
 
 ### Tanda 2 · Arquero
-- `arco_basico.tres`: ataque cargado con flecha; 5 de daño, +150 % a los 2 s.
+- `arco_basico.tres`: el primer golpe melee fija al enemigo; 5 de daño por flecha cada
+  3 s (cambio de T-0075).
 - `maestria_distancia.tres`: +15 % si el objetivo está a 80 px o más.
 - `fuerza_bosque.tres`: invoca una rata invulnerable que daña y bloquea proyectiles.
 
 ### Tanda 3 · Fantasma
 - `capa_inv.tres`: consumible, 2 s para esquivar el siguiente golpe.
 - `teleport.tres`: consumible, 96 px con 0.6 s de casteo.
-- `codice_bromista.tres`: hasta 3 saltos cargan proyectiles para el siguiente ataque.
+- `codice_bromista.tres`: hasta 3 saltos cargan proyectiles para el siguiente ataque; cada
+  impacto da velocidad de movimiento apilable (cambio de T-0075).
 - `alma_pena.tres`: +10 % de daño contra enemigos con DOT.
 
 ### Tanda 4 · Demonio y DOT
@@ -61,7 +63,8 @@ Hecho el 2026-11-17 en `fix-items.icons`: 14 `.tres` nuevos, 11 pasivas y
 `player.gd` gana `jumped`, carga de arco, invulnerabilidad, teleport y cadena;
 `enemy_base.gd` gana quemaduras, ticks, `has_dot()` e inmovilización. Loot
 añadido a `archer.tscn`, `skeleton.tscn`, `ghost.tscn` y `demon.tscn`.
-`Fragmento` queda fuera. F5 pendiente.
+`Fragmento` queda fuera. El Códice del bromista cambió en T-0075: sus proyectiles ya no
+empujan, dan +5 % de velocidad por impacto (3 s, máximo +15 %). F5 pendiente.
 
 Mergeado en `main` con el PR #8 (commit de merge, sin squash) el 2026-11-17. Sigue en
 `revision` hasta el F5 en el editor.

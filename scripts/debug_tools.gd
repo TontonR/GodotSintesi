@@ -10,7 +10,8 @@ extends Node
 # inside a mountain while testing, 5 toggles player immortality, 3 jumps to the
 # next structure or dungeon door on the right and 0 to the next biome start.
 # Test items (KP1/KP2) remain in `scenes/inventory/inventory.gd`, which
-# belongs to the inventory.
+# belongs to the inventory; the bottom-left button applies the full T-0054
+# loadout and a harmless training dummy spawns near the start.
 # The whole node is OFF unless `enabled` is ticked (T-0107): a normal run can
 # never show the notice nor read a numpad key. While it is on, the bottom-left
 # label shows the speed, immortality, the player position (pixels and tiles),
@@ -22,6 +23,13 @@ const HINT := "speed %s · immortal %s · KP7/KP8/KP9 speed half/reset/double ·
 const IMMORTAL_LABELS: Array[String] = ["no", "yes"]
 ## Floor for KP7: halving never reaches x0, which would freeze the game.
 const MIN_SPEED := 0.001
+const T0054_BUTTON_TEXT := "Apply T-0054 items"
+const T0054_BUTTON_APPLIED_TEXT := "T-0054 applied"
+## Horizontal distance from the player spawn to the training dummy.
+const DUMMY_OFFSET_X := 96.0
+## Height above the ground where the dummy is dropped; it lands by gravity.
+const DUMMY_DROP_HEIGHT := 64.0
+const TRAINING_DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training_dummy.tscn")
 
 ## Kept as an inspector override for a scene run from the editor. In a normal
 ## run the switch is the `Debug tools` checkbox of the settings panel, saved in
@@ -37,6 +45,7 @@ const MIN_SPEED := 0.001
 @export var teleport_above_ground_tiles: int = 4
 
 var _label: Label
+var _loadout_button: Button
 ## Current `Engine.time_scale`; KP9 doubles it and KP7 halves it, without a cap.
 var _speed: float = 1.0
 ## Debug immortality state (toggled by KP5).
@@ -77,6 +86,8 @@ func _set_active(active: bool) -> void:
 	_build_label()
 	set_process(true)
 	set_process_unhandled_input(true)
+	_build_loadout_button()
+	call_deferred("_spawn_training_dummy")
 
 
 func _process(_delta: float) -> void:
@@ -223,6 +234,68 @@ func _world_node() -> Node:
 ## group in `_ready()`, so its internals stay private here.
 func _dungeon_node() -> Node:
 	return get_tree().get_first_node_in_group("dungeon")
+
+
+## Debug button: clears the inventory/passives and equips the 14 T-0054 items.
+func _build_loadout_button() -> void:
+	var ui_layer := get_parent().get_node_or_null("UILayer") as CanvasLayer
+	if ui_layer == null:
+		return
+	_loadout_button = Button.new()
+	_loadout_button.name = "DebugLoadoutButton"
+	_loadout_button.text = T0054_BUTTON_TEXT
+	_loadout_button.tooltip_text = "Clear inventory/passives and apply the 14 T-0054 items"
+	_loadout_button.anchor_top = 1.0
+	_loadout_button.anchor_bottom = 1.0
+	_loadout_button.offset_left = 8.0
+	_loadout_button.offset_top = -76.0
+	_loadout_button.offset_right = 164.0
+	_loadout_button.offset_bottom = -44.0
+	_loadout_button.focus_mode = Control.FOCUS_NONE
+	_loadout_button.add_theme_font_size_override("font_size", 10)
+	_loadout_button.pressed.connect(_apply_t0054_loadout)
+	ui_layer.add_child(_loadout_button)
+
+
+func _apply_t0054_loadout() -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null:
+		player = get_parent().get_node_or_null("player")
+	if player == null:
+		return
+	var inventory := player.get_node_or_null("Inventory")
+	if inventory == null or not inventory.has_method("debug_apply_t0054_loadout"):
+		return
+	inventory.call("debug_apply_t0054_loadout")
+	if _loadout_button == null:
+		return
+	_loadout_button.text = T0054_BUTTON_APPLIED_TEXT
+	get_tree().create_timer(1.2).timeout.connect(_restore_loadout_button_text)
+
+
+func _restore_loadout_button_text() -> void:
+	if is_instance_valid(_loadout_button):
+		_loadout_button.text = T0054_BUTTON_TEXT
+
+
+## Safe target near the spawn: immortal, stationary and harmless.
+func _spawn_training_dummy() -> void:
+	var game := get_parent()
+	if game == null or game.get_node_or_null("TrainingDummy") != null:
+		return
+	var dummy := TRAINING_DUMMY_SCENE.instantiate() as Node2D
+	if dummy == null:
+		return
+	dummy.name = "TrainingDummy"
+	game.add_child(dummy)
+
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var spawn_x := (player.global_position.x if player else 0.0) + DUMMY_OFFSET_X
+	var spawn_y := (player.global_position.y if player else 0.0)
+	var world := get_tree().get_first_node_in_group("world_generator")
+	if world and world.has_method("ground_y_at"):
+		spawn_y = float(world.call("ground_y_at", spawn_x)) - DUMMY_DROP_HEIGHT
+	dummy.global_position = Vector2(spawn_x, spawn_y)
 
 
 func _build_label() -> void:

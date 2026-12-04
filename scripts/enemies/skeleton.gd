@@ -7,6 +7,7 @@ var _first_hit_blocked: bool = false
 
 
 func _init() -> void:
+	has_blood = false
 	max_health = 40.0
 	base_attack = 10.0
 	speed_movement = 50.0

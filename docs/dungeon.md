@@ -1,6 +1,6 @@
 # Dungeon — explorable structure MVP (type 3)
 
-_2026-11-26 · 2026-11-27 · 2026-12-02 · branch `feat/estructuras-detras-castillo-grande` · T-0079, T-0087, T-0088, T-0093, T-0095, T-0080, T-0100, T-0116, T-0117_
+_2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · branch `feat/estructuras-detras-castillo-grande` · `fusion-ruben-forge` · T-0079, T-0087, T-0088, T-0093, T-0095, T-0080, T-0100, T-0116, T-0117, T-0134_
 
 ## What it does and where it lives
 
@@ -120,4 +120,19 @@ _2026-11-26 · 2026-11-27 · 2026-12-02 · branch `feat/estructuras-detras-casti
 - **Transition** (`DungeonLayer._on_floor_changed`): the player freezes (`Player.door_transition`: no physics, collisions or input, `run_right` looping in place) and a tween fades it out (25 %), tweens `global_position` to the next `spawn_point` (50 %, `floor_transition_seconds` 0.9 s) and fades it back in (25 %). The camera is a child of the body, so the view rises with it; `_finish_door_transition()` returns control. The door lock (`INTERACT_LOCK_SECONDS` / `floor_transition_seconds`) stops a second F mid-climb.
 - **Doors live in code** (`Doors` node, `_add_door()`), no `Exit`/`Leave` in `dungeon.tscn` any more: the scene is just layers + `spawn_point`. `Leave` is created only on floor 0, `Entry` only on floors 1+ (T-0117).
 - **Saves**: `{seed, floor, position, world_position}`; the position is absolute in the tower, so a save on floor 2 restores on floor 2 at the same spot (`restore_from_save()` reopens the tower and teleports). Probe: enter, climb 0→1→2, leave to the world, re-enter, save on floor 1, leave, restore → floor 1, same position.
+## The WIP "transition does not start" was a probe artifact
 - **The WIP "transition does not start" was a probe artifact**: `start()` locks F for 0.35 s, and opening the castle during the initial fall makes `FallIntro` keep rewriting the player's Y. With the intro finished and the lock expired, the climb runs (probe: `door_transition` true, `modulate.a` 1→0→1, player at the next spawn).
+
+## Boss arena on the top floor (2026-12-04)
+
+- The last floor (`f == count - 1`) calls `CastleLayout.build_arena()` (28×22, flat floor at `MAX_BLOCK_TOP = 17`, no platforms, windows or banners, `arena = true`).
+- `CastlePainter.paint()` skips `_paint_backdrop()` on the arena and `DungeonGenerator._update_arena_sky()` lays `ArenaSky` (`z_index = -5`) over `DungeonVoid` above the arena floor, reading `RenderingServer.get_default_clear_color()` (falling back to daytime blue in standalone test scenes).
+- `_spawn_floor_boss()` places `bad_faith_wizard.tscn` in the middle of the arena on load (`_is_arena_floor()` skips archers, crates and coins). `DungeonGenerator.clamp_x_to_hall()` keeps boss summons inside the arena walls.
+- The arena exit pad (`_portal_pad`, `PORTAL_COLOR`) starts hidden and locked in `_nearest_pad()`; `_on_boss_died()` reveals and unlocks it to exit back to the world.
+- **Not persisted yet (open gap, T-0137)**: `save_state()` still returns only `{seed, floor}`
+  and `_generate()` resets `_boss_spawned` / `_boss_defeated` / `_portal_pad`, so saving
+  inside the arena and loading brings the wizard back and re-locks the portal. The
+  used-castle mark (T-0134) lives in `DungeonLayer`, not here.
+- **No exclusive loot yet (T-0081/T-0084)**: `bad_faith_wizard.tscn` has no `item_drops`,
+  so killing it only rolls the base coins. The arena also has no crates, coins or archers:
+  `_spawn_floor_contents()` returns early on `_is_arena_floor()`.

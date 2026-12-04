@@ -101,7 +101,7 @@ Desvíos del plan (actualizado 2026-11-18 con la decisión de Ruben):
   el recurso la trae.
 
 Tipos y estimaciones de estructura (sprite / bloques / explorable): `vault/ideas.md` § 5.1.
-Calendario, tickets y reparto hasta el 2026-12-11: [`planning-estructuras.md`](../planning-estructuras.md).
+Calendario, tickets y reparto hasta el 2026-12-11: [`planning-estructuras.md`](../../planning-estructuras.md).
 
 Pendiente de F5: ver torre y ruina en pradera y ruina en bosque rojo (y chunks sin
 estructura), comprobar que nieve no coloca ninguna y que repetir semilla (debug overlay)

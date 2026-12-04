@@ -53,7 +53,7 @@ todos el día 1.
 |---|---|---|---|---|---|
 | T-0075 · Estampar patrones de estructura por bloques | world | Rubén + agente | 2–4 h | T-0074 | A |
 | T-0076 · Bloques rompibles (vida, drop y "ya roto") | world | Rubén + agente | 2–4 h | T-0075 | A |
-| T-0077 · Extras de estructura simple (enemigos y loot table) | world / enemies | agente | 1 h + 20–30 min por estructura | T-0074, objetos de Jorge | B |
+| T-0077 · Extras de estructura simple (enemigos y loot table) | world / enemies | agente | 1 h + 20–30 min por estructura | T-0074, objetos de Jorge (T-0135) | B |
 | T-0078 · Tienda: zona segura, stock, precios y UI | world / ui | Rubén + agente | 6–10 h | decisiones §, T-0077 | B |
 | T-0079 · Interior explorable: entrada, pisos y salida | world | Rubén + agente | 8–12 h | T-0075 | C |
 | T-0080 · Persistencia y reglas por piso | world / save | agente | 3–5 h | T-0079 | C |

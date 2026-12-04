@@ -125,6 +125,33 @@ func build(seed: int, floor: int, width: int = HALL_WIDTH) -> Dictionary:
 	return layout
 
 
+## Flat, open-air hall for the boss fight: one continuous floor, no platforms,
+## windows or banners, and the `arena` flag so the painter leaves the backdrop
+## empty (the generator puts the sky behind it instead).
+func build_arena(seed: int, floor: int, width: int = 28) -> Dictionary:
+	var hall_width := maxi(width, 16)
+	var top := MAX_BLOCK_TOP
+	var spawn_cell := Vector2i(ENTRY_COLUMN, top)
+	var exit_cell := Vector2i(hall_width - EXIT_MARGIN, top)
+	return {
+		"seed": seed,
+		"floor": floor,
+		"width": hall_width,
+		"height": HALL_HEIGHT,
+		"top_row": TOP_ROW,
+		"bottom_row": BOTTOM_ROW,
+		"floor_bottom": FLOOR_BOTTOM,
+		"blocks": [_block(1, top, hall_width - 2)],
+		"gaps": [],
+		"platforms": [],
+		"windows": [],
+		"banners": [],
+		"spawn_cell": spawn_cell,
+		"exit_cell": exit_cell,
+		"arena": true,
+	}
+
+
 ## Stretches the last block to the interior end. Idempotent: it does nothing
 ## when the block already reaches it.
 func _cover_interior(blocks: Array, interior_end: int) -> void:

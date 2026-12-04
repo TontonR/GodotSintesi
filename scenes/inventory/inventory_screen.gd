@@ -247,15 +247,50 @@ func _stats_text(item: Items) -> String:
 		if consumable.stamina_amount > 0:
 			lines.append("+%d stamina" % consumable.stamina_amount)
 	elif item is PassiveItems:
-		# Subclass properties (bonus/reduction/heal_per_tick): dynamic access
+		# Subclass properties: dynamic access so every passive shows its increase.
 		if "bonus" in item:
 			lines.append("Extra damage per hit: +%g" % float(item.get("bonus")))
+		if "bonus_attack" in item:
+			lines.append("Damage: +%d" % int(item.get("bonus_attack")))
+		if "crit_chance" in item:
+			lines.append("Crit. chance: +%d%%" % roundi(float(item.get("crit_chance")) * 100.0))
+		if "crit_multiplier" in item:
+			lines.append("Crit. damage: x%g" % float(item.get("crit_multiplier")))
+		if "speed_multiplier" in item:
+			lines.append("Speed: +%d%%" % roundi((float(item.get("speed_multiplier")) - 1.0) * 100.0))
+		if "bonus_speed" in item:
+			lines.append("Speed: +%g px/s" % float(item.get("bonus_speed")))
+		if "bonus_max_health" in item:
+			lines.append("Max health: +%d" % int(item.get("bonus_max_health")))
+		if "max_health_bonus" in item:
+			lines.append("Max health: +%d" % int(item.get("max_health_bonus")))
+		if "bonus_max_stamina" in item:
+			lines.append("Max stamina: +%g" % float(item.get("bonus_max_stamina")))
 		if "reduction" in item:
 			lines.append("Damage reduction: %d%%" % roundi(float(item.get("reduction")) * 100))
+		if "damage_bonus" in item:
+			if item is RangedMasteryPassive:
+				lines.append("Ranged damage: +%d%% outside the enemy's reach" % [
+					roundi(float(item.get("damage_bonus")) * 100.0),
+				])
+			else:
+				lines.append("Damage: +%d%%" % roundi(float(item.get("damage_bonus")) * 100.0))
+		if "heal_per_hit" in item:
+			lines.append("Heals %d health on hit" % int(item.get("heal_per_hit")))
 		if "heal_per_tick" in item:
 			lines.append("Regenerates %d health / %g s" % [
 				int(item.get("heal_per_tick")),
 				float(item.get("interval")),
+			])
+		if "burn_ratio" in item:
+			lines.append("Burn: %d%% of the hit for %g s" % [
+				roundi(float(item.get("burn_ratio")) * 100.0),
+				float(item.get("burn_seconds")),
+			])
+		if "base_damage" in item and "fire_interval" in item:
+			lines.append("Arrow: %g damage every %g s" % [
+				float(item.get("base_damage")),
+				float(item.get("fire_interval")),
 			])
 	return "  ·  ".join(lines)
 

@@ -9,7 +9,7 @@
 | Sistema | world |
 | Creado | 2026-11-19 |
 | Actualizado | 2026-11-27 |
-| Relacionado | T-0074, [`planning-estructuras.md`](../planning-estructuras.md) |
+| Relacionado | T-0074, [`planning-estructuras.md`](../../planning-estructuras.md) |
 
 ## Problema
 

@@ -42,6 +42,7 @@ var _windup_tween: Tween = null
 
 
 func _init() -> void:
+	blood_color = Color(0.35, 0.78, 0.25)
 	max_health = 50.0
 	base_attack = 8.0
 	idle_animation = &"idle"

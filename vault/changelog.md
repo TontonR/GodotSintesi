@@ -2,6 +2,36 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Documentación completa al día tras la fusión
+
+- **12 docs corregidos** contra el código de `fusion-ruben-forge`: `fx` (granos de arena acotados a la destrucción de columna, vida 18/8 s y sangre por enemigo con `has_blood`/`blood_color`), `world` (nieve con viking, enemigos de estructura, arena con granos), `biomes` (nieve 2 viking, castillos al 4 %, `bosque_rojo` con `[1, 1]`), `player` (panel de stats apagado por defecto), `ui` (paleta pizarra + `game_theme.tres`), `dungeon` (arena y sus dos huecos), `enemies` (fantasma/demon ya no están «disabled», trío sin loot), `passives` (**catálogo real de 46**, antes 35), `items` (12 consumibles + 46 pasivas, «27 con drop»), `loot` (tablas vacías del boss y los nuevos), `shop` (zona segura y stock ya hechos, panel sin duplicar) e `historial` (6 lecciones nuevas de 2026-12).
+- **Vault**: `vault/items.md` pasa a 58 objetos con los 14 de T-0054 y ficha propia para cada uno; `vault/enemies.md` añade viking, no-honour warrior, Bad Faith Wizard y muñeco y corrige la tabla de spawns; `vault/documentacion.md` mapea `dungeon`/`shop`/`decor` y deja de decir que morir respawnea.
+- **Tickets**: T-0074/T-0075 renumerados a **T-0135/T-0136** (esos ids ya eran de estructuras por chunk y por bloques); T-0103…T-0106 y T-0130 movidos a `resueltos/`; **T-0137** abierto con el boss que no se guarda. Verificación estática, sin F5.
+
+## 2026-12-04 · `buffy` · `fusion-ruben-forge` fusionada en `main`
+
+- La rama de fusión (8 commits sobre `main`) entra en `main` en un solo squash: cadena de Ruben T-0110…T-0134, trabajo de Jorge (`BOSSCODING+NEWITEMS`) y los tres commits de la propia fusión (arena del boss, spawns exclusivos + sangre por tipo, paleta de UI).
+- Los ids duplicados de ticket que traía la fusión quedan renumerados (T-0135/T-0136) y el hueco del boss detectado en la auditoría queda en T-0137. F5 de toda la fusión pendiente con Ruben.
+
+## 2026-12-04 · `fusion-ruben-forge` — Arena lenta/densa, spawns exclusivos y sangre por enemigo
+
+- `SpriteFusionAmbient`: `SAND_GRAIN_MAX = 180`, 3 granos por columna destruida y regeneración lenta (`SAND_PRINT_LIFE = 18.0`, `SAND_PRINT_FADE = 8.0`).
+- `no_honour_warrior` (escala `1.3`) pasa a spawnear solo en castillos (`DungeonGenerator`, 2 por planta) y ruinas abandonadas (`WorldChunkBuilder`, 1–2 por ruina). `viking` (escala `1.6`) pasa a spawnear solo en `nieve.tres`.
+- `EnemyBase` añade `@export var has_blood: bool = true` y `fx.gd` lo respeta en golpe/muerte. `skeleton` y `ghost` quedan sin sangre; `slime` y `mutant_toad` usan sangre verde, `demon` violeta oscuro y `bad_faith_wizard` violeta arcano. Sin F5 aún.
+
+## 2026-12-04 · `fusion-ruben-forge` — Partículas de arena al destruir columnas del manto (T-0118)
+
+- `SpriteFusionAmbient` extrae `_collect_press_by_column()` y añade `_update_sand_grains()` / `_spawn_sand_grain()` con pool `SandGrain` (tope `SAND_GRAIN_MAX = 40`).
+- Solo cuando una columna de arena intacta (`_cover_at(center_x)`) pasa a estar aplastada (`press >= SAND_PRESS_THRESHOLD`) se marca en `_sand_destroyed` y lanza un grano en esa columna; estar quieto u otros biomas no emiten nada. Sin F5 aún.
+
+## 2026-12-04 · `fusion-ruben-forge` — Arena del boss en la última planta del castillo
+
+- `CastleLayout.build_arena()` genera la última planta del castillo como una arena plana al aire libre de 28×22 (sin plataformas, ventanas ni estandartes) con `arena = true`.
+- `CastlePainter.paint()` omite el muro de fondo en la arena y `DungeonGenerator._update_arena_sky()` coloca `ArenaSky` (`z_index = -5`) sobre `DungeonVoid` usando el color de cielo vivo de `RenderingServer` (azul diurno por defecto en escenas sueltas).
+- `DungeonGenerator._spawn_floor_boss()` instancia a `bad_faith_wizard.tscn` en el centro de la arena (sin arqueros, cajas ni monedas) y oculta/bloquea el portal violeta de salida hasta `died`.
+- `bad_faith_wizard.gd` consulta primero el grupo `dungeon` (`ground_y_at()` sin `NAN` y nuevo `clamp_x_to_hall()`) para posicionar invocaciones dentro de la arena.
+- `bad_faith_wizard.tscn` retirado del mundo abierto (`world_generator.gd`, `pradera.tres`, `bosque_rojo.tres`, `nieve.tres`); `viking` y `no_honour_warrior` siguen en esos biomas. Sin F5 aún.
+
 ## 2026-12-03 · `buffy` · Fuera las partículas de arena (T-0118, T-0133)
 
 - Eliminado el sistema de granos de arena completo (`_sand_grains`, `SandGrain`, spawner, updater, constantes, dibujo y sus probes). El manto conserva la forma de la nieve, los dorados y la compresión bajo actores, pero no lanza nada.
@@ -883,6 +913,38 @@ errores de script. Falta F5/F6 de Ruben.
 |---|---|---|
 | `BreakableBlock` (40 de vida, 1–3 monedas al romperse, "ya roto" persistido) colocado por `crates_per_ruin` dentro de las ruinas; clave `world/broken` en el guardado | `scripts/world/breakable_block.gd`, `scenes/world/breakable_block.tscn`, `scripts/world_generator.gd`, `scripts/save_game.gd`, `docs/world.md` | [T-0076](tickets/resueltos/T-0076-bloques-rompibles.md) |
 
+## 2026-11-19 · `opencode-jorge` · Quemadura a 1 s, maestría a 40 px y stats visibles
+
+| Qué | Dónde | Ticket |
+|---|---|---|
+| Tick de quemadura de 0.5 s a 1 s (el número por tick se dobla solo; el dps total no cambia) | `EnemyBase._update_dots()` | [T-0075](tickets/pendientes/T-0136-quemaduras-y-arco-periodico.md) |
+| Maestría a distancia: ya no mide una distancia fija; solo aplica a proyectiles y solo si estás fuera del `attack_range` del enemigo | `PassiveItems.on_projectile_attack()`, `PlayerPassives.trigger_projectile_passives()`, `RangedMasteryPassive` | [T-0075](tickets/pendientes/T-0136-quemaduras-y-arco-periodico.md) |
+| Ficha del objeto en el inventario: ahora muestra crit, velocidad, ataque, vida, armadura, quemadura y flecha (antes solo `bonus`/`reduction`/`heal_per_tick`) | `scenes/inventory/inventory_screen.gd::_stats_text()` | [T-0075](tickets/pendientes/T-0136-quemaduras-y-arco-periodico.md) |
+| Panel de stats: Crit. chance en **rojo** cuando supera el valor base; se reconstruye si `_ready()` corrió antes de que existiera `UILayer` | `scripts/player.gd::_update_crit_color()`, `_update_stats_ui()` | [T-0075](tickets/pendientes/T-0136-quemaduras-y-arco-periodico.md) |
+
+- F5 pendiente.
+
+## 2026-11-19 · `opencode-jorge` · Quemaduras visibles y arco periódico
+
+| Qué | Dónde | Ticket |
+|---|---|---|
+| Quemadura al 20 % del golpe/s (mín. 1 dps), número naranja + brasas por tick y DOT activo en el muñeco | `AshesPassive`, `PenaPassive`, `EnemyBase`, `fx`, `training_dummy` | [T-0075](tickets/pendientes/T-0136-quemaduras-y-arco-periodico.md) |
+| Arco: el primer golpe melee fija al enemigo; dispara cada 0.6 s hasta que muera y golpear a otro reapunta; el clic siempre es melee | `scripts/player.gd`, `BowPassive`, `arco_basico.tres` | [T-0075](tickets/pendientes/T-0136-quemaduras-y-arco-periodico.md) |
+| Códice del bromista: sin knockback; cada proyectil da +5 % de velocidad 3 s, máximo +15 % | `TricksterCodexPassive`, `player_projectile.gd`, `codice_bromista.tres` | [T-0075](tickets/pendientes/T-0136-quemaduras-y-arco-periodico.md) |
+| Flecha visible, orientación corregida, hitbox 26×10 y barrido por raycast | `player_arrow.tscn`, `player_projectile.gd` | [T-0075](tickets/pendientes/T-0136-quemaduras-y-arco-periodico.md) |
+
+- F5 pendiente.
+
+## 2026-11-19 · `opencode-jorge` · Debug: loadout T-0054 y muñeco inmortal
+
+| Qué | Dónde | Ticket |
+|---|---|---|
+| Botón `Apply T-0054 items` que limpia inventario/pasivas y equipa los 14 objetos | `scripts/debug_tools.gd`, `scenes/inventory/inventory.gd` | [T-0074](tickets/pendientes/T-0135-debug-loadout-y-dummy.md) |
+| `TrainingDummy` inmortal, quieto, sin ataque, sin daño de contacto y sin loot | `scripts/enemies/training_dummy.gd`, `scenes/enemies/training_dummy.tscn` | [T-0074](tickets/pendientes/T-0135-debug-loadout-y-dummy.md) |
+
+- El muñeco se instancia 96 px a la derecha del spawn y no forma parte de biomas,
+  chunks ni partidas guardadas.
+- F5 pendiente.
 ## 2026-11-18 · `opencode-jorge` · Estructuras por chunk (T-0074)
 
 - `WorldStructure` (`scripts/world/structure.gd`) y 2 `.tres` de prueba con PNG
