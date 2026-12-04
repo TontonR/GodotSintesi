@@ -107,6 +107,12 @@ func is_night() -> bool:
 	return _night_factor_at(_elapsed) >= 0.5
 
 
+## 0 = full day, 1 = deep night, with the same fade as the sky, the stars and
+## the veil (the fireflies read it, T-0147).
+func night_factor() -> float:
+	return _night_factor_at(_elapsed)
+
+
 ## Full day/night cycles completed since the run started (0 on the first day).
 func days_elapsed() -> int:
 	return _days

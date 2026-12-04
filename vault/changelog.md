@@ -2,6 +2,19 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Luciérnagas de noche en los bosques (T-0147)
+
+- **`Fireflies`** (`scripts/world/fireflies.gd`, nodo `fireflies` de `game.tscn`) porta la
+  receta `fireflies` (MIT) de Sprite Fusion: 26 puntos con núcleo, anillo y estela, con
+  parpadeo propio y deriva suave, 1–2 px cada uno.
+- **Sólo de noche y en bosque**: nuevo `DayNightCycle.night_factor()` (fade continuo) × la
+  parte del bioma, limitado a **Red Forest** y **Meadow**; en castillo/dungeon `is_unloaded()`
+  lo apaga. Entra y sale con `move_toward`, sin salto.
+- **Pool world-space** con hogares a 8–74 px sobre `ground_y_at()`, reciclados al salir del
+  rect visible: coste de un `_draw()` y casilla **Fireflies at night** en Ajustes → vídeo.
+- Verificado con `tools/fireflies_shot.gd` y una captura de la escena real de noche; docs `fx`
+  y `world` al día. Sin F5.
+
 ## 2026-12-04 · `buffy` · Curación con el VFX de Sprite Fusion (T-0144)
 
 - **Efecto nuevo**: `SpriteFusionHeal` (`scripts/fx/spritefusion_heal.gd`) porta la receta

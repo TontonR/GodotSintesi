@@ -7,12 +7,18 @@ _Actualizado 2026-12-04 por `buffy`_
 | Campo | Valor |
 |---|---|
 | Rama | `feat/pickup-vfx` sobre `main` `c47efbf` (fusión de la cadena de Ruben + trabajo de Jorge, ya en `main`) |
-| Árbol | `revision`: T-0138 (efecto de recogida, monedas a 64 px), T-0139 (slash del jugador), T-0140 (imán de objetos a 24 px + cheats de ítems) T-0142 (el arbusto tapa el spawn y el jugador sale andando; T-0141 descartado), T-0143 (tema único de interfaz), T-0151 (panel de stats de vuelta a la izquierda), T-0149 (slash por ataque, verificado frame a frame), T-0144 (curación con el VFX `heal` de Sprite Fusion) y T-0145 (veneno y estar envenenado con el VFX `poison` de Sprite Fusion) implementados y documentados. La doc de la fusión sigue auditada y el vault al día |
+| Árbol | `revision`: T-0138 (efecto de recogida, monedas a 64 px), T-0139 (slash del jugador), T-0140 (imán de objetos a 24 px + cheats de ítems) T-0142 (el arbusto tapa el spawn y el jugador sale andando; T-0141 descartado), T-0143 (tema único de interfaz), T-0151 (panel de stats de vuelta a la izquierda), T-0149 (slash por ataque, verificado frame a frame), T-0144 (curación con el VFX `heal` de Sprite Fusion) T-0145 (veneno y estar envenenado con el VFX `poison` de Sprite Fusion) y T-0147 (luciérnagas de noche en los bosques) implementados y documentados. La doc de la fusión sigue auditada y el vault al día |
 | Fase | Ruben en F5 de la fusión; `buffy` acaba de cerrar T-0138 y T-0139. PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
 | Siguiente paso | F5 de T-0138 (radio del imán, arco, pop y aviso de inventario lleno), de T-0139 (encuadre del slash en los tres ataques y en ambas direcciones), de T-0144 (curación: banda por el cuerpo y charco de luz a 1× y 2×) y de T-0143 (HUD, inventario, ajustes, menú, tienda, muerte y prompts con el tema nuevo) y de T-0151 (stats a la izquierda), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
 | Ramas | `main` con la fusión. `feat/pickup-vfx` con T-0138, T-0139, T-0142, T-0143 y T-0149 (sin PR). `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar |
 | Bloqueos | Ninguno: lo pendiente depende del F5 |
 
+> **T-0147 en `revision` (`buffy`)**: `Fireflies` (`scripts/world/fireflies.gd`, nodo
+> `fireflies` de `game.tscn`) porta la receta `fireflies` (MIT): 26 puntos con núcleo, anillo
+> y estela, parpadeo propio y deriva suave. Sólo de noche (`DayNightCycle.night_factor()`,
+> nuevo) y en `Red Forest`/`Meadow`; castillo y dungeon fuera. Casilla **Fireflies at night**
+> en Ajustes. Verificado con `tools/fireflies_shot.gd` y captura de la escena real. Falta el F5.
+>
 > **T-0145 en `revision` (`buffy`)**: estado `poisoned` en `EnemyBase` y `Player` que renueva
 > (no acumula), tica 1 s directo a `health` y trae dos VFX world-space de la receta `poison`
 > (MIT): `SpriteFusionPoison` (charco) y `PoisonAura` (banda verde sobre la silueta). Lo aplican
@@ -50,7 +56,7 @@ _Actualizado 2026-12-04 por `buffy`_
 |---|---|---|
 | `humano-ruben` | F5 de la fusión y del castillo; decisiones de diseño y merge | — |
 | `opencode-jorge` | T-0135 y T-0136 (F5 pendiente); su base sigue 113 commits por detrás | `scripts/enemies/`, `scripts/collectables/`, `scenes/inventory/` |
-| `buffy` | T-0138…T-0144, T-0149 y T-0151 (efectos de Sprite Fusion, debug de ítems, salida del spawn, tema de interfaz, slash por ataque, curación y panel de stats). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `scripts/player.gd`, `scripts/world/`, `scenes/inventory/`, `docs/*`, `vault/*` |
+| `buffy` | T-0138…T-0145, T-0147, T-0149 y T-0151 (efectos de Sprite Fusion, debug de ítems, salida del spawn, tema de interfaz, slash por ataque, curación, veneno, luciérnagas y panel de stats). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `scripts/player.gd`, `scripts/world/`, `scenes/inventory/`, `docs/*`, `vault/*` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.
@@ -59,6 +65,8 @@ _Actualizado 2026-12-04 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-04 | T-0147 | Luciérnagas de noche en los bosques: `Fireflies` (receta `fireflies`, MIT) con pool fijo de 26 puntos, encendido por `night_factor()` y sólo en `Red Forest`/`Meadow`, reciclaje por rect visible y casilla en Ajustes. Captura de la escena real. Sin F5 |
+| 2026-12-04 | T-0145 | Veneno y estar envenenado: estado que renueva en vez de acumular, tic de 1 s directo a `health`, charco y aura de la receta `poison` (MIT), nube de *Skin Tubercles* y mordisco del slime como fuentes, aviso `POISONED` y casilla **Poison effects**. Probe con capturas. Sin F5 |
 | 2026-12-04 | T-0144 | Curación con el VFX `heal` de Sprite Fusion: charco de luz, columnas, bandas que suben por el cuerpo y 18 cruces, sin texturas. `fx.heal()` instancia `SpriteFusionHeal` y pasa los pies; el `+N` se queda. Probe de autoliberación y capturas a 1× y 2×. Sin F5 |
 | 2026-12-04 | T-0151 | `show_stats_panel` vuelve a `true`: las seis filas del panel de stats se ven otra vez a la izquierda (5, 82), bajo las monedas, translúcidas y con `HudStats`. Captura a 768×432. Sin F5 |
 | 2026-12-04 | T-0143 | Un tema único (`game_theme.tres`) para HUD, inventario, menú, pausa, ajustes, muerte, tienda, tooltip, toast y prompts; fuera estilos inline y `slot_*.tres`. Variaciones tipadas, estados vacíos explicados y capturas reales a 768×432. Probe headless. Sin F5 |

@@ -73,6 +73,7 @@ enum WindowMode {
 @onready var _leaves_check: CheckButton = $Margin/Content/Columns/Video/LeavesRow/Leaves
 @onready var _physics_check: CheckButton = $Margin/Content/Columns/Video/PhysicsRow/Physics
 @onready var _poison_check: CheckButton = $Margin/Content/Columns/Video/PoisonRow/Poison
+@onready var _fireflies_check: CheckButton = $Margin/Content/Columns/Video/FirefliesRow/Fireflies
 @onready var _debug_check: CheckButton = $Margin/Content/Columns/Video/DebugRow/Debug
 @onready var _controls: VBoxContainer = $Margin/Content/Columns/Gameplay/ControlsScroll/Controls
 @onready var _reset_button: Button = $Margin/Content/Columns/Gameplay/ResetControls
@@ -104,6 +105,7 @@ func _ready() -> void:
 	_leaves_check.toggled.connect(_on_leaves_toggled)
 	_physics_check.toggled.connect(_on_physics_toggled)
 	_poison_check.toggled.connect(_on_poison_toggled)
+	_fireflies_check.toggled.connect(_on_fireflies_toggled)
 	_debug_check.toggled.connect(_on_debug_toggled)
 	_reset_button.pressed.connect(_on_reset_controls)
 	_back_button.pressed.connect(_on_back)
@@ -221,6 +223,7 @@ func _build_options() -> void:
 		_leaves_check.button_pressed = bool(vfx.get("leaves_enabled"))
 		_physics_check.button_pressed = bool(vfx.get("enhanced_vfx_physics"))
 		_poison_check.button_pressed = bool(vfx.get("poison_enabled"))
+		_fireflies_check.button_pressed = bool(vfx.get("fireflies_enabled"))
 	_debug_check.button_pressed = settings.debug_tools
 
 
@@ -312,6 +315,12 @@ func _on_poison_toggled(pressed: bool) -> void:
 	var vfx := _get_vfx_settings()
 	if vfx != null:
 		vfx.call("set_poison_enabled", pressed)
+
+
+func _on_fireflies_toggled(pressed: bool) -> void:
+	var vfx := _get_vfx_settings()
+	if vfx != null:
+		vfx.call("set_fireflies_enabled", pressed)
 
 
 ## Numpad debug tools (T-0107): off by default and switched from here instead

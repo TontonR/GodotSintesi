@@ -153,6 +153,19 @@ metadata/locale_key = "settings.poison"
 [node name="Poison" type="CheckButton" parent="Margin/Content/Columns/Video/PoisonRow"]
 layout_mode = 2
 
+[node name="FirefliesRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FirefliesLabel" type="Label" parent="Margin/Content/Columns/Video/FirefliesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Fireflies at night"
+metadata/locale_key = "settings.fireflies"
+
+[node name="Fireflies" type="CheckButton" parent="Margin/Content/Columns/Video/FirefliesRow"]
+layout_mode = 2
+
 [node name="DebugRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
 layout_mode = 2
 theme_override_constants/separation = 10

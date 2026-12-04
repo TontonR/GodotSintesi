@@ -72,6 +72,7 @@ const TRANSLATIONS := {
 	"settings.leaves": ["Leaf particles", "Partículas de hojas"],
 	"settings.physics": ["Enhanced VFX physics", "Físicas VFX mejoradas"],
 	"settings.poison": ["Poison effects", "Efectos de veneno"],
+	"settings.fireflies": ["Fireflies at night", "Luciérnagas de noche"],
 	"settings.debug_tools": ["Debug tools", "Herramientas de desarrollo"],
 	"settings.controls": ["Controls", "Controles"],
 	"settings.reset_keys": ["Reset keys", "Restaurar teclas"],

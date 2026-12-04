@@ -1925,3 +1925,19 @@ Formato de entrada:
   cabeza (24 → 12 px) y el charco se aplana (26×7).
 - Verificado con `tools/heal_probe.gd` (dos heals solapados se liberan a los 2.8 s) y
   `tools/heal_shot.gd` a 1× y 2×. Docs `fx`, ticket y vault al día. Falta el F5.
+
+## 2026-12-04 · `buffy` · T-0147: luciérnagas de noche en los bosques
+
+- Port de la receta `fireflies` (MIT) como **nodo propio** `Fireflies` en vez de un `ambient`
+  más: es un efecto nocturno con encendido y apagado, no clima de bioma permanente. Pool fijo
+  de 26 puntos, un solo `_draw()`, sin partículas ni nodos por luciérnaga.
+- **Señal de noche**: `DayNightCycle.night_factor()` pasa a ser público (0..1, el mismo fade
+  que cielo, estrellas y velo). Se multiplica por la parte del bioma y se limita a `Red Forest`
+  y `Meadow`; el cementerio conserva la niebla de T-0146 y desierto/nieve no lo ven.
+- **Reciclaje por rect visible** con el zoom dividido: en la primera prueba con la cámara a
+  zoom 4 las luciérnagas nacían fuera de cuadro; el rect se calcula desde la cámara y sirve
+  igual en juego y en las sondas.
+- Ajustes: `VfxSettings.fireflies_enabled` (`[vfx] fireflies`) + casilla **Fireflies at night**
+  en Ajustes → vídeo, EN/ES, y la cantidad escala con la calidad (`particle_scale()`).
+- Verificado con `tools/fireflies_shot.gd` (noche, toggle off, día) y una captura de
+  `game.tscn` de noche en Meadow. Falta el F5 de Ruben.

@@ -272,3 +272,53 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   low quality, like `_burst`. The node lives 2.8 s (floor fades 1.9 → 2.7) and frees itself.
   `tools/heal_probe.gd` checks that two overlapping effects leave nothing behind;
   `tools/heal_shot.gd` saves `/tmp/heal_1x_*.png` and `/tmp/heal_2x_*.png` for review.
+
+## Fireflies at night (2026-12-04, T-0147)
+
+- **Effect**: the free (MIT) `fireflies` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/fireflies, source in
+  `assets/vfx/spritefusion/fireflies.ts`), ported to `scripts/world/fireflies.gd`
+  (`Fireflies`), the `fireflies` node of `game.tscn` (world space, `z_index` 5).
+  Fixed pool of 26 dots: warm core (`#faffbe`), lime glow ring (`#c8ff5a`) and a dim trail
+  (`#6f8f2a`), 1–2 px each, that blink with their own 2.2–3.6 Hz sine and drift in slow
+  curves (`sin`/`cos` around a home point plus a 3 px/s sideways wander).
+- **Only at night, only over forests**: `_update_level()` reads
+  `DayNightCycle.night_factor()` (the same 0..1 fade as the sky, the stars and the veil; new
+  public method) and `WorldGenerator.biome_at_world_x()`, and only wakes up for the biomes in
+  `forest_biomes` (`Red Forest` and `Meadow`, so the cemetery keeps its fog to itself). The
+  level is multiplied by `ambient_share_at_world_x()` and eased (`move_toward`, ×4/s) into
+  `modulate.a`, so they fade in and out without a switch. Inside the castle/dungeon
+  `is_unloaded()` returns 0 and nothing is drawn.
+- **Pool**: home points live 8–74 px above the ground (`ground_y_at()`, the player's feet or
+  the bottom of the view as fallbacks) inside the camera's visible world rect (the zoom is
+  divided out). Anything that leaves the view is re-seeded on the far side, so walking never
+  leaves a screen without fireflies and nothing is created or freed.
+- **Cost and toggles**: one `_draw()` with ~26 rects per frame (no particles, no nodes per
+  firefly), count × `density` × `GameSettings.particle_scale()`; **Fireflies at night** in
+  Settings → video (`VfxSettings.fireflies_enabled`, `[vfx] fireflies`, EN/ES).
+- **Review**: `tools/fireflies_shot.gd` runs the cycle, captures `/tmp/fireflies_shots/`
+  at night, with the toggle off and back in daytime, and prints the pool, the view and the
+  first homes (`xvfb-run -a godot --path . --script res://tools/fireflies_shot.gd`).
+
+## Cemetery fog (2026-12-04, T-0146)
+
+- **Effect**: low banks of mist for the cemetery, in the spirit of Sprite Fusion's free
+  (MIT) `fog` recipe (https://www.spritefusion.com/pixel-art-vfx/fog), in
+  `scripts/world/spritefusion_fog.gd` (`SpriteFusionFog`). No external texture: the bank
+  image (300×44) is generated once with a two-octave Perlin, dense at the bottom, ragged at
+  the top and faded at both horizontal ends, then drawn by a fixed pool of 9 sprites.
+- **World space and ground**: the `biome_particles` layer already copies the camera
+  transform, so the banks live in world coordinates. Each bank follows the lowest of three
+  `ground_y_at()` samples (so it hugs steps instead of floating over a pit), drifts at
+  3–8 px/s and recycles around the camera with a modulo, never creating nodes.
+- **Per-biome density**: `Biome.fog_density` (0 = none) is blended over the same
+  ±`biome_transition_tiles` window as the weather through
+  `WorldGenerator.fog_density_at_world_x()`; the cemetery sets 0.55, so the mist fades out
+  at the seam and no bank appears in the meadow or the dungeon (the layer is hidden there).
+- **Not only fog**: it is a fourth emitter in `BiomeParticles`, independent from `ambient`,
+  so the cemetery keeps its purple leaves and gets mist on top. The fog is translucent
+  (0.62 × density) and low, so it never covers the player's body or the HUD.
+- **Quality**: `GameSettings.particle_scale()` shows fewer banks and lowers their alpha on
+  medium; low quality drops the fog entirely (`SpriteFusionFog.set_active(false)`).
+  `tools/fog_probe.gd` checks density outside/inside the biome and the fixed pool;
+  `tools/fog_shot.gd` saves `/tmp/fog_1x_*.png` and `/tmp/fog_2x_*.png`.
