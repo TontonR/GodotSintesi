@@ -9,6 +9,11 @@ extends Node
 # trip left/right + a bit upward, to avoid getting stuck
 # inside a mountain while testing, 5 toggles player immortality, 3 jumps to the
 # next structure or dungeon door on the right and 0 to the next biome start.
+# Every one of those also answers to Ctrl + the same digit on the top row
+# (Ctrl+7 = KP7, and so on), so a keyboard without a numeric pad loses
+# nothing; the plain digits stay with the consumable slots. Ctrl+1 respawns
+# the training dummy and Ctrl+2 drops `bad_faith_wizard` next to the player,
+# which is how the boss gets tested without climbing to the castle's top floor.
 # Test items (KP1/KP2) remain in `scenes/inventory/inventory.gd`, which
 # belongs to the inventory; the bottom-left button applies the full T-0054
 # loadout and a harmless training dummy spawns near the start.
@@ -19,7 +24,7 @@ extends Node
 # menu's seed dialog.
 
 const TILE_SIZE := 16
-const HINT := "speed %s · immortal %s · KP7/KP8/KP9 speed half/reset/double · KP4/KP6 quick travel · KP5 immortal · KP3 next structure/door · KP0 next biome"
+const HINT := "speed %s · immortal %s · numpad or Ctrl+0-9 · Ctrl+1 respawn dummy · Ctrl+2 spawn boss"
 const IMMORTAL_LABELS: Array[String] = ["no", "yes"]
 ## Floor for KP7: halving never reaches x0, which would freeze the game.
 const MIN_SPEED := 0.001
@@ -30,6 +35,14 @@ const DUMMY_OFFSET_X := 96.0
 ## Height above the ground where the dummy is dropped; it lands by gravity.
 const DUMMY_DROP_HEIGHT := 64.0
 const TRAINING_DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training_dummy.tscn")
+## Boss wizard used by Ctrl+2. Same scene the arena's top floor instantiates.
+const BOSS_SCENE: PackedScene = preload("res://scenes/enemies/bad_faith_wizard.tscn")
+## Name the test boss is given, so Ctrl+2 never stacks two of them.
+const BOSS_NAME := "DebugBossWizard"
+## Horizontal distance from the player where the test boss drops.
+const BOSS_OFFSET_X := 128.0
+## Height above the ground the boss falls from; it lands by gravity.
+const BOSS_DROP_HEIGHT := 96.0
 
 ## Kept as an inspector override for a scene run from the editor. In a normal
 ## run the switch is the `Debug tools` checkbox of the settings panel, saved in
@@ -72,6 +85,7 @@ func _set_active(active: bool) -> void:
 	if not active:
 		_running = false
 		set_process(false)
+		set_process_input(false)
 		set_process_unhandled_input(false)
 		Engine.time_scale = 1.0
 		_speed = 1.0
@@ -85,6 +99,7 @@ func _set_active(active: bool) -> void:
 	_apply_speed(start_speed)
 	_build_label()
 	set_process(true)
+	set_process_input(true)
 	set_process_unhandled_input(true)
 	_build_loadout_button()
 	call_deferred("_spawn_training_dummy")
@@ -99,31 +114,83 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 
+## Numpad layer. KP1 and KP2 are missing on purpose: they belong to the
+## inventory's test items, which read them in their own `_unhandled_input`.
 func _unhandled_input(event: InputEvent) -> void:
-	var key_event := event as InputEventKey
-	if key_event == null or not key_event.pressed or key_event.echo:
-		return
-	var key := key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode
-	match key:
+	match _pressed_key(event):
 		KEY_KP_0:
-			_teleport_to_biome()
+			_run_debug_action(0)
 		KEY_KP_3:
-			_teleport_to_structure()
+			_run_debug_action(3)
 		KEY_KP_4:
-			_teleport(-1.0)
+			_run_debug_action(4)
 		KEY_KP_5:
-			_toggle_immortal()
+			_run_debug_action(5)
 		KEY_KP_6:
-			_teleport(1.0)
+			_run_debug_action(6)
 		KEY_KP_7:
-			_apply_speed(_speed * 0.5)
+			_run_debug_action(7)
 		KEY_KP_8:
-			_apply_speed(1.0)
+			_run_debug_action(8)
 		KEY_KP_9:
-			_apply_speed(_speed * 2.0)
+			_run_debug_action(9)
 		_:
 			return
 	get_viewport().set_input_as_handled()
+
+
+## Ctrl + a digit on the top row: every tool of the numpad without needing a
+## numeric pad, plus Ctrl+1 (respawn the dummy) and Ctrl+2 (spawn the boss).
+## Read in `_input` on purpose: the inventory matches
+## `event.is_action_pressed("use_slot_N")` without exact modifiers, so Ctrl+1
+## would otherwise drink a consumable. Taking the event here keeps it out of
+## every `_unhandled_input` queued behind this one.
+func _input(event: InputEvent) -> void:
+	if not _ctrl_held(event):
+		return
+	var key := _pressed_key(event)
+	if key < KEY_0 or key > KEY_9:
+		return
+	_run_debug_action(key - KEY_0)
+	get_viewport().set_input_as_handled()
+
+
+## Physical keycode of a pressed, non-echo key event; -1 for anything else.
+func _pressed_key(event: InputEvent) -> int:
+	var key_event := event as InputEventKey
+	if key_event == null or not key_event.pressed or key_event.echo:
+		return -1
+	return int(key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode)
+
+
+func _ctrl_held(event: InputEvent) -> bool:
+	var key_event := event as InputEventKey
+	return key_event != null and key_event.ctrl_pressed
+
+
+## One list behind both keypads: `digit` is 0-9 whichever way it was pressed.
+func _run_debug_action(digit: int) -> void:
+	match digit:
+		0:
+			_teleport_to_biome()
+		1:
+			_respawn_training_dummy()
+		2:
+			_spawn_boss_wizard()
+		3:
+			_teleport_to_structure()
+		4:
+			_teleport(-1.0)
+		5:
+			_toggle_immortal()
+		6:
+			_teleport(1.0)
+		7:
+			_apply_speed(_speed * 0.5)
+		8:
+			_apply_speed(1.0)
+		9:
+			_apply_speed(_speed * 2.0)
 
 
 ## Sets `Engine.time_scale` to `value` (no upper cap; KP7 can go down to x0.001).
@@ -288,14 +355,63 @@ func _spawn_training_dummy() -> void:
 		return
 	dummy.name = "TrainingDummy"
 	game.add_child(dummy)
+	dummy.global_position = _drop_point(DUMMY_OFFSET_X, DUMMY_DROP_HEIGHT)
 
-	var player := get_tree().get_first_node_in_group("player") as Node2D
-	var spawn_x := (player.global_position.x if player else 0.0) + DUMMY_OFFSET_X
-	var spawn_y := (player.global_position.y if player else 0.0)
-	var world := get_tree().get_first_node_in_group("world_generator")
-	if world and world.has_method("ground_y_at"):
-		spawn_y = float(world.call("ground_y_at", spawn_x)) - DUMMY_DROP_HEIGHT
-	dummy.global_position = Vector2(spawn_x, spawn_y)
+
+## Ctrl+1: brings the training dummy back at full health once it is dead.
+func _respawn_training_dummy() -> void:
+	var game := get_parent()
+	if game == null:
+		return
+	var old := game.get_node_or_null("TrainingDummy")
+	if old != null:
+		# Renamed before the deferred free, or `_spawn_training_dummy` would
+		# still find it and refuse to make a new one this frame.
+		old.name = "TrainingDummyOld"
+		old.queue_free()
+	_spawn_training_dummy()
+
+
+## Ctrl+2: drops the boss wizard beside the player, so its bolt fan, damage
+## zone, push, summons and phase break can be tested without climbing to the
+## castle's top floor. A live test boss is left alone: kill it and press again.
+func _spawn_boss_wizard() -> void:
+	var game := get_parent()
+	if game == null or game.get_node_or_null(BOSS_NAME) != null:
+		return
+	var boss := BOSS_SCENE.instantiate() as Node2D
+	if boss == null:
+		return
+	boss.name = BOSS_NAME
+	game.add_child(boss)
+	boss.global_position = _drop_point(BOSS_OFFSET_X, BOSS_DROP_HEIGHT)
+
+
+## Point `offset_x` to the right of the player, `drop_height` above the floor,
+## so nothing ever lands buried in a slope.
+func _drop_point(offset_x: float, drop_height: float) -> Vector2:
+	var player := _player_node()
+	var x := (player.global_position.x if player else 0.0) + offset_x
+	var y := player.global_position.y if player else 0.0
+	var ground := _ground_y_at(x)
+	if not is_nan(ground):
+		y = ground - drop_height
+	return Vector2(x, y)
+
+
+## Floor at `world_x`, or NAN when nothing is loaded to ask. The open castle
+## owns the ground while it is entered — the world is unloaded there — so the
+## dungeon is asked first.
+func _ground_y_at(world_x: float) -> float:
+	var dungeon := _dungeon_node()
+	if dungeon != null and dungeon.has_method("ground_y_at"):
+		var dungeon_y := float(dungeon.call("ground_y_at", world_x))
+		if not is_nan(dungeon_y):
+			return dungeon_y
+	var world := _world_node()
+	if world != null and world.has_method("ground_y_at"):
+		return float(world.call("ground_y_at", world_x))
+	return NAN
 
 
 func _build_label() -> void:
