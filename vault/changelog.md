@@ -883,6 +883,38 @@ errores de script. Falta F5/F6 de Ruben.
 |---|---|---|
 | `BreakableBlock` (40 de vida, 1–3 monedas al romperse, "ya roto" persistido) colocado por `crates_per_ruin` dentro de las ruinas; clave `world/broken` en el guardado | `scripts/world/breakable_block.gd`, `scenes/world/breakable_block.tscn`, `scripts/world_generator.gd`, `scripts/save_game.gd`, `docs/world.md` | [T-0076](tickets/resueltos/T-0076-bloques-rompibles.md) |
 
+## 2026-11-19 · `opencode-jorge` · Quemadura a 1 s, maestría a 40 px y stats visibles
+
+| Qué | Dónde | Ticket |
+|---|---|---|
+| Tick de quemadura de 0.5 s a 1 s (el número por tick se dobla solo; el dps total no cambia) | `EnemyBase._update_dots()` | [T-0075](tickets/T-0075-quemaduras-y-arco-periodico.md) |
+| Maestría a distancia: ya no mide una distancia fija; solo aplica a proyectiles y solo si estás fuera del `attack_range` del enemigo | `PassiveItems.on_projectile_attack()`, `PlayerPassives.trigger_projectile_passives()`, `RangedMasteryPassive` | [T-0075](tickets/T-0075-quemaduras-y-arco-periodico.md) |
+| Ficha del objeto en el inventario: ahora muestra crit, velocidad, ataque, vida, armadura, quemadura y flecha (antes solo `bonus`/`reduction`/`heal_per_tick`) | `scenes/inventory/inventory_screen.gd::_stats_text()` | [T-0075](tickets/T-0075-quemaduras-y-arco-periodico.md) |
+| Panel de stats: Crit. chance en **rojo** cuando supera el valor base; se reconstruye si `_ready()` corrió antes de que existiera `UILayer` | `scripts/player.gd::_update_crit_color()`, `_update_stats_ui()` | [T-0075](tickets/T-0075-quemaduras-y-arco-periodico.md) |
+
+- F5 pendiente.
+
+## 2026-11-19 · `opencode-jorge` · Quemaduras visibles y arco periódico
+
+| Qué | Dónde | Ticket |
+|---|---|---|
+| Quemadura al 20 % del golpe/s (mín. 1 dps), número naranja + brasas por tick y DOT activo en el muñeco | `AshesPassive`, `PenaPassive`, `EnemyBase`, `fx`, `training_dummy` | [T-0075](tickets/T-0075-quemaduras-y-arco-periodico.md) |
+| Arco: el primer golpe melee fija al enemigo; dispara cada 0.6 s hasta que muera y golpear a otro reapunta; el clic siempre es melee | `scripts/player.gd`, `BowPassive`, `arco_basico.tres` | [T-0075](tickets/T-0075-quemaduras-y-arco-periodico.md) |
+| Códice del bromista: sin knockback; cada proyectil da +5 % de velocidad 3 s, máximo +15 % | `TricksterCodexPassive`, `player_projectile.gd`, `codice_bromista.tres` | [T-0075](tickets/T-0075-quemaduras-y-arco-periodico.md) |
+| Flecha visible, orientación corregida, hitbox 26×10 y barrido por raycast | `player_arrow.tscn`, `player_projectile.gd` | [T-0075](tickets/T-0075-quemaduras-y-arco-periodico.md) |
+
+- F5 pendiente.
+
+## 2026-11-19 · `opencode-jorge` · Debug: loadout T-0054 y muñeco inmortal
+
+| Qué | Dónde | Ticket |
+|---|---|---|
+| Botón `Apply T-0054 items` que limpia inventario/pasivas y equipa los 14 objetos | `scripts/debug_tools.gd`, `scenes/inventory/inventory.gd` | [T-0074](tickets/T-0074-debug-loadout-y-dummy.md) |
+| `TrainingDummy` inmortal, quieto, sin ataque, sin daño de contacto y sin loot | `scripts/enemies/training_dummy.gd`, `scenes/enemies/training_dummy.tscn` | [T-0074](tickets/T-0074-debug-loadout-y-dummy.md) |
+
+- El muñeco se instancia 96 px a la derecha del spawn y no forma parte de biomas,
+  chunks ni partidas guardadas.
+- F5 pendiente.
 ## 2026-11-18 · `opencode-jorge` · Estructuras por chunk (T-0074)
 
 - `WorldStructure` (`scripts/world/structure.gd`) y 2 `.tres` de prueba con PNG

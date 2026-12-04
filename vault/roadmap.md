@@ -33,6 +33,8 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0099](tickets/resueltos/T-0099-estructuras-detras-y-castillo-grande.md) | mundo | Estructuras de sprite detrás del jugador (`z_index` −1), tienda hundida y castillo a 8 tiles | `resuelto` |
 | [T-0100](tickets/resueltos/T-0100-puertas-negras-y-contenido-mazmorra.md) | mundo | Puertas negras del castillo usadas con F (`enter`/`exit`) y cajas, monedas y arqueros por planta | `resuelto` |
 | [T-0092](tickets/pendientes/T-0092-investigar-sprite-fusion.md) | docs | Investigar Sprite Fusion: export a Godot, MCP/API de pixel art, coste y claves | `abierto` |
+| [T-0075](tickets/T-0075-quemaduras-y-arco-periodico.md) | player / enemies | Quemaduras a 1 s, arco con lock-on, Códice con velocidad y flecha fiable (Jorge) | `revision` |
+| [T-0074](tickets/T-0074-debug-loadout-y-dummy.md) | debug | Botón de loadout T-0054 y muñeco inmortal para probar los objetos (Jorge) | `revision` |
 | `T-0077` | mundo | Enemigos exclusivos y loot table por estructura simple (previsto) | `abierto` |
 | `T-0081` | enemigos | Boss, arena y loot exclusivo (previsto) | `abierto` |
 | `T-0082` | docs | F5 en bloque y documentación (previsto) | `abierto` |

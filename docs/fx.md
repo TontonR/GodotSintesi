@@ -1,6 +1,6 @@
 # FX and combat feedback
 
-_2026-11-05 · 2026-11-10 · 2026-12-03_
+_2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03_
 
 - `scripts/fx.gd` (`fx` node in `game.tscn`, `fx` group): creates particles, damage numbers and screen layers in code. No new scenes or textures: the particles' white pixel is generated with `Image`.
 - World particles (single-use `CPUParticles2D`): sparks when hitting an enemy, burst on death, dust when jumping/landing/running and sparks when picking up coins, items or healing.
@@ -17,6 +17,7 @@ _2026-11-05 · 2026-11-10 · 2026-12-03_
 - Parry: `fx.parry()` launches two bursts (16 fast white sparks + 10 gold ones with gravity), a floating `PARRY!`, `shake(1.2, 0.1)` and a warm flash at alpha 0.16. It is triggered by the player when the just-raised guard stops a frontal hit (`parry_window`, 0.2 s, with a 0.3 s cooldown).
 - Window-open notice: `fx.parry_ready()` releases 4 small gold sparks with no text or shake, to read the timing.
 - Critical: `fx.enemy_hit(pos, damage, critical)` with `critical = true` switches to 14 gold sparks + 6 white, a 12 px amber number and `shake(1.0, 0.06)`. `_number()` accepts an optional font size (9 by default).
+- Burn tick: `fx.burn_tick(pos, damage)` throws 3 small embers and a decimal orange number. `EnemyBase._apply_dot_damage()` calls it every 1 s, so burn damage is visible even though the sprite does not flash.
 - Enemy death: since 2026-11-26 the burrito comes from `scripts/fx/spritefusion_blood.gd` (see the blood bullet below) plus a light spark burst and `shake(1.4, 0.12)`. `_burst()` still accepts `gravity`, `radius`, `spread` and `align_to_velocity` for the other effects.
 - **Blood per enemy** (2026-11-10, now in the spray): `fx.enemy_death(pos, blood_color)` and `fx.enemy_hit(...)` pass the color to the spray, which derives its whole 6-tone ramp from it. `EnemyBase.blood_color` is exported and defaults to `fx.BLOOD_COLOR` (`0.82, 0.11, 0.1`); set it per enemy scene to change only that enemy.
 - Mucus (`scripts/collectables/moco_emitter.gd`): 14×48 px box emission covering the player's hitbox, so it drips from the whole body instead of a central point.

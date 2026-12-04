@@ -8,6 +8,10 @@ extends PassiveItems
 @export var required_burns: int = 3
 ## Extra strength over the base burn (0.25 = +25%).
 @export_range(0.0, 2.0, 0.01) var extra_ratio: float = 0.25
+## Burn damage per second as a fraction of the hit (matches Ashes of Suffering).
+@export_range(0.0, 1.0, 0.01) var burn_ratio: float = 0.20
+## Minimum burn damage per second, so weak hits still tick visibly.
+@export var min_burn_dps: float = 1.0
 ## Special burn duration in seconds.
 @export var burn_seconds: float = 5.0
 
@@ -29,7 +33,7 @@ func _apply_pena(enemy: Node, damage: float) -> void:
 		return
 	if enemy.has_method("has_special_burn") and bool(enemy.call("has_special_burn")):
 		return
-	var base_dps := maxf(damage * 0.05, 0.5)
+	var base_dps := maxf(damage * burn_ratio, min_burn_dps)
 	enemy.call("apply_burn", base_dps * (1.0 + extra_ratio), burn_seconds, 5, true)
 
 

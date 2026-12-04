@@ -14,6 +14,12 @@ extends Area2D
 ## Chance per hit to apply the push (0.25 = 25%).
 @export_range(0.0, 1.0, 0.05) var knockback_chance: float = 0.0
 
+## Enemy bodies live on this physics layer.
+const ENEMY_LAYER := 4
+
+## Emitted after this projectile damages a body or damageable area.
+signal hit_enemy(body: Node)
+
 ## Normalized travel direction.
 var direction: Vector2 = Vector2.RIGHT
 
@@ -40,7 +46,40 @@ func setup(dir: Vector2, projectile_speed: float, projectile_damage: float, shoo
 func _physics_process(delta: float) -> void:
 	if _spent:
 		return
-	global_position += direction * speed * delta
+	var step := direction * speed * delta
+	if step == Vector2.ZERO:
+		return
+	# Swept check first: a fast arrow must not tunnel between two physics frames.
+	_sweep_hit(step)
+	if _spent:
+		return
+	global_position += step
+
+
+## Casts a few short rays along this frame's travel and damages the first enemy.
+func _sweep_hit(step: Vector2) -> void:
+	var space := get_world_2d().direct_space_state
+	if space == null:
+		return
+	var mask := collision_mask & ENEMY_LAYER
+	if mask == 0:
+		return
+	var exclude: Array[RID] = [get_rid()]
+	if _shooter is CollisionObject2D:
+		exclude.append((_shooter as CollisionObject2D).get_rid())
+	var normal := direction.orthogonal()
+	for offset in [-3.5, 0.0, 3.5]:
+		var from: Vector2 = global_position + normal * float(offset)
+		var query := PhysicsRayQueryParameters2D.create(from, from + step, mask, exclude)
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			continue
+		var body := hit.get("collider") as Node
+		if body == null or not body.has_method("take_damage"):
+			continue
+		_hit_body(body)
+		if _spent:
+			return
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -49,7 +88,15 @@ func _on_body_entered(body: Node2D) -> void:
 	# Enemies only: terrain and pickups do not stop the shot.
 	if not body.has_method("take_damage"):
 		return
-	if _hit_bodies.has(body.get_instance_id()):
+	_hit_body(body)
+
+
+func _hit_body(body: Node) -> void:
+	if _spent or _hit_bodies.has(body.get_instance_id()):
+		return
+	# Armour the shot cannot dent (the wizard's orb): fly on instead of
+	# registering a hit that would deal nothing and spending ourselves.
+	if body.has_method("is_destructible") and not body.is_destructible():
 		return
 	_hit_bodies[body.get_instance_id()] = true
 	var final_damage := damage
@@ -59,6 +106,7 @@ func _on_body_entered(body: Node2D) -> void:
 		body.call("take_damage_from", final_damage, global_position, knockback_force, 0.0, 0.0, _shooter)
 	else:
 		body.take_damage(final_damage)
+	hit_enemy.emit(body)
 	if piercing:
 		return
 	_spent = true
@@ -72,7 +120,11 @@ func _on_area_entered(area: Area2D) -> void:
 	# pickups also live on layer 8 and must not block the shot.
 	if not area.has_method("take_damage"):
 		return
+	# Same for armour the shot cannot dent: the wizard's orb keeps flying.
+	if area.has_method("is_destructible") and not area.is_destructible():
+		return
 	area.call("take_damage", damage)
+	hit_enemy.emit(area)
 	_spent = true
 	queue_free()
 

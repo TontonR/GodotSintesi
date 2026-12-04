@@ -1,6 +1,6 @@
 # Player — movement, combat, health and stamina
 
-_2026-10-20 · 2026-11-13 · branch `feat/skills-and-complex-passives` · 2026-11-17 · 2026-11-26_
+_2026-10-20 · 2026-11-13 · branch `feat/skills-and-complex-passives` · 2026-11-17 · 2026-11-19 · 2026-11-26_
 
 ## What it does and where it lives
 
@@ -28,7 +28,8 @@ _2026-10-20 · 2026-11-13 · branch `feat/skills-and-complex-passives` · 2026-1
 ## Item hooks (2026-11-17)
 
 - `signal jumped`: emitted after a normal jump starts; `TricksterCodexPassive` uses it to store up to 3 charges.
-- Bow: if a passive implements `can_fire()` and `fire_arrow()`, holding left click charges instead of attacking. Release below 0.25 s performs the normal melee; above it, `BowPassive` spawns `player_arrow.tscn`. A 2 s hold applies +150 %.
+- Bow: left click is always melee. The first enemy hit is passed to `BowPassive.lock_target()`; from then the bow fires at it every 3 s (`fire_interval`) until it dies. Hitting another enemy retargets, and repeated hits on the same enemy keep the cadence. `BowPassive` spawns `player_arrow.tscn`.
+- Trickster's Codex projectiles emit `hit_enemy`; each hit adds `set_temporary_speed_bonus()` +5 % for 3 s, max 3 stacks (+15 %). The multiplier applies in `_physics_process` and expires on its own.
 - `apply_invulnerability(seconds)`: `_apply_damage()` ignores the next hit while `_invulnerability_timer > 0` and consumes the window; `take_damage_from()` also drops knockback/knockup for that hit.
 - `apply_control_lock(seconds)` and `teleport_forward(distance)`: used by `Teleport`; the second one advances in 4 px steps with `test_move`, so it stops before a wall.
 - `arm_chain_perpetua(...)`: stores a 20 s charge; the next enemy that removes health is burned, and immobilized if it already had burns.
@@ -40,7 +41,8 @@ _2026-10-20 · 2026-11-13 · branch `feat/skills-and-complex-passives` · 2026-1
 - Base critical: `_deal_damage()` makes its own roll after the passives and multiplies by `crit_damage`; passives like `amuleto_critico` still roll separately. A critical is announced in `fx.enemy_hit(..., critical)` with more gold sparks, a 12 px number and a short shake.
 - Luck: `EnemyBase._luck_drop_bonus()` adds `luck × 0.01` to any loot `drop_chance` (with 0 nothing changes).
 - API for passives: `add_attack_speed()`, `add_crit_chance()`, `add_crit_damage()`, `add_luck()`.
-- `UILayer/StatsPanel` panel: 2-column `GridContainer` created by `_ensure_stats_ui()` on the left (5, 82, under the coin line), always visible, `modulate` alpha 0.6 and 9 px font with shadow. It refreshes with `_stats_dirty` (`_update_stats_ui()`) when `attack_speed`, `crit_*`, `luck` or `move_speed` change.
+- `UILayer/StatsPanel` panel: 2-column `GridContainer` created by `_ensure_stats_ui()` on the left (5, 82, under the coin line), always visible, `modulate` alpha 0.6 and 9 px font with shadow. `_update_stats_ui()` runs every frame but only rewrites labels whose value changed; Speed includes `_temporary_speed_bonus` and Crit. chance combines the base roll with passives exposing `display_crit_chance()`. The Crit. chance value turns **red** (`_update_crit_color()`) whenever it sits above the base `crit_chance`, to mark the bonus as not part of the base stat.
+- Projectiles: `modify_projectile_damage()` runs `trigger_attack_passives()` and then `trigger_projectile_passives()`, so ranged-only hooks like `RangedMasteryPassive.on_projectile_attack()` never fire on a melee hit.
 - Health `max_health` 100: `take_damage()`, `heal()`. `_die()` is final (2026-11-13): locks the player, plays `death`, emits `died`; `Game._on_player_died()` erases the run slot and shows `DeathScreen` after 1.4 s. There is no revive, and a dead run is never saved (`SaveGame.save_run()` refuses health ≤ 0, the pause menu skips it and `player.is_dead()` exposes the state).
 - Enemy push: `take_damage_from(amount, attacker_pos, knockback, lock, knockup)` applies damage and, if the guard doesn't block it, `apply_knockback()` / `apply_knockup()`. While `lock` lasts (0.12–0.15 s) horizontal input is ignored.
 - `is_guarding()` for enemy areas that distinguish blocking (demon fire).

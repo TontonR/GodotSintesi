@@ -8,7 +8,8 @@ signal slots_changed
 const MAX_SLOTS: int = 3
 
 # DEBUG temporary: numpad keys to spawn items (0 clears, 1 consumable,
-# 2 passive). Remove this block and `_handle_debug_key` when no longer needed.
+# 2 passive) and `debug_apply_t0054_loadout` for the overlay button.
+# Remove this block and `_handle_debug_key` when no longer needed.
 ## Numpad item cheats (T-0005). Off: the code stays for T-0002, which wants
 ## `KP 3`, but no key reaches the game while this is false.
 const DEBUG_TOOLS: bool = false
@@ -60,6 +61,26 @@ const _DEBUG_PASSIVES: Array[String] = [
 	"res://resources/armadura_pesada.tres",
 	"res://resources/anillo_vigor.tres",
 	"res://resources/pulso_vampirico.tres",
+]
+
+## Debug loadout: the 11 passives and 3 consumables from T-0054.
+const _T0054_PASSIVES: Array[String] = [
+	"res://resources/arco_basico.tres",
+	"res://resources/capa_caza.tres",
+	"res://resources/maestria_distancia.tres",
+	"res://resources/fuerza_bosque.tres",
+	"res://resources/mangual.tres",
+	"res://resources/venganza.tres",
+	"res://resources/craneo.tres",
+	"res://resources/codice_bromista.tres",
+	"res://resources/alma_pena.tres",
+	"res://resources/cenizas_sufrimiento.tres",
+	"res://resources/pena.tres",
+]
+const _T0054_CONSUMABLES: Array[String] = [
+	"res://resources/capa_inv.tres",
+	"res://resources/teleport.tres",
+	"res://resources/cadena_perpetua.tres",
 ]
 
 ## Stored items: one item per slot (null = empty slot)
@@ -124,6 +145,15 @@ func _give_debug_item(path: String) -> void:
 			passives.add_passive(item as PassiveItems)
 	else:
 		add_item(item)
+
+
+## Debug: clears the inventory and passives, then equips the full T-0054 loadout.
+func debug_apply_t0054_loadout() -> void:
+	_clear_debug_items()
+	for path in _T0054_PASSIVES:
+		_give_debug_item(path)
+	for path in _T0054_CONSUMABLES:
+		_give_debug_item(path)
 
 ## Stores the item in the first free slot.
 ## Returns false when all slots are full (the item is not picked up)

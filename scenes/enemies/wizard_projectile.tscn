@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/archer_projectile.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/enemies/All_Fire_Bullet_Pixel_16x16_02.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bolt"]
+atlas = ExtResource("2_sheet")
+region = Rect2(96, 0, 16, 16)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bolt"]
+radius = 5.0
+
+[node name="WizardProjectile" type="Area2D"]
+collision_layer = 8
+collision_mask = 2
+modulate = Color(0.62, 0.35, 1, 1)
+script = ExtResource("1_script")
+destructible = false
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.7, 0.7)
+texture = SubResource("AtlasTexture_bolt")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_bolt")

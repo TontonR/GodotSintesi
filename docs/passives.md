@@ -26,6 +26,7 @@ _2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12_
 |---|---|
 | `on_equip(player)` / `on_unequip(player)` | Added / removed |
 | `on_player_attack(target, damage) -> float` | Damage pipeline; each passive returns the modified value |
+| `on_projectile_attack(target, damage) -> float` | Player projectile hit, **after** `on_player_attack` (2026-11-19); ranged-only passives override it |
 | `on_player_take_damage(amount, attacker) -> float` | Incoming damage pipeline |
 | `on_player_attack_started(player, step, direction)` | Start of each attack (`step` 1–3 of the combo) |
 | `on_player_blocked(player)` | A frontal hit is blocked by the guard |

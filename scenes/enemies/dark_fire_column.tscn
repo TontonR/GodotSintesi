@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/dark_fire_column.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_column"]
+size = Vector2(44, 96)
+
+[node name="DarkFireColumn" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -34)
+shape = SubResource("RectangleShape2D_column")

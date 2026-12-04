@@ -1,0 +1,41 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/training_dummy.gd" id="1_dummy"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ogre-all.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dummy_idle"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 80, 144, 80)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_dummy"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dummy_idle")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dummy"]
+size = Vector2(34.51686, 46.18557)
+
+[node name="TrainingDummy" type="CharacterBody2D"]
+z_index = 1
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_dummy")
+
+[node name="dummy_hitbox" type="CollisionShape2D" parent="."]
+scale = Vector2(0.4635417, 0.60625)
+shape = SubResource("RectangleShape2D_dummy")
+
+[node name="Pivot" type="Node2D" parent="."]
+
+[node name="Orc" type="AnimatedSprite2D" parent="Pivot"]
+position = Vector2(0, -10)
+scale = Vector2(0.4635417, 0.60625)
+sprite_frames = SubResource("SpriteFrames_dummy")
+animation = &"idle"
+autoplay = &"idle"

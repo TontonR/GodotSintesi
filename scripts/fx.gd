@@ -91,6 +91,13 @@ func _blood_hit(world_position: Vector2, blood_color: Color) -> void:
 	spray.play(world_position, direction)
 
 
+## Damage-over-time tick: small ember burst and an orange number.
+func burn_tick(world_position: Vector2, damage: float) -> void:
+	_burst(world_position + Vector2(0.0, -4.0), Color(1.0, 0.45, 0.12, 0.9), 3, 28.0, 0.35, 0.6, -40.0, 2.0, 120.0)
+	if damage > 0.0:
+		_number(world_position + Vector2(0.0, -14.0), "%.1f" % damage, Color(1.0, 0.55, 0.16), 8)
+
+
 ## Enemy death: the Sprite Fusion blood spray (strands, drops, mist, drips and
 ## stains that dry on the ground) in the enemy's `blood_color`, a light spark
 ## burst and the camera hit. The spray is radial and heavier than a hit, so it
@@ -195,17 +202,26 @@ func leaves(world_position: Vector2, color: Color, amount: int = 7) -> void:
 
 
 ## Parry: white and golden sparks, floating notice, short shake and flash.
-func parry(world_position: Vector2) -> void:
-	_burst(world_position, Color(1.0, 1.0, 0.92), 16, 180.0, 0.35, 1.2, 60.0, 5.0)
-	_burst(world_position, Color(1.0, 0.86, 0.42), 10, 120.0, 0.5, 0.9, 240.0, 4.0)
-	_number(world_position + Vector2(0.0, -12.0), "PARRY!", Color(1.0, 0.95, 0.65))
+## `tint` (transparent = default) recolours every spark, so an enemy parry can
+## read as its own move instead of the player's golden window.
+func parry(world_position: Vector2, tint: Color = Color.TRANSPARENT) -> void:
+	var tinted := tint.a > 0.0
+	var white := tint.lightened(0.3) if tinted else Color(1.0, 1.0, 0.92)
+	var gold := tint if tinted else Color(1.0, 0.86, 0.42)
+	var notice := tint if tinted else Color(1.0, 0.95, 0.65)
+	var flash := tint if tinted else Color(1.0, 0.95, 0.72)
+	_burst(world_position, white, 16, 180.0, 0.35, 1.2, 60.0, 5.0)
+	_burst(world_position, gold, 10, 120.0, 0.5, 0.9, 240.0, 4.0)
+	_number(world_position + Vector2(0.0, -12.0), "PARRY!", notice)
 	shake(1.2, 0.1)
-	damage_flash(Color(1.0, 0.95, 0.72), 0.16)
+	damage_flash(flash, 0.16)
 
 
-## Parry window open: small golden sparks, no text or shake.
-func parry_ready(world_position: Vector2) -> void:
-	_burst(world_position, Color(1.0, 0.9, 0.55, 0.9), 4, 45.0, 0.22, 0.6, 0.0, 2.0, 70.0)
+## Parry window open: small golden sparks, no text or shake. `tint` recolours
+## them the same way `parry` does.
+func parry_ready(world_position: Vector2, tint: Color = Color.TRANSPARENT) -> void:
+	var color := tint if tint.a > 0.0 else Color(1.0, 0.9, 0.55, 0.9)
+	_burst(world_position, color, 4, 45.0, 0.22, 0.6, 0.0, 2.0, 70.0)
 
 
 ## Shakes the camera without touching its position: only the offset, with gradual falloff.

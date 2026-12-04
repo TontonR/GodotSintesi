@@ -16,6 +16,11 @@ func on_unequip(_player: Node) -> void:
 func on_player_attack(_target: Node, damage: float) -> float:
 	return damage # Returns the modified damage
 
+## Event: a player projectile hits the target (after `on_player_attack`).
+## Only passives that care about range should override it.
+func on_projectile_attack(_target: Node, damage: float) -> float:
+	return damage
+
 ## Event: the player takes damage (attacker may be null)
 func on_player_take_damage(amount: float, _attacker: Node = null) -> float:
 	return amount # Returns the modified incoming damage
