@@ -2,6 +2,11 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `fusion-ruben-forge` — Partículas de arena al destruir columnas del manto (T-0118)
+
+- `SpriteFusionAmbient` extrae `_collect_press_by_column()` y añade `_update_sand_grains()` / `_spawn_sand_grain()` con pool `SandGrain` (tope `SAND_GRAIN_MAX = 40`).
+- Solo cuando una columna de arena intacta (`_cover_at(center_x)`) pasa a estar aplastada (`press >= SAND_PRESS_THRESHOLD`) se marca en `_sand_destroyed` y lanza un grano en esa columna; estar quieto u otros biomas no emiten nada. Sin F5 aún.
+
 ## 2026-12-04 · `fusion-ruben-forge` — Arena del boss en la última planta del castillo
 
 - `CastleLayout.build_arena()` genera la última planta del castillo como una arena plana al aire libre de 28×22 (sin plataformas, ventanas ni estandartes) con `arena = true`.

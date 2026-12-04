@@ -1725,3 +1725,7 @@ Formato de entrada:
 - Rematado antes de commitear: `DungeonGenerator.clamp_x_to_hall()` para que las
   invocaciones del mago no nazcan dentro de las paredes o en el vacío cuando pelea en un
   borde, y guardia contra `NAN` en `bad_faith_wizard._ground_y_at()`. Sin F5.
+
+## 2026-12-04 · `fusion-ruben-forge` · Partículas de arena por destrucción de columna (T-0118)
+
+- `SpriteFusionAmbient` detecta la transición intacta → aplastada (`_sand_destroyed`) por columna donde `_cover_at()` es verdadero y genera `SandGrain` (máx. 40) justo en la columna destruida. Sin emitir desde entidades ni fuera del desierto. Sin F5.

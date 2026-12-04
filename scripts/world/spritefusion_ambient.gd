@@ -130,6 +130,12 @@ const SAND_TONES := ["f0b858", "ffd57c", "985a24", "be8347", "a96f37"]
 ## Body golds of the sand drift: one per pixel, so the fringe is not a flat
 ## band. The two lightest keep it close to the tan ground (T-0118 follow-up).
 const SAND_BODY := [0, 3]
+## Sand dust particles spawned only when an intact sand column is destroyed.
+const SAND_GRAIN_MAX := 40
+const SAND_GRAIN_LIFE_MIN := 0.28
+const SAND_GRAIN_LIFE_MAX := 0.55
+const SAND_GRAIN_GRAVITY := 190.0
+const SAND_PRESS_THRESHOLD := 0.5
 
 @export_group("Effect")
 ## Ambient effect to draw: leaves for the red forest, snow for the snow biome
@@ -221,8 +227,19 @@ class SnowPrint:
 	var life := 0.0
 
 
+## Single sand grain kicked up when a sand column is destroyed.
+class SandGrain:
+	var pos := Vector2.ZERO
+	var vel := Vector2.ZERO
+	var life := 0.0
+	var max_life := 0.4
+	var color_idx := 0
+
+
 
 var _px := 1.0
+var _sand_grains: Array[SandGrain] = []
+var _sand_destroyed: Dictionary = {}
 ## Requested on/off state; `_start()` applies it after the deferred build.
 var _enabled := true
 ## False until `_start()` has built the pool and the first scatter.
@@ -351,7 +368,10 @@ func _process(delta: float) -> void:
 	else:
 		_update_snow(delta)
 		# Snow and sand both compress under the player.
-		if _update_snow_prints(delta):
+		var dirty := _update_snow_prints(delta)
+		if effect == "sand" and _update_sand_grains(delta):
+			dirty = true
+		if dirty:
 			queue_redraw()
 
 
@@ -1296,17 +1316,7 @@ func _draw() -> void:
 	var last := ceili(_area.end.x + 16.0)
 	var cover := _snow_cover_columns(first, last)
 	var fade := SAND_PRINT_FADE if sand else SNOW_PRINT_FADE
-	# Stamp every footprint into a per-column max once: asking every mark for
-	# every column was the frame cost once the sand kept 190 marks (T-0118).
-	var press_by_column := PackedFloat32Array()
-	press_by_column.resize(last - first + 1)
-	for footprint in _footprints():
-		_stamp_press(press_by_column, first, last, footprint.x, footprint.y, 1.0)
-	if enhanced_physics:
-		for mark in _snow_prints:
-			var strength := clampf(mark.life / fade, 0.0, 1.0)
-			if strength > 0.0:
-				_stamp_press(press_by_column, first, last, mark.x, mark.half, strength)
+	var press_by_column := _collect_press_by_column(first, last, fade)
 	for column in range(first, last + 1):
 		if cover[column - first] == 0:
 			continue
@@ -1342,6 +1352,76 @@ func _draw() -> void:
 			draw_rect(Rect2(x, top - float(r), 1.0, 1.0), color)
 		if not sand:
 			draw_rect(Rect2(x, ground, 1.0, 1.0), _drift_colors[2])
+	if sand and not _sand_grains.is_empty():
+		for grain in _sand_grains:
+			var base: Color = _drift_colors[grain.color_idx]
+			var alpha := clampf(grain.life / maxf(grain.max_life, 0.01), 0.0, 1.0)
+			draw_rect(Rect2(grain.pos, Vector2(1.0, 1.0)), Color(base.r, base.g, base.b, alpha))
+
+
+## Stamps current footprints and active marks into a per-column max array.
+func _collect_press_by_column(first: int, last: int, fade: float) -> PackedFloat32Array:
+	var press_by_column := PackedFloat32Array()
+	press_by_column.resize(last - first + 1)
+	for footprint in _footprints():
+		_stamp_press(press_by_column, first, last, footprint.x, footprint.y, 1.0)
+	if enhanced_physics:
+		for mark in _snow_prints:
+			var strength := clampf(mark.life / fade, 0.0, 1.0)
+			if strength > 0.0:
+				_stamp_press(press_by_column, first, last, mark.x, mark.half, strength)
+	return press_by_column
+
+
+## Updates flying sand grains and emits new ones only when an intact sand column
+## transitions to destroyed.
+func _update_sand_grains(delta: float) -> bool:
+	for i in range(_sand_grains.size() - 1, -1, -1):
+		var grain := _sand_grains[i]
+		grain.life -= delta
+		if grain.life <= 0.0:
+			_sand_grains.remove_at(i)
+			continue
+		grain.vel.y += SAND_GRAIN_GRAVITY * delta
+		grain.pos += grain.vel * delta
+
+	if enhanced_physics and not _drift_colors.is_empty() and not _cover_world.is_empty():
+		var first := floori(_area.position.x - 16.0)
+		var last := ceili(_area.end.x + 16.0)
+		var press_by_column := _collect_press_by_column(first, last, SAND_PRINT_FADE)
+		for column in range(first, last + 1):
+			var center_x := float(column) + 0.5
+			if not _cover_at(center_x):
+				_sand_destroyed.erase(column)
+				continue
+			var press := press_by_column[column - first]
+			if press >= SAND_PRESS_THRESHOLD:
+				if not _sand_destroyed.has(column):
+					_sand_destroyed[column] = true
+					_spawn_sand_grain(column)
+			elif press < 0.25:
+				_sand_destroyed.erase(column)
+		for col in _sand_destroyed.keys():
+			if int(col) < first - 32 or int(col) > last + 32:
+				_sand_destroyed.erase(col)
+	elif not enhanced_physics:
+		_sand_destroyed.clear()
+
+	return not _sand_grains.is_empty()
+
+
+func _spawn_sand_grain(column: int) -> void:
+	if _sand_grains.size() >= SAND_GRAIN_MAX or _drift_colors.is_empty():
+		return
+	var center_x := float(column) + 0.5
+	var ground := roundf(_ground_at(center_x))
+	var grain := SandGrain.new()
+	grain.pos = Vector2(center_x, ground + 1.0)
+	grain.vel = Vector2(randf_range(-24.0, 24.0), randf_range(-62.0, -32.0))
+	grain.max_life = randf_range(SAND_GRAIN_LIFE_MIN, SAND_GRAIN_LIFE_MAX)
+	grain.life = grain.max_life
+	grain.color_idx = 1 if randf() < 0.6 else SAND_BODY[randi() % SAND_BODY.size()]
+	_sand_grains.append(grain)
 
 
 ## Compressed footprints: the current ones are immediate and the marks left
