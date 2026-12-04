@@ -7,7 +7,9 @@ extends Area2D
 ## cropped regions of All_Fire_Bullet point left, so `setup()` adds PI to the
 ## aim; the wizard's orb is round, so that one ignores the extra turn.
 
+## How far it flies per second (world px).
 @export var speed: float = 240.0
+## Damage dealt to the player on contact.
 @export var damage: int = 8
 ## Maximum lifetime before disappearing (s).
 @export var lifetime: float = 4.0
@@ -51,6 +53,12 @@ func _on_body_entered(body: Node2D) -> void:
 	elif body.has_method("take_damage"):
 		body.take_damage(damage)
 
+	_impact()
+
+
+## Hits end the flight. The arrow just disappears; the wizard's bolt overrides
+## this to burn the pack's impact flash before it goes away.
+func _impact() -> void:
 	_spent = true
 	queue_free()
 
@@ -60,8 +68,7 @@ func _on_body_entered(body: Node2D) -> void:
 func take_damage(_amount: float) -> void:
 	if _spent or not destructible:
 		return
-	_spent = true
-	queue_free()
+	_impact()
 
 
 ## Read by the player's hits before they register: an indestructible shot is
