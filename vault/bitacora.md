@@ -696,42 +696,6 @@ Formato de entrada:
 - Se añaden al `item_drops` de `archer.tscn`, `skeleton.tscn`, `ghost.tscn` y `demon.tscn`.
 - Ficheros: `scripts/collectables/*.gd`, `scripts/player.gd`, `scripts/enemies/enemy_base.gd`, `resources/*.tres`, `scenes/collectables/player_arrow.tscn`, escenas de enemigos y docs.
 
-## 2026-11-19 · `opencode-jorge` · Debug: loadout T-0054 y muñeco inmortal (T-0074)
-
-- Ruben pide un botón para aplicarse los 14 objetos nuevos y un enemigo inmortal al
-  inicio que no haga nada, para poder probarlos sin depender del loot.
-- Se añade un botón de debug que limpia inventario/pasivas y equipa las 11 pasivas y
-  los 3 consumibles de T-0054.
-- Se añade `TrainingDummy`, instanciado cerca del spawn: inmortal, sin IA, sin ataque,
-  sin daño de contacto y sin loot.
-- Ficheros: `scripts/debug_tools.gd`, `scenes/inventory/inventory.gd`,
-  `scripts/enemies/training_dummy.gd`, `scenes/enemies/training_dummy.tscn`, docs.
-
-## 2026-11-19 · `opencode-jorge` · Quemaduras visibles y arco periódico (T-0075)
-
-- Ruben: las quemaduras no se notan y la flecha del arco casi no se ve ni acierta; prefiere
-  que el arco dispare cada cierto tiempo.
-- Quemaduras: 20 % del golpe/s con mínimo 1 dps, tick naranja + brasas y DOT activo en el
-  muñeco de pruebas.
-- Arco: 0.25 s hasta la primera flecha y luego una cada 0.6 s mientras se mantiene; toque
-  corto sigue siendo melee.
-- Flecha: sprite a 1.25, orientación corregida, hitbox 26×10 y barrido por raycast.
-- Ficheros: `scripts/player.gd`, `scripts/fx.gd`, `scripts/enemies/enemy_base.gd`,
-  `scripts/collectables/{BowPassive,AshesPassive,PenaPassive,player_projectile}.gd`,
-  `scenes/collectables/player_arrow.tscn`, `resources/{arco_basico,cenizas_sufrimiento,pena}.tres`, docs.
-
-## 2026-11-19 · `opencode-jorge` · Arco con lock-on y Códice con velocidad (T-0075)
-
-- Ruben: fuera el ataque mantenido; el primer enemigo golpeado queda fijado y el arco le
-  dispara solo. El Códice del bromista cambia el knockback por velocidad apilable.
-- Arco: `_deal_damage()` llama a `BowPassive.lock_target()`; `on_update()` dispara cada
-  0.6 s al objetivo. Golpear a otro enemigo reapunta y el clic izquierdo siempre es melee.
-- Códice: `PlayerProjectile` emite `hit_enemy`; cada impacto da +5 % de velocidad 3 s,
-  máximo 3 stacks (+15 %). `player.gd` aplica el bonus temporal en `_physics_process`.
-- Ficheros: `scripts/player.gd`, `scripts/collectables/{BowPassive,TricksterCodexPassive,player_projectile}.gd`,
-  `resources/{arco_basico,codice_bromista}.tres`, docs y T-0054/T-0075.
----
-
 ## 2026-11-17 · `buffy` · Abierto T-0074: estructuras por chunk
 
 - Abierto [T-0074](tickets/resueltos/T-0074-estructuras-por-chunk.md) a petición de Ruben: que se
@@ -782,6 +746,42 @@ Formato de entrada:
   24 nov / 1 dic / 8 dic / 11 dic, backlog T-0075…T-0085 con estimaciones, ruta crítica,
   decisiones pendientes (tienda), recortes y definición de "hecho".
 - Roadmap P1 lista los tickets previstos sin abrir; se crean al arrancar cada fase.
+
+## 2026-11-19 · `opencode-jorge` · Debug: loadout T-0054 y muñeco inmortal (T-0074)
+
+- Ruben pide un botón para aplicarse los 14 objetos nuevos y un enemigo inmortal al
+  inicio que no haga nada, para poder probarlos sin depender del loot.
+- Se añade un botón de debug que limpia inventario/pasivas y equipa las 11 pasivas y
+  los 3 consumibles de T-0054.
+- Se añade `TrainingDummy`, instanciado cerca del spawn: inmortal, sin IA, sin ataque,
+  sin daño de contacto y sin loot.
+- Ficheros: `scripts/debug_tools.gd`, `scenes/inventory/inventory.gd`,
+  `scripts/enemies/training_dummy.gd`, `scenes/enemies/training_dummy.tscn`, docs.
+
+## 2026-11-19 · `opencode-jorge` · Quemaduras visibles y arco periódico (T-0075)
+
+- Ruben: las quemaduras no se notan y la flecha del arco casi no se ve ni acierta; prefiere
+  que el arco dispare cada cierto tiempo.
+- Quemaduras: 20 % del golpe/s con mínimo 1 dps, tick naranja + brasas y DOT activo en el
+  muñeco de pruebas.
+- Arco: 0.25 s hasta la primera flecha y luego una cada 0.6 s mientras se mantiene; toque
+  corto sigue siendo melee.
+- Flecha: sprite a 1.25, orientación corregida, hitbox 26×10 y barrido por raycast.
+- Ficheros: `scripts/player.gd`, `scripts/fx.gd`, `scripts/enemies/enemy_base.gd`,
+  `scripts/collectables/{BowPassive,AshesPassive,PenaPassive,player_projectile}.gd`,
+  `scenes/collectables/player_arrow.tscn`, `resources/{arco_basico,cenizas_sufrimiento,pena}.tres`, docs.
+
+## 2026-11-19 · `opencode-jorge` · Arco con lock-on y Códice con velocidad (T-0075)
+
+- Ruben: fuera el ataque mantenido; el primer enemigo golpeado queda fijado y el arco le
+  dispara solo. El Códice del bromista cambia el knockback por velocidad apilable.
+- Arco: `_deal_damage()` llama a `BowPassive.lock_target()`; `on_update()` dispara cada
+  0.6 s al objetivo. Golpear a otro enemigo reapunta y el clic izquierdo siempre es melee.
+- Códice: `PlayerProjectile` emite `hit_enemy`; cada impacto da +5 % de velocidad 3 s,
+  máximo 3 stacks (+15 %). `player.gd` aplica el bonus temporal en `_physics_process`.
+- Ficheros: `scripts/player.gd`, `scripts/collectables/{BowPassive,TricksterCodexPassive,player_projectile}.gd`,
+  `resources/{arco_basico,codice_bromista}.tres`, docs y T-0054/T-0075.
+---
 
 ## 2026-11-19 · `opencode-jorge` · T-0075: estructuras por bloques (tipo 2)
 
@@ -1693,3 +1693,22 @@ Formato de entrada:
   (sin prompt) y `enter()` los rechaza. Vive con la run, no con el chunk.
 - Sonda headless: entrar → `_leave()` → `nearest=null`, prompt oculto, segundo `enter()`
   bloqueado. `docs/dungeon.md` al día. F5 pendiente.
+
+## 2026-12-04 · `opencode` · Fusión de la cadena de Ruben y del trabajo de Jorge
+
+- main recibe la cadena de Ruben por el PR #17 (`feat/ruben-consolidado`): desierto,
+  cementerio, torre, paso a x64, noche/metros y T-0110…T-0134. Rama nueva
+  `fusion-ruben-forge` encima de `main` con `BOSSCODING+NEWITEMS` (Jorge, commit
+  `aef4620`) ya fusionado.
+- Conflictos resueltos a mano: 5 `docs/*`, `inventory.gd`, `debug_tools.gd`, `fx.gd`,
+  `player.gd` y los 4 ficheros del vault. Criterio: se queda el código y la documentación
+  de Ruben donde ya hay refactor (stats panel con `show_stats_panel`, sangre de
+  `SpriteFusionBlood`, debug apagado por defecto) y se conserva lo de Jorge que aporta
+  (`burn_tick`, maldición del viking, loadout T-0054 + muñeco, enemigos nuevos).
+- Ojo, Jorge: su base es `ccbae38` (2026-11-17), 113 commits por detrás. Su boss y sus
+  enemigos nuevos están en `enemy_scenes`/`enemy_counts` de pradera, bosque rojo y nieve
+  (2 + 2 + 2 por chunk, boss de 750 HP incluido). Su versión del panel de stats quedó
+  sustituida por la de Ruben (i18n, `show_stats_panel` y crit en rojo) sin perder sus
+  multiplicadores, y sus docs tocaban un `world_generator` de antes de T-0114.
+- Comprobado en estático: 0 marcadores, 0 rutas `res://` rotas (345), 0 `class_name`
+  duplicados (101), 0 funciones duplicadas por fichero, 0 `.uid` duplicados. Sin F5.
