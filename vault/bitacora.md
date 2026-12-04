@@ -1895,3 +1895,33 @@ Formato de entrada:
   técnico con el prerrequisito del bioma del castillo.
 - T-0150 queda como paraguas con la tabla de variantes enlazando su ticket; las otras
   cuatro siguen pendientes de detallar.
+
+## 2026-12-04 · `buffy` · T-0145: veneno y estar envenenado
+
+- Estado único que **renueva** en vez de acumular, para no duplicar el sistema de quemaduras:
+  `apply_poison(dps, seconds)` guarda la dosis máxima y el tiempo máximo, tica cada segundo y
+  escribe `health` saltándose guardia, defensa e i-frames. `has_dot()` cuenta veneno y
+  quemaduras.
+- **VFX**: port de la receta `poison` de Sprite Fusion en dos nodos world-space —
+  `SpriteFusionPoison` (charco) y `PoisonAura` (banda verde sobre la silueta muestreada del
+  frame del sprite). La primera pasada llenaba la pantalla de gas y dejaba al slime como un
+  blob iluminado: charco a 14 px de medio ancho, gas tope 18 bocanadas y banda a 0.38.
+- **Fuentes**: la nube de *Skin Tubercles* aplica veneno y el slime lo deja al morder; el resto
+  de enemigos puede activarlo con `poison_dps` / `poison_seconds` sin tocar código.
+- **HUD y ajustes**: `UILayer/Poison` (`POISONED Ns`) y casilla **Poison effects** en Ajustes →
+  vídeo, con la clave EN/ES en `game_settings.gd`; apagada, el estado sigue hiriendo.
+- Verificado con `tools/poison_shot.gd` (jugador 96/100 tras el primer tic de 4 dps, slime
+  27 → 3). Falta el F5 de Ruben.
+
+## 2026-12-04 · `buffy` · T-0144: curación con el VFX de Sprite Fusion
+
+- Portada la receta `heal` (MIT) a `SpriteFusionHeal` (`scripts/fx/spritefusion_heal.gd`),
+  dibujada píxel a píxel con dither Bayer: charco de luz, columnas que suben, tres bandas
+  por el cuerpo y cruces con contorno. Sin texturas ni dependencias.
+- `fx.heal()` deja de ser un `_burst` y pasa a instanciar el nodo; conserva el `+N`.
+  `Player.heal()` pasa los pies (`+27`) en vez del punto del pecho.
+- Dos pasadas de ajuste con capturas: la banda era una barra blanca que sobresalía del
+  cuerpo y el halo se derramaba bajo la plataforma; ahora el cuerpo se estrecha hacia la
+  cabeza (24 → 12 px) y el charco se aplana (26×7).
+- Verificado con `tools/heal_probe.gd` (dos heals solapados se liberan a los 2.8 s) y
+  `tools/heal_shot.gd` a 1× y 2×. Docs `fx`, ticket y vault al día. Falta el F5.

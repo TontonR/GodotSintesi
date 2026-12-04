@@ -100,6 +100,32 @@ func burn_tick(world_position: Vector2, damage: float) -> void:
 		_number(world_position + Vector2(0.0, -14.0), "%.1f" % damage, Color(1.0, 0.55, 0.16), 8)
 
 
+## Poison damage-over-time tick (T-0145): a small green bubble burst and the
+## damage number in the acid palette, so it reads apart from the burns.
+func poison_tick(world_position: Vector2, damage: float) -> void:
+	_burst(world_position + Vector2(0.0, -4.0), Color(0.62, 0.92, 0.35, 0.9), 3, 24.0, 0.35, 0.6, -50.0, 2.0, 110.0)
+	if damage > 0.0 and poison_vfx_enabled():
+		_number(world_position + Vector2(0.0, -14.0), "%.1f" % damage, Color(0.7, 0.95, 0.42), 8)
+
+
+## Poison pool on the ground: the Sprite Fusion `poison` recipe, kind `puddle`.
+func poison_pool(world_position: Vector2, lifetime: float = 3.0, size: float = 1.0) -> void:
+	if not poison_vfx_enabled():
+		return
+	var pool := SpriteFusionPoison.new()
+	add_child(pool)
+	pool.play(world_position, lifetime, size)
+
+
+## Whether the poison effects are on (Settings > VFX). The status itself keeps
+## working when they are off; only the drawing is skipped.
+func poison_vfx_enabled() -> bool:
+	var settings := _get_vfx_settings()
+	if settings == null:
+		return true
+	return bool(settings.get("poison_enabled"))
+
+
 ## Enemy death: the Sprite Fusion blood spray (strands, drops, mist, drips and
 ## stains that dry on the ground) in the enemy's `blood_color`, a light spark
 ## burst and the camera hit. The spray is radial and heavier than a hit, so it
@@ -137,11 +163,15 @@ func item_pickup(world_position: Vector2) -> void:
 	_burst(world_position, Color(0.55, 1.0, 0.65), 14, 70.0, 0.6, 1.0)
 
 
-## Healing: green sparks and "+N".
+## Healing: the Sprite Fusion `heal` effect (floor light, rising columns,
+## bands climbing the body and outlined crosses) plus the "+N" number.
+## `world_position` is the player's FEET: the floor light opens there.
 func heal(world_position: Vector2, amount: int) -> void:
-	_burst(world_position, Color(0.45, 1.0, 0.55), 12, 60.0, 0.5, 1.0)
+	var effect := SpriteFusionHeal.new()
+	add_child(effect)
+	effect.play(world_position)
 	if amount > 0:
-		_number(world_position, "+%d" % amount, Color(0.55, 1.0, 0.6))
+		_number(world_position + Vector2(0.0, -58.0), "+%d" % amount, Color(0.55, 1.0, 0.6))
 
 
 ## Forces the dust colour while the alpha is above 0; cleared with `Color(0,0,0,0)`.

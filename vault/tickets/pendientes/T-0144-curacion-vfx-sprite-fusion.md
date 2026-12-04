@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `feat` |
 | Prioridad | `media` |
-| Dueño | `sin asignar` |
+| Dueño | `buffy` |
 | Sistema | world (fx) |
 | Creado | 2026-12-04 |
 | Actualizado | 2026-12-04 |
@@ -43,11 +43,22 @@ número `+N`: no se lee como curación.
 
 ## Criterios de aceptación
 
-- [ ] Al curarse se ve un efecto claro de curación, similar a la referencia, a 1× y a 2×.
-- [ ] No hay dependencias nuevas ni texturas externas obligatorias.
-- [ ] Se puede desactivar con los ajustes de VFX/calidad como el resto de FX.
-- [ ] `docs/fx.md` actualizado; changelog y estado al cerrar.
+- [x] Al curarse se ve un efecto claro de curación, similar a la referencia, a 1× y a 2×.
+- [x] No hay dependencias nuevas ni texturas externas obligatorias.
+- [x] Se puede desactivar con los ajustes de VFX/calidad como el resto de FX.
+- [x] `docs/fx.md` actualizado; changelog y estado al cerrar.
 
 ## Resultado
 
-Pendiente.
+`SpriteFusionHeal` (`scripts/fx/spritefusion_heal.gd`) porta la receta `heal` (MIT,
+`assets/vfx/spritefusion/heal.ts`) dibujada píxel a píxel con dither Bayer: charco de luz
+en el suelo, 22 columnas, tres bandas que suben por el cuerpo y 18 cruces con contorno y
+destello. `fx.heal()` la instancia y conserva el `+N` (58 px sobre los pies); `Player.heal()`
+pasa los pies. `GameSettings.particle_scale()` reduce cruces y partículas en calidad baja;
+el nodo vive 2.8 s y se libera solo. El cuerpo es un rectángulo 24×54 que se estrecha a 12 en
+la cabeza (solo lo dispara el jugador).
+
+Verificado con `tools/heal_probe.gd` (dos heals solapados no dejan nodos tras 2.8 s) y
+`tools/heal_shot.gd` a 1× y 2× (`/tmp/heal_1x_*.png`, `/tmp/heal_2x_*.png`); la primera
+pasada hacía una barra blanca recta y el halo se derramaba bajo la plataforma, así que la
+banda se estrechó hacia la cabeza y el charco se aplanó. Falta el F5 de Ruben.

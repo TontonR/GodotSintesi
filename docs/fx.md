@@ -220,3 +220,55 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - Headless probe `tools/input_probe.gd`: pressing Left/Right/Up/Down leaves the player
   at x = 808, `is_attacking_now()` false and `attack_rects()` empty; a real `_try_attack()`
   then fills the rectangles. No gameplay change was needed.
+
+## Poison pool and body aura (2026-12-04, T-0145)
+
+- **Effect**: the free (MIT) `poison` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/poison, source in
+  `assets/vfx/spritefusion/poison.ts`). It ships two kinds and both are ported, each one a
+  node that draws every pixel in code:
+  - `SpriteFusionPoison` (`scripts/fx/spritefusion_poison.gd`), the `puddle`: a green pool
+    that opens on the ground, bubbles that grow and pop into drops, gas puffs that rise and
+    drift, specks in the air and a dithered damp patch around it. It casts nothing and needs
+    no floor query: it opens exactly on the point it is given (the target's feet).
+  - `PoisonAura` (`scripts/fx/poison_aura.gd`), the `aura`: a child of the poisoned body that
+    follows it, drops and bubbles out of its silhouette, gases around it, marks the ground
+    and sweeps a **green band upwards over the body**. The band samples the current frame of
+    the sprite (`sprite_frames.get_frame_texture()`) pixel by pixel, so it only tints the
+    silhouette and not the empty box.
+- **Palette**: the recipe's 8 acid tones (`#f6ffc2 #cfff63 #8eea3f #55b92f #318232 #23552e
+  #173320 #0e1d14`), white first. Two exports tune them in the pool: `size` (width, bubbles
+  and gas).
+- **Who draws what**: `fx.poison_pool(ground, lifetime, size)` creates the pool (world space,
+  `z_index` 3, under the slash's 4); the aura is created by the poisoned body so it moves
+  with it. Both check `fx.poison_vfx_enabled()`, which reads `VfxSettings.poison_enabled`
+  (`[vfx] poison` in `user://settings.cfg`); the status keeps ticking with the VFX off.
+- **Ticks**: `fx.poison_tick(pos, damage)` throws a small green bubble burst and the decimal
+  number in the acid palette, so it reads apart from the orange burn tick.
+- **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves
+  `/tmp/poison_shots/*.png` at 0.1/0.6/0.9/1.4 s (`xvfb-run -a godot --path . --script
+  res://tools/poison_shot.gd`). It is how the pool width, the gas density and the band
+  strength were tuned: the first pass filled the screen with gas and made the slime a lit
+  blob, so the pool is 14 px half-width, gas is capped at 18 puffs and the band tops at 0.38.
+
+## Healing VFX (2026-12-04, T-0144)
+
+- **Effect**: the free (MIT) `heal` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/heal, source in
+  `assets/vfx/spritefusion/heal.ts`), ported to `scripts/fx/spritefusion_heal.gd`
+  (`SpriteFusionHeal`). Everything is drawn per pixel with Bayer dithering: no textures,
+  scenes or one node per glyph.
+- **Layers**: a light puddle widens on the ground (19.5 px × (1 − (1 − t/0.45)³), flattened
+  to 26×7 so it lies on the surface) with specks crawling up, 22 columns of light rise from
+  the feet, three bands climb the body (at 0.1 / 0.65 / 1.2 s) and 18 outlined crosses rise,
+  sway and glint white over 1–1.4 s.
+- **Entry point**: `fx.heal(feet_position, amount)` creates the node, calls `play()` and
+  keeps the green `+N` number, now 58 px above the feet. `Player.heal()` passes the feet
+  (`global_position + (0, 27)`), already the point the dust and the pickup pop use.
+- **Body**: only the player triggers it, so the recipe's silhouette sweep uses an
+  approximate body: 24 px wide at the feet, narrowing to 12 px at the head, 54 px tall.
+  If the player's sprite or hitbox changes size, retune `BODY_HALF_WIDTH` / `BODY_HEIGHT`.
+- **Quality and lifecycle**: `GameSettings.particle_scale()` halves crosses and particles on
+  low quality, like `_burst`. The node lives 2.8 s (floor fades 1.9 → 2.7) and frees itself.
+  `tools/heal_probe.gd` checks that two overlapping effects leave nothing behind;
+  `tools/heal_shot.gd` saves `/tmp/heal_1x_*.png` and `/tmp/heal_2x_*.png` for review.

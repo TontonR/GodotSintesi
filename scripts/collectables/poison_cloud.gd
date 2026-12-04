@@ -1,13 +1,15 @@
 class_name PoisonCloud
 extends Area2D
-## Poison cloud of the cutaneous tubers: it stays still, damaging the
-## enemies inside every `tick_seconds` and then fades away.
+## Poison cloud of the cutaneous tubers: it stays still and keeps the enemies
+## inside poisoned (T-0145), so they keep taking damage after leaving it.
 
 ## Cloud radius in pixels.
 @export var radius: float = 44.0
-## Damage per tick to each enemy inside.
-@export var damage_per_tick: float = 2.0
-## Seconds between two damage ticks.
+## Poison damage per second the cloud leaves on each enemy inside.
+@export var poison_dps: float = 4.0
+## Seconds of poison applied on each tick (renews while they stay inside).
+@export var poison_seconds: float = 3.0
+## Seconds between two applications.
 @export var tick_seconds: float = 0.5
 ## Seconds the cloud lasts.
 @export var lifetime: float = 4.0
@@ -41,8 +43,11 @@ func _physics_process(delta: float) -> void:
 	for body in get_overlapping_bodies():
 		if body.is_in_group("player"):
 			continue
-		if body.has_method("take_damage"):
-			body.call("take_damage", damage_per_tick)
+		if body.has_method("apply_poison"):
+			body.call("apply_poison", poison_dps, poison_seconds)
+		elif body.has_method("take_damage"):
+			# Anything without the state (crates, projectiles) still takes a hit.
+			body.call("take_damage", poison_dps * tick_seconds)
 
 
 func _draw() -> void:

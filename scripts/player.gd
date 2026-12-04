@@ -33,6 +33,15 @@ const MAX_MOVE_PX_PER_FRAME := 16.0
 ## Shared UI theme for the HUD nodes this script builds when the scene lacks them.
 const UI_THEME := preload("res://resources/ui/game_theme.tres")
 
+## Poison status (T-0145): it refreshes instead of stacking, ticks once per
+## second, ignores guard and shows "POISONED" in the HUD.
+const POISON_TINT := Color(0.78, 1.0, 0.62)
+var _poison_dps: float = 0.0
+var _poison_timer: float = 0.0
+var _poison_tick: float = 0.0
+var _poison_aura: PoisonAura
+var _poison_label: Label
+
 # Sprite offset when stepping up: the body jumps up, the drawing does not.
 var _visual_step_offset: float = 0.0
 # Integer camera Y; steps are spread over several frames.
@@ -423,6 +432,10 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 		velocity.y += gravity * delta
 		move_and_slide()
+		return
+
+	_update_poison(delta)
+	if _is_dead:
 		return
 
 	if door_transition:
@@ -883,7 +896,8 @@ func heal(amount: int) -> void:
 	if amount > 0:
 		var fx := _fx()
 		if fx:
-			fx.call("heal", global_position + Vector2(0.0, -20.0), amount)
+			# Feet point: the heal VFX opens its floor light there and climbs the body.
+			fx.call("heal", global_position + Vector2(0.0, 27.0), amount)
 
 
 ## Invisibility cloak: ignores the next hit while the window is open.
@@ -1075,6 +1089,7 @@ func _die() -> void:
 	if _is_dead:
 		return
 	_is_dead = true
+	_clear_poison()
 	_is_guarding = false
 	_is_running = false
 	_is_attacking = false
@@ -1400,6 +1415,125 @@ func _get_or_create_bar_label(bar: ProgressBar, text: String) -> Label:
 		bar.add_child(lbl)
 	lbl.text = text
 	return lbl
+
+
+# ==============================================================================
+# POISON (T-0145)
+# ==============================================================================
+
+## Applies poison. It refreshes instead of stacking: the strongest dose and the
+## longest time win, so staying inside a cloud does not snowball the damage.
+func apply_poison(dps: float, seconds: float) -> void:
+	if _is_dead or dps <= 0.0 or seconds <= 0.0:
+		return
+	var fresh := not has_poison()
+	_poison_dps = maxf(_poison_dps, dps)
+	_poison_timer = maxf(_poison_timer, seconds)
+	if fresh:
+		_start_poison_fx()
+	_update_poison_ui()
+
+
+func has_poison() -> bool:
+	return _poison_timer > 0.0
+
+
+func poison_dps_now() -> float:
+	return _poison_dps
+
+
+## Green pool at the feet and the aura over the body, if the VFX are on.
+func _start_poison_fx() -> void:
+	var fx := _fx()
+	if fx != null and fx.has_method("poison_pool"):
+		fx.call("poison_pool", global_position + Vector2(0.0, 27.0), 2.0, 0.7)
+	if animated_sprite == null or _poison_aura != null:
+		return
+	if fx != null and fx.has_method("poison_vfx_enabled") and not bool(fx.call("poison_vfx_enabled")):
+		return
+	_poison_aura = PoisonAura.new()
+	_poison_aura.name = "PoisonAura"
+	add_child(_poison_aura)
+	_poison_aura.play(animated_sprite)
+
+
+func _update_poison(delta: float) -> void:
+	if _poison_timer <= 0.0:
+		return
+	_poison_timer = maxf(_poison_timer - delta, 0.0)
+	_poison_tick += delta
+	if _poison_tick >= 1.0:
+		var damage := _poison_dps * _poison_tick
+		_poison_tick = 0.0
+		_apply_poison_damage(damage)
+	_update_poison_ui()
+	if _poison_timer <= 0.0:
+		_clear_poison()
+
+
+## Poison is a status, not a hit: it skips guard, defence and invulnerability.
+func _apply_poison_damage(amount: float) -> void:
+	if _is_dead or amount <= 0.0:
+		return
+	var fx := _fx()
+	if fx != null and fx.has_method("poison_tick"):
+		fx.call("poison_tick", global_position + Vector2(0.0, -20.0), amount)
+	health = maxi(health - roundi(amount), 0)
+	_update_health_ui()
+	if health <= 0:
+		_die()
+
+
+func _clear_poison() -> void:
+	_poison_dps = 0.0
+	_poison_timer = 0.0
+	_poison_tick = 0.0
+	if _poison_aura != null and is_instance_valid(_poison_aura):
+		_poison_aura.stop()
+	_poison_aura = null
+	_update_poison_ui()
+
+
+## "POISONED 2s" at the bottom of the HUD while the status lasts.
+func _update_poison_ui() -> void:
+	if _poison_label == null or not is_instance_valid(_poison_label):
+		_ensure_poison_ui()
+	if _poison_label == null:
+		return
+	_poison_label.visible = has_poison()
+	if _poison_label.visible:
+		_poison_label.text = "POISONED %ds" % ceili(_poison_timer)
+
+
+func _ensure_poison_ui() -> void:
+	var root: Node = get_parent()
+	if root == null:
+		root = get_tree().current_scene
+	if root == null:
+		return
+	var ui_layer := root.get_node_or_null("UILayer") as CanvasLayer
+	if ui_layer == null:
+		return
+	var existing := ui_layer.get_node_or_null("Poison") as Label
+	if existing != null:
+		_poison_label = existing
+		return
+	var lbl := Label.new()
+	lbl.name = "Poison"
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	lbl.offset_left = -90.0
+	lbl.offset_top = -44.0
+	lbl.offset_right = 90.0
+	lbl.offset_bottom = -28.0
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.theme = UI_THEME
+	lbl.theme_type_variation = &"HudSmall"
+	lbl.add_theme_color_override("font_color", Color(0.68, 0.95, 0.4))
+	lbl.visible = false
+	ui_layer.add_child(lbl)
+	_poison_label = lbl
 
 
 func _update_health_ui() -> void:

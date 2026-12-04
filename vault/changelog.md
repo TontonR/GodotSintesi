@@ -2,6 +2,34 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Curación con el VFX de Sprite Fusion (T-0144)
+
+- **Efecto nuevo**: `SpriteFusionHeal` (`scripts/fx/spritefusion_heal.gd`) porta la receta
+  `heal` (MIT, `assets/vfx/spritefusion/heal.ts`): charco de luz que se abre en el suelo,
+  22 columnas, tres bandas que suben por el cuerpo y 18 cruces con contorno y destello,
+  todo píxel a píxel con dither Bayer y sin texturas.
+- **Entrada única**: `fx.heal()` instancia el nodo (antes era un `_burst` verde) y conserva
+  el `+N` verde, ahora 58 px sobre los pies; `Player.heal()` pasa `global_position + (0, 27)`.
+- **Cuerpo aproximado**: 24×54 que se estrecha a 12 px en la cabeza (solo lo dispara el
+  jugador); calidad baja reduce cruces y partículas con `particle_scale()`. Vive 2.8 s y se
+  libera solo; dos heals solapados no dejan nodos.
+- Verificado con `tools/heal_probe.gd` y `tools/heal_shot.gd` a 1× y 2×. Docs `fx` al día.
+  Sin F5.
+
+## 2026-12-04 · `buffy` · Veneno y estar envenenado (T-0145)
+
+- **Estado `poisoned`** en `EnemyBase` y `Player` con `apply_poison(dps, seconds)`: renueva,
+  no acumula. Tic de 1 s directo a `health` (la guardia, el parry, la defensa y los i-frames
+  no lo paran), `has_poison()` / `poison_dps_now()` y `has_dot()` lo cuenta.
+- **VFX de Sprite Fusion** (`poison`, MIT): `SpriteFusionPoison` (charco con burbujas, gotas,
+  gas y motas) y `PoisonAura` (goteo sobre la silueta y banda verde ascendente).
+- **A quién**: la nube de *Skin Tubercles* pasa a envenenar (4 dps / 3 s renovados) y el slime
+  deja 1.5 dps / 3 s al morder, con `poison_dps` / `poison_seconds` exportados para el resto.
+- **HUD**: `UILayer/Poison` con `POISONED Ns`; ajustes → vídeo estrena **Poison effects**
+  (`VfxSettings.poison_enabled`, EN/ES), que sólo apaga el dibujo.
+- Verificado con `tools/poison_shot.gd` y capturas; docs `fx`, `enemies`, `player`, `items` y
+  `ui` al día. Sin F5.
+
 ## 2026-12-04 · `buffy` · El panel de stats vuelve a la izquierda (T-0151)
 
 - `Player.show_stats_panel` vuelve a `true` por defecto: las seis filas (Damage, Atk.

@@ -96,7 +96,7 @@ Each enemy has its own `item_drops` table; see “Drops”.
 | Frog Saliva | `saliva_rana` | 25 % of base damage | Every 3rd attack fires a piercing projectile | assigned icon |
 | Frog Tongue | `lengua_rana` | speed ×0.5 for 3 s | Slows the hit enemy | assigned icon |
 | Frog Bubble | `burbuja_rana` | 15 % of base damage ×3 | 3 piercing projectiles in a fan | assigned icon |
-| Skin Tubercles | `tuberculos_cutaneos` | 2 damage / 0.5 s, 4 s | Poison cloud when taking damage | assigned icon |
+| Skin Tubercles | `tuberculos_cutaneos` | 4 poison dps, 3 s (renewed) | Poison cloud when taking damage; it poisons instead of raw damage (T-0145) | assigned icon |
 
 ### Slime (4)
 

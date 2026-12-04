@@ -8,6 +8,9 @@ func _init() -> void:
 	blood_color = Color(0.25, 0.85, 0.3)
 	max_health = 20.0
 	base_attack = 6.0
+	# Its bite leaves poison on the player (T-0145).
+	poison_dps = 1.5
+	poison_seconds = 3.0
 	speed_movement = 35.0
 	attack_cooldown = 1.8
 

@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `feat` |
 | Prioridad | `media` |
-| Dueño | `sin asignar` |
+| Dueño | `buffy` |
 | Sistema | enemies + player (fx) |
 | Creado | 2026-12-04 |
 | Actualizado | 2026-12-04 |
@@ -47,13 +47,37 @@ HUD, ni un VFX de veneno con entidad propia.
 
 ## Criterios de aceptación
 
-- [ ] Existe el estado "envenenado" con daño por tic visible y desaparece al terminar.
-- [ ] El VFX recuerda a la referencia (burbujas/gotas verdes), a 1× y a 2×.
-- [ ] El jugador envenenado tiene indicador en el HUD y los enemigos lo muestran en el
+- [x] Existe el estado "envenenado" con daño por tic visible y desaparece al terminar.
+- [x] El VFX recuerda a la referencia (burbujas/gotas verdes), a 1× y a 2×.
+- [x] El jugador envenenado tiene indicador en el HUD y los enemigos lo muestran en el
       cuerpo.
-- [ ] Se puede desactivar con los ajustes de VFX/calidad como el resto de FX.
-- [ ] `docs/fx.md`/`docs/enemies.md` actualizados; changelog y estado al cerrar.
+- [x] Se puede desactivar con los ajustes de VFX/calidad como el resto de FX.
+- [x] `docs/fx.md`/`docs/enemies.md` actualizados; changelog y estado al cerrar.
 
 ## Resultado
 
-Pendiente.
+Entregado en `revision` (2026-12-04, `buffy`).
+
+- **Estado `poisoned`** en `EnemyBase` y en `Player`: `apply_poison(dps, seconds)`
+  **renueva y no acumula** (gana la dosis más alta y el tiempo más largo). Tic de 1 s que
+  escribe `health` directamente —guardia, parry, defensa e i-frames no lo paran—, con
+  `has_poison()` / `poison_dps_now()`, y `has_dot()` cuenta el veneno además de las
+  quemaduras.
+- **VFX** (receta `poison` de Sprite Fusion, MIT, fuente en
+  `assets/vfx/spritefusion/poison.ts`): `SpriteFusionPoison` es el charco (burbujas que
+  crecen y estallan en gotas, gas que sube, motas y mancha dithered) y `PoisonAura` es el
+  aura sobre el cuerpo (goteo sobre la silueta, gas y **banda verde ascendente** muestreada
+  del frame del sprite, así que sólo tiñe al cuerpo y no la caja).
+- **Fuentes**: la nube de *Skin Tubercles* pasa a aplicar 4 dps / 3 s renovados (antes 2 de
+  daño cada 0.5 s, mismo dps pero con cola al salir) y el **slime** deja 1.5 dps / 3 s al
+  morder; los exports `poison_dps` / `poison_seconds` de `EnemyBase` permiten hacer venenoso
+  a cualquier enemigo melee.
+- **HUD y cuerpo**: `UILayer/Poison` muestra `POISONED Ns` en verde ácido abajo al centro;
+  el enemigo queda tintado y su flash de golpe vuelve al tinte, no a blanco.
+- **Ajustes**: `VfxSettings.poison_enabled` (`[vfx] poison` en `user://settings.cfg`) y
+  casilla **Poison effects** en Ajustes → vídeo, EN/ES. Con ella apagada el estado sigue
+  hiriendo y sólo se calla el dibujo.
+- **Verificado** con `tools/poison_shot.gd` (jugador y slime envenenados en un suelo plano,
+  capturas en `/tmp/poison_shots`): el jugador pierde 4 puntos en el primer tic y el slime
+  baja de 27 a 3 con dos tics, la nube y el aura desaparecen al acabarse el tiempo.
+  Revisado a zoom alto; **falta el F5 de Ruben**.

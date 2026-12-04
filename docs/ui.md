@@ -40,6 +40,7 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 ## HUD notices (`UILayer/Toast`, 2026-12-03, T-0124)
 
 - One reusable `Label` centered under the meter counter (120×20 at y 30, 11 px, warm gold with shadow, `mouse_filter = IGNORE`), created by `Player._ensure_toast_ui()`.
+- **Poison status (2026-12-04, T-0145)**: `UILayer/Poison` is a `HudSmall` `Label` at the bottom centre (180×16, `-44…-28`, acid green) built by `Player._ensure_poison_ui()`; it reads `POISONED 3s` while the status lasts and hides itself afterwards.
 - `Player.show_toast(text)` writes it, ignores a repeat of the same visible text, and fades it after 1.1 s over 0.35 s. It is used by `item_pickup.gd` when `on_pickup()` / `Inventory.add_item()` returns false: `Inventory full` for consumables, `Cannot pick it up` for passives; both keys exist in EN/ES. The pickup stays on the ground and can be retried.
 
 

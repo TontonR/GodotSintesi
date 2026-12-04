@@ -140,6 +140,19 @@ metadata/locale_key = "settings.physics"
 [node name="Physics" type="CheckButton" parent="Margin/Content/Columns/Video/PhysicsRow"]
 layout_mode = 2
 
+[node name="PoisonRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PoisonLabel" type="Label" parent="Margin/Content/Columns/Video/PoisonRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Poison effects"
+metadata/locale_key = "settings.poison"
+
+[node name="Poison" type="CheckButton" parent="Margin/Content/Columns/Video/PoisonRow"]
+layout_mode = 2
+
 [node name="DebugRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
 layout_mode = 2
 theme_override_constants/separation = 10
