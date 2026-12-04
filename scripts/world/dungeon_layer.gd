@@ -11,6 +11,8 @@ extends Node2D
 ## state, so a cancelled tween can never leave the door locked.
 
 const DUNGEON_SCENE := preload("res://scenes/structures/dungeon.tscn")
+## Shared UI theme: the door prompt uses its WorldPrompt variation.
+const UI_THEME := preload("res://resources/ui/game_theme.tres")
 
 ## Seconds the fade-in from black takes after each swap (0 = instant).
 @export var fade_seconds: float = 0.25
@@ -295,11 +297,8 @@ func _build_prompt() -> void:
 	_prompt.size = Vector2(80, 20)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	_prompt.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
-	_prompt.add_theme_constant_override("shadow_offset_x", 1)
-	_prompt.add_theme_constant_override("shadow_offset_y", 1)
-	_prompt.add_theme_font_size_override("font_size", 10)
+	_prompt.theme = UI_THEME
+	_prompt.theme_type_variation = &"WorldPrompt"
 	layer.add_child(_prompt)
 
 

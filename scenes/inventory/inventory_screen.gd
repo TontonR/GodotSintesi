@@ -224,11 +224,14 @@ func _change_page(step: int) -> void:
 	_refresh()
 	_select(_collect_start)
 
+## Empty state: explains that the screen fills up as items are picked up,
+## instead of leaving the preview column blank.
 func _clear_detail() -> void:
+	var settings := GameSettings.get_instance()
 	_item_icon.texture = null
-	_item_name.text = ""
+	_item_name.text = settings.tr_key("inv.empty")
 	_item_stats.text = ""
-	_item_description.text = ""
+	_item_description.text = settings.tr_key("inv.empty_hint")
 
 ## Updates the collectibles header and the pager buttons
 func _update_collectibles_header() -> void:

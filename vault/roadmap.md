@@ -41,6 +41,7 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0140](tickets/pendientes/T-0140-debug-items-y-objetos-menos-imantados.md) | inventory / fx | Imán de objetos a 24 px y cheats de ítems detrás de Ajustes → Debug tools | `revision` |
 | [T-0141](tickets/resueltos/T-0141-spawn-invisible-y-fundido.md) | world / player | El spawn cae invisible y aparece con el fundido tras aterrizar (descartado: lo sustituye T-0142) | `cerrado` |
 | [T-0142](tickets/pendientes/T-0142-spawn-arbusto-tapa-y-salida-andando.md) | world / player | El arbusto tapa el spawn y el jugador sale andando solo a la derecha | `revision` |
+| [T-0143](tickets/pendientes/T-0143-pase-grande-interfaz.md) | ui | Un tema único para HUD, inventario, menús, tienda, muerte, avisos y prompts | `revision` |
 | [T-0149](tickets/pendientes/T-0149-slash-por-ataque.md) | fx / player | El slash sube en el ataque 1, baja en el 2 y es una estocada en el 3, calcado del art | `revision` |
 | `T-0077` | mundo | Enemigos exclusivos y loot table por estructura simple (previsto) | `abierto` |
 | `T-0081` | enemigos | Boss, arena y loot exclusivo (previsto) | `abierto` |

@@ -3,24 +3,6 @@
 [ext_resource type="Script" path="res://scripts/ui/death_screen.gd" id="1_death"]
 [ext_resource type="Theme" path="res://resources/ui/game_theme.tres" id="2_theme"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_death"]
-content_margin_left = 24.0
-content_margin_top = 20.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
-bg_color = Color(0.0745098, 0.0470588, 0.0705882, 0.97)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.627451, 0.176471, 0.215686, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-shadow_color = Color(0, 0, 0, 0.75)
-shadow_size = 6
-
 [node name="DeathScreen" type="CanvasLayer"]
 visible = false
 process_mode = 3
@@ -49,7 +31,7 @@ offset_right = 190.0
 offset_bottom = 118.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_death")
+theme_type_variation = &"DeathPanel"
 
 [node name="Margin" type="MarginContainer" parent="Panel"]
 layout_mode = 2
@@ -60,23 +42,21 @@ theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="Panel/Margin/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.25, 0.25, 1)
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"DeathTitle"
 text = "You died"
 metadata/locale_key = "death.title"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Panel/Margin/Content"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_type_variation = &"DeathSubtitle"
 text = "The run is over."
 metadata/locale_key = "death.subtitle"
 horizontal_alignment = 1
 
 [node name="Stats" type="Label" parent="Panel/Margin/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.87, 0.91, 0.87, 1)
-theme_override_font_sizes/font_size = 14
+theme_type_variation = &"DeathStats"
 text = "Seed 0 · 0 coins"
 horizontal_alignment = 1
 
@@ -88,13 +68,13 @@ alignment = 1
 [node name="Menu" type="Button" parent="Panel/Margin/Content/Buttons"]
 custom_minimum_size = Vector2(150, 38)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_type_variation = &"MenuAction"
 text = "Main menu"
 metadata/locale_key = "death.menu"
 
 [node name="Quit" type="Button" parent="Panel/Margin/Content/Buttons"]
 custom_minimum_size = Vector2(110, 38)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_type_variation = &"MenuAction"
 text = "Quit"
 metadata/locale_key = "death.quit"

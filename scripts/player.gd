@@ -30,6 +30,8 @@ signal jumped
 ## and `move_and_slide` can tunnel through the 16 px ground. Frames of 1/30 s
 ## or shorter never use it, so normal play keeps its speed.
 const MAX_MOVE_PX_PER_FRAME := 16.0
+## Shared UI theme for the HUD nodes this script builds when the scene lacks them.
+const UI_THEME := preload("res://resources/ui/game_theme.tres")
 
 # Sprite offset when stepping up: the body jumps up, the drawing does not.
 var _visual_step_offset: float = 0.0
@@ -1242,25 +1244,10 @@ func _ensure_health_ui() -> void:
 			ui_layer.name = "UILayer"
 			ui_layer.layer = 10
 			root.add_child(ui_layer)
-		var bg = StyleBoxFlat.new()
-		bg.bg_color = Color(0.176, 0.176, 0.176, 1)
-		bg.corner_radius_top_left = 6
-		bg.corner_radius_top_right = 6
-		bg.corner_radius_bottom_right = 6
-		bg.corner_radius_bottom_left = 6
-		bg.border_width_left = 2
-		bg.border_width_top = 2
-		bg.border_width_right = 2
-		bg.border_width_bottom = 2
-		bg.border_color = Color(0, 0, 0, 1)
-		var fg = StyleBoxFlat.new()
-		fg.bg_color = Color(0.859, 0.192, 0.192, 1)
-		fg.corner_radius_top_left = 4
-		fg.corner_radius_top_right = 4
-		fg.corner_radius_bottom_right = 4
-		fg.corner_radius_bottom_left = 4
 		var bar = ProgressBar.new()
 		bar.name = "HealthBar"
+		bar.theme = UI_THEME
+		bar.theme_type_variation = &"HudHealthBar"
 		bar.anchor_left = 1.0
 		bar.anchor_top = 0.0
 		bar.anchor_right = 1.0
@@ -1272,8 +1259,6 @@ func _ensure_health_ui() -> void:
 		bar.max_value = max_health
 		bar.value = health
 		bar.show_percentage = false
-		bar.add_theme_stylebox_override("background", bg)
-		bar.add_theme_stylebox_override("fill", fg)
 		ui_layer.add_child(bar)
 		health_bar = bar
 	health_label = null
@@ -1295,25 +1280,10 @@ func _ensure_stamina_ui() -> void:
 			ui_layer.name = "UILayer"
 			ui_layer.layer = 10
 			root.add_child(ui_layer)
-		var bg = StyleBoxFlat.new()
-		bg.bg_color = Color(0.176, 0.176, 0.176, 1)
-		bg.corner_radius_top_left = 6
-		bg.corner_radius_top_right = 6
-		bg.corner_radius_bottom_right = 6
-		bg.corner_radius_bottom_left = 6
-		bg.border_width_left = 2
-		bg.border_width_top = 2
-		bg.border_width_right = 2
-		bg.border_width_bottom = 2
-		bg.border_color = Color(0, 0, 0, 1)
-		var fg = StyleBoxFlat.new()
-		fg.bg_color = STAMINA_COLOR
-		fg.corner_radius_top_left = 4
-		fg.corner_radius_top_right = 4
-		fg.corner_radius_bottom_right = 4
-		fg.corner_radius_bottom_left = 4
 		var bar = ProgressBar.new()
 		bar.name = "StaminaBar"
+		bar.theme = UI_THEME
+		bar.theme_type_variation = &"HudStaminaBar"
 		bar.anchor_left = 1.0
 		bar.anchor_top = 0.0
 		bar.anchor_right = 1.0
@@ -1323,8 +1293,6 @@ func _ensure_stamina_ui() -> void:
 		bar.offset_right = -12.0
 		bar.offset_bottom = 60.0
 		bar.show_percentage = false
-		bar.add_theme_stylebox_override("background", bg)
-		bar.add_theme_stylebox_override("fill", fg)
 		ui_layer.add_child(bar)
 		stamina_bar = bar
 	stamina_label = null
@@ -1357,9 +1325,8 @@ func _ensure_coins_ui() -> void:
 		lbl.offset_bottom = 42.0
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 12)
-		lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-		lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
+		lbl.theme = UI_THEME
+		lbl.theme_type_variation = &"HudGold"
 		ui_layer.add_child(lbl)
 		coins_label = lbl
 
@@ -1391,9 +1358,8 @@ func _ensure_toast_ui() -> void:
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl.add_theme_font_size_override("font_size", 11)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55, 1.0))
-	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
+	lbl.theme = UI_THEME
+	lbl.theme_type_variation = &"HudToast"
 	ui_layer.add_child(lbl)
 	_toast_label = lbl
 
@@ -1429,9 +1395,8 @@ func _get_or_create_bar_label(bar: ProgressBar, text: String) -> Label:
 		lbl.grow_vertical = 2
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 14)
-		lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-		lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
+		lbl.theme = UI_THEME
+		lbl.theme_type_variation = &"HudSmall"
 		bar.add_child(lbl)
 	lbl.text = text
 	return lbl
@@ -1507,22 +1472,17 @@ func _ensure_stats_ui() -> void:
 		key.text = settings.tr_key(stat_key)
 		key.set_meta("locale_key", stat_key)
 		key.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		key.add_theme_font_size_override("font_size", 9)
-		key.add_theme_color_override("font_color", Color(0.87, 0.91, 0.87, 1.0))
-		key.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 1.0))
-		key.add_theme_constant_override("shadow_offset_x", 1)
-		key.add_theme_constant_override("shadow_offset_y", 1)
+		key.theme = UI_THEME
+		key.theme_type_variation = &"HudStats"
 		grid.add_child(key)
 		var value := Label.new()
 		value.text = "0"
 		value.custom_minimum_size.x = 34.0
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		value.add_theme_font_size_override("font_size", 9)
+		value.theme = UI_THEME
+		value.theme_type_variation = &"HudStats"
 		value.add_theme_color_override("font_color", _stats_value_color(false))
-		value.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 1.0))
-		value.add_theme_constant_override("shadow_offset_x", 1)
-		value.add_theme_constant_override("shadow_offset_y", 1)
 		grid.add_child(value)
 		_stats_values.append(value)
 	_stats_crit_bonus = false

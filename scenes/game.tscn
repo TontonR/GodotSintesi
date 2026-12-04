@@ -26,52 +26,11 @@
 [ext_resource type="Script" uid="uid://q7pl4kcjxxgv" path="res://scripts/world/dungeon_layer.gd" id="30_dungeon_layer"]
 [ext_resource type="Script" uid="uid://jt252jxvfe1" path="res://scripts/world/spritefusion_ambient.gd" id="31_leaves_back"]
 [ext_resource type="Script" uid="uid://k3kxnspvh6du" path="res://scripts/world/biome_screen_filter.gd" id="32_screen_filter"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_panel"]
-bg_color = Color(0.0784314, 0.0705882, 0.113725, 0.82)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.290196, 0.266667, 0.368627, 0.95)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+[ext_resource type="Theme" uid="uid://dd6v4o2pvd52w" path="res://resources/ui/game_theme.tres" id="33_theme"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_coin_hud"]
 atlas = ExtResource("28_coin")
 region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_bg"]
-bg_color = Color(0.0666667, 0.054902, 0.0941176, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.239216, 0.207843, 0.294118, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fg"]
-bg_color = Color(0.788235, 0.211765, 0.211765, 1)
-border_width_top = 2
-border_color = Color(0.94902, 0.454902, 0.419608, 0.75)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stamina_fg"]
-bg_color = Color(0.219608, 0.658824, 0.368627, 1)
-border_width_top = 2
-border_color = Color(0.494118, 0.890196, 0.607843, 0.75)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vtaks"]
 texture = ExtResource("9_0tnpc")
@@ -194,7 +153,8 @@ offset_top = 24.0
 offset_right = 76.0
 offset_bottom = 44.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+theme = ExtResource("33_theme")
+theme_type_variation = &"HudPanel"
 
 [node name="coin_icon" type="TextureRect" parent="UILayer" unique_id=1876716094]
 offset_left = 8.0
@@ -209,11 +169,8 @@ offset_left = 28.0
 offset_top = 26.0
 offset_right = 72.0
 offset_bottom = 43.0
-theme_override_colors/font_color = Color(1, 0.933333, 0.678431, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 12
+theme = ExtResource("33_theme")
+theme_type_variation = &"HudGold"
 text = "0"
 vertical_alignment = 1
 
@@ -227,7 +184,8 @@ offset_right = 46.0
 offset_bottom = 24.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+theme = ExtResource("33_theme")
+theme_type_variation = &"HudPanel"
 
 [node name="Meters" type="Label" parent="UILayer" unique_id=281177242]
 anchors_preset = 5
@@ -238,11 +196,8 @@ offset_top = 4.0
 offset_right = 60.0
 offset_bottom = 23.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 16
+theme = ExtResource("33_theme")
+theme_type_variation = &"HudMeter"
 text = "0 m"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -256,8 +211,8 @@ offset_top = 6.0
 offset_right = -6.0
 offset_bottom = 24.0
 grow_horizontal = 0
-theme_override_styles/background = SubResource("StyleBoxFlat_health_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_health_fg")
+theme = ExtResource("33_theme")
+theme_type_variation = &"HudHealthBar"
 step = 1.0
 value = 100.0
 show_percentage = false
@@ -269,11 +224,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 10
+theme = ExtResource("33_theme")
+theme_type_variation = &"HudSmall"
 text = "100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -287,8 +239,8 @@ offset_top = 26.0
 offset_right = -6.0
 offset_bottom = 38.0
 grow_horizontal = 0
-theme_override_styles/background = SubResource("StyleBoxFlat_health_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_stamina_fg")
+theme = ExtResource("33_theme")
+theme_type_variation = &"HudStaminaBar"
 step = 1.0
 value = 100.0
 show_percentage = false
@@ -302,6 +254,7 @@ offset_top = 44.0
 offset_right = -6.0
 offset_bottom = 44.0
 grow_horizontal = 0
+theme = ExtResource("33_theme")
 columns = 6
 script = ExtResource("16_pasui")
 
@@ -315,12 +268,8 @@ offset_top = 44.0
 offset_right = -6.0
 offset_bottom = 56.0
 grow_horizontal = 0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 10
-theme_override_styles/normal = SubResource("StyleBoxFlat_hud_panel")
+theme = ExtResource("33_theme")
+theme_type_variation = &"HudPage"
 text = "Page 1/2"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -331,6 +280,7 @@ offset_top = 4.0
 offset_right = 108.0
 offset_bottom = 24.0
 grow_vertical = 0
+theme = ExtResource("33_theme")
 script = ExtResource("15_invui")
 
 [node name="player" parent="." unique_id=1277556182 instance=ExtResource("7_o3jbc")]

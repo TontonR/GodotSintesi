@@ -21,6 +21,8 @@ const TilesScript := preload("res://scripts/structures/castle/castle_tiles.gd")
 const PainterScript := preload("res://scripts/structures/castle/castle_painter.gd")
 const CRATE_SCENE := preload("res://scenes/world/breakable_block.tscn")
 const COIN_SCENE := preload("res://scenes/collectables/coin.tscn")
+## Shared UI theme: the stairs prompt uses its WorldPrompt variation.
+const UI_THEME := preload("res://resources/ui/game_theme.tres")
 const ARCHER_SCENE := preload("res://scenes/enemies/archer.tscn")
 const WARRIOR_SCENE := preload("res://scenes/enemies/no_honour_warrior.tscn")
 const BOSS_SCENE := preload("res://scenes/enemies/bad_faith_wizard.tscn")
@@ -741,11 +743,8 @@ func _build_prompt() -> void:
 	_prompt.size = Vector2(80, 20)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	_prompt.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
-	_prompt.add_theme_constant_override("shadow_offset_x", 1)
-	_prompt.add_theme_constant_override("shadow_offset_y", 1)
-	_prompt.add_theme_font_size_override("font_size", 10)
+	_prompt.theme = UI_THEME
+	_prompt.theme_type_variation = &"WorldPrompt"
 	_prompt_layer.add_child(_prompt)
 
 

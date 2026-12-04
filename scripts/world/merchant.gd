@@ -10,6 +10,8 @@ extends Node2D
 
 ## Radius (px) where the prompt shows and F opens the shop.
 const PROMPT_RADIUS_PX := 56.0
+## Shared UI theme: the world prompt uses its WorldPrompt variation.
+const UI_THEME := preload("res://resources/ui/game_theme.tres")
 ## Consumables a stall can sell; the roll picks three different ones.
 const CATALOG: Array[String] = [
 	"res://resources/pocion_cura.tres",
@@ -190,9 +192,6 @@ func _build_prompt() -> void:
 	_prompt.size = Vector2(80, 20)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	_prompt.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
-	_prompt.add_theme_constant_override("shadow_offset_x", 1)
-	_prompt.add_theme_constant_override("shadow_offset_y", 1)
-	_prompt.add_theme_font_size_override("font_size", 10)
+	_prompt.theme = UI_THEME
+	_prompt.theme_type_variation = &"WorldPrompt"
 	_layer.add_child(_prompt)

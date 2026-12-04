@@ -12,8 +12,8 @@ extends CanvasLayer
 signal closed
 
 const PANEL_SIZE := Vector2(232, 156)
-const FONT_SMALL := 9
-const FONT_TITLE := 11
+## Shared UI theme: panel, titles, hint and row states come from its variations.
+const UI_THEME := preload("res://resources/ui/game_theme.tres")
 
 ## Untyped on purpose (see `Merchant._shop`): avoids a cyclic `class_name`
 ## reference between the stall and its window.
@@ -97,6 +97,7 @@ func _build() -> void:
 		return
 	_root = Control.new()
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.theme = UI_THEME
 	add_child(_root)
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -112,7 +113,7 @@ func _build() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = PANEL_SIZE
-	panel.add_theme_stylebox_override("panel", _panel_style())
+	panel.theme_type_variation = &"ShopPanel"
 	center.add_child(panel)
 
 	var column := VBoxContainer.new()
@@ -122,12 +123,12 @@ func _build() -> void:
 	_title_label = Label.new()
 	_title_label.text = GameSettings.get_instance().tr_key("shop.title")
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_label.add_theme_font_size_override("font_size", FONT_TITLE)
+	_title_label.theme_type_variation = &"ShopTitle"
 	column.add_child(_title_label)
 
 	_coins_label = Label.new()
 	_coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_coins_label.add_theme_font_size_override("font_size", FONT_SMALL)
+	_coins_label.theme_type_variation = &"ShopSmall"
 	column.add_child(_coins_label)
 
 	_list = VBoxContainer.new()
@@ -136,14 +137,13 @@ func _build() -> void:
 
 	_message_label = Label.new()
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_message_label.add_theme_font_size_override("font_size", FONT_SMALL)
+	_message_label.theme_type_variation = &"ShopSmall"
 	column.add_child(_message_label)
 
 	_hint_label = Label.new()
 	_hint_label.text = GameSettings.get_instance().tr_key("shop.hint")
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint_label.add_theme_font_size_override("font_size", FONT_SMALL)
-	_hint_label.add_theme_color_override("font_color", Color(0.72, 0.72, 0.78, 1))
+	_hint_label.theme_type_variation = &"ShopHint"
 	column.add_child(_hint_label)
 
 
@@ -160,10 +160,9 @@ func _build_rows() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.icon = item.icon
 		button.expand_icon = false
-		# `icon_max_width` is a theme constant on Button, not a property: the
-		# assignment version fails at runtime (T-0106).
-		button.add_theme_constant_override("icon_max_width", 16)
-		button.add_theme_font_size_override("font_size", FONT_SMALL)
+		# `icon_max_width` lives in the ShopRow theme variations (theme constant,
+		# never the property: the assignment version fails at runtime, T-0106).
+		button.theme_type_variation = &"ShopRowButton"
 		button.pressed.connect(_buy.bind(_rows.size()))
 		_list.add_child(button)
 		_rows.append({
@@ -188,9 +187,8 @@ func _refresh() -> void:
 		button.text = "  %s — %s" % [item.item_name, price_text]
 		button.disabled = sold
 		button.modulate = Color(0.55, 0.55, 0.6, 1) if sold else Color.WHITE
-		button.add_theme_color_override(
-			"font_color",
-			Color(0.72, 1, 0.28, 1) if i == _selected and not sold else Color(1, 1, 1, 1)
+		button.theme_type_variation = &"ShopRowButton" if sold else (
+			&"ShopRowSelected" if i == _selected else &"ShopRowButton"
 		)
 	if not _rows.is_empty():
 		_selected = clampi(_selected, 0, _rows.size() - 1)
@@ -268,12 +266,3 @@ func _event_key(event: InputEvent) -> int:
 		return KEY_NONE
 	return key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode
 
-
-func _panel_style() -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.08, 0.07, 0.11, 0.97)
-	box.border_color = Color(0.55, 0.45, 0.3, 1)
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(2)
-	box.set_content_margin_all(8)
-	return box

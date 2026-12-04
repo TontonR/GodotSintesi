@@ -1868,3 +1868,14 @@ Formato de entrada:
   del ticket.
 - El detalle de ataque/colores/valores de cada elemento lo dará Ruben; queda anotado en el
   ticket como preguntas pendientes.
+
+## 2026-12-04 · `buffy` · T-0143 reclamado y entregado (pase grande de interfaz)
+
+- Reclamo T-0143 (`ui`): un tema único para HUD, inventario, menús, tienda, muerte, toast y
+  prompts. Ficheros: `resources/ui/game_theme.tres`, `scenes/ui/*`, `scenes/inventory/*`,
+  `scenes/game.tscn`, `scenes/main_menu.tscn`, `item_pickup.tscn`, `scripts/player.gd`,
+  `scripts/world/{merchant,dungeon_layer}.gd`, `scripts/structures/castle/dungeon_generator.gd`,
+  `scripts/ui/*`, `scripts/debug_tools.gd`, docs y vault.
+- Entregado en `revision`: se borraron los estilos inline y los tres `slot_*.tres`; cada
+  pantalla usa variaciones del tema. Verificado con `tools/ui_probe.gd` y capturas reales de
+  `tools/ui_shot.gd` a 768×432 (en `docs/ui.md`). Falta el F5 de Ruben.

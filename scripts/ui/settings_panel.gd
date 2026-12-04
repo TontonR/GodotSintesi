@@ -238,12 +238,12 @@ func _build_controls() -> void:
 		var label := Label.new()
 		label.text = settings.tr_key(String(entry["label"]))
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.add_theme_font_size_override("font_size", 13)
+		label.theme_type_variation = &"SmallLabel"
 		row.add_child(label)
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(96, 22)
 		button.focus_mode = Control.FOCUS_NONE
-		button.add_theme_font_size_override("font_size", 13)
+		button.theme_type_variation = &"SmallButton"
 		button.text = settings.action_key_text(action, slot)
 		button.pressed.connect(_capture_key.bind(action, slot, button))
 		row.add_child(button)

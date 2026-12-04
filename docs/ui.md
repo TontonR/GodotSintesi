@@ -2,26 +2,40 @@
 
 _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 
-## Slate palette and shared theme (2026-12-04)
+## One theme for every screen (2026-12-04, T-0143)
 
-- The HUD, the consumable bar, the passive grid and the inventory screen now share one
-  palette: slate-blue fills, a 1 px lighter top edge and near-black borders, so the UI reads
-  as one piece over grass, snow and sand. The in-game styles are still inline
-  `StyleBoxFlat` sub-resources in `scenes/game.tscn`, `scenes/inventory/inventory_screen.tscn`
-  and `resources/inventory/slot_{normal,hover,selected}.tres`: they were retinted, not moved
-  to a theme.
-- `resources/ui/game_theme.tres` is the new `Theme` for the **menus**: `scenes/ui/pause_menu.tscn`,
-  `scenes/ui/settings_panel.tscn` and `scenes/ui/death_screen.tscn` set it as their root theme,
-  so the three dialogs share buttons and panel without a stylebox per scene. If the palette
-  changes again, edit the theme **and** the three slot resources; the HUD does not read the
-  theme yet.
+- `resources/ui/game_theme.tres` is the **only** source of panels, slots, buttons and type
+  sizes: HUD, consumable bar, passive grid, inventory, shop, pause, settings, death screen,
+  main menu, pickup tooltip, toast, world prompts and debug notice all read it. No screen
+  keeps an inline `StyleBoxFlat` anymore and `resources/inventory/slot_*.tres` were deleted.
+- Screens use typed variations: `Hud*` (panel, bars, meter, gold, small, page, toast, stats,
+  debug), `ScreenWindow`, `SectionPanel`, `SectionTitle`, `PageLabel`, `Item*`, `SlotButton`,
+  `SlotButtonSelected`, `ArrowButton`, `MenuAction`, `RowButton`, `MidButton`, `SmallButton`,
+  `MenuTitle`, `Dialog*`, `Death*`, `SettingsHint`, `Shop*`, `Tooltip*`, `WorldPrompt`.
+  Code only sets `theme` + `theme_type_variation`.
+- Palette: plum `#13101C` panels, brass `#9B7642` borders on dialogs, slate `#4A445E`
+  borders inside screens, ice `#8B9BB4` for selection and gold for values.
+- Empty states: inventory preview shows `Empty` + "Pick up items in the world…", shop
+  explains `No free slot` / `Not enough coins` and disables sold rows.
+- Screens at 768×432: inventory 744×380, settings 700×392, pause 340×220, death 380×236.
+  `tools/ui_probe.gd` (headless) checks every variation resolves and they fit; captures
+  below come from `tools/ui_shot.gd` at the real size: main menu, HUD, inventory, pause,
+  settings, shop and death (`docs/ui-*.png`).
+
+![Main menu](ui-main-menu.png) ![HUD](ui-hud.png)
+
+![Inventory](ui-inventory.png) ![Pause](ui-pause.png)
+
+![Settings](ui-settings.png) ![Shop](ui-shop.png)
+
+![Death](ui-death.png)
 
 ## HUD panels and bars (2026-12-03, T-0133)
 
-- `StyleBoxFlat_hud_panel` (dark 62 %, 1 px black border, radius 3) backs the counter and the coins: `MetersPanel` (92×22, `PRESET_CENTER_TOP`, y 2) and `CoinsPanel` (4, 24)–(76, 44), both `mouse_filter = 2` so clicks still attack.
-- `HealthBar` (−114, 6)–(−6, 24) and `StaminaBar` (−114, 26)–(−6, 38) share `StyleBoxFlat_health_bg` (near-black 86 %, 2 px black border, radius 3). Fills keep radius 2 plus a 1–2 px light top edge, so they read over grass, snow and sand. HP keeps the `100 / 100` label inside (10 px + shadow); stamina has none.
+- `HudPanel` (theme: dark 82 %, 2 px slate border, radius 2) backs the counter and the coins: `MetersPanel` (92×22, `PRESET_CENTER_TOP`, y 2) and `CoinsPanel` (4, 24)–(76, 44), both `mouse_filter = 2` so clicks still attack.
+- `HealthBar` (−114, 6)–(−6, 24) and `StaminaBar` (−114, 26)–(−6, 38) use `HudHealthBar` / `HudStaminaBar` (near-black background, 2 px border and a 2 px light top edge on the fill), so they read over grass, snow and sand. HP keeps the `100 / 100` label inside (10 px + shadow); stamina has none.
 - Coins: icon at (8, 27) 16×16 and `coins` from (28, 26) to (72, 43), gold (1, 0.93, 0.68), 12 px, shadow; the node name is still `UILayer/coins` for `player.gd`.
-- `PassiveBar` starts at y 44 (right under the bars) and `PassivePageLabel` uses the HUD panel stylebox, so the page counter is readable over the passive icons.
+- `PassiveBar` starts at y 44 (right under the bars) and `PassivePageLabel` uses the `HudPage` variation, so the page counter is readable over the passive icons.
 
 ## HUD notices (`UILayer/Toast`, 2026-12-03, T-0124)
 
@@ -64,7 +78,7 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 - **Collectables = the active passives** (`PlayerPassives.active_passives`, simple or complex, the same as in the HUD). **Paged**: 6-column `GridContainer` × **6 rows per page** (36/page, 16×16 buttons); the header shows **"Collectables"**, the **X/Y** counter and the **← / →** arrows right next to it.
 - **Right** (right panel): 64 px icon, **name**, **stats** line and **description** of the selected item. Stats: health/stamina for consumables; for passives, dynamic properties are read (`bonus`, `bonus_attack`, `crit_chance`, `crit_multiplier`, `speed_multiplier`, `bonus_speed`, `bonus_max_health`, `max_health_bonus`, `bonus_max_stamina`, `reduction`, `damage_bonus`+`min_distance`, `heal_per_hit`, `heal_per_tick`+`interval`, `burn_ratio`+`burn_seconds`, `base_damage`+`fire_interval`) with `"prop" in item` + `item.get()` — added 2026-11-19 because crit/speed items showed no increase at all.
 - **GUI**: the structure (panels, labels and grids) lives in the `.tscn`; the code only instantiates/fills the dynamic slots (`InventorySlot`) and binds the `Inventory`/`PlayerPassives` data.
-- **Slots (2026-11-17, T-0072)**: `InventorySlot` (`scenes/inventory/inventory_slot.tscn`) is a reusable `Button` with styles in `resources/inventory/` and **`expand_icon = true` in the scene**: the slot keeps its size and the icon scales to fit. Some icons are 32×32 (`Icon12`, `Icon19`, `Icon34`, `sanguine_ruby`) and used to stretch the slot and the HUD bar; the HUD is a fixed 18×18 and the inventory 40×40 (32×32 for collectables). `InventoryScreen` instantiates it via `@export var slot_scene` and `_refresh()` only fills the icon/selection; **HUD**: `InventoryUI` instantiates the same slot with `preload` for the 3 consumables, without creating buttons by hand in `game.tscn`.
+- **Slots (2026-11-17, T-0072)**: `InventorySlot` (`scenes/inventory/inventory_slot.tscn`) is a reusable `Button` with the `SlotButton` / `SlotButtonSelected` variations of the shared theme and **`expand_icon = true` in the scene**: the slot keeps its size and the icon scales to fit. Some icons are 32×32 (`Icon12`, `Icon19`, `Icon34`, `sanguine_ruby`) and used to stretch the slot and the HUD bar; the HUD is a fixed 18×18 and the inventory 40×40 (32×32 for collectables). `InventoryScreen` instantiates it via `@export var slot_scene` and `_refresh()` only fills the icon/selection; **HUD**: `InventoryUI` instantiates the same slot with `preload` for the 3 consumables, without creating buttons by hand in `game.tscn`.
 - **Selection (2026-10-20, adjusted 2026-11-10)**: mouse (click on the slot), **A/D** previous/next within the active column and **W/S** up/down within the active column (left: a single row of consumables; center: grid rows). **Tab** toggles between column 1 and 2; column 3 (preview) can never be selected. Highlight = 1 px blue border, same width as the normal one (the slot doesn't change size) and **keeps the blue on mouse hover**. **Pages**: **← / →** and **Q** (previous/left) / **E** (next/right) change page and select the first collectable; the **← / →** buttons are in the header, next to "Collectables". Empty slots = disabled buttons with the same background; `focus_mode = NONE` (Tab is handled by hand to toggle columns).
 - **No** use/equip buttons (not requested). Keys 1-3 do not respond while it's open (the pause blocks them). It remounts with `slots_changed`/`passives_changed` only if it is visible.
 

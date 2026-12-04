@@ -7,12 +7,18 @@ _Actualizado 2026-12-04 por `buffy`_
 | Campo | Valor |
 |---|---|
 | Rama | `feat/pickup-vfx` sobre `main` `c47efbf` (fusión de la cadena de Ruben + trabajo de Jorge, ya en `main`) |
-| Árbol | `revision`: T-0138 (efecto de recogida, monedas a 64 px), T-0139 (slash del jugador), T-0140 (imán de objetos a 24 px + cheats de ítems) T-0142 (el arbusto tapa el spawn y el jugador sale andando; T-0141 descartado) y T-0149 (slash por ataque, verificado frame a frame) implementados y documentados. La doc de la fusión sigue auditada y el vault al día |
+| Árbol | `revision`: T-0138 (efecto de recogida, monedas a 64 px), T-0139 (slash del jugador), T-0140 (imán de objetos a 24 px + cheats de ítems) T-0142 (el arbusto tapa el spawn y el jugador sale andando; T-0141 descartado), T-0143 (tema único de interfaz) y T-0149 (slash por ataque, verificado frame a frame) implementados y documentados. La doc de la fusión sigue auditada y el vault al día |
 | Fase | Ruben en F5 de la fusión; `buffy` acaba de cerrar T-0138 y T-0139. PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
-| Siguiente paso | F5 de T-0138 (radio del imán, arco, pop y aviso de inventario lleno) y de T-0139 (encuadre del slash en los tres ataques y en ambas direcciones), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
-| Ramas | `main` con la fusión. `feat/pickup-vfx` con T-0138 y T-0139 (sin PR). `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar |
+| Siguiente paso | F5 de T-0138 (radio del imán, arco, pop y aviso de inventario lleno), de T-0139 (encuadre del slash en los tres ataques y en ambas direcciones) y de T-0143 (HUD, inventario, ajustes, menú, tienda, muerte y prompts con el tema nuevo), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
+| Ramas | `main` con la fusión. `feat/pickup-vfx` con T-0138, T-0139, T-0142, T-0143 y T-0149 (sin PR). `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar |
 | Bloqueos | Ninguno: lo pendiente depende del F5 |
 
+> **T-0143 en `revision` (`buffy`)**: `resources/ui/game_theme.tres` es la única fuente de
+> paneles, slots, botones y tipografías; HUD, inventario, menú, pausa, ajustes, muerte, tienda,
+> tooltip, toast, prompts y aviso de debug leen sus variaciones. Se borraron los `StyleBoxFlat`
+> inline y `resources/inventory/slot_*.tres`. Probe headless y capturas reales a 768×432 en
+> `docs/ui.md`. Falta el F5.
+>
 > **T-0139 en `revision` (`buffy`)**: `PlayerSlash` (`scripts/fx/player_slash.gd`) porta la
 > receta `slash` (MIT) y la inscribe en la hitbox del ataque activo: centro y mitad del tamaño
 > de `player.tscn`, duración de la animación (con `speed_scale`). Sólo el jugador. Falta el F5.
@@ -37,7 +43,7 @@ _Actualizado 2026-12-04 por `buffy`_
 |---|---|---|
 | `humano-ruben` | F5 de la fusión y del castillo; decisiones de diseño y merge | — |
 | `opencode-jorge` | T-0135 y T-0136 (F5 pendiente); su base sigue 113 commits por detrás | `scripts/enemies/`, `scripts/collectables/`, `scenes/inventory/` |
-| `buffy` | T-0138…T-0142 y T-0149 (efectos de Sprite Fusion, debug de ítems, salida del spawn y slash por ataque). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `scripts/player.gd`, `scripts/world/`, `scenes/inventory/`, `docs/*`, `vault/*` |
+| `buffy` | T-0138…T-0143 y T-0149 (efectos de Sprite Fusion, debug de ítems, salida del spawn, tema de interfaz y slash por ataque). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `scripts/player.gd`, `scripts/world/`, `scenes/inventory/`, `docs/*`, `vault/*` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.
@@ -46,6 +52,7 @@ _Actualizado 2026-12-04 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-04 | T-0143 | Un tema único (`game_theme.tres`) para HUD, inventario, menú, pausa, ajustes, muerte, tienda, tooltip, toast y prompts; fuera estilos inline y `slot_*.tres`. Variaciones tipadas, estados vacíos explicados y capturas reales a 768×432. Probe headless. Sin F5 |
 | 2026-12-04 | T-0149 | Slash con forma propia por ataque (1 sube, 2 baja, 3 estocada), geometría calcada de la estela del art y barrido por frame; `tools/slash_shot.gd` para revisarlo. Comprobado con Godot en xvfb, captura por frame |
 | 2026-12-04 | T-0142 | Spawn sin invisibilidad ni fundido: la copia del arbusto tapa al jugador y, al aterrizar, corre solo a la derecha (`spawn_auto_walk`) hasta salir; ahí vuelve el control y la cámara ya lo acompañaba. Sustituye a T-0141, descartado el mismo día. Docs de `player`/`world`/`decor` corregidas. Sin F5 |
 | 2026-12-04 | T-0140 | Imán de objetos de 44 a 24 px y cheats `KP 1`/`KP 2`/`KP /` de vuelta detrás de **Ajustes → Debug tools** (`GameSettings.debug_tools`), sin constante aparte. Rutas muertas avisadas con `push_warning`. Sin F5 |
@@ -73,6 +80,11 @@ _Actualizado 2026-12-04 por `buffy`_
 
 ## Riesgos vivos
 
+- **Toda la interfaz lee `resources/ui/game_theme.tres`**: un color o margen nuevo se toca
+  ahí, no en la escena. Las variaciones no pueden llamarse como una clase nativa de Godot
+  (`MenuButton` ya obligó a renombrar `MenuAction`). Si se añade una pantalla, se le asigna
+  `theme` + `theme_type_variation`; `tools/ui_probe.gd` avisa si una variación no resuelve o
+  si una pantalla fija no cabe a 768×432.
 - El proyecto no tiene tests: cada cambio se verifica con F5 o un script headless desechable.
   Los `tools/*_probe.gd` son la red de seguridad; no hay CI. **T-0138 y T-0139 no se han
   abierto en Godot**: el parseo y las sensaciones de los dos efectos están sin comprobar.

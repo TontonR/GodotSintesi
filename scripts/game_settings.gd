@@ -113,6 +113,11 @@ const TRANSLATIONS := {
 	"death.quit": ["Quit", "Salir"],
 	"inv.consumables": ["Consumables", "Consumibles"],
 	"inv.collectibles": ["Collectibles", "Coleccionables"],
+	"inv.empty": ["Empty", "Vacío"],
+	"inv.empty_hint": [
+		"Pick up items in the world to see them here.",
+		"Recoge objetos del mundo para verlos aquí.",
+	],
 	"inv.page": ["Page %d/%d", "Página %d/%d"],
 	"shop.title": ["Merchant", "Mercader"],
 	"shop.coins": ["%d coins", "%d monedas"],

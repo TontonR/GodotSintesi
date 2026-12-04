@@ -2,6 +2,22 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Un tema único para toda la interfaz (T-0143)
+
+- **`resources/ui/game_theme.tres` manda en todo**: HUD, inventario, menú principal,
+  pausa, ajustes, muerte, tienda, tooltip del pickup, toast, prompts de mundo y aviso de
+  debug. Se borraron los `StyleBoxFlat` inline y `resources/inventory/slot_*.tres`.
+- **Variaciones tipadas** (`Hud*`, `ScreenWindow`, `SectionPanel`, `SlotButton` /
+  `SlotButtonSelected`, `MenuAction`, `Dialog*`, `Death*`, `Shop*`, `Tooltip*`,
+  `WorldPrompt`…) para que cada escena solo asigne `theme` + `theme_type_variation`.
+  `MenuButton` pasó a `MenuAction`: era el nombre de una clase nativa de Godot.
+- **Código**: `InventorySlot` cambia de variación en vez de exportar tres estilos; tienda,
+  prompts, toast, monedas, barras y stats leen el tema.
+- **Estados vacíos**: el inventario explica que se llena recogiendo objetos (`Empty`,
+  EN/ES); la tienda mantiene sus mensajes de sin hueco / sin monedas.
+- **Verificado** con `tools/ui_probe.gd` (headless: variaciones y encaje a 768×432) y
+  `tools/ui_shot.gd` en xvfb a 768×432; las siete capturas están en `docs/ui.md`. Sin F5.
+
 ## 2026-12-04 · `buffy` · El slash va con cada ataque (T-0149)
 
 - **Tres formas** en `PlayerSlash`: ataque 1 sube, ataque 2 baja y ataque 3 es una estocada
