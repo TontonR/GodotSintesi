@@ -1885,3 +1885,13 @@ Formato de entrada:
 - Ruben lo pide de vuelta: `Player.show_stats_panel` pasa de `false` a `true` por defecto
   (T-0133 lo había apagado). Mismo panel, misma posición (5, 82), mismo alpha 0.6 y
   `HudStats` del tema único. Docs `ui`/`player` corregidos y captura nueva del HUD.
+
+## 2026-12-04 · `buffy` · Ficha del boss de veneno de pradera (T-0152)
+
+- Abierto T-0152 (*Wizard of the Rot*) con la ficha completa: orbes verdes que explotan en
+  nube de veneno corto, charcos telegrafiados con slow, nova de empuje conservada, fuego
+  oscuro eliminado y **2 slimes normales** en vez de caballeros, sin fuego oscuro encima.
+  Efectos verdes de Sprite Fusion (aura de esporas, estela, anillos, burbujas) y plan
+  técnico con el prerrequisito del bioma del castillo.
+- T-0150 queda como paraguas con la tabla de variantes enlazando su ticket; las otras
+  cuatro siguen pendientes de detallar.

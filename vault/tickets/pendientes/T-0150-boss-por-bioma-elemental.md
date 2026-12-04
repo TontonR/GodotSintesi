@@ -9,7 +9,25 @@
 | Sistema | enemies |
 | Creado | 2026-12-04 |
 | Actualizado | 2026-12-04 |
-| Relacionado | T-0137, T-0134, T-0149, T-0146, T-0147 |
+| Relacionado | T-0137, T-0134, T-0149, T-0146, T-0147, T-0152 |
+
+## Tickets por variante
+
+Este ticket es el **paraguas**: define lo común (bioma del castillo, selección,
+kit base, portal y guardado). Cada variante concreta vive en su propio ticket, que la
+desarrolla con detalle y referencia a este.
+
+| Bioma | Elemento | Ticket |
+|---|---|---|
+| Pradera (Meadow) | veneno | **T-0152 · *Wizard of the Rot*** |
+| Bosque rojo (Red Forest) | electricidad | pendiente de abrir |
+| Desierto | fuego | pendiente de abrir |
+| Zona nevada (Snow) | hielo | pendiente de abrir |
+| Cementerio | agujeros negros y explosiones | pendiente de abrir (reconversión del mago actual) |
+
+Cada ticket de variante debe cerrar: nombre e identidad, color de ropa, ataques
+(proyectil y/o telegrafiado), estados, invocaciones, valores y FX. El loot queda fuera
+de todos.
 
 ## Problema
 
@@ -73,28 +91,29 @@ elemento. Cada variante cambia el color de la ropa y los ataques:
    con caballeros vivos, fase de invulnerabilidad al 50 %, nova) salvo que el ataque
    elemental lo sustituya.
 3. Ataques por elemento (borrador a concretar con Ruben):
-   - **Cementerio (mago actual)**: agujero negro que atrae y explota; el `Cast.FIRE` oscuro
-     pasa a ser la explosión telegrafiada.
-   - **Veneno**: proyectil/charco persistente con DOT (reutiliza T-0145).
+   - **Veneno (T-0152, cerrado)**: orbes que explotan en nube + charco telegrafiado;
+     invoca 2 slimes; sin fuego oscuro; conserva la nova.
    - **Electricidad**: rayo telegrafiado o proyectil en cadena que salta entre objetivos.
    - **Fuego**: columna/bola de fuego con quemadura (T-0149).
    - **Hielo**: onda o proyectil que ralentiza/congela.
+   - **Cementerio (mago actual)**: agujero negro que atrae y explota; el `Cast.FIRE` oscuro
+     pasa a ser la explosión telegrafiada.
 4. Elegir la variante con el bioma guardado y hacerla determinista por seed; el guardado
    del boss derrotado (T-0137) sigue siendo el mismo por castillo.
 5. Mantener el portal de la arena y su desbloqueo igual para las cinco variantes.
 
 ## Preguntas pendientes (por variante, Ruben las detallará)
 
-- Ataque concreto de cada elemento: ¿proyectil, ataque telegrafiado en el mapa o ambos?
-- Nombre/identidad de cada variante y color exacto de la ropa.
-- Valores: daño, cadencia, radio, duración de estados y telegráfico.
-- Qué pasa con las invocaciones de caballeros en cada variante: ¿se mantienen, cambian o
-  desaparecen en alguna?
-- Si el castillo puede estar en un bioma sin variante definida, cuál se usa por defecto.
+- **Pradera**: cerrada en T-0152 (slimes, sin fuego oscuro, nova sí).
+- **Electricidad / fuego / hielo / cementerio**: ataque concreto de cada elemento
+  (¿proyectil, telegrafiado en el mapa o ambos?), nombre, color de ropa, valores
+  (daño, cadencia, radio, duración de estados y telegráfico), invocaciones (caballeros u
+  otra cosa) y qué ocurre si el castillo cae en un bioma sin variante definida.
 
 ## Criterios de aceptación
 
 - [ ] Cada bioma tiene su variante con ropa y ataques claramente distintos.
+- [ ] Cada variante tiene su ticket propio enlazado desde la tabla de arriba.
 - [ ] El kit base del boss (fase, invocaciones, portal, guardado) se mantiene estable.
 - [ ] Cada variante tiene al menos un proyectil o un ataque telegrafiado en el mapa.
 - [ ] Los ataques elementales aplican su estado y tienen telegráfico legible a 1× y a 2×.
@@ -103,5 +122,6 @@ elemento. Cada variante cambia el color de la ropa y los ataques:
 
 ## Resultado
 
-Pendiente. Diseño base cerrado con Ruben (2026-12-04); falta el detalle de ataque,
-colores y valores de cada elemento, que él especificará. El loot queda fuera del ticket.
+Pendiente. Diseño base cerrado con Ruben (2026-12-04); la variante de pradera ya tiene
+ficha completa en T-0152. Faltan las otras cuatro variantes y sus tickets. El loot queda
+fuera.
