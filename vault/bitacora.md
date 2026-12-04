@@ -2021,3 +2021,11 @@ Formato de entrada:
 - Sin tocar `tower_test.tres` (`biomes` vacío = todos) ni el resto de estructuras.
 - Docs `world` y `biomes` actualizados. `tools/golden/*.json` desfasado hasta el próximo
   `--write`. Sin F5.
+
+## 2026-12-04 · `buffy` · FX de ataque un 15 % más grandes (T-0155)
+
+- Petición de Ruben: subir un poco el tamaño de los efectos de ataque.
+- `scripts/fx/player_slash.gd`: `SIZE_SCALE` 1.15 aplicado al radio del arco (21 → 24), al
+  grosor de banda y eco y al alcance de la estocada (~60 px desde la empuñadura).
+- Sin tocar forma, centro ni tiempos; partículas y destello escalan con `radius`.
+- Docs `fx` actualizados. Sin F5.

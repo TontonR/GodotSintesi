@@ -40,6 +40,10 @@ const ARC_RADIUS := 21.0
 const ARC_END := 1.48
 ## Thickness of the crescent (px), the smear's middle thickness plus a hair.
 const ARC_WIDTH := 5.5
+## Size of the whole effect over the art's own geometry (T-0155): at 1:1 the
+## crescent and the stab read a hair small next to the bodies, so the radius,
+## the thickness and the stab's reach grow this much.
+const SIZE_SCALE := 1.15
 ## The stab of attack 3, in the player's space: the blade goes out at chest
 ## height (art: from the hilt at x 18 to the tip at x 50, y +4).
 const THRUST_Y := 4.0
@@ -140,7 +144,7 @@ func play(facing_right: bool, length: float, swing: int) -> void:
 	facing = 1 if facing_right else -1
 	center = Vector2(ARC_CENTER.x * facing, ARC_CENTER.y)
 	position = center
-	radius = ARC_RADIUS
+	radius = ARC_RADIUS * SIZE_SCALE
 	squash = 1.0
 	duration = clampf(length, 0.16, 0.9)
 	_time = 0.0
@@ -156,7 +160,7 @@ func play(facing_right: bool, length: float, swing: int) -> void:
 	var high := -ARC_END
 	_main.from_angle = _mirror(low if shape == SHAPE_UP else high)
 	_main.to_angle = _mirror(high if shape == SHAPE_UP else low)
-	_main.width = ARC_WIDTH
+	_main.width = ARC_WIDTH * SIZE_SCALE
 	_main.delay = 0.0
 	_main.hold = tail * 0.28
 	_main.trail = tail * 0.72
@@ -170,7 +174,7 @@ func play(facing_right: bool, length: float, swing: int) -> void:
 	_echo.squash = squash
 	_echo.from_angle = _main.from_angle + grow * span * 0.1
 	_echo.to_angle = _main.to_angle - grow * span * 0.0417
-	_echo.width = ARC_WIDTH * 0.55
+	_echo.width = ARC_WIDTH * 0.55 * SIZE_SCALE
 	_echo.delay = sweep * 0.05
 	_echo.hold = _main.hold * 0.5
 	_echo.trail = _main.trail * (5.0 / 6.0)
@@ -279,7 +283,7 @@ func _draw_thrust() -> void:
 		return
 	# Reach: from the hilt to a little past the tip of the art.
 	var base_x := THRUST_BASE
-	var tip := lerpf(base_x, THRUST_TIP, grow)
+	var tip := lerpf(base_x, _thrust_end(), grow)
 	# The node sits on the crescent's centre, so the stab (given in the player's
 	# space, on the blade) has to be moved back by that offset.
 	var shift := Vector2(-ARC_CENTER.x, -ARC_CENTER.y)
@@ -397,7 +401,7 @@ func _advance_particles(delta: float) -> void:
 ## End of the swept arc (or head of the stab), where the sparks leave.
 func _tip() -> Vector2:
 	if shape == SHAPE_THRUST:
-		return Vector2((THRUST_TIP - ARC_CENTER.x) * facing, THRUST_Y - ARC_CENTER.y)
+		return Vector2((_thrust_end() - ARC_CENTER.x) * facing, THRUST_Y - ARC_CENTER.y)
 	return _on_arc(_main, radius - _main.width * 0.3, _main.to_angle)
 
 
@@ -416,6 +420,11 @@ func _on_arc(s: Slash, r: float, angle: float) -> Vector2:
 	var c := cos(rot)
 	var sn := sin(rot)
 	return Vector2(local.x * c - local.y * sn, local.x * sn + local.y * c)
+
+
+## Front of the stab, grown from the hilt so its base stays on the body.
+func _thrust_end() -> float:
+	return THRUST_BASE + (THRUST_TIP - THRUST_BASE) * SIZE_SCALE
 
 
 func _mirror(angle: float) -> float:

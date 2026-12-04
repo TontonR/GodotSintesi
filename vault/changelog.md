@@ -2,6 +2,15 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · FX de ataque un 15 % más grandes (T-0155)
+
+- **`SIZE_SCALE` 1.15** en `scripts/fx/player_slash.gd`: radio del arco 21 → 24 px, banda
+  (5.5) y eco un 15 % más gruesos, y la estocada del ataque 3 llega a ~60 px en vez de 54
+  (`_thrust_end()`, que interpola desde `THRUST_BASE` y deja quieta la empuñadura).
+- Sólo tamaño: `ARC_CENTER`, los ángulos y las ventanas de tiempo no cambian, y el arco sigue
+  dentro de la hitbox. Las chispas y el destello escalan solos porque salen de `radius`.
+- Docs `fx` al día. Sin F5.
+
 ## 2026-12-04 · `buffy` · Castillos al 6 % y en los cinco biomas (T-0154)
 
 - **Más probables**: `Test Tower` (la puerta del dungeon) pasa de 0.04 a 0.06 por chunk en

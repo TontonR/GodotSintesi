@@ -186,10 +186,12 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - **Fitted to the art, not to the hitbox** (T-0149): the geometry copies the smear the
   artist paints in the sheets — a vertical crescent of radius 21 px centred 34 px in front of
   the body (`ARC_CENTER`, `ARC_RADIUS`, ±`ARC_END` 1.48 rad ≈ 170°) and, for the stab, the
-  blade's own line (`THRUST_BASE` 16 → `THRUST_TIP` 54 at `THRUST_Y` +4). Checked against the
-  game pixels: the white head of the stab lands on the sword's tip and the crescent sits on
-  the painted trail. The hitbox is wider than both, so a hit at its outer edge is generous,
-  as it already was.
+  blade's own line (`THRUST_BASE` 16 → `THRUST_TIP` 54 at `THRUST_Y` +4). `SIZE_SCALE` 1.15
+  (T-0155) is the one knob that grows it: radius 21 → 24 px, band and echo 15 % thicker and
+  the stab's tip at ~60 (`_thrust_end()`, grown from the hilt so its base stays on the body).
+  Checked against the game pixels: the white head of the stab lands on the sword's tip and
+  the crescent sits on the painted trail. The hitbox is wider than both, so a hit at its
+  outer edge is generous, as it already was.
 - **Timing is per shape and the animation's own**: `_attack_seconds()` = frames / fps /
   `speed_scale`, so attack speed passives shorten the sweep too. `SWEEP_IN`/`SWEEP_OUT`
   place the cut on the frame where the sheet has the blade out (attack 1 0.20→0.55, attack 2
@@ -202,7 +204,8 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   It is how the placement above was checked and how to re-check it after a change.
 - **Burst**: when the sweep lands, 10 hot sparks leave the tip (speed `radius × 9…22`, life
   0.12–0.35 s, gravity 520) and 16 steel shavings fly outwards from the arc (life
-  0.25–0.55 s), plus a small glint at the tip and `fx.shake(0.6, 0.05)`.
+  0.25–0.55 s), plus a small glint at the tip and `fx.shake(0.6, 0.05)`. Their speeds are
+  `radius × …` and the glint's arm `radius × 0.22`, so they follow `SIZE_SCALE` too.
 - **Placement**: the node is a child of the player, so it follows him during the attack;
   `z_index` 4 keeps it over the sprite. It mirrors by angles (`PI − a` when facing left)
   rather than by scale, so the pixels stay on the art grid, and it frees itself once the
