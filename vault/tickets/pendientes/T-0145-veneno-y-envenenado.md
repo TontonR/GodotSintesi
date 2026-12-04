@@ -69,9 +69,11 @@ Entregado en `revision` (2026-12-04, `buffy`).
   aura sobre el cuerpo (goteo sobre la silueta, gas y **banda verde ascendente** muestreada
   del frame del sprite, así que sólo tiñe al cuerpo y no la caja).
 - **Fuentes**: la nube de *Skin Tubercles* pasa a aplicar 4 dps / 3 s renovados (antes 2 de
-  daño cada 0.5 s, mismo dps pero con cola al salir) y el **slime** deja 1.5 dps / 3 s al
-  morder; los exports `poison_dps` / `poison_seconds` de `EnemyBase` permiten hacer venenoso
-  a cualquier enemigo melee.
+  daño cada 0.5 s, mismo dps pero con cola al salir); los exports `poison_dps` /
+  `poison_seconds` de `EnemyBase` permiten hacer venenoso a cualquier enemigo melee.
+- **Ajuste (2026-12-04, tras revisión)**: los **slimes no tienen nada de veneno**. Se les
+  quitaron los 1.5 dps / 3 s que dejaban al morder (`scripts/enemies/slime.gd`); ningún
+  enemigo aplica veneno hoy, sólo la nube de la pasiva.
 - **HUD y cuerpo**: `UILayer/Poison` muestra `POISONED Ns` en verde ácido abajo al centro;
   el enemigo queda tintado y su flash de golpe vuelve al tinte, no a blanco.
 - **Ajustes**: `VfxSettings.poison_enabled` (`[vfx] poison` en `user://settings.cfg`) y

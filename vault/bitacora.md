@@ -1955,3 +1955,11 @@ Formato de entrada:
 - Verificado con `tools/fog_probe.gd` y `tools/fog_shot.gd` (1× y 2×). Dos correcciones tras
   las capturas: el mundo se resolvía antes de existir (niebla invisible) y los bancos se
   veían como cajas (textura repetida → parches con extremos difuminados).
+
+## 2026-12-04 · `buffy` · Los slimes ya no envenenan (ajuste de T-0145)
+
+- A petición de Ruben: el mordisco del slime vuelve a ser melee puro. Se quitan de
+  `scripts/enemies/slime.gd` los `poison_dps` / `poison_seconds` que le puso T-0145, así que
+  ningún enemigo aplica veneno; el estado, el HUD y los VFX siguen para la nube de
+  *Skin Tubercles* y para quien active los exports de `EnemyBase`.
+- Docs `enemies` y `player` corregidos, nota en el ticket T-0145, changelog y estado al día.

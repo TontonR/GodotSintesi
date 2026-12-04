@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Los slimes ya no envenenan (ajuste de T-0145)
+
+- Fuera el veneno del slime: `scripts/enemies/slime.gd` ya no define `poison_dps` /
+  `poison_seconds`, así que su mordisco hace sólo el daño de melee. Ningún enemigo aplica
+  veneno ahora; el estado y sus VFX siguen para la nube de *Skin Tubercles* y los enemigos
+  futuros que activen los exports de `EnemyBase`. Docs `enemies` y `player` al día.
+
 ## 2026-12-04 · `buffy` · Luciérnagas de noche en los bosques (T-0147)
 
 - **`Fireflies`** (`scripts/world/fireflies.gd`, nodo `fireflies` de `game.tscn`) porta la

@@ -21,8 +21,9 @@ _Actualizado 2026-12-04 por `buffy`_
 >
 > **T-0145 en `revision` (`buffy`)**: estado `poisoned` en `EnemyBase` y `Player` que renueva
 > (no acumula), tica 1 s directo a `health` y trae dos VFX world-space de la receta `poison`
-> (MIT): `SpriteFusionPoison` (charco) y `PoisonAura` (banda verde sobre la silueta). Lo aplican
-> la nube de *Skin Tubercles* y el slime al morder (`poison_dps`/`poison_seconds` exportados).
+> (MIT): `SpriteFusionPoison` (charco) y `PoisonAura` (banda verde sobre la silueta). Hoy sólo
+> lo aplica la nube de *Skin Tubercles*: los **slimes ya no envenenan** (ajuste del 2026-12-04)
+> y ningún enemigo lleva dosis, aunque `poison_dps`/`poison_seconds` siguen exportados.
 > HUD `UILayer/Poison` y casilla **Poison effects** en Ajustes. Verificado con
 > `tools/poison_shot.gd`; falta el F5.
 >

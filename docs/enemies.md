@@ -65,14 +65,15 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   `POISON_TINT` (the red hit flash returns to that tint, not to white) and a `PoisonAura` hangs
   from the body; `has_dot()` answers true while poisoned too. The exports `poison_dps` /
   `poison_seconds` (group *Poison*) make an enemy leave the status on hit through
-  `_deal_damage_to()`; the slime ships 1.5 dps for 3 s.
+  `_deal_damage_to()`. No enemy ships a dose right now: the slime used to leave 1.5 dps for 3 s and
+  lost it on 2026-12-04 (slimes carry no poison at all).
 
 ## Catalog (stats before the difficulty multipliers)
 
 | Enemy | Scene / script | HP | Damage | Speed | Cooldown | Notes |
 |---|---|---|---|---|---|---|
 | Orc (ogre) | `orc.tscn` / `orc.gd` | 50 (67.5) | 15 (18.75) | 75 | 2.0 | Melee, hit window 0.66 s, 2.5 s animation |
-| Slime | `slime.tscn` / `slime.gd` | 20 (27) | 6 (7.5) | 35 | 1.8 | Smallest: ×1.2 scale; **bite poisons** 1.5 dps for 3 s |
+| Slime | `slime.tscn` / `slime.gd` | 20 (27) | 6 (7.5) | 35 | 1.8 | Smallest: ×1.2 scale; its bite leaves no poison (2026-12-04) |
 | Skeleton | `skeleton.tscn` / `skeleton.gd` | 40 (54) | 10 (12.5) | 50 | 2.0 | The first hit it takes deals 0 (flash only) |
 | Archer | `archer.tscn` / `archer.gd` | 30 (40.5) | 8 (10) | 55 | 2.2 | Ranged, arrow at 240 px/s |
 | Werewolf | `werewolf.tscn` / `werewolf.gd` | 60 (81) | 10 (12.5) | 75 | — | Roams, charges at 140; after 2 charges, a jump ×2; a perfect parry stuns it 0.8 s |
