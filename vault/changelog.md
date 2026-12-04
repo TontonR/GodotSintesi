@@ -2,6 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Consumibles sueltos por el mapa
+
+- `WorldGenerator` estrena grupo **Consumables**: `consumable_scene` (el `item_pickup.tscn`
+  de siempre), `consumable_chance_per_chunk` (0.4), `consumable_pool` (vacío = las 9 pociones
+  y tónicos de `BreakableBlock.CONSUMABLE_PATHS`) y `consumable_spawn_height` (24 px).
+- `WorldSpawns.roll_consumables()` tira **como mucho uno por chunk** (nunca en el del spawn)
+  con RNG propio (seed + chunk + sal `i:`), así que decor y estructuras no se movieron.
+- El pickup lleva `expires = false`: no parpadea a los 25 s ni desaparece a los 60 s, se
+  queda hasta que se coge. Nueva señal `picked_up`; su id (`i:x:y`) va a la persistencia de
+  `collected`, así que no se puede farmear volviendo a la zona y viaja en la partida guardada.
+- Docs `loot` y `world` al día. Sin F5.
+
 ## 2026-12-04 · `buffy` · La aparición del spawn espera 1 s antes de correr
 
 - `FallIntro.run_delay_seconds` (1 s por defecto): la aparición ya no arranca con el ciclo

@@ -1972,3 +1972,15 @@ Formato de entrada:
   `spawn_run_animation` se enciende al agotarlo y `_start_walk()` no arranca la salida del
   arbusto hasta entonces. Con 0 se comporta como antes.
 - Docs `player` y `world` actualizados.
+
+## 2026-12-04 · `buffy` · Consumibles sueltos por el mapa
+
+- Petición de Ruben: que de vez en cuando aparezcan consumibles por el mapa.
+- `WorldGenerator`: grupo Consumables con escena, probabilidad por chunk (0.4), pool y
+  altura. `WorldSpawns.roll_consumables()` usa un RNG propio (seed + chunk + sal `i:`) para
+  no mover los rolls de decor ni de estructuras, y como mucho pone uno por chunk (chunks 1+).
+- `ItemPickup`: nueva señal `picked_up` y export `expires` (por defecto true, como estaban
+  los drops); los del mapa van con false para que no se desvanezcan. El id `i:x:y` se marca
+  como recogido en la persistencia, así que no reaparece ni al recargar el chunk ni al cargar
+  la partida.
+- Docs `loot` y `world` actualizados.

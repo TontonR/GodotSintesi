@@ -1,6 +1,10 @@
 class_name ItemPickup
 extends Area2D
 
+## Emitted when the item goes into the player. World consumables use it to
+## remember the spot was already taken.
+signal picked_up
+
 ## Half the sprite height (px): the item rests with its base on the ground
 const HALF_HEIGHT: float = 16.0
 ## Maximum distance (px) searched downwards for the ground when spawning
@@ -31,6 +35,9 @@ const SPARKLE_TONES: Array[Color] = [
 @export_group("Item")
 ## Item this entity gives when picked up
 @export var item: Items
+## Expire after `SPAWN_LIFETIME` / `SEEN_LIFETIME` (enemy and crate drops).
+## World consumables set it false: they wait on the ground until picked up.
+@export var expires: bool = true
 
 @export_group("Physics")
 ## Falling acceleration (px/s²)
@@ -136,6 +143,8 @@ func _physics_process(delta: float) -> void:
 ## first seen (blinks from `BLINK_START`). Returns true when the
 ## object has already been freed and should not keep processing.
 func _update_expiry(delta: float) -> bool:
+	if not expires:
+		return false
 	_spawn_age += delta
 	if _spawn_age >= SPAWN_LIFETIME:
 		queue_free()
@@ -198,6 +207,7 @@ func _try_collect(body: Node2D) -> bool:
 	_pickup_fx()
 	if _glints != null:
 		_glints.pop(body)
+	picked_up.emit()
 	queue_free()
 	return true
 

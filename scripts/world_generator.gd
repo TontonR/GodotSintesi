@@ -142,6 +142,19 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 ## Height above the ground where coins spawn: they then fall, bounce and
 ## settle with their own gravity (`scripts/collectables/coin.gd`).
 @export var coin_spawn_height: float = 40.0
+@export_group("Consumables")
+## Pickup scene for the consumables found on the map (the legacy root
+## `item_pickup.tscn`, the same one enemy drops use).
+@export var consumable_scene: PackedScene = preload("res://item_pickup.tscn")
+## Chance (0-1) that a chunk carries one consumable resting on its ground.
+## 0 disables world consumables.
+@export_range(0.0, 1.0, 0.05) var consumable_chance_per_chunk: float = 0.4
+## Consumables it can place; empty uses the same potions and tonics the crates
+## drop (`BreakableBlock.CONSUMABLE_PATHS`).
+@export var consumable_pool: Array[Items] = []
+## Height above the ground where the consumable appears: it falls and settles
+## with the pickup's own physics.
+@export var consumable_spawn_height: float = 24.0
 @export_group("Decor")
 ## Decor names the biomes use in `Biome.decor_kinds` (same order as the arrays below).
 @export var decor_names: Array[String] = [

@@ -44,6 +44,19 @@ _2026-11-09 · 2026-11-12 · 2026-11-13 · 2026-12-03 · 2026-12-04_
 - `scripts/world/breakable_block.gd` (`BreakableBlock`, the ruins' crates) drops `coin_min`–`coin_max` coins (1–3) and makes **one extra roll** with `item_drop_chance` (**0.3**) for a consumable, independent from the coins like the enemies' two rolls.
 - The consumable comes from `item_pool` when the scene sets it; otherwise the built-in `CONSUMABLE_PATHS` list loads the 9 potions/tonics. The pickup is the legacy root `item_pickup.tscn`, with `item` assigned **before** `add_child` so `_ready()` paints the icon.
 
+## World consumables
+
+- The generator also places **at most one consumable per chunk** (chunks 1+), rolled with
+  `consumable_chance_per_chunk` (**0.4**) and its own RNG (seed + chunk + `i:` salt), so
+  adding them did not move any decor or structure. The spawn chunk never has one.
+- It is a legacy `ItemPickup` on the ground (24 px above the row, it falls and settles)
+  with `expires = false`: it waits there until picked up instead of blinking at 25 s and
+  vanishing at 60 s. The item comes from `consumable_pool`; empty uses
+  `BreakableBlock.CONSUMABLE_PATHS` (the same 9 potions/tonics the crates drop).
+- `ItemPickup` emits `picked_up`; the generator stores the id (`i:chunk_x:chunk_y`) through
+  `WorldPersistence.mark_collected`, so walking away and back does not respawn it and it
+  travels in the save with the coin ids.
+
 ## Current tables (scene `item_drops`)
 
 | Enemy | Entries (chance) | Total |

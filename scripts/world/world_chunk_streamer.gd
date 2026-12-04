@@ -272,3 +272,4 @@ func _spawn_chunk_entities(chunk: WorldChunk, data: Dictionary) -> void:
 
 	_spawns.spawn_enemies(chunk, data)
 	_spawns.spawn_coins(chunk, data)
+	_spawns.spawn_consumables(chunk, data)
