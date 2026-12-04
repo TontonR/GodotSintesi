@@ -890,14 +890,14 @@ func _apply_damage(amount: int, from_front: bool, attacker: Node = null) -> bool
 	return true
 
 
-func heal(amount: int) -> void:
+func heal(amount: int, big_fx: bool = false) -> void:
 	health = mini(health + amount, max_health)
 	_update_health_ui()
 	if amount > 0:
 		var fx := _fx()
 		if fx:
 			# Feet point: the heal VFX opens its floor light there and climbs the body.
-			fx.call("heal", global_position + Vector2(0.0, 27.0), amount)
+			fx.call("heal", global_position + Vector2(0.0, 27.0), amount, big_fx)
 
 
 ## Invisibility cloak: ignores the next hit while the window is open.

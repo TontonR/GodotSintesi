@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Biomas un poco más pequeños y curación pequeña para no-consumibles (T-0156)
+
+- **Biomas**: `min_biome_tiles` 512→384 y `max_biome_tiles` 2048→1536 en `scripts/world_generator.gd`.
+- **Curación**: `fx.heal(..., big = false)`; si no es `big`, un pequeño burst verde del jugador
+  en vez del nodo `SpriteFusionHeal`. `Player.heal(amount, big_fx = false)` propaga el flag.
+  Sólo los consumibles (`consumable.gd`) pasan `true`; las pasivas siguen con el default.
+- Docs `biomes`, `world` y `fx` al día. Sin F5.
+
 ## 2026-12-04 · `buffy` · FX de ataque un 15 % más grandes (T-0155)
 
 - **`SIZE_SCALE` 1.15** en `scripts/fx/player_slash.gd`: radio del arco 21 → 24 px, banda

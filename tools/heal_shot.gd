@@ -41,7 +41,7 @@ func _capture(player: Node, camera: Camera2D, zoom: float, tag: String) -> void:
 	camera.zoom = Vector2(zoom, zoom)
 	camera.reset_smoothing()
 	await process_frame
-	player.call("heal", 30)
+	player.call("heal", 30, true)
 	for i in SHOTS:
 		await create_timer(STEP).timeout
 		var image := root.get_texture().get_image()

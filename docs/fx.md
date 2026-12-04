@@ -282,9 +282,10 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   to 26×7 so it lies on the surface) with specks crawling up, 22 columns of light rise from
   the feet, three bands climb the body (at 0.1 / 0.65 / 1.2 s) and 18 outlined crosses rise,
   sway and glint white over 1–1.4 s.
-- **Entry point**: `fx.heal(feet_position, amount)` creates the node, calls `play()` and
-  keeps the green `+N` number, now 58 px above the feet. `Player.heal()` passes the feet
-  (`global_position + (0, 27)`), already the point the dust and the pickup pop use.
+- **Entry point**: `fx.heal(feet_position, amount, big)` creates the node, calls `play()` and
+  keeps the green `+N` number, now 58 px above the feet. `big = true` only for consumables;
+  otherwise a small burst of green particles rises from the player. `Player.heal()` passes
+  the feet (`global_position + (0, 27)`).
 - **Body**: only the player triggers it, so the recipe's silhouette sweep uses an
   approximate body: 24 px wide at the feet, narrowing to 12 px at the head, 54 px tall.
   If the player's sprite or hitbox changes size, retune `BODY_HALF_WIDTH` / `BODY_HEIGHT`.

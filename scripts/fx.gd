@@ -164,12 +164,16 @@ func item_pickup(world_position: Vector2) -> void:
 
 
 ## Healing: the Sprite Fusion `heal` effect (floor light, rising columns,
-## bands climbing the body and outlined crosses) plus the "+N" number.
-## `world_position` is the player's FEET: the floor light opens there.
-func heal(world_position: Vector2, amount: int) -> void:
-	var effect := SpriteFusionHeal.new()
-	add_child(effect)
-	effect.play(world_position)
+## bands climbing the body and outlined crosses) plus the "+N" number, only for
+## consumables (`big = true`). Otherwise a small burst of green particles from
+## the player. `world_position` is the player's FEET.
+func heal(world_position: Vector2, amount: int, big: bool = false) -> void:
+	if big:
+		var effect := SpriteFusionHeal.new()
+		add_child(effect)
+		effect.play(world_position)
+	else:
+		_burst(world_position + Vector2(0.0, -20.0), Color(0.55, 1.0, 0.65, 0.85), 6, 45.0, 0.45, 0.85)
 	if amount > 0:
 		_number(world_position + Vector2(0.0, -58.0), "+%d" % amount, Color(0.55, 1.0, 0.6))
 
