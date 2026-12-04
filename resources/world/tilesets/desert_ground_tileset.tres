@@ -1,0 +1,21 @@
+[gd_resource type="TileSet" format=3 uid="uid://1op1rh38jbv1"]
+
+[ext_resource type="Texture2D" uid="uid://dob5wiv85lq03" path="res://assets/map/tile/desert_ground_tiles.png" id="1_desert"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_desert"]
+texture = ExtResource("1_desert")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, 8, -8, -8, 8, -8, 8, 0.16576862, 0.094724655, 0.16576862, 0.08390808, 8)
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 0.5395775, -0.17985916, 0.71943474, -8, 0.8992939)
+2:0/0 = 0
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, 0.071043015, -8, -8, 8, -8, 8, 8, 0.23681068, 8, 0.23681068, 0.118406296)
+0:2/0 = 0
+0:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 0.17985916, -8, 0, 0.71943474, 0, 8, -8, 8)
+1:2/0 = 0
+2:2/0 = 0
+2:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(0.42626, 8, 8, 8, 8, -8, 0.42626, -8)
+
+[resource]
+physics_layer_0/collision_layer = 1
+sources/0 = SubResource("TileSetAtlasSource_desert")

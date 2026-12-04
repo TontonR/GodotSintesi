@@ -28,7 +28,7 @@ script = ExtResource("5_menu")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=251082834]
 position = Vector2(808, 773)
-offset = Vector2(60, -70)
+offset = Vector2(60, -102)
 
 [node name="clouds" type="Parallax2D" parent="." unique_id=238917961]
 z_index = -100

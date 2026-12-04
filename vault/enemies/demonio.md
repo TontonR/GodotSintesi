@@ -1,6 +1,6 @@
 # Demonio
 
-_Enemigo · volador, chorro de fuego · **desactivado** · `por revisar` · 2026-11-13_
+_Enemigo · volador, chorro de fuego · **activo** · `por revisar` · 2026-12-03_
 
 | Campo | Valor |
 |---|---|
@@ -9,9 +9,9 @@ _Enemigo · volador, chorro de fuego · **desactivado** · `por revisar` · 2026
 | Script | `res://scripts/enemies/demon.gd` |
 | Ataque | `res://scenes/enemies/demon_fire.tscn` |
 | Base | `EnemyBase` |
-| Estado | `por revisar` · **no aparece en runs** |
-| Spawn | Ninguno: ningún bioma lo lista y `enemy_scenes` no lo incluye |
-| Capa / máscara | Capa 3 · máscara 1 |
+| Estado | `por revisar` (F5 pendiente) |
+| Spawn | Cementerio, 1 por chunk |
+| Capa / máscara | Raíz capa 0 · `hurtbox` capa 3 (golpeable) · máscara 0 (vuela a través del mundo) |
 | Doc técnica | [`docs/enemies.md`](../../docs/enemies.md) · [`docs/player.md`](../../docs/player.md) |
 
 ## Stats
@@ -36,30 +36,32 @@ _Enemigo · volador, chorro de fuego · **desactivado** · `por revisar` · 2026
 - **La guardia lo castiga**: bloquear el chorro lo aturde 5 s o hasta recibir 3 golpes.
   Es la única ventana clara para matarlo.
 - Ignora la gravedad mientras vuela; se coloca sobre `fly_height` y no persigue a pie.
-- Sin drops de objeto: solo moneda (45 %) si algún día se activa.
+- Drops: Ashes of Suffering, Sorrow y Life Sentence al 10 % cada uno (tirada única de 30 %).
 
-## Por qué está desactivado
+## Reactivación (T-0119, 2026-12-03)
 
-- `demon.tscn` y su script siguen en el proyecto, pero **ningún `.tres` de bioma lo
-  incluye** y `enemy_scenes` de `world_generator.gd` ya no lo lista.
-- Para devolverlo a una run hay que añadir su escena a `enemy_scenes` **y** su cuenta a
-  `enemy_counts` del bioma (mismo orden) y quitarlo de `DISABLED_ENEMY_SCENES`.
-- Con 243 HP y un chorro de 3 s, meterlo en pradera rompería el ritmo actual: necesita
-  bioma o zona propia.
+- `cementerio.tres` lo lista junto al fantasma y dos esqueletos (`enemy_counts = [1, 1, 2]`).
+- Con 243 HP y un chorro de 3 s sigue siendo el enemigo más duro; su bioma propio es el
+  cementerio, no la pradera.
+- Para quitarlo, edita a la vez `enemy_scenes` y `enemy_counts` del cementerio (mismo orden).
 
 ## Drops
 
 | Objeto | Prob. |
 |---|---|
-| — | **0 %** (no tiene `item_drops`) |
+| Ashes of Suffering | 10 % |
+| Sorrow | 10 % |
+| Life Sentence | 10 % |
 
-## Cómo comprobarlo (si se reactiva)
+- Tirada única: **30 %** de que caiga uno de los tres (ponderado).
+
+## Cómo comprobarlo (F5)
 
 - [ ] Se mantiene 80 px sobre su spawn y no cae.
 - [ ] El ciclo es 3 s de vuelo, 0.75 s de aviso y 3 s de chorro.
 - [ ] El chorro llega al suelo y hace daño en toda su altura.
 - [ ] Bloquearlo con la guardia lo aturde 5 s o hasta 3 golpes.
-- [ ] Al morir solo suelta moneda.
+- [ ] Al morir suelta moneda (45 %) y, a veces, uno de sus tres objetos.
 
 ## Enlaces
 

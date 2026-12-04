@@ -12,7 +12,7 @@ el código y se corrige el doc en esa tarea.
 |---|---|---|---|
 | Enemigos | [`docs/enemies.md`](../docs/enemies.md) | reescrito 2026-11-12 | Base, catálogo de los 8 con stats, comportamiento, spawn y trampas |
 | Loot y recogida | [`docs/loot.md`](../docs/loot.md) | nuevo 2026-11-12 | Monedas, tirada única de objetos, tablas reales por enemigo, física y persistencia |
-| Biomas | [`docs/biomes.md`](../docs/biomes.md) | nuevo 2026-11-12 | Campos del `.tres`, los 3 biomas, runs, transiciones, tintes y ambiente |
+| Biomas | [`docs/biomes.md`](../docs/biomes.md) | nuevo 2026-11-12 | Campos del `.tres`, los 5 biomas, runs, transiciones, tintes y ambiente |
 | Pasivas | [`docs/passives.md`](../docs/passives.md) | nuevo 2026-11-12 | `PlayerPassives`, hooks, catálogo de 35 pasivas y cómo añadir una |
 | Items e inventario | [`docs/items.md`](../docs/items.md) | reescrito 2026-11-12 | Jerarquía, 3 slots, 9 consumibles reales, iconos y debug |
 | Mundo | [`docs/world.md`](../docs/world.md) | corregido 2026-11-12 | Chunks, terreno, pared izquierda, biomas (resumen), día/noche y caída |

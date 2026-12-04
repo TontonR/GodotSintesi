@@ -1,70 +1,65 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dewju5nmrh8n7"]
 
-[ext_resource type="Script" path="res://scripts/enemies/skeleton.gd" id="1_script"]
-[ext_resource type="SpriteFrames" path="res://resources/enemies/skeleton_frames.tres" id="2_frames"]
-[ext_resource type="Script" path="res://scripts/resources/loot_entry.gd" id="3_loot"]
+[ext_resource type="Script" uid="uid://bqdin7eqafqoc" path="res://scripts/enemies/skeleton.gd" id="1_script"]
+[ext_resource type="SpriteFrames" uid="uid://m6nstw3d5alk" path="res://resources/enemies/skeleton_frames.tres" id="2_frames"]
+[ext_resource type="Script" uid="uid://bmq3q0ht2faq2" path="res://scripts/resources/loot_entry.gd" id="3_loot"]
 [ext_resource type="Resource" path="res://resources/mangual.tres" id="4_mangual"]
 [ext_resource type="Resource" path="res://resources/venganza.tres" id="5_venganza"]
 [ext_resource type="Resource" path="res://resources/craneo.tres" id="6_craneo"]
+
+[sub_resource type="Resource" id="LootEntry_skeleton_mangual"]
+script = ExtResource("3_loot")
+item = ExtResource("4_mangual")
+
+[sub_resource type="Resource" id="LootEntry_skeleton_venganza"]
+script = ExtResource("3_loot")
+item = ExtResource("5_venganza")
+
+[sub_resource type="Resource" id="LootEntry_skeleton_craneo"]
+script = ExtResource("3_loot")
+item = ExtResource("6_craneo")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
-size = Vector2(20, 20)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_detection"]
 radius = 200.0
 
-[sub_resource type="Resource" id="LootEntry_skeleton_mangual"]
-script = ExtResource("3_loot")
-item = ExtResource("4_mangual")
-drop_chance = 0.1
-
-[sub_resource type="Resource" id="LootEntry_skeleton_venganza"]
-script = ExtResource("3_loot")
-item = ExtResource("5_venganza")
-drop_chance = 0.1
-
-[sub_resource type="Resource" id="LootEntry_skeleton_craneo"]
-script = ExtResource("3_loot")
-item = ExtResource("6_craneo")
-drop_chance = 0.1
-
-[node name="Skeleton" type="CharacterBody2D"]
-collision_layer = 4
-collision_mask = 1
-script = ExtResource("1_script")
+[node name="Skeleton" type="CharacterBody2D" unique_id=267727560]
 scale = Vector2(2, 2)
+collision_layer = 4
+script = ExtResource("1_script")
 item_drops = Array[ExtResource("3_loot")]([SubResource("LootEntry_skeleton_mangual"), SubResource("LootEntry_skeleton_venganza"), SubResource("LootEntry_skeleton_craneo")])
 sprite = NodePath("Pivot/Skeleton")
 detection_area = NodePath("Pivot/detection_area")
 attack_range = NodePath("Pivot/attack_range")
 flip_pivot = NodePath("Pivot")
 
-[node name="body_hitbox" type="CollisionShape2D" parent="."]
+[node name="body_hitbox" type="CollisionShape2D" parent="." unique_id=52222354]
 position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_body")
 
-[node name="Pivot" type="Node2D" parent="."]
+[node name="Pivot" type="Node2D" parent="." unique_id=853165282]
 
-[node name="Skeleton" type="AnimatedSprite2D" parent="Pivot"]
+[node name="Skeleton" type="AnimatedSprite2D" parent="Pivot" unique_id=778518830]
 position = Vector2(0, -12)
 scale = Vector2(0.75, 0.75)
 sprite_frames = ExtResource("2_frames")
-animation = &"idle"
+animation = &"attack"
 
-[node name="attack_range" type="Area2D" parent="Pivot"]
+[node name="attack_range" type="Area2D" parent="Pivot" unique_id=1005147125]
 position = Vector2(14, -12)
 collision_layer = 16
 collision_mask = 2
 
-[node name="attack_hitbox" type="CollisionShape2D" parent="Pivot/attack_range"]
+[node name="attack_hitbox" type="CollisionShape2D" parent="Pivot/attack_range" unique_id=2003530651]
 shape = SubResource("RectangleShape2D_attack")
 
-[node name="detection_area" type="Area2D" parent="Pivot"]
+[node name="detection_area" type="Area2D" parent="Pivot" unique_id=481722713]
 collision_layer = 0
 collision_mask = 2
 
-[node name="detection_hitbox" type="CollisionShape2D" parent="Pivot/detection_area"]
+[node name="detection_hitbox" type="CollisionShape2D" parent="Pivot/detection_area" unique_id=1088082616]
 shape = SubResource("CircleShape2D_detection")

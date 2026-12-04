@@ -1207,3 +1207,455 @@ Formato de entrada:
   `scripts/player.gd`, `scripts/passive_ui.gd`, `scripts/structures/castle/dungeon_generator.gd`,
   `scripts/ui/{main_menu,pause_menu,death_screen,shop_screen}.gd`, escenas de menú/pausa/
   muerte/inventario, `README.md`, `docs/ui.md`, `docs/player.md`, `docs/dungeon.md`.
+
+## 2026-11-27 · `buffy` · El castillo, escena vacía de verdad (T-0102) y su sangre (T-0110)
+
+- Ruben: al teletransportarse con el debug dentro del castillo se seguía viendo el mundo
+  anterior paralizado, y la sangre atravesaba o desaparecía en los tiles del hall.
+- **Mundo congelado**: KP4/KP6 llamaban a `WorldGenerator.refresh_chunks()`. `process_mode`
+  desactivado no frena una llamada directa, así que los chunks se reconstruían alrededor del
+  origen y, a `z = 0` frente a las capas `-1..-4` del hall, se pintaban encima. Cerrojo
+  `_unloaded` + `resume_streaming()` en `WorldGenerator`, grupo `dungeon` en el generador y
+  `DebugTools` tomando la altura de `DungeonGenerator.ground_y_at()`; KP3/KP0 mudos dentro.
+- **Sangre**: `SpriteFusionBlood._ground_y()` usaba la altura analítica del mundo ya
+  descargado. Ahora lanza un rayo en la capa de física 1 (512 px abajo, cacheado por columna de
+  16 px) y solo cae en `ground_y_at()` fuera del castillo.
+- Probe headless desechable (borrado): semilla 12345, `ground_y_at(300) = 512`, primera costra
+  en `y = 512`. `--check-only` verde en los cinco scripts tocados. **F5 pendiente.**
+- Afectados: `scripts/world_generator.gd`, `scripts/world/dungeon_layer.gd`,
+  `scripts/structures/castle/dungeon_generator.gd`, `scripts/debug_tools.gd`,
+  `scripts/fx/spritefusion_blood.gd`, `docs/dungeon.md`, `docs/fx.md`, T-0102 y T-0110.
+
+## 2026-11-27 · `buffy` · Atlas del desierto (T-0111)
+
+- Ruben pasa `~/Baixades/tileset dessert.png` (1398 × 705) y pide añadirlo adaptando la textura
+  a la resolución del juego, sin tocar jamás el original.
+- Medido: 4 columnas × 2 filas de piezas de ~290 px (marco hueco, marco con repisa, medio
+  marco, cruz y barra de 98 px), exportadas a ~9× y con bordes suaves. La fila 2 no es copia
+  exacta: es otro sombreado, así que se queda.
+- Nuevo `assets/map/structures/dessert_tiles.png`: 416 × 192 (13 × 6 tiles de 32), cada pieza
+  reescalada por altura a 96 px con LANCZOS y apoyada en el borde inferior de su celda (3 × 3
+  tiles, la barra 1 × 3). Es la misma unidad que `castle_tiles.png` y `merchant_stall.png`.
+- `--headless --import` genera el `.import` sin tocar escenas; probe desechable: la textura
+  carga a 416 × 192. **Sin conectar**: falta destino (estructura del desierto, variante del
+  castillo o prop).
+- Afectados: `assets/map/structures/dessert_tiles.png(.import)`, `docs/world.md`, T-0111.
+
+## 2026-11-27 · `buffy` · Suelo sólido, hojas y transición de New Game (T-0112)
+
+- Ruben: cajas del castillo demasiado grandes; altura/ruido afectando a sangre, monedas y
+  objetos (volando o enterrados); hojas/nieve amontonadas arriba al correr; nada debe quedarse
+  dentro del suelo; primeros frames de New Game raros; arbustos solo al entrar y menos; las
+  hojas no se borran, agotan su vida.
+- Causa raíz de los drops enterrados: `EnemyBase._spawn_pickup` usaba ±15 px alrededor de los
+  pies (que es el origen del enemigo) y la caja soltaba dentro de su propio collider;
+  `ItemPickup` se rendía y se quedaba flotando.
+- Nuevo `GroundProbe` (capa 1) con `rest_surface()`: si el rayo desde el punto nace dentro de un
+  sólido, se busca la superficie desde arriba y el cuerpo se teletransporta encima.
+- `FallIntro` pasa a cámara fija en el punto de aterrizaje y arranque por encima del encuadre;
+  menú con el offset real del jugador; sin nieve en el prado desde el primer frame.
+- Ficheros: los del ticket T-0112. F5 de Ruben pendiente.
+
+## 2026-12-01 · `buffy` · Atlas del desierto a pixel-art (T-0111)
+
+- Ruben: el atlas del desierto se ve medio borroso, quiere propiedades de pixel-art (misma
+  altura/ancho, que encaje con el césped) y que siga pareciendo el original. Mantener el
+  original por si acaso.
+- Medido: 14 175 colores opacos y 11 836 píxeles semitransparentes en 416 × 192. El borroso es
+  del propio reescalado LANCZOS del paso anterior, no del `.import` (el proyecto ya usa
+  `default_texture_filter=0`, nearest).
+- Arreglo sin reescalar, para no mover una geometría ya validada: alfa con corte en 128 (cero
+  antialias) y paleta de 22 tonos por frecuencia con distancia Manhattan mínima de 13 y mapeo
+  al tono más cercano, sin tramado.
+- Comprobado: mismos 416 × 192 (13 × 6 tiles de 32), los mismos 62 547 píxeles opacos y cada
+  pieza sigue a tope del borde inferior de su celda. Comparativa a 2× original/limpio revisada
+  a ojo; el original de `~/Baixades` no se toca y la versión suave se recupera de `d42df1e`.
+- Afectados: `assets/map/structures/dessert_tiles.png`, `docs/world.md`, T-0111.
+
+## 2026-12-01 · `buffy` · Atlas del desierto a resolución de terreno (T-0111)
+
+- Ruben aclara que no son estructuras: reemplazarán el césped/tierra del bioma del desierto, y
+  quiere los bloques a la misma resolución que el terreno. El suelo se pinta a 16 px
+  (`TILE_SIZE = 16`, `ground_tile.png` 48 × 64 = 3 × 4 tiles de 16), así que las celdas de
+  32 px eran justo el doble.
+- Nueva variante `assets/map/tile/desert_ground_tiles.png`: 208 × 96 (13 × 6 celdas de 16),
+  piezas de 48 × 48 (3 × 3 tiles) y barra de 16 × 48, misma paleta de 22 tonos y alfa binario.
+  Se obtiene partiendo cada bloque de 2 × 2 (opaco con 2 de 4 píxeles, color = tono de paleta
+  más cercano a la media).
+- El de 32 px se queda intacto en `assets/map/structures/dessert_tiles.png` porque a Ruben le
+  gusta; el `.import` nuevo lo generó el editor al importar. Revisado a 8× junto a
+  `ground_tile.png`: repisas doradas y marcos siguen legibles. Falta decidir cuál entra en el
+  `TileSet` del desierto.
+- Afectados: `assets/map/tile/desert_ground_tiles.png(.import)`, `docs/world.md`, T-0111.
+
+## 2026-12-01 · `buffy` · Segunda pasada del atlas de suelo del desierto (T-0111)
+
+- Ruben: la variante de 16 px "se ve como medio borroso", quiere el mismo tipo de limpieza que
+  se hizo con la lámina grande.
+- Causa: cortar los bloques de 2 × 2 por media inventa tonos intermedios y, a 16 px, la veta de
+  piedra del original se queda en ruido de un píxel: 22 tonos en rampa continua (23,9 % de los
+  vecinos con diferencia pequeña).
+- Ahora se toma el tono **dominante** de cada bloque de 2 × 2 (opaco con 2 de 4; empates al más
+  cercano a la media) y la paleta se colapsa a tonos separados ≥ 45, con dos pasadas de
+  despeckle: **9 tonos planos**, alfa binario y misma geometría (208 × 96, 15 768 píxeles
+  opacos, cada pieza a tope de su celda).
+- Revisado a 20× en la esquina de la primera pieza junto a la versión promediada. Queda al lado
+  de `ground_tile.png` (11 tonos) y `grass_tile_gray.png` (6). El de 32 px sigue intacto.
+
+## 2026-12-01 · `buffy` · Bioma del desierto y cielo por bioma (T-0113)
+
+- Ruben: haz el tilemap del desierto y crea el bioma. El desierto no tendrá césped que cambie de
+  color, pero con color igualmente para conectar la transición; cielo propio por bioma (nueva
+  propiedad global, se pueden tocar los anteriores); las montañas de fondo ya las colorea él.
+- Medido sobre la lámina de 16 px: la **fila 0** (repisa dorada) y la **fila 2** (base de roca)
+  son las únicas sólidas de lado a lado; la fila 1 lleva el hueco del marco. De ahí que el
+  desierto use `ground_surface_row = 0` y `ground_fill_row = 2` en su propio TileSet.
+- Nuevos campos en `Biome` (`sky_color`, `ground_tile_set`, `ground_surface_row`,
+  `ground_fill_row`, `has_grass`), filas por parámetro en `WorldChunk.paint()`,
+  `WorldGenerator.sky_color_at_world_x()` con canal `"sky"` y `DayNightCycle._biome_sky()`.
+- El TileSet del desierto copia los polígonos de física del suelo actual, así que la colisión no
+  cambia; el arte sí cambia por chunk (un `TileMapLayer` tiene un solo `TileSet`).
+- Aviso: el nodo del generador se llama `map`, no `world`; `world_path` apunta a `../map` y hay
+  respaldo que busca el nodo por método.
+- Comprobado: `--check-only` verde en los cuatro scripts y probe headless de pintado (21 celdas,
+  filas 0/2, 0 rects de césped). F5 pendiente.
+
+## 2026-12-01 · `buffy` · Trampa: el editor deja `game.tscn` con `= null`
+
+- Al probar el desierto en F5: `Cannot call method 'instantiate' on a null value` en
+  `WorldGenerator._load_chunk`. Causa: el editor, con `game.tscn` abierto, guardó la escena
+  mientras `world_generator.gd` cambiaba en disco y escribió **57 líneas `= null`** en el nodo
+  `map` (`chunk_scene = null`, `biomes = null`, `tile_atlas_origin = null`…): el generador se
+  quedaba sin escena de chunk.
+- Arreglo: `git checkout -- scenes/game.tscn`. Verificado con un probe que instancia la escena
+  sin ejecutar `_ready`: `chunk_scene` resuelto y `biomes` con los cuatro, el desierto incluido
+  (sin césped, filas 0/2, cielo de arena). `solid_tile_set`/`grass_tile_set` vacíos en ese punto
+  es normal: los rellena en `_ready` desde `solid_map_layer`/`grass_map_layer`.
+- Regla práctica: tras tocar `world_generator.gd`, **recargar el proyecto en el editor** antes de
+  guardar `game.tscn`; si aparece con `= null`, revertirlo y no commitearlo (mirar
+  `grep -c "= null" scenes/game.tscn`).
+
+## 2026-12-01 · `buffy` · Líneas horizontales en el suelo del desierto (T-0113)
+
+- Ruben: el suelo del desierto tiene "líneas extrañas que lo separan horizontalmente" (su
+  captura mostraba una línea dorada con punteado cada 16 px).
+- Causa: la fila 2 de la lámina es la **base del marco**, así que al usarla como relleno se
+  repetía su borde inferior en cada tile, y además metía píxeles transparentes (el punteado).
+- Arreglo solo de arte, sin tocar código: la fila 2 de `assets/map/tile/desert_ground_tiles.png`
+  pasa a ser relleno macizo con el propio material — izquierda = muro de ladrillo + cuerpo,
+  centro = cuerpo liso, derecha = cuerpo + muro, con los huecos rellenados desde el píxel opaco
+  más cercano. Mapa de píxeles comprobado antes y después: 0 transparentes y 0 dorados en esa
+  fila; montaje de superficie + 3 filas de relleno revisado sin líneas.
+- La lámina de 32 px de `structures/` no se toca. El cuerpo queda liso (negro de la paleta): si
+  se quiere veta de ladrillo dentro, es otro paso.
+
+## 2026-12-01 · `buffy` · Reclamo el refactor de `world_generator.gd` (T-0114)
+
+- Ticket `vault/tickets/pendientes/T-0114-refactor-world-generator-en-modulos.md`, estado
+  `en-curso`, dueño `buffy`. **Nadie más toca** `scripts/world_generator.gd` ni los `world_*.gd`
+  nuevos mientras esté así; al acabar lo paso a `revision`.
+- Inventario de usos externos (regla 3): el generador se busca con
+  `get_first_node_in_group("world_generator")` desde `debug_tools`, `fx`, `spritefusion_ambient`,
+  `spritefusion_blood`, `dungeon_layer` y `werewolf`. Casi todo entra por `call`/`has_method`, con
+  dos excepciones: `day_night` llama `sky_color_at_world_x` directo y `dungeon_layer` escribe
+  `process_mode`. Ningún miembro privado se usa desde fuera.
+- Plan por fases en el ticket: Fase 0 golden headless (seeds 1, 12345, 987654) y después
+  Biomes → Terrain → Persistence → Spawns/Decor/Structures/ChunkBuilder → Streamer → limpieza,
+  un commit por fase y golden en verde antes de seguir.
+
+## 2026-12-01 · `buffy` · Refactor del generador en módulos (T-0114)
+
+- `scripts/world_generator.gd` pasa de 1834 a ~500 líneas: fachada con los exports, `_ready`,
+  spawn, `ground_y_at`, `chunk_at_world_x`, `next_structure_x`, `_keep_player_inside_world`,
+  `_update_biome_tint` y la API pública delegando. Ocho módulos `RefCounted` en `scripts/world/`:
+  `WorldBiomes`, `WorldTerrain`, `WorldPersistence`, `WorldDecor`, `WorldSpawns`,
+  `WorldStructures`, `WorldChunkBuilder` y `WorldChunkStreamer`, con dependencias por constructor.
+- Refactor puro comprobado, no "a ojo": `tools/world_golden_test.gd` congela las seeds 1, 12345
+  y 987654 (chunks 0..30 y muestreo del mundo) en `tools/golden/` y quedó en verde tras cada fase;
+  al cerrar, un digest de `game.tscn` headless comparado contra `94c95bd` en un worktree salió
+  **idéntico**.
+- Sorpresa del proceso: `DayNightCycle` pide `sky_color_at_world_x()` en **su** `_ready`, antes
+  del generador, así que `WorldBiomes` se construye de forma perezosa y `_ready` solo re-siembra
+  el ruido. Eso dejó a la vista un bug **previo**: el primer run de bioma se decide con seed 0
+  porque en ese momento `_seed` aún no existe. Se conserva tal cual (refactor puro) y queda
+  apuntado en `REFACTOR_NOTES.md` para tratarlo aparte.
+- También anotado y sin tocar, a petición: `edge_right_next` usa la altura analítica sin clamp.
+
+## 2026-12-01 · `buffy` · Filtro de pantalla, montañas de arena y clima de arena (T-0115)
+
+- Ruben: filtro amarillo y ondulación de calor en el desierto ("menos HUD"), frío azulado y
+  borde más azul en la nieve, montañas del desierto en tonos arena y un FX de arena copiado del
+  de nieve, siempre por encima de los tiles de arena.
+- Diseño: tres propiedades nuevas en `Biome` (`screen_tint`, `screen_edge_color`,
+  `screen_wobble`), mezcladas en `WorldBiomes.screen_filter_at_world_x()` con la misma ventana
+  que el tinte del suelo y cacheadas por tile. `biome_screen_filter.gd` es un `CanvasLayer` 7
+  con un `ColorRect` a pantalla completa y shader de textura de pantalla (multiply, halo radial
+  y ondulación de 1 px entera). Está por debajo de `UILayer` (10) a propósito y se esconde con
+  el castillo abierto para que la sala no herede la bruma del desierto.
+- Arena: `SpriteFusionAmbient.effect = "sand"` reutiliza la receta de nieve (mismos 260/150/30
+  y velocidades) con `_weather_colors()` y `SAND_DRIFT_HEX`; `biome_particles.gd` crea el
+  tercer emisor y lo engancha a calidad y a Enhanced VFX physics. La capa 5 ya dibuja sobre el
+  terreno, así que la capa de arena queda encima de los tiles del desierto.
+- Sorpresa del probe: `ambient_amount_at_world_x()` cacheaba `snow` en el slot 1 y **todo lo
+  demás en el 0**, así que `leaves` y `sand` compartían entrada y se respondían la una a la
+  otra. Con el emisor de arena eso habría puesto arena en el prado y apagado las hojas. Ahora
+  `_ambient_key()` da un slot por nombre. Medido tras el arreglo: capa de arena 95/95 columnas
+  en el desierto, 0 en prado y nieve, `max_share` 0,4.
+- Comprobado: `--check-only` verde en los seis scripts; probe headless con `xvfb-run` y
+  `--rendering-driver opengl3` (compila el shader de verdad) que instancia `game.tscn`, mueve al
+  jugador al desierto y lee los parámetros del material: `tint (1, 0.92, 0.66, 0.5)`,
+  `wobble 0,6`, nodo en capa 7 y visible; en el prado, identidad. Golden del generador PASS en
+  las tres seeds. **F5 pendiente**: no se ha visto el filtro ni la arena renderizados a ojo.
+- Afectados: `scripts/world/biome.gd`, `scripts/world/world_biomes.gd`,
+  `scripts/world_generator.gd`, `scripts/world/spritefusion_ambient.gd`,
+  `scripts/world/biome_particles.gd`, `scripts/world/biome_screen_filter.gd`,
+  `scenes/game.tscn`, `resources/world/biomes/{desierto,nieve}.tres`, `docs/biomes.md`,
+  `docs/fx.md`, `docs/world.md`.
+
+## 2026-12-01 · `buffy` · Segunda pasada de colores del desierto (T-0115)
+
+- Ruben: "no me convencen los colores de prácticamente nada, el cielo es demasiado amarillento,
+  quiero que no haya nieve y la arena esta no se regenere, que tenga exactamente el mismo color
+  que el de las tiles... las montañas que se parezcan muchísimo más a la arena". Dejó una
+  captura en la raíz del proyecto: cielo mostaza tupido, montaña marrón con manchas verde-oliva,
+  pinos casi negros y motas blancas de arena que parecían nieve.
+- Método: medir el arte en vez de inventar tintes. `desert_ground_tiles.png` (filas 0–2 de la
+  superficie) usa `#f0b858` 60 %, `#ffd57c` 17 %, `#985a24` 10 %, `#be8347` 6,5 % y `#a96f37` 5 %,
+  y eso es exactamente lo que pinta ahora la franja de arena. La piedra de la montaña
+  (`#a19493`/`#b8acab`/`#6b6c7a`) con `rock_color` `(1.35, 1.12, 0.78)` da
+  `#d9a673`/`#f8c185`/`#90795f`; los pinos (`#747474`/`#5c5c5c`) con `forest_color`
+  `(1.45, 1.18, 0.72)` dan `#a88851`/`#856c41` (dunas).
+- Problema encontrado al medir el frame: la capa de vegetación de la montaña (`Sprite2DGreen`,
+  grises 211/172) comparte tinte con los pinos, así que con `forest_color` alto salía en crema
+  `#fff794` (34 % de una fila): parecía nieve. Nuevo canal `Biome.vegetation_color` +
+  `vegetation_tint_paths` en el generador, con alfa 0 = usa `forest_color` (prado y bosque rojo
+  intactos). El desierto la deja en `(0.95, 0.72, 0.44)` → `#c8975a`.
+- La arena ya no cae ni se recicla: `effect = "sand"` no construye ningún sprite; solo la franja
+  estática sobre el suelo (1–3 px, huecos y granos por hash, motas sueltas), sin huellas del
+  jugador. Determinista por columna, así que caminar no la "regenera".
+- Verificado con el frame de verdad (xvfb + `--rendering-driver opengl3`) muestreando bandas:
+  cielo `#9ec5e5`, montaña `#d9a570`/`#91785d`/`#f9bf82`, dunas `#a88851`/`#856c41`, vegetación
+  `#c8975a`, suelo con los dorados `#f0b756`/`#985923`. Golden: el diff contra la base anterior
+  son **solo** 1.056 valores `samples/sky` (comparado por JSON, ninguna altura ni spawn cambia);
+  base regenerada y PASS en las tres seeds. `--check-only` verde. **F5 pendiente.**
+- Afectados: `resources/world/biomes/desierto.tres`, `scripts/world/spritefusion_ambient.gd`,
+  `scripts/world/biome.gd`, `scripts/world/world_biomes.gd`, `scripts/world_generator.gd`,
+  `tools/golden/*.json`, `docs/biomes.md`, `docs/fx.md`, `docs/world.md`.
+
+## 2026-12-01 · `buffy` · Torre del castillo y transición de puerta (T-0116, en curso)
+
+- Ruben: cada puerta debe aparecer en la misma X que la subida de la planta anterior, todo el
+  castillo generado de golpe y una transición de cámara en Y hasta la puerta siguiente, con el
+  jugador caminando en el sitio y fundiéndose al entrar/salir de la puerta.
+- Cambio de arquitectura: `CastleLayout` alterna los extremos por paridad (par: entrada 4 y
+  subida 59; impar al revés), `CastlePainter.paint()` acepta `row_shift` y `DungeonGenerator`
+  pinta la torre entera (22 filas por planta) una sola vez. Las puertas pasan a construirse en
+  código por planta (`Doors/Entry·Exit·Leave°N`) y `dungeon.tscn` se queda sin `Exit`/`Leave`.
+  `_step_forward()` ya no reconstruye: cambia `_floor_index` y `spawn_point`.
+- `Player.door_transition` congela física/input y deja `run_right` en bucle; `DungeonLayer`
+  encadena fundido → subida → fundido con un tween.
+- Verificado en headless (seed 12345): 3 plantas, 1679 celdas en `Walls`, 2/2 puertas alineadas
+  (exit_x == next entry_x), spawn de cada planta en la X de la puerta de la anterior y
+  `ground_y_at` 30 px bajo el spawn correcto.
+- **Pendiente y roto**: la transición no arranca en el probe (planta 1, jugador quieto,
+  `door_transition` false, alpha 1). Sospecha: `_on_floor_changed` sale por `_player == null` o
+  la señal no está conectada al abrir con `_open_dungeon`. Primer paso al retomar: trazar
+  `_player` e `is_connected`. Ya no se puede subir de planta hasta arreglarlo.
+- Afectados: `scripts/structures/castle/{castle_layout,castle_painter,dungeon_generator}.gd`,
+  `scenes/structures/dungeon.tscn`, `scripts/world/dungeon_layer.gd`, `scripts/player.gd`,
+  `docs/dungeon.md` (pendiente), T-0116.
+
+## 2026-12-02 · `buffy` · T-0116 cerrado: la transición sí arranca
+
+- El "no arranca" del WIP era del probe, no del juego: `start()` bloquea F `INTERACT_LOCK_SECONDS`
+  (0,35 s) y abrir el castillo durante la caída deja a `FallIntro` reescribiendo la Y del jugador.
+  Con el intro terminado y el bloqueo vencido, `floor_changed` → `DungeonLayer._on_floor_changed`
+  funde al jugador, sube la cámara con el cuerpo y lo vuelve a fundir en el `spawn_point`.
+- `FLOOR_ROWS` pasa a 16 filas (la altura pintada del hall): sin hueco morado entre plantas. Con
+  512 px de recorrido se mantiene `floor_transition_seconds` = 0,9 s.
+- Probe del juego completo (seed 12345): entrar, subir 0→1→2, salir, volver a entrar, guardar en
+  la planta 1, salir y `restore_from_save()` → planta 1 y misma posición. Todo verde.
+- Afectados: `scripts/structures/castle/dungeon_generator.gd`, `docs/dungeon.md`, T-0116. F5
+  pendiente con Ruben.
+
+## 2026-12-02 · `buffy` · T-0117: torre en diagonal
+
+- Ruben: fuera la puerta de salir a partir del segundo piso, fuera la puerta fantasma del
+  primero, más separación vertical entre pisos y los pisos pares salían invertidos.
+- Decisión: opción diagonal. `CastleLayout` ya no mira la paridad (spawn 4 / subida 59 en todas)
+  y `CastlePainter.paint()` recibe `col_shift`; `DungeonGenerator` desplaza cada planta
+  `floor * 55` tiles a la derecha en pintura, puertas, spawn, contenido y `ground_y_at()`.
+- `FLOOR_ROWS` = 34 filas (1088 px) para que la cámara no vea la planta de arriba. `Leave` solo
+  en la planta 0, `Entry` solo en 1+. Arcos con `_spawn_floor_archers()` al cargar el piso.
+- Probe (seed 12345): spawn X 144 → 1904 → 3664, cada uno en la X de la subida anterior; 3
+  arcos solo de la planta cargada. F5 pendiente.
+
+## 2026-12-02 · `buffy` · T-0118: desierto menos amarillo y arena con la forma de la nieve
+
+- Ruben: el fondo del desierto sigue demasiado amarillo (quiere punto medio entre el seco y el
+  arenoso) y el FX de arena cambió de forma (huecos, granos y motas); quería la forma de la nieve
+  con píxeles de distintos dorados.
+- `desierto.tres`: `forest_color` 1.085/0.89/0.55, `rock_color` 1.145/0.94/0.62,
+  `vegetation_color` 0.835/0.66/0.41 (media entre antes de T-0115 y la 2.ª pasada).
+- `SpriteFusionAmbient`: `_draw_sand*()` fuera; `sand` usa el manto de nieve con `SAND_TONES` y
+  `SAND_BODY` (tres dorados por píxel), sin huellas.
+- Captura real (`xvfb-run` + OpenGL) del desierto y `--check-only` verdes. F5 pendiente.
+
+## 2026-12-02 · `buffy` · T-0118 3.ª pasada: arena más clara e integrada
+
+- Ruben: se nota el corte entre FX y suelo. Quiere 50 % más de píxeles claros, el manto por
+  delante y 1–2 px más abajo para tapar el borde del tile, y recuperar el hundimiento al pasar.
+- `spritefusion_ambient.gd`: mitad del cuerpo con el dorado claro; `sand` dibuja 1 px más abajo
+  (cuerpo desde la fila del suelo, línea oscura en la siguiente); `sand` vuelve a entrar en
+  `_update_snow_prints()` y en la compresión de la huella.
+- Docs, ticket y changelog actualizados; captura real del desierto y `--check-only` verdes.
+
+## 2026-12-02 · `buffy` · T-0118 4.ª pasada: borde disimulado, arena lenta y enemigos
+
+- Ruben: aún se nota el borde; menos contraste. Regeneración más lenta y que los enemigos
+  también hundan la arena.
+- `SAND_BODY` = los dos dorados claros; el manto baja 3 px + caída de 0–1 px por columna y
+  pierde la línea oscura base (el borde recto). `SAND_PRINT_LIFE` 9 s / `SAND_PRINT_FADE` 3 s.
+- `_footprints()`: jugador siempre; para `sand`, todo el grupo `enemies` apoyado en el suelo.
+  Límite de marcas 192.
+- Captura real y `--check-only` verdes. F5 pendiente.
+
+## 2026-12-02 · `buffy` · T-0118 5.ª pasada: FPS del desierto
+
+- Ruben: con Enhanced VFX el desierto hunde el rendimiento; apagado va bien. No es el dibujo, es
+  calcular el hundimiento.
+- Causa: `_draw()` recorría todas las marcas por cada columna visible; la arena guarda 192 de 9 s
+  frente a 32 de 3,5 s de la nieve.
+- Arreglo: `_stamp_press()` estampa cada huella una vez en un array por columna (solo su tramo) y
+  el bucle de dibujo lee el máximo ya calculado. Nieve y arena.
+- `--check-only` verde. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0118 6.ª pasada: manto más alto y granos al pisar
+
+- Ruben: ampliar la Y del manto un 50 % hacia arriba (el píxel más bajo quieto) y que al pisar
+  salgan muchas partículas del color del FX con Enhanced activo.
+- `_draw()`: altura × 1,5 solo para `sand` (crece hacia arriba; `top` no cambia).
+- Nuevo `SandGrain` + `_sand_grains`: 12 granos por huella con gravedad y 0,6 s, actualizados en
+  `_process` y dibujados sobre el manto. Solo Enhanced VFX y solo en la zona visible.
+- `--check-only` y captura real con granos verdes. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0120: tienda pequeña y arbusto de spawn
+
+- Tienda `shop_test` de 6 a 4 tiles (96 → 64 px) y arbusto fijo `bush_1` ×2.6 en el tile del spawn (chunk 0, `z_index` −1), con decor y estructuras a 4 tiles despejados.
+- Ficheros: `resources/world/structures/shop_test.tres`, `scripts/world/world_decor.gd`, `scripts/world/world_chunk_builder.gd`, `scripts/world/world_structures.gd`, `docs/shop.md`, `docs/decor.md`, `docs/world.md`.
+- Verificación estática; F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0118 8.ª pasada: granos al borrarse la huella
+
+- Ruben: los granos de arena siguen saliendo al correr siempre, incluso recargando. El chequeo de "arena nueva" no servía: a 0,12 s por huella el jugador avanza más que el ancho de la marca anterior, así que cada paso contaba como nueva.
+- Arreglo: los granos se lanzan al caducar la marca (cuando el FX se borra), no al crearla, y solo si ninguna huella actual (jugador o enemigo) sigue cubriendo esa columna. El polvo normal de caminar no se toca.
+- Ficheros: `scripts/world/spritefusion_ambient.gd`, `docs/fx.md`, `docs/biomes.md`. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0120 2.ª pasada: salir desde el arbusto
+
+- Ruben: el arbusto gigante debe tapar al jugador y bloquear el control durante la caída; al aterrizar el jugador se hace invisible, el arbusto pasa detrás y el jugador aparece con la animación de las puertas del castillo.
+- `FallIntro`: oculta el arbusto del grupo `spawn_cushion`, clona una copia estática delante (`z_index` 11, el jugador es 10), y al aterrizar quita la copia, muestra el arbusto real y hace un tween de `modulate:a` 0 → 1 (`reveal_seconds` 1 s). El control vuelve al terminar.
+- Ficheros: `scripts/world/fall_intro.gd`, `scripts/world/world_decor.gd`, `docs/world.md`, `docs/decor.md`. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0121 / T-0122: step-up a x64 y caída a través del suelo
+
+- Ruben: a x64 el jugador se queda pillado al subir ciertos bloques; avanzando mucho,
+  se rompe. Investigación con `game.tscn`, KP5, D pulsada, `time_scale = 64` y seed
+  fija `map.world_seed = 12345` (las sondas `_walk.gd`/`_far.gd` son de usar y tirar).
+- T-0121: `_try_step_up()` elige lift 15 para un escalón de 16 porque
+  `test_move(destination, DOWN*2)` devuelve `true` también cuando el cuerpo solapa el
+  escalón. Resultado: cuerpo 1 px dentro, parado y rebotando. Reproducido en x ≈ 32856
+  (seed aleatoria). El parón de seed 12345 en x = 21015 es un techo real de
+  `Structure_1_front`, no este bug.
+- T-0122: `delta = 1,067 s` → gravedad 1493 px/frame → `move_and_slide` atraviesa el
+  suelo. Desde x = 1M cae al frame ≈17; desde 10M, al ≈145; a x8/x16 y a x1 no cae (no
+  es precisión de float32). Mitigación parcial: `MAX_FALL_PX_PER_FRAME = 16` en
+  `player.gd` solo si el frame dura más de 1/30 s. 1M x64 arreglado, 10M x64 sigue.
+- Tickets T-0121 y T-0122 abiertos con el repro, el plan y lo que queda.
+
+## 2026-12-03 · `buffy` · T-0118 9.ª pasada: destrucción al pisar y enemigos en nieve
+
+- Ruben: las partículas deben salir cuando la entidad destruye el FX al pasar, no al caducar; con la octava no se generaba nada. Además, los enemigos habían dejado de afectar a la nieve.
+- Vuelve el burst al estampar una huella sobre una columna aún no comprimida; `_print_covers()` evita las columnas ya pisadas. `_footprints()` incluye enemigos para nieve y arena.
+- Ficheros: `scripts/world/spritefusion_ambient.gd`, `docs/fx.md`, `docs/biomes.md`, `docs/world.md`. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0120 3.ª pasada: pausa y fundido lento
+
+- Ruben: 1 s desde que toca el suelo hasta que empieza la animación, y que esta sea bastante más lenta.
+- `reveal_delay_seconds = 1.0` + `reveal_seconds = 2.5`; el tween encadena `tween_interval(1 s)` y `modulate:a` 0 → 1. Control y HUD bloqueados hasta el final.
+- Ficheros: `scripts/world/fall_intro.gd`, `docs/world.md`, `docs/decor.md`. F5 pendiente.
+
+## 2026-12-03 · `buffy` · Tickets nuevos del backlog de Ruben
+
+- Abiertos T-0123 (biomas por temperatura: desierto no junto a nieve), T-0124 (UX y
+  HUD general), T-0125 (las flechas alteran los FX de hojas, sospecha `attack_range`),
+  T-0126 (noche más oscura), T-0127 (contador de metros arriba en el centro) y T-0128
+  (enemigos escalan con metros, días y noche). Sin reclamar; cada uno lleva contexto,
+  plan y criterios.
+
+## 2026-12-03 · `buffy` · T-0121/T-0122: step-up y x64
+
+- Causa T-0121: el test de apoyo con `test_move` daba `true` cuando el cuerpo solapaba el escalón, aceptando lifts de 15 px para 16 y dejando el pie dentro.
+- Arreglo: `recovery_as_collision = true` en horizontal/headroom/apoyo; lookahead limitado a 16 px.
+- Causa T-0122: a x64 el avance horizontal de ~139 px/frame entraba en el terreno; el clamp solo cubría la caída.
+- Arreglo: con frames > 1/30 s se limitan ambos ejes a 16 px por `move_and_slide` y se restaura la velocidad real; 60/120 FPS intactos.
+- Probe `tools/player_physics_probe.gd`: PASS en escalón 16 px a x64 y 600 frames desde 10M sin caer (holgura 27.2 px). F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0126/T-0127/T-0128
+
+- Noche: velo a 0.18, `CanvasLayer` 9 para no oscurecer el HUD.
+- Metros: el cálculo existía desde T-0061, pero el nodo `Meters` había desaparecido de `game.tscn`; restaurado.
+- Dificultad: `difficulty_for()` + `_spawn_difficulty()` en `EnemyBase`, días en `DayNightCycle`; solo enemigos nuevos, tope 2.5×.
+- Probe `tools/progression_probe.gd`: noche/metros/dificultad PASS. F5 pendiente.
+
+## 2026-12-03 · `buffy` · T-0124/T-0125
+
+- T-0125: no hay ruta de flechas a ataque; `tools/input_probe.gd` deja claro que no mueven, no atacan y no llenan `attack_rects`, mientras un ataque real sí. Sin cambio de código.
+- T-0124: primer hueco de feedback cerrado con `UILayer/Toast` (`Inventory full` / `Cannot pick it up`), reutilizable y con EN/ES. Queda revisión visual de conjunto para F5.
+
+## 2026-12-03 · `buffy` · T-0123
+
+- Temperatura por bioma + segundo ruido lento; pesos por cercanía y veto directo nieve↔desierto.
+- Probe de 1M tiles: 787 runs, 0 repeticiones, 0 empalmes polares/tropicales, longitudes válidas y reconstrucción idéntica. F5 pendiente.
+
+## 2026-12-03 · `buffy` · Castillos menos frecuentes (T-0130)
+
+- Ruben: los castillos salen demasiado. `Test Tower` (puerta del dungeon,
+  `dungeon_entrance.tscn`) estaba a 1.0 por chunk en bosque rojo y pradera, herencia de
+  las pruebas de T-0116/T-0117.
+- Cambio: 0.04 (1 cada ~25 chunks) en `resources/world/biomes/bosque_rojo.tres` y
+  `pradera.tres`, y `min_distance_tiles = 512` en `tower_test.tres` para no tener uno en
+  el spawn. `docs/world.md` al día. F5 pendiente.
+
+## 2026-12-03 · `buffy` · Enemigos en nieve/arena solo hundían en las esquinas (T-0131)
+
+- Ruben: en la nieve y la arena los enemigos deberían borrar el manto donde están pero
+  solo lo hacen en las esquinas; su sospecha era la velocidad. No es la velocidad:
+  `_footprint_of()` no la usa.
+- Causa: el test era `absf(hurt_rect().end.y - ground) > 14`, y `EnemyBase.hurt_rect()`
+  fusiona una caja por defecto de 56 px de alto que cuelga 28 px por debajo de los pies;
+  medido en un slime apoyado: `rect.end.y - ground = 28`. Solo cuadraba cuando la muestra
+  de suelo de esa columna caía 1 tile más abajo (bordes = "esquinas").
+- Arreglo en `scripts/world/spritefusion_ambient.gd`: `is_on_floor()` + aceptar el suelo
+  dentro del rectángulo vertical del actor. Sonda headless en nieve (seed 12345): antes
+  `fp=(inf, inf)`, después `fp=(x, 14)` y marcas creadas. `docs/fx.md` actualizado.
+
+## 2026-12-03 · `buffy` · Arqueros y hojas: radio de puntería como caja de golpe (T-0132)
+
+- Ruben: los arqueros al disparar levantan las hojas sin tocarlas. No era la flecha
+  (`archer_projectile.gd` no toca FX): `EnemyBase.attack_rects()` devolvía las formas de
+  `attack_range`, que en los enemigos a distancia es solo el radio de puntería (arquero:
+  círculo 180 × escala 2 → caja de 720×720). El FX de hojas levantaba todo lo de dentro
+  mientras duraba la animación (1,1 s).
+- Arreglo: `attack_rects()` devuelve vacío si `ranged_enemy`; el fantasma también deja de
+  barrer hojas. Orco y demás cuerpo a cuerpo conservan su rectángulo (63×60 en la sonda).
+  `docs/fx.md` al día. F5 pendiente.
+
+## 2026-12-03 · `buffy` · Un castillo solo deja entrar una vez (T-0134)
+
+- Ruben: tras pasarse un castillo no debería dejar volver a entrar a ese.
+- `DungeonLayer` guarda en `_used_doors` el seed de cada castillo abierto (se marca al
+  arrancar el dungeon, también al restaurar partida). `_nearest_door()` ignora los usados
+  (sin prompt) y `enter()` los rechaza. Vive con la run, no con el chunk.
+- Sonda headless: entrar → `_leave()` → `nearest=null`, prompt oculto, segundo `enter()`
+  bloqueado. `docs/dungeon.md` al día. F5 pendiente.

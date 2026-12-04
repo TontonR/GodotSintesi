@@ -1,6 +1,6 @@
 # FX and combat feedback
 
-_2026-11-05 · 2026-11-10_
+_2026-11-05 · 2026-11-10 · 2026-12-03_
 
 - `scripts/fx.gd` (`fx` node in `game.tscn`, `fx` group): creates particles, damage numbers and screen layers in code. No new scenes or textures: the particles' white pixel is generated with `Image`.
 - World particles (single-use `CPUParticles2D`): sparks when hitting an enemy, burst on death, dust when jumping/landing/running and sparks when picking up coins, items or healing.
@@ -9,7 +9,7 @@ _2026-11-05 · 2026-11-10_
   `fx` node, so there is no particle node per bush and nothing inherits the sprite scale.
 - Floating numbers: `Label` in `CanvasLayer` 8, placed with `get_canvas_transform()` (fixed size even if the camera has zoom), rising 18 px and fading in 0.65 s. Enemy in warm white, player in red, coin `+1` gold, healing `+N` green.
 - Player damage: `shake()` moves `Camera2D.offset` with falloff for 0.18 s and `damage_flash()` places a red `ColorRect` (CanvasLayer 9, under the HUD) with alpha 0.3 → 0 in 0.32 s.
-- The shake respects the camera framing: `shake()` saves the base `offset` at the start (60, −70 in the player's) and restores it at the end. Before, it wrote `Vector2.ZERO` at the end, so the first hit recentered the view forever (T-0033).
+- The shake respects the camera framing: `shake()` saves the base `offset` at the start (60, −102 in the player's) and restores it at the end. Before, it wrote `Vector2.ZERO` at the end, so the first hit recentered the view forever (T-0033).
 - HUD: `add_coin()` gives the counter a scale pop; the health bar pulses red below 30 %.
 - To hook more effects: `fx.enemy_hit()`, `fx.enemy_death()`, `fx.player_hit()`, `fx.coin_pickup()`, `fx.item_pickup()`, `fx.heal()`, `fx.dust()`, `fx.shake()`. Consumers look up the node through the `fx` group.
 - Dust: the player emits it at `_feet_offset()` (bottom half of its hitbox, 27 px below the origin), so it comes out at ground level when jumping, landing and running, with its own gravity (240) to stay down. The color is no longer fixed: `dust()` asks for the biome at that X from `WorldGenerator.biome_at_world_x()` and uses its `grass_color` lightened by 35 % (green in meadow, reddish in red forest, whitish in snow); without a generator it falls back to the previous toasted gray.
@@ -22,12 +22,13 @@ _2026-11-05 · 2026-11-10_
 - Mucus (`scripts/collectables/moco_emitter.gd`): 14×48 px box emission covering the player's hitbox, so it drips from the whole body instead of a central point.
 - Biome particles (`scripts/world/biome_particles.gd`): leaves and snowflakes carry sideways wind and no longer pop in abruptly when crossing the border. There is no alpha crossfade: the layer is never translucent (2026-11-26).
 - Ambient VFX (**2026-11-25, T-0093**): `scripts/world/spritefusion_ambient.gd` replaces the generated 5×5 leaf and 3×3 flake with the free MIT pixel-art effects from Sprite Fusion (`falling-leaves`, `snow`, sources in `assets/vfx/spritefusion/`). Leaves use 3 shapes × 4 autumn palettes, pendulum sway, flipping and 108 particles; snow uses four tones, three depths (260/150/30), animated 7×7 crystals, wind noise and the recipe's speeds (26/52/86 px/s). Each art pixel is 1 screen px (`pixel_scale`). The meadow runs the leaf recipe at density 0.2 and tints open-sky leaves and litter green (`ambient_leaf_color`), while the red forest keeps the full autumn cloud.
+- **Sand layer** (2026-12-01, T-0115 · 2026-12-02, T-0118): the desert uses `ambient = "sand"`; `SpriteFusionAmbient` builds **no flakes** for it and draws the **snow drift's own shape** (`_draw()`, 3–7 px of broad noise over the ground, ended by block steps) with the ground art's own gold (`SAND_TONES`). Half of the body pixels stay light and the rest mix the two lightest golds (`SAND_BODY`), so the fringe has colour variation without hashed gaps or loose specks (the first pass had both and read as weird shapes). It is drawn 2–3 px lower than the snow (3 px + a 0–1 px per-column drop) so it covers the tile cap and its border pixel without a straight bottom edge, and it is 1.5× taller than the snow drift (growing upwards, lowest row fixed). It **compresses under the player and every enemy** (`_footprints` covers the `enemies` group for snow and sand): sand marks live 9 s and fade over 3 s (snow 3.5 s/1 s), so the sand recovers slowly. **Sand throws no particles**: the `_sand_grains` system was deleted in T-0118 after several rounds of it spraying where it should not; the fringe compresses and recovers, nothing flies. Normal walk dust is untouched. Marks are stamped into a per-column max once per redraw (`_stamp_press`), so the cost scales with footprints, not footprints × columns; the naive loop with the sand's long history was what tanked the frame rate (T-0118). Nothing falls or recycles, so it never looks like snow. It is drawn in layer 5, over the desert tiles.
 - **World-space, not screen-space** (T-0093 round 3): `biome_particles.gd` copies `get_canvas_transform()` into the `CanvasLayer.transform` every frame and the effects spawn/recycle around the visible world rect (from the camera, not the player). Walking scrolls the particles with the terrain instead of dragging them; the ground is `ground_y_at()` per tile column, sampled every 0.1 s. Without a generator (dungeon) the bottom of the view is the ground.
 - **Ground layers**: the leaf recipe's litter is generated deterministically per 18 px world slot (shape/palette/angle from a hash), so it never slides; the snow recipe's drift is drawn with `_draw()` from a per-pixel ground line and the same colours (#e9f0ff/#c3cff0/#8e9ccc). Leaves and the two near snow layers land and rest 1–5 s; leaves now dissolve pixel by pixel, the near snow layers keep their short fade, and background flakes vanish on contact.
-- **Per-pixel snow drift** (2026-11-26, T-0096): the ground is sampled once per 16 px tile (`GROUND_STEP`), and `_draw()` paints the drift one world pixel at a time, like the first version: no full-width tile bands. The cap follows the stepped ground and takes its height (3–7 px) from a broad low-frequency noise, so the surface undulates without the dense 1 px spikes that used to read as lines at 4x. At a block edge it ends on the upper ledge and restarts on the lower one, with no diagonal seam. Resting flakes also use `_ground_at()`. With **Enhanced VFX physics** the player's footprint compresses the cap to 1 px and leaves a low trail that lasts 3.5 s after leaving, then fades back. Without the toggle it keeps its normal height.
+- **Per-pixel snow drift** (2026-11-26, T-0096): the ground is sampled once per 16 px tile (`GROUND_STEP`), and `_draw()` paints the drift one world pixel at a time, like the first version: no full-width tile bands. The cap follows the stepped ground and takes its height (3–7 px) from a broad low-frequency noise, so the surface undulates without the dense 1 px spikes that used to read as lines at 4x. At a block edge it ends on the upper ledge and restarts on the lower one, with no diagonal seam. Resting flakes also use `_ground_at()`. With **Enhanced VFX physics** the player's and every enemy's footprint compress the cap to 1 px and leave a low trail that lasts 3.5 s after leaving, then fades back. Only an actor with `is_on_floor` whose body rect contains the sampled ground counts (T-0131: enemies merge a default hurt box 28 px below their feet, so the old rect-bottom-vs-ground check only matched on block corners and enemies erased nothing on flat drift). Without the toggle it keeps its normal height.
 - **Gradual particle quantity and flat-edge snow cap** (2026-11-26, T-0097): `WorldGenerator.ambient_amount_at_world_x()` returns the raw 0..1 share of the ±`biome_transition_tiles` window for particles, and `ambient_density_at_world_x()` blends the biomes' density over that same window. Leaves and snowflakes therefore grow and shrink in count through the transition instead of switching at 0.8; a failed roll still hides the particle for one fall + rest cycle. The snow blanket keeps a hard 0/1 edge (`ambient_share_at_world_x` at `AMBIENT_SHARE_CUTOFF`), but `_snow_cover_columns()` extends that edge left and right over flat ground until the surface height changes, so the cap stops on a step instead of a vertical seam. Leaves re-scatter across the new view after a teleport (KP4/KP6, door, spawn) instead of every culled particle falling from the top in a wave, and crowns take turns so one tree never dumps a pile while the rest stay quiet (T-0093 round 6).
 - **Mirrored attack boxes (2026-11-26, T-0098)**: `EnemyBase._collision_rect()` and `Player._shape_rect()` normalize the rectangle size with `absf` because enemy `attack_range` nodes live under `flip_pivot`, whose `scale.x` is `-1` when facing left. A negative-size `Rect2` is rejected by `get_center()`/`has_point()`, so every attack near leaves spammed the debugger with thousands of errors. `_lift_rect()` also sanitizes incoming rectangles with `Rect2.abs()` as a defensive fallback. The visual side of the interactive leaves is unchanged.
-- **Interactive leaves and pixel dissolve (2026-11-26, T-0096)**: every living crown takes part in the round-robin, but only about 35 % of normal recycling leaves are born under a crown; the rest fills the open sky. The initial fill and the post-teleport scatter disable canopy spawning entirely, so a TP cannot pile leaves on the visible trees. `VfxSettings` (autoload) owns `[vfx] leaves` and `[vfx] enhanced_physics` in `user://settings.cfg`; `SettingsPanel` adds **Leaf particles** and **Enhanced VFX physics**, and the bush bursts obey the same leaf toggle. The player and enemies brush the leaves through `hurt_rect()`, and the active sword/enemy `attack_rects()` lift the ones inside the box (up to 4 per hit with a short cooldown; running brushes at most 2 per batch). Their lateral push comes from the movement direction or the hitbox side, not only upward. Ground litter lives 18–34 s, gains 5 s and cancels its dissolve when touched. Removal uses `assets/vfx/spritefusion/leaf_dissolve.gdshader`: a per-texel hash discards random pixels as `dissolve` grows, so leaves never fade as a whole.
+- **Interactive leaves and pixel dissolve (2026-11-26, T-0096)**: every living crown takes part in the round-robin, but only about 35 % of normal recycling leaves are born under a crown; the rest fills the open sky. The initial fill and the post-teleport scatter disable canopy spawning entirely, so a TP cannot pile leaves on the visible trees. `VfxSettings` (autoload) owns `[vfx] leaves` and `[vfx] enhanced_physics` in `user://settings.cfg`; `SettingsPanel` adds **Leaf particles** and **Enhanced VFX physics**, and the bush bursts obey the same leaf toggle. The player and enemies brush the leaves through `hurt_rect()`, and the active sword/enemy `attack_rects()` lift the ones inside the box (up to 4 per hit with a short cooldown; running brushes at most 2 per batch). Ranged enemies return no `attack_rects()` (T-0132): their `attack_range` is the targeting radius (the archer's is a 180 px circle scaled ×2), and the old bounding box flipped every leaf in a 720 px square while the bow animation ran. Melee enemies keep their real rectangle hitbox. Their lateral push comes from the movement direction or the hitbox side, not only upward. Ground litter lives 18–34 s, gains 5 s and cancels its dissolve when touched. Removal uses `assets/vfx/spritefusion/leaf_dissolve.gdshader`: a per-texel hash discards random pixels as `dissolve` grows, so leaves never fade as a whole.
 - Blood (2026-11-26, T-0094): `scripts/fx/spritefusion_blood.gd` ports Sprite Fusion's free MIT `blood` recipe (source in `assets/vfx/spritefusion/blood.ts`). One world-space node per spray draws into a 256×160 RGBA8 canvas: 7 strands grow in 90 ms, drops and a jet fly with drag and gravity, splat on `ground_y_at()` leaving stains that dry over 6 s, plus mist, drips and a 6-tone ramp derived from `blood_color`. `fx.enemy_hit()` now creates a smaller directional jet away from the player on every hit; `fx.enemy_death()` keeps its signature, a light spark burst and the camera hit, and passes direction **0**, which turns the death spray into a radial, slower, 1.6×-heavier explosion (72 drops + 20 ring drops) instead of a directional jet, so blood never flies away from the corpse. The four `CPUParticles2D` blood layers are gone.
 
 ## Bush leaves (2026-11-27, T-0103)
@@ -61,3 +62,74 @@ _2026-11-05 · 2026-11-10_
   little further and bounce before resting.
 - The `Single leaf toggle` still wins: with leaves off (`ambient.visible == false`) neither
   layer throws anything.
+
+## Blood respects the floor it can see (2026-11-27, T-0110)
+
+- **Problem**: inside the castle the spray fell through the hall and vanished. `_ground_y()`
+  asked `WorldGenerator.ground_y_at()` for the analytic terrain height, which there belongs
+  to the world that entering the castle unloaded; the stains appeared at that height (in the
+  air, over the floor) or the drops never found anything and died mid-flight.
+- **Surface by physics**: `_ground_y()` now casts a ray **down 512 px on layer 1** from the
+  wound and takes the first solid pixel, so the castle `Walls`, the one-way `Platforms`, the
+  chunked terrain and the crates all catch the blood. The result is cached per 16 px column
+  (`SURFACE_COLUMN_PX`): a spray casts a few rays instead of one per drop and frame.
+- **Fallback**: only outside the castle. `WorldGenerator.ground_y_at()` is used when the cast
+  hits nothing, and it is skipped entirely while `is_unloaded()` is true, so a stray drop
+  cannot land on terrain that is not there.
+- The z-order is unchanged (spray `z_index = 4`, hall layers `-1..-4`), so the stains read on
+  the floor line; with the surface fixed they no longer float nor cross the floor.
+- Probe: dungeon scene from seed 12345, `ground_y_at(300) = 512` (row 16) and the spray's
+  first stain at `y = 512`.
+
+## Superficies de la sangre (2026-11-27, T-0112)
+
+- `SpriteFusionBlood._cast_surface()` usa `GroundProbe.rest_surface()` sobre la columna del charco: capa 1 (castillo, terreno, cajas) y, si la herida nace dentro del suelo, la superficie de arriba. Antes el rayo salía de la herida y una gota nacida bajo el suelo no encontraba nada.
+- La gota mancha en cuanto su `y` cae bajo la superficie (sin comparar con la `y` anterior): una gota que nace enterrada aterriza en vez de atravesar el suelo y volar.
+
+## Sangre que no cruza los muros (2026-12-01, T-0110)
+
+- **Problema**: el chorro del castillo atravesaba el muro del fondo y dejaba costras flotando en el vacío morado, al otro lado del marco de la sala. El rayo solo mira hacia abajo: una gota que vuela en horizontal pasa por la columna del muro, y al salir a una columna sin suelo no encontraba superficie; como `WorldGenerator` está descargado, el respaldo era el borde inferior del canvas, así que la costra se secaba a media altura.
+- **Sin superficie, sin mancha**: `_ground_y()` devuelve `NAN` cuando la capa 1 no responde y el mundo no da altura (`is_unloaded()`), y `_step()` retira la gota sin manchar. Se elimina el respaldo del borde del canvas.
+- **Nada dentro de un sólido**: si la gota queda más de 8 px (`BURIED_TOLERANCE`) por debajo de la superficie de su columna —muro cruzado, cara frontal del suelo del castillo, o yendo hacia arriba— se retira sin dibujar. Antes el margen era de 32 px y las gotas ascendentes sobrevivían, así que se pintaban sobre el morado del atlas.
+- La niebla se salta con el mismo criterio. Una gota enterrada hasta 8 px (herida dentro del suelo) sigue manchando.
+- El morado de la cara frontal **es arte del atlas**: `SOLID_FILL` (25) es el fondo morado original, no un hueco; no se cambia aquí.
+
+### Causa raíz: `rest_surface()` de un punto enterrado (2026-12-01)
+
+- `GroundProbe.rest_surface()` devolvía el primer sólido **por debajo** del punto aunque el punto
+  estuviera ya dentro de un sólido: el rayo empezaba dentro de la loseta y saltaba a la
+  siguiente. En el castillo (losetas de 32 px apiladas) `_cast_surface()` tomaba el suelo del
+  piso de abajo como superficie de la columna del muro, así que las gotas dentro del muro nunca
+  superaban el margen de 8 px y se seguían dibujando.
+- Ahora `rest_surface()` comprueba primero si el punto está dentro de un sólido (`intersect_point`,
+  capa 1) y en ese caso sube 1 px a la vez hasta salir de él y toma esa superficie: la del sólido
+  que contiene el punto, no la de un techo lejano. Sangre, monedas, objetos y hojas usan el mismo
+  helper. Lanzar el rayo desde 512 px por encima (lo que hacía antes) acertaba el techo de la
+  sala, no el suelo.
+- La comprobación de punto interior de `_step()` va **después** de la de aterrizaje: una gota que
+  cae puede estar 1–8 px dentro del suelo durante un frame (paso de frame) y debe manchar; la
+  consulta solo retira las gotas que están dentro de un sólido sin haber aterrizado (una cara
+  cruzada de lado o yendo hacia arriba).
+- Probe: chorro contra un escalón del castillo (seed 12345). Antes, 1592 muestras dibujadas
+  dentro de sólidos y gotas hasta 157 px al otro lado del muro; ahora **0**.
+
+## Sand grains: removed (2026-12-03, T-0133)
+
+- **The kicked-up sand particles no longer exist.** `_sand_grains`, `SandGrain`,
+  `_spawn_sand_grains()`, `_update_sand_grains()`, their constants, the draw loop and
+  their probes were deleted. The desert keeps the snow-shaped fringe and the footprint
+  compression, and throws nothing. Do not re-add them: five rounds of tuning (T-0118)
+  never made them read right.
+- The rest of the FX is unchanged and matches the pre-T-0133 behaviour:
+  `_update_snow_prints()` is the original mark loop (one mark per footprint interval,
+  192-mark cap, no biome filter), so snow and sand compress and fade exactly as before.
+
+## Arrow keys and attack boxes (2026-12-03, T-0125)
+
+- No code path connects the arrow keys to the player: `player.gd` reads `movement`
+  (A/D), Space/W, Shift and the mouse; `ui_left`/`ui_right` only page the passive grid
+  and the inventory. The leaf FX only lifts leaves from `is_attacking_now()` and
+  `attack_rects()`, so arrows cannot shake them.
+- Headless probe `tools/input_probe.gd`: pressing Left/Right/Up/Down leaves the player
+  at x = 808, `is_attacking_now()` false and `attack_rects()` empty; a real `_try_attack()`
+  then fills the rectangles. No gameplay change was needed.

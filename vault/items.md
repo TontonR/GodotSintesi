@@ -84,7 +84,10 @@ Dos tipos y ninguno más: **consumibles** (huecos 1/2/3) y **coleccionables** (u
 | [Lobo](enemies/lobo.md) | Wolf Pelt 10%, Wolf Fang 10%, Wolf Claws 10%, Werewolf DNA 2% | **32 %** |
 | [Rana](enemies/rana.md) | Frog Saliva 10%, Frog Tongue 10%, Frog Bubble 10%, Skin Tubercles 2% | **32 %** |
 | [Slime](enemies/slime.md) | Mucus 10%, Mucus Potion 10%, Compact Mucus 10%, Mucus Essence 2% | **32 %** |
-| Esqueleto, arquero, fantasma y demonio | — | 0 % |
+| [Esqueleto](enemies/esqueleto.md) | Flail 10%, Vengeance 10%, Skull 10% | **30 %** |
+| [Arquero](enemies/arquero.md) | Basic Bow 10%, Hunter's Cloak 10%, Ranged Mastery 10%, Forest's Might 10% | **40 %** |
+| [Fantasma](enemies/fantasma.md) | Trickster's Codex 10%, Wandering Soul 10%, Cloak of Invisibility 10%, Teleport 10% | **40 %** |
+| [Demonio](enemies/demonio.md) | Ashes of Suffering 10%, Sorrow 10%, Life Sentence 10% | **30 %** |
 
 ## Cómo mantenerlo
 

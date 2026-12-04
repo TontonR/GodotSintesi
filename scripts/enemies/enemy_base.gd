@@ -102,8 +102,17 @@ const ITEM_PICKUP_SCENE: PackedScene = preload("res://item_pickup.tscn")
 ## Radius (px) around a merchant where enemies hold their fire (T-0104).
 const SHOP_SAFE_RADIUS := 96.0
 
+## Global spawn difficulty (T-0128): +2% health/damage per 1000 m, +15% per
+## completed day, +15% at night, capped at 2.5x.
+const DIFFICULTY_PER_1000M := 0.02
+const DIFFICULTY_PER_DAY := 0.15
+const DIFFICULTY_NIGHT := 0.15
+const DIFFICULTY_MAX := 2.5
+
 var health: float = 0.0
 var defence: float = 0.0
+## Global difficulty applied to this enemy when it spawned (1 = base).
+var difficulty_multiplier: float = 1.0
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 
 var _player: CharacterBody2D = null
@@ -125,15 +134,19 @@ var _dot_tick: float = 0.0
 ## Movement is blocked while this is above zero.
 var _immobilize_timer: float = 0.0
 var _hit_tween: Tween
+## Cached body collider for the step assist.
+var _step_shape: CollisionShape2D
 
 
 func _ready() -> void:
 	# The ambient leaves query this group to react to enemies walking through.
 	add_to_group("enemies")
 	# Global difficulty adjustment: children set their stats in `_init()` and
-	# scenes may override them, so it is applied here, at the end.
-	max_health = maxf(max_health * health_multiplier, 1.0)
-	base_attack = maxf(base_attack * attack_multiplier, 0.0)
+	# scenes may override them, so it is applied here, at the end. The global
+	# spawn multiplier is frozen here: enemies already alive never rescale.
+	difficulty_multiplier = _spawn_difficulty()
+	max_health = maxf(max_health * health_multiplier * difficulty_multiplier, 1.0)
+	base_attack = maxf(base_attack * attack_multiplier * difficulty_multiplier, 0.0)
 	health = max_health
 	defence = base_defense
 
@@ -164,6 +177,35 @@ func _ready() -> void:
 
 	if projectile_spawn:
 		_projectile_spawn_offset_x = absf(projectile_spawn.position.x)
+
+
+## Difficulty for a spawn at `meters` from the start, after `days` completed
+## cycles and at night. Shared by the probe and the debug overlay.
+static func difficulty_for(meters: int, days: int, night: bool) -> float:
+	var distance := maxf(float(meters), 0.0) / 1000.0
+	var total := 1.0 + DIFFICULTY_PER_1000M * distance \
+		+ DIFFICULTY_PER_DAY * float(maxi(days, 0)) \
+		+ (DIFFICULTY_NIGHT if night else 0.0)
+	return minf(total, DIFFICULTY_MAX)
+
+
+## Reads the run state at spawn: distance, completed days and whether it is
+## night. Falls back to 1.0 outside `game.tscn` (tests, dungeon scenes).
+func _spawn_difficulty() -> float:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return 1.0
+	var meters := 0
+	var world := scene.get_node_or_null("map")
+	if world != null and world.has_method("meters_at"):
+		meters = int(world.call("meters_at", global_position.x))
+	var days := 0
+	var night := false
+	var cycle := scene.get_node_or_null("day_night") as DayNightCycle
+	if cycle != null:
+		days = cycle.days_elapsed()
+		night = cycle.is_night()
+	return difficulty_for(meters, days, night)
 
 
 func _physics_process(delta: float) -> void:
@@ -210,23 +252,67 @@ func _physics_process(delta: float) -> void:
 
 func _try_step_up(direction: float) -> void:
 	# Same check as the player: real body shape, not rays at mid-height
-	# (the origin is above the feet).
+	# (the origin is above the feet). The lift is validated with a shape query
+	# so a body that ends up glued to the step face does not lift and fall in a
+	# loop (T-0129).
 	if flying_enemy or not is_on_floor() or direction == 0.0:
 		return
-	# Look ahead at what will be advanced this frame (+1 px) to avoid hitting it.
-	var lookahead := maxf(absf(velocity.x) * get_physics_process_delta_time(), 2.0) + 1.0
-	var forward := Vector2(lookahead * direction, 0.0)
-	if not test_move(global_transform, forward):
+	if _step_shape == null:
+		_step_shape = _find_step_shape()
+	if _step_shape == null:
 		return
-	# 1 extra px so it does not stay glued to the step face and can chain another climb.
-	var up := Vector2(0.0, - (step_height + 1.0))
-	if test_move(global_transform, up):
+	# First contact ahead, up to the distance advanced this frame.
+	var delta := get_physics_process_delta_time()
+	var lookahead := clampf(absf(velocity.x) * delta, 2.0, step_height) + 1.0
+	var forward_distance := 0.0
+	for px in range(1, int(ceil(lookahead)) + 1):
+		if test_move(global_transform, Vector2(direction * float(px), 0.0)):
+			forward_distance = minf(float(px) + 1.0, lookahead)
+			break
+	if forward_distance <= 0.0 or forward_distance >= lookahead - 0.001:
 		return
-	var raised := global_transform
-	raised.origin += up
-	if test_move(raised, forward, null, 0.0):
+	var forward := Vector2(direction * forward_distance, 0.0)
+	# Lowest lift that clears the step both vertically and horizontally, with a
+	# real surface under the new position.
+	for px in range(1, int(step_height) + 2):
+		var probe := global_transform
+		probe.origin.y -= float(px)
+		if _shape_overlaps_solid(probe):
+			continue
+		var destination := probe
+		destination.origin.x += forward.x
+		if _shape_overlaps_solid(destination):
+			continue
+		if not test_move(destination, Vector2.DOWN * 2.0, null, 0.0, false):
+			continue
+		global_position.y -= float(px)
+		velocity.y = 0.0
 		return
-	global_position += up
+
+
+## Body collider used by the step assist (first rectangular shape of the tree).
+func _find_step_shape() -> CollisionShape2D:
+	for node in find_children("*", "CollisionShape2D", true, false):
+		var shape_node := node as CollisionShape2D
+		if shape_node != null and shape_node.shape is RectangleShape2D:
+			return shape_node
+	return null
+
+
+## True when the body collider at `probe` overlaps a solid (touching the floor
+## does not count). `test_move` cannot answer this: a body already 1 px inside
+## the step is reported as "recovering", not as a collision (T-0129).
+func _shape_overlaps_solid(probe: Transform2D) -> bool:
+	if _step_shape == null or _step_shape.shape == null:
+		return false
+	var params := PhysicsShapeQueryParameters2D.new()
+	params.shape = _step_shape.shape
+	params.transform = probe * _step_shape.transform
+	params.collide_with_areas = false
+	params.collide_with_bodies = true
+	params.exclude = [get_rid()]
+	var space := get_world_2d().direct_space_state
+	return not space.intersect_shape(params, 1).is_empty()
 
 
 # ---------------------------------------------------------------------------
@@ -342,6 +428,11 @@ func hurt_rect() -> Rect2:
 func attack_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	if not _is_attacking:
+		return rects
+	# Ranged enemies have no melee box: their `attack_range` is only the
+	# targeting radius (the archer's is a 180 px circle scaled ×2), so feeding it
+	# to the leaf FX flipped every leaf in a 720 px square (T-0132).
+	if ranged_enemy:
 		return rects
 	if attack_range != null:
 		for node in attack_range.find_children("*", "CollisionShape2D", true, false):
@@ -782,7 +873,9 @@ func _spawn_pickup(scene: PackedScene, parent: Node, item: Items) -> void:
 		pickup.set("item", item)
 	var offset_x := randf_range(-loot_drop_spread, loot_drop_spread)
 	var offset_y := randf_range(-loot_drop_y, loot_drop_y)
-	var drop_position := global_position + Vector2(offset_x, offset_y)
+	# The enemy origin is at its feet: a positive offset was born inside the
+	# floor and the pickup settled buried. Drops always pop out upwards.
+	var drop_position := global_position + Vector2(offset_x, -absf(offset_y) - 4.0)
 	parent.add_child(pickup)
 	# Assigning global_position after parenting avoids adding the chunk
 	# offset twice; the pickup's physics starts on the next tick.

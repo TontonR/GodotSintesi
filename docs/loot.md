@@ -1,6 +1,6 @@
 # Loot — coins, item drops and pickups
 
-_2026-11-09 · 2026-11-12 · 2026-11-13_
+_2026-11-09 · 2026-11-12 · 2026-11-13 · 2026-12-03_
 
 ## Where it lives
 
@@ -48,11 +48,14 @@ _2026-11-09 · 2026-11-12 · 2026-11-13_
 
 | Enemy | Entries (chance) | Total |
 |---|---|---|
-| Orc | Loincloth 10 %, Mace 10 %, Ogre Nail 10 %, Iron Pendant 10 %, Gold Stone 2 % | 42 % |
+| Orc | Root Grabbers 10 %, Mace 10 %, Ogre Nail 10 %, Iron Pendant 10 %, Gold Stone 2 % | 42 % |
 | Werewolf | Wolf Pelt 10 %, Wolf Fang 10 %, Wolf Claws 10 %, Werewolf DNA 2 % | 32 % |
 | Mutant toad | Frog Saliva 10 %, Frog Tongue 10 %, Frog Bubble 10 %, Skin Tubercles 2 % | 32 % |
 | Slime | Mucus 10 %, Mucus Potion 10 %, Compact Mucus 10 %, Mucus Essence 2 % | 32 % |
-| Skeleton, archer, ghost, demon | — (no `item_drops`) | 0 |
+| Archer | Basic Bow 10 %, Hunter's Cloak 10 %, Ranged Mastery 10 %, Forest's Might 10 % | 40 % |
+| Skeleton | Flail 10 %, Vengeance 10 %, Skull 10 % | 30 % |
+| Ghost | Trickster's Codex 10 %, Wandering Soul 10 %, Cloak of Invisibility 10 %, Teleport 10 % | 40 % |
+| Demon | Ashes of Suffering 10 %, Sorrow 10 %, Life Sentence 10 % | 30 % |
 
 The items themselves (stats, effects, quality) are catalogued in
 [`docs/passives.md`](passives.md) and [`docs/items.md`](items.md).
@@ -82,6 +85,22 @@ The items themselves (stats, effects, quality) are catalogued in
   now detects the surface and pops out instead of settling underground. Touching gives
   `add_coin(coin_value)` and fires `fx.coin_pickup()`.
 - Both live on the chunk node and are freed with it (after `KEEP_CHUNKS_SIDE` = 2 chunks).
+
+## Drops that never sink (2026-12-01)
+
+- **Root cause**: `GroundProbe.rest_surface()` returned the first solid *below* the point even
+  when the point was already inside a solid. A ray that starts inside a tile skips it and hits
+  the next one down, so in the castle (32 px solid tiles stacked) a coin born inside the floor
+  settled on the tile below: up to 115 px under the surface. The desert fill has the same stack.
+- `rest_surface()` now checks `intersect_point` on layer 1 first; a buried point walks 1 px up
+  until it leaves the solid and takes the surface right above it. Coins, items, blood and leaves
+  share the helper. A cast from 512 px above (the first version) hit the castle hall's ceiling
+  instead of its floor and parked the coins on the roof.
+- `Coin._settle()` re-checks the surface and clamps the rest position above it: a ray cast while
+  a fresh chunk is still registering its collision can cache a lower tile.
+- Probes: castle coins (6/floor, seeds 1/7/42/12345) plus 60 coins per floor born 10 px under
+  each floor's tiles → 0 below, 0 on the ceiling. World coins in every biome, 40 px above
+  and 10 px under the surface → 0 below.
 
 ## Persistence
 

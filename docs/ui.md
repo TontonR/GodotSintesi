@@ -1,6 +1,18 @@
 # UI — HUD, passive grid and inventory screen
 
-_2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17_
+_2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17 · 2026-12-03_
+
+## HUD panels and bars (2026-12-03, T-0133)
+
+- `StyleBoxFlat_hud_panel` (dark 62 %, 1 px black border, radius 3) backs the counter and the coins: `MetersPanel` (92×22, `PRESET_CENTER_TOP`, y 2) and `CoinsPanel` (4, 24)–(76, 44), both `mouse_filter = 2` so clicks still attack.
+- `HealthBar` (−114, 6)–(−6, 24) and `StaminaBar` (−114, 26)–(−6, 38) share `StyleBoxFlat_health_bg` (near-black 86 %, 2 px black border, radius 3). Fills keep radius 2 plus a 1–2 px light top edge, so they read over grass, snow and sand. HP keeps the `100 / 100` label inside (10 px + shadow); stamina has none.
+- Coins: icon at (8, 27) 16×16 and `coins` from (28, 26) to (72, 43), gold (1, 0.93, 0.68), 12 px, shadow; the node name is still `UILayer/coins` for `player.gd`.
+- `PassiveBar` starts at y 44 (right under the bars) and `PassivePageLabel` uses the HUD panel stylebox, so the page counter is readable over the passive icons.
+
+## HUD notices (`UILayer/Toast`, 2026-12-03, T-0124)
+
+- One reusable `Label` centered under the meter counter (120×20 at y 30, 11 px, warm gold with shadow, `mouse_filter = IGNORE`), created by `Player._ensure_toast_ui()`.
+- `Player.show_toast(text)` writes it, ignores a repeat of the same visible text, and fades it after 1.1 s over 0.35 s. It is used by `item_pickup.gd` when `on_pickup()` / `Inventory.add_item()` returns false: `Inventory full` for consumables, `Cannot pick it up` for passives; both keys exist in EN/ES. The pickup stays on the ground and can be retried.
 
 ## Passive grid (`PassiveUI` · `UILayer/PassiveBar`)
 
@@ -12,21 +24,21 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 ## Stats panel (2026-11-05)
 
 - `UILayer/StatsPanel`: **2-column** `GridContainer` anchored top-left at `position (5, 82)`, below the coin line so it doesn't cover it. `player.gd::_ensure_stats_ui()` creates it if missing, just like the health/stamina bars.
-- **Always visible**, 9 px font with shadow and `modulate` alpha **0.6** so it doesn't cover the game. Six rows: `Damage`, `Atk. speed`, `Crit. damage`, `Crit. chance`, `Speed`, `Luck`; values in light gold, right-aligned.
+- **Off by default since 2026-12-03 (T-0133)**: `Player.show_stats_panel` gates it. It used to be always visible and covered the world with damage/speed numbers in every run; turn the export on when balancing. 9 px font with shadow and `modulate` alpha **0.6**. Six rows: `Damage`, `Atk. speed`, `Crit. damage`, `Crit. chance`, `Speed`, `Luck`; values in light gold, right-aligned.
 - It only refreshes when something changes (`_stats_dirty`): it doesn't rewrite labels every frame. The values come from the player's `attack_speed`, `crit_damage`, `crit_chance`, `move_speed` and `luck`.
 
 ## Coins (`UILayer/coins` + `UILayer/coin_icon`, 2026-11-12, T-0055)
 
 - **Top-left with an icon**, not full-screen anchors: the label used `anchors_preset = 15` with centered text, so at 768×432 it sat at (10, 63) but on a bigger viewport (adaptive fullscreen) it slid down over the stats panel.
-- `coin_icon` is a 16×16 `TextureRect` at (6, 26) with the first frame of `assets/coins/MonedaD.png` (an `AtlasTexture`, no animation).
-- `coins` is a fixed-rect `Label` at (26, 26)–(120, 42), left-aligned, 12 px, white with shadow. It keeps the name and path `UILayer/coins` because `player.gd::_ensure_coins_ui()` looks it up by that path; the code-created fallback uses the same rect.
+- `coin_icon` is a 16×16 `TextureRect` at (8, 27) with the first frame of `assets/coins/MonedaD.png` (an `AtlasTexture`, no animation).
+- `coins` is a fixed-rect `Label` at (28, 26)–(72, 43), left-aligned, 12 px, gold with shadow (T-0133: it used to reach 120 px wide and collide with the old stats panel). It keeps the name and path `UILayer/coins` because `player.gd::_ensure_coins_ui()` looks it up by that path; the code-created fallback uses the same rect.
 - Both are plain offsets from the corner, so the counter stays put at any viewport size and never covers the consumable bar (y 4..22) or the stats panel (y 82…). `add_coin()` rewrites the text and pops the label (1.28× scale, 0.18 s).
 
 ## Meter counter (`UILayer/Meters`, 2026-11-13, T-0061)
 
 - Top-center `Label` (centered anchors on X, y 6…26, 16 px, white with shadow) with the blocks traveled: `0 m` at the spawn.
 - `Game._process()` reads the player's X and asks `WorldGenerator.meters_at(x)`: the spawn is `safe_start_tiles` (50) × 16 + 8, so the walk starts at 0 and negative values mean the player went behind the spawn (the left barrier).
-- The text is only rewritten when the block changes, and it lives in `UILayer`, so it is hidden with the HUD during the initial fall.
+- The text is only rewritten when the block changes, and it lives in `UILayer`, so it is hidden with the HUD during the initial fall. **2026-12-03 (T-0127):** the code and `meters_at()` existed but the `UILayer/Meters` node was missing from `game.tscn` (the editor can drop hand-added nodes), so nothing was drawn; the `Label` is back at top-center (120×20, 16 px, shadow, y 6). Headless probe: +160 px shows `10 m`.
 
 ## Inventory screen (`scenes/inventory/inventory_screen.tscn` · `scenes/inventory/inventory_screen.gd`)
 
@@ -61,7 +73,7 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 
 - `scripts/debug_tools.gd` (`debug_tools` node in `game.tscn`) creates `UILayer/DebugHint`, an 11 px label anchored to the **bottom left** (alpha 0.75 + shadow) with two lines:
   - `speed x1 · immortal no · KP7/KP8/KP9 speed half/reset/double · KP4/KP6 quick travel · KP5 immortal` (the keys), and
-  - `pos 808, 773 · tile 50, 48 · seed 12345`: the player position in pixels (rounded), the same in tiles (`floori(px / 16)`) and the seed of the run (`WorldGenerator.current_seed()`, random when the menu field was left empty).
+  - `pos 808, 773 · tile 50, 48 · chunk 2,0 · seed 12345 · diff 1.00x`: the player position in pixels (rounded), the same in tiles (`floori(px / 16)`), the chunk, the seed of the run (`WorldGenerator.current_seed()`, random when the menu field was left empty) and the current enemy spawn difficulty (T-0128).
 - The second line is rebuilt in `_process` and only written to the label when it changes, so standing still costs nothing and the seed is readable without stopping.
 
 ## Pause menu (2026-11-10)
@@ -125,3 +137,10 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
   saves `[debug] tools` and `DebugTools` reacts live (`_set_active`): on builds the notice
   and listens, off frees the notice and resets `Engine.time_scale`. It ships off, so the
   notice still cannot appear by accident.
+
+## New Game: corte exacto con el menú (2026-11-27, T-0112)
+
+- La cámara del menú usa el `offset` real del jugador, `(60, -102)`. Con `-70` el primer frame del mundo salía 32 px más alto y el cambio de escena se notaba.
+- `FallIntro` ya no sigue al jugador con la cámara: la deja clavada en el punto de aterrizaje (la vista del menú) y el jugador cae desde fuera del encuadre. `_cam_y` se siembra con esa altura para devolver el control sin arrastre.
+- El clima (`SpriteFusionAmbient`) construye su pool un frame diferido, cuando el mapa y los biomas ya existen: antes los primeros frames podían nevar en el prado.
+- Capturas de comprobación: cielo y montañas alineados entre menú y primer frame (diferencia media 0–1,8/255); el suelo y la decoración solo aparecen en la partida, por diseño.

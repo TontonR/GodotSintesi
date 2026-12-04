@@ -90,9 +90,11 @@ func _drop_coins() -> void:
 		if coin == null:
 			continue
 		parent.add_child(coin)
+		# Above the 16 px crate: drops were born inside its collider and ended
+		# up resting on top of the crate that had already been freed.
 		coin.global_position = global_position + Vector2(
 			8.0 + randf_range(-drop_spread, drop_spread),
-			-8.0
+			-24.0
 		)
 
 
@@ -116,7 +118,7 @@ func _drop_item() -> void:
 	parent.add_child(pickup)
 	pickup.global_position = global_position + Vector2(
 		8.0 + randf_range(-drop_spread, drop_spread),
-		-8.0
+		-24.0
 	)
 
 

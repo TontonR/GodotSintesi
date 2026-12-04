@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1_biome")
 display_name = "Red Forest"
+temperature = 0.55
 grass_color = Color(0.6735383, 0.19647256, 0.158919, 1)
 forest_color = Color(0.62482244, 0, 0.035757635, 1)
 snow_color = Color(0.74, 0.65, 0.625, 1)
@@ -16,7 +17,7 @@ decor_per_chunk = 26
 decor_kinds = Array[String](["bush_1", "bush_2", "tree", "tree_dead", "rock_1", "rock_2"])
 decor_weights = Array[int]([3, 3, 12, 3, 1, 1])
 structure_kinds = Array[String](["Test Tower", "Test Ruin", "Test Tent", "Test Shop"])
-structure_chances = Array[float]([1.0, 0.3, 0.2, 0.2])
+structure_chances = Array[float]([0.04, 0.3, 0.2, 0.2])
 ambient = "leaves"
 spawn_weight = 0.3
 terrain_amplitude_multiplier = 0.95

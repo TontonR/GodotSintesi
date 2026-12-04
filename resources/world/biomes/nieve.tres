@@ -1,13 +1,14 @@
 [gd_resource type="Resource" script_class="Biome" format=3 uid="uid://dgjhr12auvghn"]
 
 [ext_resource type="Script" uid="uid://ds3uuejorgxyv" path="res://scripts/world/biome.gd" id="1_biome"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton.tscn" id="2_esqueleto"]
+[ext_resource type="PackedScene" uid="uid://dewju5nmrh8n7" path="res://scenes/enemies/skeleton.tscn" id="2_esqueleto"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/archer.tscn" id="3_arquero"]
 [ext_resource type="PackedScene" uid="uid://bbwk7g6kxmhbj" path="res://scenes/enemies/werewolf.tscn" id="4_lobo"]
 
 [resource]
 script = ExtResource("1_biome")
 display_name = "Snow"
+temperature = 0.05
 grass_color = Color(0.93, 0.96, 1, 1)
 forest_color = Color(0.82, 0.88, 0.96, 1)
 rock_color = Color(0.92, 0.94, 0.98, 1)
@@ -19,6 +20,8 @@ decor_kinds = Array[String](["bush_1", "bush_2", "tree", "rock_1", "rock_2"])
 decor_weights = Array[int]([2, 2, 5, 2, 2])
 decor_dead_tree_ratio = 0.4
 ambient = "snow"
+screen_tint = Color(0.62, 0.8, 1, 0.45)
+screen_edge_color = Color(0.3, 0.52, 0.95, 0.4)
 spawn_weight = 0.2
 min_distance_tiles = 4096
 enemy_scenes = Array[PackedScene]([ExtResource("2_esqueleto"), ExtResource("3_arquero"), ExtResource("4_lobo")])
