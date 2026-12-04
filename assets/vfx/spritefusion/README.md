@@ -13,6 +13,7 @@ ports them to Godot.
 | Slash | https://www.spritefusion.com/pixel-art-vfx/slash | https://www.spritefusion.com/downloads/pixel-art-vfx/slash.zip |
 | Poison | https://www.spritefusion.com/pixel-art-vfx/poison | https://www.spritefusion.com/downloads/pixel-art-vfx/poison.zip |
 | Fireflies | https://www.spritefusion.com/pixel-art-vfx/fireflies | https://www.spritefusion.com/downloads/pixel-art-vfx/fireflies.zip |
+| Impact | https://www.spritefusion.com/pixel-art-vfx/impact | https://www.spritefusion.com/downloads/pixel-art-vfx/impact.zip |
 
 License: MIT, free for commercial use (see `LICENSE`). The MCP/API channel was
 not used: the ZIPs are public downloads and the library endpoints need an

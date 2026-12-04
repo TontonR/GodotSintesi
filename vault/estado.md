@@ -7,12 +7,19 @@ _Actualizado 2026-12-04 por `buffy`_
 | Campo | Valor |
 |---|---|
 | Rama | `feat/pickup-vfx` sobre `main` `c47efbf` (fusión de la cadena de Ruben + trabajo de Jorge, ya en `main`) |
-| Árbol | `revision`: T-0138 (efecto de recogida, monedas a 64 px), T-0139 (slash del jugador), T-0140 (imán de objetos a 24 px + cheats de ítems) T-0142 (el arbusto tapa el spawn y el jugador sale andando; T-0141 descartado), T-0143 (tema único de interfaz), T-0151 (panel de stats de vuelta a la izquierda), T-0149 (slash por ataque, verificado frame a frame), T-0144 (curación con el VFX `heal` de Sprite Fusion), T-0146 (niebla baja en el cementerio) y T-0145 (veneno y estar envenenado con el VFX `poison` de Sprite Fusion) y T-0147 (luciérnagas de noche en los bosques) implementados y documentados. La doc de la fusión sigue auditada y el vault al día |
+| Árbol | `revision`: T-0138 (efecto de recogida, monedas a 64 px), T-0139 (slash del jugador), T-0140 (imán de objetos a 24 px + cheats de ítems) T-0142 (el arbusto tapa el spawn y el jugador sale andando; T-0141 descartado), T-0143 (tema único de interfaz), T-0151 (panel de stats de vuelta a la izquierda), T-0149 (slash por ataque, verificado frame a frame), T-0144 (curación con el VFX `heal` de Sprite Fusion), T-0146 (niebla baja en el cementerio) y T-0145 (veneno y estar envenenado con el VFX `poison` de Sprite Fusion), y T-0147 (luciérnagas de noche en los bosques) y T-0153 (choque del parry con el VFX `impact` de Sprite Fusion) implementados y documentados. La doc de la fusión sigue auditada y el vault al día |
 | Fase | Ruben en F5 de la fusión; `buffy` acaba de cerrar T-0138 y T-0139. PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
 | Siguiente paso | F5 de T-0138 (radio del imán, arco, pop y aviso de inventario lleno), de T-0139 (encuadre del slash en los tres ataques y en ambas direcciones), de T-0144 (curación: banda por el cuerpo y charco de luz a 1× y 2×), de T-0146 (niebla del cementerio a 1× y 2×) y de T-0143 (HUD, inventario, ajustes, menú, tienda, muerte y prompts con el tema nuevo) y de T-0151 (stats a la izquierda), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
 | Ramas | `main` con la fusión. `feat/pickup-vfx` con T-0138, T-0139, T-0142, T-0143 y T-0149 (sin PR). `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar |
 | Bloqueos | Ninguno: lo pendiente depende del F5 |
 
+> **T-0153 en `revision` (`buffy`)**: `SpriteFusionParry` (`scripts/fx/spritefusion_parry.gd`)
+> porta la receta `impact` (MIT) como choque del parry: estrella de 8 púas, 4 esquirlas,
+> anillo y chispas con estela, todo dibujado en código. `fx.parry()` le pasa su `tint`
+> (dorado; cian en el guerrero sin honor) y conserva `PARRY!`, sacudida y destello. Sobre la
+> receta: la estrella dura 4 frames y el anillo es de 1 px y color ascua. Revisado con
+> `tools/parry_shot.gd`; falta el F5.
+>
 > **T-0147 en `revision` (`buffy`)**: `Fireflies` (`scripts/world/fireflies.gd`, nodo
 > `fireflies` de `game.tscn`) porta la receta `fireflies` (MIT): 26 puntos con núcleo, anillo
 > y estela, parpadeo propio y deriva suave. Sólo de noche (`DayNightCycle.night_factor()`,
@@ -57,7 +64,7 @@ _Actualizado 2026-12-04 por `buffy`_
 |---|---|---|
 | `humano-ruben` | F5 de la fusión y del castillo; decisiones de diseño y merge | — |
 | `opencode-jorge` | T-0135 y T-0136 (F5 pendiente); su base sigue 113 commits por detrás | `scripts/enemies/`, `scripts/collectables/`, `scenes/inventory/` |
-| `buffy` | T-0138…T-0147, T-0149 y T-0151 (efectos de Sprite Fusion, debug de ítems, salida del spawn, tema de interfaz, slash por ataque, curación, niebla, veneno, luciérnagas y panel de stats). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `scripts/player.gd`, `scripts/world/`, `scenes/inventory/`, `docs/*`, `vault/*` |
+| `buffy` | T-0138…T-0147, T-0149, T-0151 y T-0153 (efectos de Sprite Fusion, debug de ítems, salida del spawn, tema de interfaz, slash por ataque, curación, niebla, veneno, luciérnagas, panel de stats y choque del parry). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `scripts/player.gd`, `scripts/world/`, `scenes/inventory/`, `docs/*`, `vault/*` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.
@@ -66,6 +73,7 @@ _Actualizado 2026-12-04 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-04 | T-0153 | Choque del parry con el VFX `impact` de Sprite Fusion: `SpriteFusionParry` (estrella de 8 púas, esquirlas, anillo y chispas con estela), tinte dorado o cian, `PARRY!` y sacudida intactos. Estrella de 4 frames y anillo de 1 px sobre la receta. Capturas a 1×, cian y 2×. Sin F5 |
 | 2026-12-04 | T-0147 | Luciérnagas de noche en los bosques: `Fireflies` (receta `fireflies`, MIT) con pool fijo de 26 puntos, encendido por `night_factor()` y sólo en `Red Forest`/`Meadow`, reciclaje por rect visible y casilla en Ajustes. Captura de la escena real. Sin F5 |
 | 2026-12-04 | T-0145 | Veneno y estar envenenado: estado que renueva en vez de acumular, tic de 1 s directo a `health`, charco y aura de la receta `poison` (MIT), nube de *Skin Tubercles* y mordisco del slime como fuentes, aviso `POISONED` y casilla **Poison effects**. Probe con capturas. Sin F5 |
 | 2026-12-04 | T-0146 | Niebla baja en el cementerio con `SpriteFusionFog`: 9 bancos de textura generada que siguen el suelo, se reciclan alrededor de la cámara y leen `Biome.fog_density` (0.55) mezclado en la transición; las hojas moradas siguen. La calidad la reduce y en baja la apaga. Probe y capturas a 1× y 2×. Sin F5 |
