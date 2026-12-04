@@ -129,9 +129,10 @@ _2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · branch `feat/estructura
 - `CastlePainter.paint()` skips `_paint_backdrop()` on the arena and `DungeonGenerator._update_arena_sky()` lays `ArenaSky` (`z_index = -5`) over `DungeonVoid` above the arena floor, reading `RenderingServer.get_default_clear_color()` (falling back to daytime blue in standalone test scenes).
 - `_spawn_floor_boss()` places `bad_faith_wizard.tscn` in the middle of the arena on load (`_is_arena_floor()` skips archers, crates and coins). `DungeonGenerator.clamp_x_to_hall()` keeps boss summons inside the arena walls.
 - The arena exit pad (`_portal_pad`, `PORTAL_COLOR`) starts hidden and locked in `_nearest_pad()`; `_on_boss_died()` reveals and unlocks it to exit back to the world.
-- **Not persisted yet (open gap, T-0137)**: `save_state()` still returns only `{seed, floor}`
-  and `_generate()` resets `_boss_spawned` / `_boss_defeated` / `_portal_pad`, so saving
-  inside the arena and loading brings the wizard back and re-locks the portal. The
+- **Not persisted yet (open gap, T-0137)**: `save_state()` returns `{seed, floor, biome}`
+  (the biome only picks the variant, T-0152) and `_generate()` still resets `_boss_spawned` /
+  `_boss_defeated` / `_portal_pad`, so saving inside the arena and loading brings the boss
+  back and re-locks the portal. The
   used-castle mark (T-0134) lives in `DungeonLayer`, not here.
 - **No exclusive loot yet (T-0081/T-0084)**: `bad_faith_wizard.tscn` has no `item_drops`,
   so killing it only rolls the base coins. The arena also has no crates, coins or archers:
