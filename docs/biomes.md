@@ -38,6 +38,7 @@ _2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | `ambient` | `"none"`, `"leaves"`, `"snow"` or `"sand"` |
 | `ambient_density` | Particle-count multiplier (1 = recipe density; meadow 0.2) |
 | `ambient_leaf_color` | Open-sky leaf tint; alpha 0 keeps the autumn palettes |
+| `fog_density` | Low ground mist of `SpriteFusionFog` (0 = none, 1 = dense); independent from `ambient` |
 | `screen_tint` | Full-screen filter: RGB multiplies the frame, alpha is the strength |
 | `screen_edge_color` | Extra tint towards the screen edges; alpha is the strength |
 | `screen_wobble` | Heat distortion of the filter, 0..1 (1 = a full one-pixel wobble) |
@@ -56,7 +57,7 @@ _2026-11-01 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Red Forest (`bosque_rojo`) | `(0.674, 0.196, 0.159)` | `(0.625, 0, 0.036)` | white | red/orange/yellow (6/3/1) | leaves | 0.30 | tile 0 | 1 wolf, 1 toad |
 | Snow (`nieve`) | `(0.93, 0.96, 1)` | `(0.82, 0.88, 0.96)` | `(0.92, 0.94, 0.98)` | 3 near-whites (3/3/2) | snow | 0.20 | tile 4096 | 2 skeleton, 2 archer, 1 wolf, 2 viking |
 | Desert (`desierto`) | `(1, 0.86, 0.62)` — **not painted**, only for the transition | `(1.085, 0.89, 0.55)` | `(1.145, 0.94, 0.62)` | 3 sands (3/2/1) | sand (drift + grain puffs) | 0.25 | tile 2048 | 2 skeleton, 2 archer |
-| Cemetery (`cementerio`) | `(0.45, 0.38, 0.52)` | `(0.16, 0.13, 0.2)` | `(0.6, 0.6, 0.66)` | purple/near-black/gray (4/3/3) | leaves, density 0.35 (purple) | 0.15 | tile 3072 | 1 ghost, 1 demon, 2 skeleton |
+| Cemetery (`cementerio`) | `(0.45, 0.38, 0.52)` | `(0.16, 0.13, 0.2)` | `(0.6, 0.6, 0.66)` | purple/near-black/gray (4/3/3) | leaves, density 0.35 (purple) + fog 0.55 | 0.15 | tile 3072 | 1 ghost, 1 demon, 2 skeleton |
 
 The desert has `has_grass = false` (its own art carries the sand cap) but keeps its
 `grass_color`: the neighbouring biomes fade their grass towards it at the seam.
@@ -79,6 +80,14 @@ own art. The snow cap is hidden (`snow_color` alpha 0) and the ambient rain is
 It is also the biome that brings back the two enemies nobody spawned: **ghost,
 demon and skeleton**, `enemy_counts = [1, 1, 2]` per chunk. It unlocks at tile
 3072 (12 chunks) with `spawn_weight` 0.15, so it is rarer than the other four.
+
+**Fog (2026-12-04, T-0146)**: `fog_density = 0.55` adds low banks of mist on top of
+the purple leaves. It is not an `ambient` value: `SpriteFusionFog`
+(`scripts/world/spritefusion_fog.gd`) reads the field through
+`WorldGenerator.fog_density_at_world_x()`, which blends it over the same transition
+window as the weather, so the mist fades at the seam and only the cemetery shows it.
+The other four biomes keep `fog_density = 0` (the default). Low graphics quality
+hides the fog; see `fx.md`.
 
 ## Decor per biome
 

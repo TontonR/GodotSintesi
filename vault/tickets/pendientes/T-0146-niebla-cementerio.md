@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `feat` |
 | Prioridad | `media` |
-| Dueño | `sin asignar` |
+| Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-12-04 |
 | Actualizado | 2026-12-04 |
@@ -45,11 +45,26 @@ Ruben: el cementerio debe tener niebla de ambiente como
 
 ## Criterios de aceptación
 
-- [ ] El cementerio muestra niebla clara y reconocible, a 1× y a 2×.
-- [ ] La niebla no tapa al jugador, enemigos ni HUD y no se ve fuera del bioma.
-- [ ] Coste estable (sin nodos nuevos por frame) y desactivable por calidad/VFX.
-- [ ] `docs/fx.md`/`docs/biomes.md` actualizados; changelog y estado al cerrar.
+- [x] El cementerio muestra niebla clara y reconocible, a 1× y a 2×.
+- [x] La niebla no tapa al jugador, enemigos ni HUD y no se ve fuera del bioma.
+- [x] Coste estable (sin nodos nuevos por frame) y desactivable por calidad/VFX.
+- [x] `docs/fx.md`/`docs/biomes.md` actualizados; changelog y estado al cerrar.
 
 ## Resultado
 
-Pendiente.
+`SpriteFusionFog` (`scripts/world/spritefusion_fog.gd`) añade bancos bajos de niebla al
+cementerio: una textura 300×44 generada una vez con Perlin de dos octavas (densa abajo,
+irregular arriba y difuminada en los extremos) dibujada por un pool fijo de 9 sprites. Los
+bancos siguen el suelo (el más bajo de tres muestras de `ground_y_at()`), derivan a 3–8
+px/s y se reciclan alrededor de la cámara con un módulo, sin crear nodos.
+
+No es un `ambient`: el bioma estrena `fog_density` (cementerio 0.55) y
+`WorldGenerator.fog_density_at_world_x()` lo mezcla en la misma ventana que el clima, así
+que se apaga en la transición y no invade el bosque vecino; en la mazmorra la capa ya se
+oculta. Las hojas moradas siguen. La niebla es translúcida y baja (no tapa al jugador ni el
+HUD) y la calidad gráfica la reduce; en calidad baja desaparece.
+
+Verificado con `tools/fog_probe.gd` (cementerio 0.52, pradera 0.00, 9 bancos) y
+`tools/fog_shot.gd` a 1× y 2×. La primera pasada era invisible por resolver el mundo
+antes de que existiera; después los bancos se veían como cajas y se cambiaron a parches
+con extremos difuminados. Falta el F5 de Ruben.

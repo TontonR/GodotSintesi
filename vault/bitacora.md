@@ -1941,3 +1941,17 @@ Formato de entrada:
   en Ajustes → vídeo, EN/ES, y la cantidad escala con la calidad (`particle_scale()`).
 - Verificado con `tools/fireflies_shot.gd` (noche, toggle off, día) y una captura de
   `game.tscn` de noche en Meadow. Falta el F5 de Ruben.
+
+## 2026-12-04 · `buffy` · T-0146: niebla de ambiente en el cementerio
+
+- `SpriteFusionFog` (`scripts/world/spritefusion_fog.gd`): 9 bancos bajos con una textura
+  300×44 generada una vez (Perlin, densa abajo, irregular arriba y difuminada en los
+  extremos), en world space, siguiendo el suelo y reciclándose alrededor de la cámara.
+- No se toca el `ambient`: el bioma estrena `fog_density` (cementerio 0.55), mezclado en
+  `WorldGenerator.fog_density_at_world_x()`, así que las hojas moradas siguen y la niebla
+  se apaga en la transición. En la mazmorra la capa ya se oculta.
+- Calidad: menos bancos y más tenues a media; en baja desaparece. Translúcida y baja, no
+  tapa al jugador ni al HUD.
+- Verificado con `tools/fog_probe.gd` y `tools/fog_shot.gd` (1× y 2×). Dos correcciones tras
+  las capturas: el mundo se resolvía antes de existir (niebla invisible) y los bancos se
+  veían como cajas (textura repetida → parches con extremos difuminados).

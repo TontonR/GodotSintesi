@@ -15,6 +15,19 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 - Verificado con `tools/fireflies_shot.gd` y una captura de la escena real de noche; docs `fx`
   y `world` al día. Sin F5.
 
+## 2026-12-04 · `buffy` · Niebla de ambiente en el cementerio (T-0146)
+
+- **Efecto**: `SpriteFusionFog` (`scripts/world/spritefusion_fog.gd`) dibuja bancos bajos
+  de niebla con una textura generada (300×44, Perlin de dos octavas) y un pool fijo de 9
+  sprites; siguen el suelo, derivan despacio y se reciclan con un módulo, sin nodos nuevos.
+- **Solo cementerio**: `Biome.fog_density` (0 por defecto, 0.55 en el cementerio) se mezcla
+  en `WorldGenerator.fog_density_at_world_x()` con la misma ventana que el clima, así que
+  se apaga en la transición; las hojas moradas siguen y la mazmorra oculta la capa.
+- **Calidad**: menos bancos y más tenues a calidad media; en baja la niebla desaparece.
+  Es translúcida y baja, no tapa jugador, enemigos ni HUD.
+- Verificado con `tools/fog_probe.gd` (cementerio 0.52, pradera 0.00) y `tools/fog_shot.gd`
+  a 1× y 2×. Docs `fx` y `biomes` al día. Sin F5.
+
 ## 2026-12-04 · `buffy` · Curación con el VFX de Sprite Fusion (T-0144)
 
 - **Efecto nuevo**: `SpriteFusionHeal` (`scripts/fx/spritefusion_heal.gd`) porta la receta

@@ -403,6 +403,11 @@ func ambient_density_at_world_x(world_x: float, ambient: String) -> float:
 	return _biomes_or_create().ambient_density_at_world_x(world_x, ambient)
 
 
+## Fog density of the biome at `world_x`, blended at the seam (T-0146).
+func fog_density_at_world_x(world_x: float) -> float:
+	return _biomes_or_create().fog_density_at_world_x(world_x)
+
+
 ## Open-sky leaf tint of the biome at `world_x`; transparent = autumn palette.
 func ambient_leaf_color_at_world_x(world_x: float) -> Color:
 	return _biomes_or_create().ambient_leaf_color_at_world_x(world_x)
