@@ -22,7 +22,10 @@ const PainterScript := preload("res://scripts/structures/castle/castle_painter.g
 const CRATE_SCENE := preload("res://scenes/world/breakable_block.tscn")
 const COIN_SCENE := preload("res://scenes/collectables/coin.tscn")
 const ARCHER_SCENE := preload("res://scenes/enemies/archer.tscn")
+const BOSS_SCENE := preload("res://scenes/enemies/bad_faith_wizard.tscn")
 const TILE_SIZE := 32
+## Violet of the portal that opens on the arena after the boss dies.
+const PORTAL_COLOR := Color(0.62, 0.24, 1.0, 1.0)
 ## Player origin is ~27 px above the feet; 30 leaves a 3 px fall.
 const SPAWN_ABOVE_PX := 30.0
 ## Radius (px) around a pad where the prompt shows and F works.
@@ -84,6 +87,12 @@ var _contents: Node2D
 ## Floors whose archers are already alive: enemies spawn when a floor is loaded
 ## (the open one, or the one being climbed into), never for the whole tower.
 var _archers_spawned: Dictionary = {}
+## Boss of the arena floor and its portal: the boss spawns once per floor load,
+## and the portal stays locked until its `died` signal arrives.
+var _boss: EnemyBase = null
+var _boss_spawned: Dictionary = {}
+var _boss_defeated := false
+var _portal_pad: Area2D = null
 var _prompt: Label
 var _prompt_layer: CanvasLayer
 var _interact_lock := 0.0
@@ -92,6 +101,9 @@ var _floor_index: int = 0
 var _exit_emitted := false
 var _bound := false
 var _void_backdrop: Polygon2D
+## Sky behind the arena floor: it covers the void with the viewport clear color,
+## so no mountain or cloud of the world parallax is visible there.
+var _sky_backdrop: Polygon2D
 ## Layout of the floor the player is on, exposed read-only for the headless probe.
 var _layout: Dictionary = {}
 
@@ -189,6 +201,19 @@ func ground_y_at(world_x: float) -> float:
 	return float((row - _floor_index * FLOOR_ROWS) * TILE_SIZE)
 
 
+## Clamps a world X coordinate inside the current hall's interior walls.
+func clamp_x_to_hall(world_x: float, margin_px: float = 24.0) -> float:
+	if _layout.is_empty():
+		return world_x
+	var width := int(_layout.get("width", width_tiles))
+	var shift_px := float(_floor_col_shift(_floor_index) * TILE_SIZE)
+	var min_x := shift_px + float(TILE_SIZE) + margin_px
+	var max_x := shift_px + float((width - 1) * TILE_SIZE) - margin_px
+	if min_x > max_x:
+		return (min_x + max_x) * 0.5
+	return clampf(world_x, min_x, max_x)
+
+
 ## Pure save data: the layout is rebuilt from seed + floor, not stored tile by tile.
 func save_state() -> Dictionary:
 	return {"seed": _dungeon_seed, "floor": _floor_index}
@@ -208,9 +233,16 @@ func _generate() -> void:
 		_decor_layer.clear()
 	_layouts.clear()
 	_archers_spawned.clear()
+	_boss_spawned.clear()
+	_boss = null
+	_boss_defeated = false
+	_portal_pad = null
 	var count := floor_count()
 	for f in count:
-		_layouts.append(LayoutScript.new().build(_dungeon_seed, f, width_tiles))
+		if f == count - 1:
+			_layouts.append(LayoutScript.new().build_arena(_dungeon_seed, f))
+		else:
+			_layouts.append(LayoutScript.new().build(_dungeon_seed, f, width_tiles))
 	_floor_index = clampi(_floor_index, 0, maxi(_layouts.size() - 1, 0))
 	_layout = _layouts[_floor_index]
 	_paint_tower()
@@ -219,6 +251,7 @@ func _generate() -> void:
 	_build_void_backdrop()
 	_spawn_contents()
 	_spawn_floor_archers(_floor_index)
+	_spawn_floor_boss(_floor_index)
 
 
 ## Paints every floor one hall above the previous one: the tower is complete
@@ -262,15 +295,29 @@ func _build_doors() -> void:
 		var col := _floor_col_shift(f)
 		if f > 0:
 			_add_door("Entry%d" % f, layout["spawn_cell"], shift, col)
+		var exit_pad := _add_door(
+			"Exit%d" % f, layout["exit_cell"], shift, col,
+			PORTAL_COLOR if _is_arena_floor(f) else Color.BLACK
+		)
+		if _is_arena_floor(f):
+			# The arena portal only opens when the boss dies.
+			exit_pad.visible = false
+			_portal_pad = exit_pad
 		_floor_pads.append({
-			"exit": _add_door("Exit%d" % f, layout["exit_cell"], shift, col),
+			"exit": exit_pad,
 			"leave": _add_door("Leave%d" % f, _leave_cell_in(layout), shift, col) if f == 0 else null,
 		})
 
 
 ## Black 32x64 door with its base on `cell`; `shift`/`col_shift` are the offset
 ## of its floor in the tower. The Area2D is only an anchor: F is read by distance.
-func _add_door(node_name: String, cell: Vector2i, shift: int, col_shift: int) -> Area2D:
+func _add_door(
+	node_name: String,
+	cell: Vector2i,
+	shift: int,
+	col_shift: int,
+	color: Color = Color.BLACK
+) -> Area2D:
 	var door := Area2D.new()
 	door.name = node_name
 	door.collision_layer = 0
@@ -288,7 +335,7 @@ func _add_door(node_name: String, cell: Vector2i, shift: int, col_shift: int) ->
 	var visual := Polygon2D.new()
 	visual.name = "Visual"
 	visual.z_index = -1
-	visual.color = Color(0, 0, 0, 1)
+	visual.color = color
 	visual.polygon = PackedVector2Array([
 		Vector2(-16, -64),
 		Vector2(16, -64),
@@ -338,6 +385,44 @@ func _build_void_backdrop() -> void:
 		Vector2(right, bottom),
 		Vector2(-pad, bottom),
 	])
+	_update_arena_sky(top, right, pad)
+
+
+## Replaces the purple void above the arena floor with the clear color. It is a
+## sibling added after `DungeonVoid`, at the same z, so it draws on top of it and
+## only covers the open-air part of the tower.
+func _update_arena_sky(top: float, right: float, pad: float) -> void:
+	if _layouts.is_empty():
+		return
+	var arena_index := _layouts.size() - 1
+	var arena: Dictionary = _layouts[arena_index]
+	var rect: Rect2i = arena["blocks"][0]["rect"]
+	var floor_y := float((rect.position.y - arena_index * FLOOR_ROWS) * TILE_SIZE)
+	if _sky_backdrop == null:
+		_sky_backdrop = Polygon2D.new()
+		_sky_backdrop.name = "ArenaSky"
+		_sky_backdrop.z_index = -5
+		add_child(_sky_backdrop)
+	_sky_backdrop.color = _arena_sky_color()
+	_sky_backdrop.polygon = PackedVector2Array([
+		Vector2(-pad, top),
+		Vector2(right, top),
+		Vector2(right, floor_y),
+		Vector2(-pad, floor_y),
+	])
+
+
+## Live sky color from RenderingServer (set by DayNightCycle), falling back to
+## daytime blue in standalone test scenes where clear color is still Godot's grey.
+func _arena_sky_color() -> Color:
+	var live := RenderingServer.get_default_clear_color()
+	var default_gray: Color = ProjectSettings.get_setting(
+		"rendering/environment/defaults/default_clear_color",
+		Color(0.3, 0.3, 0.3, 1.0)
+	)
+	if live.is_equal_approx(default_gray):
+		return Color(0.50980395, 0.7882353, 0.99215686, 1.0)
+	return live
 
 
 ## Cell of the door back to the world: a few tiles behind the spawn, on the top
@@ -379,6 +464,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_interact_lock = maxf(_interact_lock - delta, 0.0)
 	_update_prompt()
+	if _sky_backdrop != null:
+		_sky_backdrop.color = _arena_sky_color()
 
 
 ## Pad of the current floor (`"exit"` or `"leave"`), or null.
@@ -401,6 +488,8 @@ func _nearest_pad() -> Area2D:
 		for kind in ["exit", "leave"]:
 			var pad := floor_pads.get(kind) as Area2D
 			if pad == null or not is_instance_valid(pad):
+				continue
+			if pad == _portal_pad and not _boss_defeated:
 				continue
 			var distance := pad.global_position.distance_to(player.global_position)
 			if distance <= best_distance:
@@ -450,6 +539,7 @@ func _step_forward() -> void:
 		_layout = _layouts[_floor_index]
 		_update_spawn()
 		_spawn_floor_archers(_floor_index)
+		_spawn_floor_boss(_floor_index)
 		_interact_lock = maxf(INTERACT_LOCK_SECONDS, floor_transition_seconds)
 		if _prompt != null:
 			_prompt.visible = false
@@ -471,7 +561,46 @@ func _spawn_contents() -> void:
 		_spawn_floor_contents(f)
 
 
+## True for the last floor, the open-air boss arena.
+func _is_arena_floor(floor_index: int) -> bool:
+	return not _layouts.is_empty() and floor_index == _layouts.size() - 1
+
+
+## Boss of the arena, spawned once when its floor is loaded. It takes the
+## middle of the flat floor and rests its collider on it, like the archers.
+func _spawn_floor_boss(floor_index: int) -> void:
+	if not _is_arena_floor(floor_index) or _boss_spawned.has(floor_index):
+		return
+	_boss_spawned[floor_index] = true
+	var layout: Dictionary = _layouts[floor_index]
+	var shift := -floor_index * FLOOR_ROWS
+	var col := _floor_col_shift(floor_index)
+	var spawn: Vector2i = layout["spawn_cell"]
+	var exit_cell: Vector2i = layout["exit_cell"]
+	var tile_x := (spawn.x + exit_cell.x) / 2
+	_boss = BOSS_SCENE.instantiate() as EnemyBase
+	if _boss == null:
+		return
+	var offset: float = _boss.get("spawn_y_offset")
+	_boss.position = Vector2(
+		(tile_x + col) * TILE_SIZE + TILE_SIZE * 0.5,
+		(_ground_top_in(layout, tile_x) + shift) * TILE_SIZE
+	) - Vector2(0.0, _body_bottom(_boss) + offset)
+	_boss.died.connect(_on_boss_died)
+	_contents.add_child(_boss)
+
+
+## The arena portal is unlocked by the boss death. It returns to the world for
+## now (a rope down the tower is future work).
+func _on_boss_died() -> void:
+	_boss_defeated = true
+	if _portal_pad != null:
+		_portal_pad.visible = true
+
+
 func _spawn_floor_contents(floor_index: int) -> void:
+	if _is_arena_floor(floor_index):
+		return
 	var layout: Dictionary = _layouts[floor_index]
 	var shift := -floor_index * FLOOR_ROWS
 	var col := _floor_col_shift(floor_index)
@@ -500,7 +629,7 @@ func _spawn_floor_contents(floor_index: int) -> void:
 ## Archers of one floor, spawned when that floor is loaded and only once per
 ## tower (a climb or a save reload must not duplicate them).
 func _spawn_floor_archers(floor_index: int) -> void:
-	if _archers_spawned.has(floor_index) or floor_index >= _layouts.size():
+	if _is_arena_floor(floor_index) or _archers_spawned.has(floor_index) or floor_index >= _layouts.size():
 		return
 	_archers_spawned[floor_index] = true
 	var layout: Dictionary = _layouts[floor_index]

@@ -1712,3 +1712,16 @@ Formato de entrada:
   multiplicadores, y sus docs tocaban un `world_generator` de antes de T-0114.
 - Comprobado en estático: 0 marcadores, 0 rutas `res://` rotas (345), 0 `class_name`
   duplicados (101), 0 funciones duplicadas por fichero, 0 `.uid` duplicados. Sin F5.
+
+## 2026-12-04 · `opencode` (continuado) · Arena del boss en la última planta del castillo
+
+- El `BadFaithWizard` deja de spawnear en el mundo abierto (`world_generator.gd`,
+  `pradera.tres`, `bosque_rojo.tres`, `nieve.tres`) y pasa a ser el jefe exclusivo de la
+  última planta de cada castillo.
+- `CastleLayout.build_arena()` crea una sala plana de 28×22 (`arena = true`),
+  `CastlePainter` deja libre su fondo y `DungeonGenerator` añade `ArenaSky` (`z_index = -5`
+  siguiendo `RenderingServer.get_default_clear_color()`, o azul diurno en `dungeon_test`),
+  bloquea el portal violeta (`PORTAL_COLOR`) hasta `died` y evita cajas/monedas/arqueros allí.
+- Rematado antes de commitear: `DungeonGenerator.clamp_x_to_hall()` para que las
+  invocaciones del mago no nazcan dentro de las paredes o en el vacío cuando pelea en un
+  borde, y guardia contra `NAN` en `bad_faith_wizard._ground_y_at()`. Sin F5.

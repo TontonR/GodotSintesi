@@ -146,12 +146,15 @@ func _summon_wave() -> void:
 	var parent := get_parent()
 	if parent == null:
 		return
+	var dungeon := get_tree().get_first_node_in_group("dungeon")
 	for i in summon_count:
 		var knight := summon_scene.instantiate() as no_honour_warrior
 		if knight == null:
 			continue
 		var side := -1.0 if i % 2 == 1 else 1.0
 		var at := global_position + Vector2(side * summon_offset, 0.0)
+		if dungeon and dungeon.has_method("clamp_x_to_hall"):
+			at.x = float(dungeon.call("clamp_x_to_hall", at.x, 24.0))
 		at.y = _ground_y_at(at.x)
 		parent.add_child(knight)
 		knight.global_position = at
@@ -231,6 +234,13 @@ func _dress_in_dark_fire(knight: Node2D) -> void:
 
 ## Ground Y under `world_x`, or this wizard's own Y if the generator is gone.
 func _ground_y_at(world_x: float) -> float:
+	# Inside a castle the world is unloaded: the dungeon's flat arena owns the
+	# ground, so the summoned knights land on its floor instead of the old noise.
+	var dungeon := get_tree().get_first_node_in_group("dungeon")
+	if dungeon and dungeon.has_method("ground_y_at"):
+		var dungeon_y := float(dungeon.call("ground_y_at", world_x))
+		if not is_nan(dungeon_y):
+			return dungeon_y
 	var world := get_tree().get_first_node_in_group("world_generator")
 	if world and world.has_method("ground_y_at"):
 		return float(world.call("ground_y_at", world_x))

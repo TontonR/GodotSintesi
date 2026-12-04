@@ -102,10 +102,7 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   the feet on the collider bottom: viking `0.8` @ `-23`, wizard `0.6` @ `-25`, warrior `1.0`
   @ `-40` — measured from each sheet's frame content, so do not reuse one value blindly.
 - Taking damage keeps the red `_flash_hit()` flash; no hit animation was added on purpose.
-- Spawned everywhere (2026-12-01): added to `enemy_scenes` in `world_generator.gd` **and**
-  to `pradera`, `bosque_rojo` and `nieve` with count **2**. Every biome defines its own
-  list, so the fallback alone would not spawn them; and `enemy_ramp_first_multiplier` is
-  0.5, so count 1 would yield 0 in the first two chunks.
+- Spawned in biomes (2026-12-01; updated 2026-12-04): `viking` and `no_honour_warrior` stay in `enemy_scenes` in `world_generator.gd` **and** in `pradera`, `bosque_rojo` and `nieve` with count **2** (`bad_faith_wizard` moved out of overworld spawns into the castle top-floor boss arena). Every biome defines its own list, so the fallback alone would not spawn them; and `enemy_ramp_first_multiplier` is 0.5, so count 1 would yield 0 in the first two chunks.
 - **Warrior parry (2026-12-01: now a roll)**: exports `parry_window` (0.7 s) and
   `parry_cooldown` (2.5 s). `_update_parry()` ticks them and only while `_player` is valid,
   so the `parry_ready` cue never spams the map. While the window is open `take_damage()`
@@ -134,8 +131,7 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   `ranged_enemy = true`, `projectile_speed = 240`. `damage_taken_multiplier = 0.75`.
 - **Summons**: `summon_scene` = `no_honour_warrior.tscn`, `summon_count = 2`. `_summon_wave()`
   runs at the end of `_ready()` and again from the phase break, once only
-  (`_second_wave_done`). Knights land `summon_offset` (72 px) to each side with
-  `y = _ground_y_at(x)` (group `world_generator`), and only those kept in `_summons` count —
+  (`_second_wave_done`). Knights land `summon_offset` (72 px) to each side, clamped inside the hall when `dungeon.clamp_x_to_hall()` exists, with `y = _ground_y_at(x)` (checks group `dungeon` first, then `world_generator`, ignoring `NAN`), and only those kept in `_summons` count —
   `_living_summons()` prunes invalid / queued / `_is_dead` entries, so the map is never
   scanned.
 - **Summoned knights are deliberately weaker** (set **after** `add_child`, so

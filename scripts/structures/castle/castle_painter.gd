@@ -20,7 +20,9 @@ static func paint(
 	row_shift: int = 0,
 	col_shift: int = 0
 ) -> void:
-	_paint_backdrop(back, layout, row_shift, col_shift)
+	# The boss arena is open air: the generator paints the sky behind it.
+	if not layout.get("arena", false):
+		_paint_backdrop(back, layout, row_shift, col_shift)
 	_paint_solid_grid(walls, layout, row_shift, col_shift)
 	for platform in layout["platforms"]:
 		_paint_wood_platform(platforms, platform, row_shift, col_shift)

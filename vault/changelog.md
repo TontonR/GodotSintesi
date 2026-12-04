@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `fusion-ruben-forge` — Arena del boss en la última planta del castillo
+
+- `CastleLayout.build_arena()` genera la última planta del castillo como una arena plana al aire libre de 28×22 (sin plataformas, ventanas ni estandartes) con `arena = true`.
+- `CastlePainter.paint()` omite el muro de fondo en la arena y `DungeonGenerator._update_arena_sky()` coloca `ArenaSky` (`z_index = -5`) sobre `DungeonVoid` usando el color de cielo vivo de `RenderingServer` (azul diurno por defecto en escenas sueltas).
+- `DungeonGenerator._spawn_floor_boss()` instancia a `bad_faith_wizard.tscn` en el centro de la arena (sin arqueros, cajas ni monedas) y oculta/bloquea el portal violeta de salida hasta `died`.
+- `bad_faith_wizard.gd` consulta primero el grupo `dungeon` (`ground_y_at()` sin `NAN` y nuevo `clamp_x_to_hall()`) para posicionar invocaciones dentro de la arena.
+- `bad_faith_wizard.tscn` retirado del mundo abierto (`world_generator.gd`, `pradera.tres`, `bosque_rojo.tres`, `nieve.tres`); `viking` y `no_honour_warrior` siguen en esos biomas. Sin F5 aún.
+
 ## 2026-12-03 · `buffy` · Fuera las partículas de arena (T-0118, T-0133)
 
 - Eliminado el sistema de granos de arena completo (`_sand_grains`, `SandGrain`, spawner, updater, constantes, dibujo y sus probes). El manto conserva la forma de la nieve, los dorados y la compresión bajo actores, pero no lanza nada.
