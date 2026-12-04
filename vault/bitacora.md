@@ -1816,6 +1816,22 @@ Formato de entrada:
 - T-0141 movido a `resueltos/` como descartado (no llegó a fusionarse) y T-0142 abierto en su
   lugar. Docs `player`/`world`/`decor` reescritos. F5 pendiente de la salida y del encuadre.
 
+## 2026-12-04 · `buffy` · Slash por ataque, comprobado frame a frame (T-0143)
+
+- Ruben: el slash está mal colocado; el ataque 1 sube, el 2 baja y el 3 es una estocada.
+  Pide comprobarlo captura a captura, así que esta vez **sí se abre Godot** (4.7.2 en xvfb).
+- Primer hallazgo con las capturas: el creciente inscrito en la caja era enorme y flotaba
+  delante de la espada. Segundo: el artista ya dibuja la estela del golpe en `Attack 1 f4` y
+  `Attack 2 f2` (art x 36..55, y −24..+17), así que el efecto se calca de ahí: radio 21 y
+  centro 34 px delante. Tercero: el barrido al 17 % ocurría antes de que saliera la hoja; la
+  ventana ahora es propia de cada ataque.
+- Tool nuevo `tools/slash_shot.gd` (jugador solo, suelo plano, caja en magenta, un PNG por
+  frame) y cuatro iteraciones: la estocada salía 34 px adelantada porque el nodo está sobre el
+  centro del creciente y se dibujaba en su espacio; corregido restando el offset. Líneas de
+  velocidad sin puntear y eje de la estocada a la altura de la hoja (+4.5).
+- Al final la punta blanca cae en x ≈ 46..54, la punta real de la espada (`Attack 3 f2` marca
+  x ≈ 50) y el creciente se solapa con la estela rosa del sheet. T-0143 abierto.
+
 ## 2026-12-04 · `buffy` · Skill de UI y tickets de interfaz, curación y veneno
 
 - Instalada la skill `godot-ui-polish` (`~/.config/opencode/skills/godot-ui-polish/`):
@@ -1825,3 +1841,10 @@ Formato de entrada:
   viewport nuevo de 768×432), T-0144 (curación con el VFX de Sprite Fusion) y T-0145
   (estado de veneno + VFX de veneno). Sin reclamar; cada uno con contexto, plan y
   criterios.
+
+## 2026-12-04 · `buffy` · Tickets de FX ambientales (niebla, luciérnagas, lluvia)
+
+- Abiertos T-0146 (niebla en el cementerio), T-0147 (luciérnagas de noche en los bosques)
+  y T-0148 (lluvia ocasional en todo menos desierto y nieve), con las referencias de
+  Sprite Fusion. Cada uno lleva contexto del sistema de ambiente (`biome_particles.gd`,
+  `spritefusion_ambient.gd`, `DayNightCycle`), plan, decisiones abiertas y criterios.

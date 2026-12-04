@@ -1,0 +1,55 @@
+# T-0146 · Niebla de ambiente en el cementerio
+
+| Campo | Valor |
+|---|---|
+| Estado | `abierto` |
+| Tipo | `feat` |
+| Prioridad | `media` |
+| Dueño | `sin asignar` |
+| Sistema | world |
+| Creado | 2026-12-04 |
+| Actualizado | 2026-12-04 |
+| Relacionado | T-0119, T-0093, T-0143 |
+
+## Problema
+
+Ruben: el cementerio debe tener niebla de ambiente como
+<https://www.spritefusion.com/pixel-art-vfx/fog>.
+
+## Causa / contexto
+
+- El cementerio (`resources/world/biomes/cementerio.tres`, T-0119) usa hoy
+  `ambient = "leaves"` con hojas moradas; no hay ninguna capa de niebla.
+- Los FX de ambiente viven en `scripts/world/biome_particles.gd`, que crea un
+  `SpriteFusionAmbient` por tipo (`leaves`, `snow`, `sand`) y copia la transformada de la
+  cámara cada frame: las partículas son world-space y se reciclan sobre el rect visible.
+  El bioma se consulta con `ambient_amount_at_world_x()`/`ambient_share_at_world_x()`, así
+  que la transición ya está resuelta si la niebla se declara como un `ambient` más.
+- La referencia: bancos de niebla bajos que se desplazan, semitransparentes, con bordes
+  suaves y tono frío; sin texturas externas obligatorias (se puede generar por píxeles
+  como el manto de nieve/arena).
+- Decisión abierta: ¿la niebla sustituye las hojas del cementerio o convive con ellas?
+  (Propuesta: convivir, con densidad baja para no tapar el combate.)
+
+## Plan
+
+1. Añadir un efecto `fog` (nuevo valor de `effect` en `SpriteFusionAmbient` o clase
+   propia) con capas a varias alturas del suelo, deriva lateral lenta y alpha bajo.
+2. Registrarlo en `BiomeParticles` como emisor más y dar al cementerio su propio
+   `ambient`/densidad sin quitar las hojas si se decide que conviven.
+3. Respetar el recorte por bioma (`ambient_share_at_world_x`) para que la niebla no
+   invada el bosque vecino, y ocultarla dentro del dungeon como el resto.
+4. Mantener el coste acotado (pool fijo, reciclado, sin nodos por partícula en cada
+   frame) y que se apague con los ajustes de calidad/VFX.
+5. Capturas de día y de noche (T-0126) para elegir densidad y contraste.
+
+## Criterios de aceptación
+
+- [ ] El cementerio muestra niebla clara y reconocible, a 1× y a 2×.
+- [ ] La niebla no tapa al jugador, enemigos ni HUD y no se ve fuera del bioma.
+- [ ] Coste estable (sin nodos nuevos por frame) y desactivable por calidad/VFX.
+- [ ] `docs/fx.md`/`docs/biomes.md` actualizados; changelog y estado al cerrar.
+
+## Resultado
+
+Pendiente.
