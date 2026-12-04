@@ -144,7 +144,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   sine is negative is drawn behind and the other in front), a four-point star twinkles every
   1.3 s at the upper left, and a dark shadow (`#0b0814`) sits on the ground, narrower and
   fainter the higher the object is. The shadow follows the bob, not the sprite.
-- **Collection**: within `magnet_radius` (40 px on coins, 24 px on items since 2026-12-04 —an object has to be almost stepped on, a coin does not—; `0` turns it off)
+- **Collection**: within `magnet_radius` (64 px on coins, which are picked up from afar, and 24 px on items since 2026-12-04 —an object has to be almost stepped on—; `0` turns it off)
   the object hops 8 px in 0.1 s and then flies into the middle of the player's hurt box
   (`PickupMagnet.chest_point()`) along a quadratic Bézier in 0.34 s with an ease of 2.2, its
   control point `max(40, distance × 0.35)` px above both ends. Coins spin on their Y axis

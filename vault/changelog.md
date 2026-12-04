@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Spawn invisible con fundido y monedas desde lejos (T-0141, T-0138)
+
+- `scripts/world/fall_intro.gd`: el cuerpo arranca en `modulate.a = 0`, así que la **caída es
+  invisible**, y `_start_reveal()` espera `reveal_delay_seconds` (0.4 s) y funde a 1 durante
+  `reveal_seconds` (1.4 s) con `tween_callback(_finish)`. T-0129 había quitado ese fundido y
+  el jugador caía opaco. `_finish()` sigue forzando alpha 1 como red.
+- `scripts/collectables/coin.gd`: `magnet_radius` **40 → 64 px**; las monedas se recogen desde
+  lejos (los objetos de T-0140 se quedan en 24).
+- Docs: `player`, `world` y `decor` dejan de decir que el fundido desapareció y corrigen los
+  valores viejos (1 s / 2.5 s); `fx` y `loot` con el radio nuevo. **Sin F5**.
+
 ## 2026-12-04 · `buffy` · Objetos menos imantados y cheats de ítems de vuelta (T-0140)
 
 - `item_pickup.gd`: `magnet_radius` **44 → 24 px**, así que un consumible o una pasiva del

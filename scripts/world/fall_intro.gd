@@ -82,6 +82,9 @@ func _ready() -> void:
 	# The appearance is the run cycle: it plays from the fall and stays on the
 	# spot after landing, until control is handed back.
 	_player.set("spawn_run_animation", true)
+	# Invisible during the whole fall: the body only materializes after landing,
+	# with the fade of `_start_reveal()`.
+	_player.modulate.a = 0.0
 	_place_camera()
 	if _ui_layer:
 		_ui_layer.visible = false
@@ -187,7 +190,6 @@ func _start_reveal() -> void:
 	if _cushion == null or not is_instance_valid(_cushion):
 		_finish()
 		return
-	_player.modulate.a = 1.0
 	if _cushion_front != null and is_instance_valid(_cushion_front):
 		_cushion_front.queue_free()
 	_cushion_front = null
@@ -198,9 +200,16 @@ func _start_reveal() -> void:
 	# the screen without bars for the whole intro (T-0129).
 	if _ui_layer:
 		_ui_layer.visible = true
+	# T-0141: the body landed invisible, so it waits behind the bush and then
+	# fades in on the spot, still running (`spawn_run_animation`). Control comes
+	# back when the fade ends.
 	var tween := create_tween()
-	tween.tween_interval(maxf(reveal_delay_seconds, 0.0) + maxf(reveal_seconds, 0.0))
-	tween.finished.connect(_finish)
+	tween.tween_interval(maxf(reveal_delay_seconds, 0.0))
+	if is_instance_valid(_player):
+		tween.tween_property(_player, "modulate:a", 1.0, maxf(reveal_seconds, 0.01))
+	else:
+		tween.tween_interval(maxf(reveal_seconds, 0.0))
+	tween.tween_callback(_finish)
 
 
 func _finish() -> void:

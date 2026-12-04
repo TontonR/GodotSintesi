@@ -39,6 +39,7 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0138](tickets/pendientes/T-0138-pickup-sprite-fusion.md) | fx / inventory | Efecto `pickup` de Sprite Fusion: imán al acercarse, arco al pecho, destellos y pop | `revision` |
 | [T-0139](tickets/pendientes/T-0139-slash-jugador-sprite-fusion.md) | fx / player | `slash` de Sprite Fusion encuadrado en la hitbox de cada ataque del jugador | `revision` |
 | [T-0140](tickets/pendientes/T-0140-debug-items-y-objetos-menos-imantados.md) | inventory / fx | Imán de objetos a 24 px y cheats de ítems detrás de Ajustes → Debug tools | `revision` |
+| [T-0141](tickets/pendientes/T-0141-spawn-invisible-y-fundido.md) | world / player | El spawn cae invisible y aparece con el fundido tras aterrizar | `revision` |
 | `T-0077` | mundo | Enemigos exclusivos y loot table por estructura simple (previsto) | `abierto` |
 | `T-0081` | enemigos | Boss, arena y loot exclusivo (previsto) | `abierto` |
 | `T-0082` | docs | F5 en bloque y documentación (previsto) | `abierto` |

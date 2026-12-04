@@ -1791,3 +1791,14 @@ Formato de entrada:
   `push_warning` y nada más.
 - Comprobadas las 53 rutas de las listas de debug; docs `items`/`player`/`ui`, README y la
   skill `estado-items` actualizados. F5 pendiente de la tecla y del radio nuevo.
+
+## 2026-12-04 · `buffy` · Spawn invisible y monedas desde lejos (T-0141, T-0138)
+
+- Ruben: el jugador no debería verse caer, tiene que ir apareciendo; y recuerda que las
+  monedas se recogen desde lejos.
+- `fall_intro.gd`: `modulate.a = 0` al arrancar y `_start_reveal()` encadena espera
+  (`reveal_delay_seconds` 0.4) + fundido (`reveal_seconds` 1.4) + `_finish`. El fundido lo
+  había quitado T-0129; vuelve.
+- `coin.gd`: `magnet_radius` 40 → 64 (los objetos siguen en 24 desde T-0140).
+- Docs `player`/`world`/`decor` corregidos (decían que el fundido ya no existía y seguían en
+  1 s / 2.5 s), `fx`/`loot` con el radio. F5 pendiente del fundido y del imán.

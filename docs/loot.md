@@ -85,8 +85,8 @@ The items themselves (stats, effects, quality) are catalogued in
   painted chunk registers its collision. Since 2026-11-13 the ray starts 64 px above the
   coin: a drop born a few pixels inside the floor (`loot_drop_y` ±15 around the corpse)
   now detects the surface and pops out instead of settling underground. Touching — or
-  getting within `magnet_radius` (40 px) and flying into the player — gives
-  `add_coin(coin_value)` and fires `fx.coin_pickup()` (`docs/fx.md`).
+  getting within `magnet_radius` (64 px, coins are picked up from afar) and flying into the
+  player — gives `add_coin(coin_value)` and fires `fx.coin_pickup()` (`docs/fx.md`).
 - Both live on the chunk node and are freed with it (after `KEEP_CHUNKS_SIDE` = 2 chunks).
 
 ## Drops that never sink (2026-12-01)

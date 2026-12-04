@@ -38,7 +38,8 @@ const SPARKLE_TONES: Array[Color] = [
 
 @export_group("Pickup")
 ## Distance (px) at which the coin lifts and flies into the player (0 = off).
-@export var magnet_radius: float = 40.0
+## Generous on purpose: coins are picked up from afar, unlike items.
+@export var magnet_radius: float = 64.0
 
 var _velocity_y: float = 0.0
 var _ground_y: float = -1.0

@@ -55,7 +55,8 @@ Implementado en `feat/pickup-vfx`:
 - `scripts/fx/pickup_sparkles.gd` (nuevo): dibujo píxel a píxel con `_draw()`; órbita
   9×2.6 a 2.6 rad/s, destello cada 1.3 s, sombra en el suelo, estela de 7 puntos, pop de
   14 chispas que se absorben en el jugador con anillo y motas.
-- `coin.gd`: `magnet_radius` 40, giro `|cos(5.2 t)|` en vuelo, `body_entered` ignorado
+- `coin.gd`: `magnet_radius` **64** desde el 2026-12-04 (40 al principio: las monedas se
+  recogen desde lejos), giro `|cos(5.2 t)|` en vuelo, `body_entered` ignorado
   durante el vuelo, pago en la llegada y vuelta al suelo si el jugador desaparece.
 - `item_pickup.gd`: `magnet_radius` **24** desde T-0140 (44 al principio: saltaba desde
   demasiado lejos), `_try_collect()` separado del contacto y
