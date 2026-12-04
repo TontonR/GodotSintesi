@@ -93,9 +93,9 @@ var stamina: float
 @export var crit_damage: float = 2.0
 ## Luck in percentage points: raises enemy drop chance.
 @export var luck: float = 0.0
-## Debug stats panel on the left of the HUD. Off by default: it covered the
-## world with damage/speed numbers in every run (T-0133).
-@export var show_stats_panel: bool = false
+## Stats panel on the left of the HUD. On by default again (T-0151): it was
+## hidden in T-0133, but it is part of the HUD the player expects.
+@export var show_stats_panel: bool = true
 
 @export_group("Viking curse")
 ## Seconds the ice-axe chill lasts; every new viking hit restarts the timer.

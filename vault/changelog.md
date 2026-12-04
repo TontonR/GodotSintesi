@@ -2,6 +2,16 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · El panel de stats vuelve a la izquierda (T-0151)
+
+- `Player.show_stats_panel` vuelve a `true` por defecto: las seis filas (Damage, Atk.
+  speed, Crit. damage, Crit. chance, Speed, Luck) se ven otra vez en (5, 82), debajo de
+  las monedas, translúcidas y con la variación `HudStats` del tema único.
+- No se toca el resto del panel: mismos valores, mismo crit en rojo con bonus y mismo
+  refresco solo cuando cambia algo.
+- Comprobado con `tools/ui_shot.gd` a 768×432 (`docs/ui-hud.png`); docs `ui` y `player`
+  corregidos. Sin F5.
+
 ## 2026-12-04 · `buffy` · Un tema único para toda la interfaz (T-0143)
 
 - **`resources/ui/game_theme.tres` manda en todo**: HUD, inventario, menú principal,

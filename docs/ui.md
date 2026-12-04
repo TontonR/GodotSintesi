@@ -50,10 +50,10 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 - **Paging (2026-10-20)**: only **10 rows per page** (60 icons); **← / →** (`ui_left`/`ui_right`) change page with wraparound. The `Page X/Y` counter (`UILayer/PassivePageLabel`) is **above the grid** and only shows if there is more than one page. The arrows no longer move the player (only A/D + Space/W).
 - 12×12 icons with alpha 0.55, `h/v_separation` 2. Refresh via `PlayerPassives.passives_changed` → `_refresh` (existing bind pattern).
 
-## Stats panel (2026-11-05)
+## Stats panel (2026-11-05 · back on 2026-12-04, T-0151)
 
 - `UILayer/StatsPanel`: **2-column** `GridContainer` anchored top-left at `position (5, 82)`, below the coin line so it doesn't cover it. `player.gd::_ensure_stats_ui()` creates it if missing, just like the health/stamina bars.
-- **Off by default since 2026-12-03 (T-0133)**: `Player.show_stats_panel` gates it. It used to be always visible and covered the world with damage/speed numbers in every run; turn the export on when balancing. 9 px font with shadow and `modulate` alpha **0.6**. Six rows: `Damage`, `Atk. speed`, `Crit. damage`, `Crit. chance`, `Speed`, `Luck`; values in light gold, right-aligned.
+- **On by default again (T-0151)**: `Player.show_stats_panel` gates it and ships `true`; T-0133 had turned it off because it covered the world, but it is back on the left as part of the HUD. 9 px font with shadow and `modulate` alpha **0.6**; turn the export off when balancing. Six rows: `Damage`, `Atk. speed`, `Crit. damage`, `Crit. chance`, `Speed`, `Luck`; values in light gold, right-aligned.
 - It only refreshes when something changes (`_stats_dirty`): it doesn't rewrite labels every frame. The values come from the player's `attack_speed`, `crit_damage`, `crit_chance`, `move_speed` and `luck`. Speed includes `_temporary_speed_bonus`; Crit. chance combines the base roll with passives exposing `display_crit_chance()` (Critical Amulet, active Vengeance).
 - **Crit. chance turns red** (`_update_crit_color()`, `player.gd`) while the shown value sits above the base `crit_chance`, so a bonus from an item/passive reads as "not the base stat" instead of looking permanent.
 

@@ -1879,3 +1879,9 @@ Formato de entrada:
 - Entregado en `revision`: se borraron los estilos inline y los tres `slot_*.tres`; cada
   pantalla usa variaciones del tema. Verificado con `tools/ui_probe.gd` y capturas reales de
   `tools/ui_shot.gd` a 768×432 (en `docs/ui.md`). Falta el F5 de Ruben.
+
+## 2026-12-04 · `buffy` · T-0151: el panel de stats vuelve a la izquierda
+
+- Ruben lo pide de vuelta: `Player.show_stats_panel` pasa de `false` a `true` por defecto
+  (T-0133 lo había apagado). Mismo panel, misma posición (5, 82), mismo alpha 0.6 y
+  `HudStats` del tema único. Docs `ui`/`player` corregidos y captura nueva del HUD.
