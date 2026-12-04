@@ -2,6 +2,20 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Castillos al 6 % y en los cinco biomas (T-0154)
+
+- **Más probables**: `Test Tower` (la puerta del dungeon) pasa de 0.04 a 0.06 por chunk en
+  `resources/world/biomes/pradera.tres` y `bosque_rojo.tres`: ≈1 cada 17 chunks ≈ 68.000 px.
+  Ruina, tienda de campaña y puesto de la pradera/bosque no se tocan.
+- **En cualquier bioma**: `cementerio.tres`, `nieve.tres` y `desierto.tres` listaban
+  **ninguna** estructura; ahora llevan `structure_kinds = ["Test Tower"]` con 0.06 y nada
+  más. `tower_test.tres` ya tenía `biomes` vacío (todos), así que no hubo que filtrar nada.
+- El resto de topes sigue: 512 tiles desde el spawn para la puerta y el `min_distance_tiles`
+  de cada bioma (cementerio 3072, desierto 2048, nieve 4096), de modo que allí el primer
+  castillo cae lejos.
+- Docs `world` y `biomes` al día. Los `tools/golden/*.json` quedan desfasados (hay que
+  reescribirlos con `--write`). Sin F5.
+
 ## 2026-12-04 · `buffy` · Rotura de cajas con VFX de Sprite Fusion y su loot table
 
 - **Efecto**: `SpriteFusionCrate` (`scripts/fx/spritefusion_crate.gd`) dibuja la rotura

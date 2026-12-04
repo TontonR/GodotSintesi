@@ -2011,3 +2011,13 @@ Formato de entrada:
   parpadeo a 60 fps) y el anillo pasa a 1 px y ascua, porque a 1:1 se leía como una
   burbuja alrededor del jugador.
 - Verificado con `tools/parry_shot.gd` (dorado 1×, cian y 2×, `/tmp/parry_*.png`). Sin F5.
+
+## 2026-12-04 · `buffy` · Castillos al 6 % y en cualquier bioma (T-0154)
+
+- Petición de Ruben: subir un poco la frecuencia del castillo y que salga en cualquier bioma.
+- `pradera.tres` y `bosque_rojo.tres`: `Test Tower` 0.04 → 0.06.
+- `cementerio.tres`, `nieve.tres` y `desierto.tres`: `structure_kinds` con sólo `Test Tower`
+  al 0.06; eran los tres biomas sin ninguna estructura.
+- Sin tocar `tower_test.tres` (`biomes` vacío = todos) ni el resto de estructuras.
+- Docs `world` y `biomes` actualizados. `tools/golden/*.json` desfasado hasta el próximo
+  `--write`. Sin F5.

@@ -119,10 +119,14 @@ one or several of them, never two of the same.
 
 | Biome | Kinds (chance per chunk) |
 |---|---|
-| Meadow | Test Tower 4 %, Test Ruin 25 %, Test Tent 20 % |
-| Red Forest | Test Tower 4 %, Test Ruin 30 %, Test Tent 20 % |
-| Snow | — |
-| Cemetery | — |
+| Meadow | Test Tower 6 %, Test Ruin 25 %, Test Tent 20 %, Test Shop 20 % |
+| Red Forest | Test Tower 6 %, Test Ruin 30 %, Test Tent 20 %, Test Shop 20 % |
+| Snow | Test Tower 6 % |
+| Cemetery | Test Tower 6 % |
+| Desert | Test Tower 6 % |
+
+The castle gate is the only structure in snow, cemetery and desert (2026-12-04, T-0154):
+those three biomes listed nothing before, so the current world has a gate in every biome.
 
 The kinds are the `display_name`s of `WorldGenerator.structures`; an unknown name is
 skipped. A biome that lists nothing places nothing. Full reference:
