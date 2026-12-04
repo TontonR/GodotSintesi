@@ -1849,3 +1849,11 @@ Formato de entrada:
   y T-0148 (lluvia ocasional en todo menos desierto y nieve), con las referencias de
   Sprite Fusion. Cada uno lleva contexto del sistema de ambiente (`biome_particles.gd`,
   `spritefusion_ambient.gd`, `DayNightCycle`), plan, decisiones abiertas y criterios.
+
+## 2026-12-04 · `buffy` · Tickets de quemadura visual y boss elemental
+
+- Abiertos T-0149 (el actor quemado arde con el VFX `fire` de Sprite Fusion, enganchado al
+  estado y no al tick) y T-0150 (una variante del Bad Faith Wizard por bioma: veneno,
+  electricidad, fuego, hielo y agujeros negros/explosiones, con ropa y ataques propios).
+- T-0150 queda con preguntas abiertas para ampliarlo con Ruben: ubicación, convivencia con
+  el mago actual, kit por variante, elección de variante, arte, estados elementales y loot.
