@@ -1963,3 +1963,12 @@ Formato de entrada:
   ningún enemigo aplica veneno; el estado, el HUD y los VFX siguen para la nube de
   *Skin Tubercles* y para quien active los exports de `EnemyBase`.
 - Docs `enemies` y `player` corregidos, nota en el ticket T-0145, changelog y estado al día.
+
+## 2026-12-04 · `buffy` · La aparición espera 1 s antes de correr
+
+- Petición de Ruben: al empezar la partida la aparición se espera un segundo antes de
+  correr, en vez de caer ya con el ciclo de carrera.
+- `fall_intro.gd`: nuevo export `run_delay_seconds` (1 s) con contador `_run_delay_left`;
+  `spawn_run_animation` se enciende al agotarlo y `_start_walk()` no arranca la salida del
+  arbusto hasta entonces. Con 0 se comporta como antes.
+- Docs `player` y `world` actualizados.

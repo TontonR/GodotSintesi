@@ -17,6 +17,8 @@ extends Node
 # and, once on the ground, the player runs himself to the right (`spawn_auto_walk`)
 # until he is out of the bush. Then the copy is removed, the real bush comes back
 # behind him and control is handed over.
+# The appearance waits `run_delay_seconds` (1 s) before running: the fall and the
+# landing do not pump the run cycle in the air.
 
 @export_group("Fall")
 ## Height above the landing spot from which the fall starts (px).
@@ -33,6 +35,10 @@ extends Node
 ## Safety cap (s) for the walk: if it cannot get out (a step, a wall), control
 ## comes back anyway.
 @export var max_walk_seconds: float = 2.5
+## Seconds the body waits after appearing before the run cycle starts: the fall
+## and the landing play their normal animation and only then he runs out of the
+## bush (0 = the old behaviour, running from the fall).
+@export var run_delay_seconds: float = 1.0
 
 var _player: CharacterBody2D
 var _world: Node
@@ -48,6 +54,8 @@ var _target_y: float = 0.0
 var _start_y: float = 0.0
 var _elapsed: float = 0.0
 var _walk_elapsed: float = 0.0
+## Countdown until the appearance starts running (`run_delay_seconds`).
+var _run_delay_left: float = 0.0
 ## World X the body has to reach to be out of the bush.
 var _exit_x: float = 0.0
 var _walking: bool = false
@@ -87,9 +95,11 @@ func _ready() -> void:
 	_player.set("camera_follow_enabled", false)
 	_player.set("_cam_y", _target_y)
 	_player.set("fall_speed_cap", fall_speed)
-	# The appearance is the run cycle: it plays from the fall and stays on the
-	# spot after landing, until control is handed back.
-	_player.set("spawn_run_animation", true)
+	# The appearance waits `run_delay_seconds` before running: the fall and the
+	# landing use the normal animation and then the run cycle leads into the
+	# walk out of the bush.
+	_run_delay_left = maxf(run_delay_seconds, 0.0)
+	_player.set("spawn_run_animation", _run_delay_left <= 0.0)
 	_place_camera()
 	if _ui_layer:
 		_ui_layer.visible = false
@@ -114,6 +124,7 @@ func _physics_process(delta: float) -> void:
 	# spot (the menu framing) and walks with him, so the handover never snaps.
 	_place_camera()
 	_elapsed += delta
+	_tick_run_delay(delta)
 	if not _walking:
 		if _player.is_on_floor() or _elapsed >= max_seconds:
 			_start_walk()
@@ -122,6 +133,15 @@ func _physics_process(delta: float) -> void:
 	# Out of the bush (or stuck): the game is his.
 	if _player.global_position.x >= _exit_x or _walk_elapsed >= max_walk_seconds:
 		_finish()
+
+
+## Counts the wait before the run cycle starts and turns it on when it ends.
+func _tick_run_delay(delta: float) -> void:
+	if _run_delay_left <= 0.0:
+		return
+	_run_delay_left = maxf(_run_delay_left - delta, 0.0)
+	if _run_delay_left <= 0.0 and is_instance_valid(_player):
+		_player.set("spawn_run_animation", true)
 
 
 func _chunk_ready() -> bool:
@@ -194,6 +214,9 @@ func _setup_cushion() -> void:
 ## is out of it. No fading: the bush is what hides him.
 func _start_walk() -> void:
 	if _walking:
+		return
+	# Still in the wait: he stands where he landed until the run cycle starts.
+	if _run_delay_left > 0.0 and _elapsed < max_seconds:
 		return
 	_walking = true
 	_walk_elapsed = 0.0

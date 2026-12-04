@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · La aparición del spawn espera 1 s antes de correr
+
+- `FallIntro.run_delay_seconds` (1 s por defecto): la aparición ya no arranca con el ciclo
+  de carrera. La caída y el aterrizaje usan la animación normal y, al cumplirse el segundo,
+  se enciende `spawn_run_animation` y el cuerpo sale corriendo del arbusto (la salida
+  `spawn_auto_walk` no empieza antes). Con 0 se recupera el comportamiento anterior.
+- Docs `player` y `world` al día. Sin F5.
+
 ## 2026-12-04 · `buffy` · Los slimes ya no envenenan (ajuste de T-0145)
 
 - Fuera el veneno del slime: `scripts/enemies/slime.gd` ya no define `poison_dps` /
