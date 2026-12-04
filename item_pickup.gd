@@ -49,7 +49,8 @@ const SPARKLE_TONES: Array[Color] = [
 
 @export_group("Pickup")
 ## Distance (px) at which the item lifts and flies into the player (0 = off).
-@export var magnet_radius: float = 44.0
+## Kept short: an object should be almost stepped on, unlike a coin.
+@export var magnet_radius: float = 24.0
 
 enum State { FALLING, FLOATING }
 

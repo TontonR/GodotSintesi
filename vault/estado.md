@@ -7,7 +7,7 @@ _Actualizado 2026-12-04 por `buffy`_
 | Campo | Valor |
 |---|---|
 | Rama | `feat/pickup-vfx` sobre `main` `c47efbf` (fusión de la cadena de Ruben + trabajo de Jorge, ya en `main`) |
-| Árbol | `revision`: T-0138 (efecto de recogida) y T-0139 (slash del jugador) implementados y documentados, **sin F5**. La doc de la fusión sigue auditada y el vault al día |
+| Árbol | `revision`: T-0138 (efecto de recogida), T-0139 (slash del jugador) y T-0140 (imán de objetos a 24 px + cheats de ítems) implementados y documentados, **sin F5**. La doc de la fusión sigue auditada y el vault al día |
 | Fase | Ruben en F5 de la fusión; `buffy` acaba de cerrar T-0138 y T-0139. PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
 | Siguiente paso | F5 de T-0138 (radio del imán, arco, pop y aviso de inventario lleno) y de T-0139 (encuadre del slash en los tres ataques y en ambas direcciones), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
 | Ramas | `main` con la fusión. `feat/pickup-vfx` con T-0138 y T-0139 (sin PR). `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar |
@@ -37,7 +37,7 @@ _Actualizado 2026-12-04 por `buffy`_
 |---|---|---|
 | `humano-ruben` | F5 de la fusión y del castillo; decisiones de diseño y merge | — |
 | `opencode-jorge` | T-0135 y T-0136 (F5 pendiente); su base sigue 113 commits por detrás | `scripts/enemies/`, `scripts/collectables/`, `scenes/inventory/` |
-| `buffy` | T-0138 y T-0139 (efectos de Sprite Fusion, sin F5). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `scripts/player.gd`, `docs/*`, `vault/*` |
+| `buffy` | T-0138, T-0139 y T-0140 (efectos de Sprite Fusion y debug de ítems, sin F5). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `scripts/player.gd`, `scenes/inventory/`, `docs/*`, `vault/*` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.
@@ -46,6 +46,7 @@ _Actualizado 2026-12-04 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-04 | T-0140 | Imán de objetos de 44 a 24 px y cheats `KP 1`/`KP 2`/`KP /` de vuelta detrás de **Ajustes → Debug tools** (`GameSettings.debug_tools`), sin constante aparte. Rutas muertas avisadas con `push_warning`. Sin F5 |
 | 2026-12-04 | T-0139 | `slash` de Sprite Fusion en los tres ataques del jugador, inscrito en la hitbox activa (centro, ancho, alto y duración de la animación), con chispas, virutas y destello. Sólo el jugador. Sin F5 |
 | 2026-12-04 | T-0138 | Efecto `pickup` de Sprite Fusion para monedas y objetos: imán a 40/44 px, arco al pecho con ease 2.2, motas en órbita, destello, sombra que respira, estela y pop con anillo y chispas absorbidas. Sin pago doble y sin spam con el inventario lleno. `docs/fx`, `loot` e `items` al día. Sin F5 |
 | 2026-12-04 | — (fusión) | Docs al día tras la fusión: `fx` (granos de arena nuevos y sangre por enemigo), `world`/`biomes` (viking, spawns por estructura, castillos al 4 %), `player` (panel de stats apagado), `ui` (paleta pizarra y theme), `dungeon` (arena y huecos), `enemies` (fantasma/demon ya no están «disabled»), `passives` (catálogo real de 46), `items`, `loot`, `shop`, `historial`. Vault: tickets T-0074/75 → T-0135/136, T-0103…T-0106 y T-0130 a `resueltos/`, T-0137 abierto. Sin F5 |

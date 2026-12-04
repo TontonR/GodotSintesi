@@ -41,7 +41,7 @@ Today **all 44 items are `por asignar textura`**: every `.tres` already has an `
 - All resources and names: `ls resources/*.tres` (filter, never list `assets/` unfiltered).
 - One item's icon/script: read `resources/<slug>.tres` (`icon`, `script`, `item_name`, `quality`).
 - Who drops it: `grep -n "item_drops" scenes/enemies/*.tscn`.
-- Debug: `DEBUG_TOOLS` in `scenes/inventory/inventory.gd`; numpad `1` random consumable, `2` random passive, `0` clears.
+- Debug: the **Settings → Debug tools** switch (`GameSettings.debug_tools`) arms `scenes/inventory/inventory.gd`; numpad `1` random consumable, `2` random passive, `/` clears (T-0140).
 
 Do not run `godot` or tests unless the user asks.
 

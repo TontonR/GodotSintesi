@@ -57,7 +57,8 @@ Implementado en `feat/pickup-vfx`:
   14 chispas que se absorben en el jugador con anillo y motas.
 - `coin.gd`: `magnet_radius` 40, giro `|cos(5.2 t)|` en vuelo, `body_entered` ignorado
   durante el vuelo, pago en la llegada y vuelta al suelo si el jugador desaparece.
-- `item_pickup.gd`: `magnet_radius` 44, `_try_collect()` separado del contacto y
+- `item_pickup.gd`: `magnet_radius` **24** desde T-0140 (44 al principio: saltaba desde
+  demasiado lejos), `_try_collect()` separado del contacto y
   `_refuse_flight()` que devuelve el objeto a su sitio y desarma el imán hasta que el
   jugador se aleja (sin spam de aviso con el inventario lleno).
 - Comprobación: **estática** (lectura y diff). No se ha abierto Godot ni se ha jugado, así

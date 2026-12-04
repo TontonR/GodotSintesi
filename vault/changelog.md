@@ -2,6 +2,19 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · Objetos menos imantados y cheats de ítems de vuelta (T-0140)
+
+- `item_pickup.gd`: `magnet_radius` **44 → 24 px**, así que un consumible o una pasiva del
+  suelo ya no sale volando desde tan lejos (la moneda se queda en 40). El efecto de T-0138 no
+  cambia, solo el umbral.
+- `scenes/inventory/inventory.gd`: fuera la constante `DEBUG_TOOLS` (T-0005). Los cheats
+  `KP 1` (consumible), `KP 2` (pasiva) y `KP /` (vaciar) leen ahora
+  `GameSettings.debug_tools`, el mismo interruptor **Ajustes → Debug tools** del resto del
+  numpad, así que no hay dos switches que cuadrar. `_give_debug_item()` avisa con
+  `push_warning` si un `.tres` ya no existe.
+- Comprobadas las 53 rutas de las cuatro listas de debug. Docs (`items`, `player`, `ui`) y
+  `README` con la tabla de teclas al día. **Sin F5**.
+
 ## 2026-12-04 · `buffy` · Slash de Sprite Fusion en los ataques del jugador (T-0139)
 
 - **Nuevo**: `scripts/fx/player_slash.gd` (`PlayerSlash`), port de la receta `slash` (MIT) con

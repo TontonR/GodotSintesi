@@ -1779,3 +1779,15 @@ Formato de entrada:
 - Fuente de la receta en `assets/vfx/spritefusion/slash.ts` (MIT) y fila en el README de esa
   carpeta. `docs/fx.md` y `docs/player.md` actualizados. Sin Godot: F5 pendiente del encuadre
   exacto en los tres ataques y en las dos direcciones.
+
+## 2026-12-04 · `buffy` · Imán de objetos más corto y cheats de ítems (T-0140)
+
+- Ruben: el efecto de recoger objetos salta desde demasiado lejos y quiere de vuelta los
+  cheats del numpad. `item_pickup.gd:magnet_radius` baja de 44 a **24 px** (el contacto son
+  16); la moneda sigue en 40.
+- `scenes/inventory/inventory.gd`: se retira `DEBUG_TOOLS = false` (T-0005) y los cheats
+  (`KP 1`, `KP 2`, `KP /`) pasan a colgar de `GameSettings.debug_tools`, el interruptor de
+  **Ajustes → Debug tools** que ya enciende el resto del numpad. Ruta inexistente →
+  `push_warning` y nada más.
+- Comprobadas las 53 rutas de las listas de debug; docs `items`/`player`/`ui`, README y la
+  skill `estado-items` actualizados. F5 pendiente de la tecla y del radio nuevo.

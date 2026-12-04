@@ -30,11 +30,10 @@ The inventory has 3 fixed-width outlined columns: character/consumables, collect
 
 ## Temporary debug
 
-Everything is **off** in a normal run and nothing is deleted: the numpad tools are
-switched from **Settings → Debug tools** (`[debug] tools` in `user://settings.cfg`, live,
-no restart) and the item cheats from `DEBUG_TOOLS = false` in
-`scenes/inventory/inventory.gd` (T-0005). With the box unticked no shortcut nor the debug
-notice can appear. While they are on the keys below work and the current speed shows in the
+Everything is **off** in a normal run and nothing is deleted: the numpad tools **and** the
+item cheats are switched from **Settings → Debug tools** (`[debug] tools` in
+`user://settings.cfg`, live, no restart; `scenes/inventory/inventory.gd` reads the same
+flag, T-0140). With the box unticked no shortcut nor the debug notice can appear. While they are on the keys below work and the current speed shows in the
 `DebugHint` label at the bottom left:
 
 | Key | Effect |
@@ -42,6 +41,8 @@ notice can appear. While they are on the keys below work and the current speed s
 | `KP 4` / `KP 6` | Fast travel left / right (64 tiles), landing a few tiles above the ground |
 | `KP 5` | Toggle immortality |
 | `KP 7` / `KP 8` / `KP 9` | Game speed halved / reset to x1 / doubled (`Engine.time_scale`, no cap) |
+| `KP 1` / `KP 2` | Give a random consumable / a random passive |
+| `KP /` | Empty the inventory and the active passives |
 | `Apply T-0054 items` (on-screen button) | Clear inventory/passives and equip the 14 T-0054 items; also spawns the immortal `TrainingDummy` next to the spawn |
 
 The notice's second line is `pos · tile · chunk · seed`, so any world can be reproduced

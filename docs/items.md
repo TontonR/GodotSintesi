@@ -197,7 +197,7 @@ and `Wolf Claws` use `Icon34.png` and `Icon12.png`.
 - There are no shared pools or presets: a new variant copies or rebuilds its table. The 2 coins per chunk from the generator are independent pickups.
 - The archer, the skeleton, the ghost and the demon now have their own entries.
 - The drop is parented first and then receives `global_position`; assigning it before made the chunk offset add up twice.
-- Physics (`item_pickup.gd`): gravity 900, bounce 0.45 until <35 px/s, sway 1.5 px, `z_index` 1. Pickup with a 32 px icon, `HALF_HEIGHT` 16 and radius 16. Tooltip at 40 px. Inside `magnet_radius` (44 px) the item flies into the player instead of waiting to be touched (`docs/fx.md`).
+- Physics (`item_pickup.gd`): gravity 900, bounce 0.45 until <35 px/s, sway 1.5 px, `z_index` 1. Pickup with a 32 px icon, `HALF_HEIGHT` 16 and radius 16. Tooltip at 40 px. Inside `magnet_radius` (24 px) the item flies into the player instead of waiting to be touched (`docs/fx.md`).
 
 ## New item icons (2026-11-17)
 
@@ -215,11 +215,11 @@ All are unique and none repeats an icon already used by another `.tres`.
 
 ## Debug (temporary, `scenes/inventory/inventory.gd`)
 
-- **Disabled since 2026-11-27** (T-0005): `DEBUG_TOOLS = false`, so no numpad key reaches the game. The code stays for T-0002, which wants `KP 3`.
-- When enabled: numpad `0` empties inventory and passives; `1` adds a random consumable; `2` a random passive.
+- **Switched back on 2026-12-04** (T-0140): the cheats obey **Ajustes → Debug tools** (`GameSettings.debug_tools`), the same flag as the numpad node, so there is no separate constant to flip. With the box unticked no key reaches the game.
+- When enabled: `KP /` empties inventory and passives; `KP 1` adds a random consumable; `KP 2` a random passive. A path that no longer exists is skipped with a `push_warning` instead of silently doing nothing.
 - `DebugTools` adds the bottom-left button `Apply T-0054 items` (2026-11-19). It calls `Inventory.debug_apply_t0054_loadout()`: clears both lists and equips the 11 passives + 3 consumables from T-0054, so all 14 can be tested at once.
 - They are added directly (consumables to the 3 slots, passives to `PlayerPassives`); if the inventory is full, the item is discarded.
-- To remove it: `DEBUG_TOOLS = false` (or delete `_handle_debug_key`, `_clear_debug_items`, `_give_debug_item`, the T-0054 arrays and `debug_apply_t0054_loadout`).
+- To remove it: delete `_handle_debug_key`, `_clear_debug_items`, `_give_debug_item`, the T-0054 arrays and `debug_apply_t0054_loadout`.
 
 ## Base fields (`Items`)
 

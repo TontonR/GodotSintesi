@@ -74,7 +74,7 @@ The items themselves (stats, effects, quality) are catalogued in
   impact exceeds 35 px/s, idle bob 1.5 px at 2.5 rad/s, `z_index` 1. Ground is searched
   **once** by raycast on the first physics tick (1024 px down). Auto pickup on
   `body_entered` with the player; the item's `on_pickup()` decides slot/passive and returns
-  false if the inventory is full (the pickup stays). Within `magnet_radius` (44 px) the item
+  false if the inventory is full (the pickup stays). Within `magnet_radius` (24 px) the item
   also leaves the ground and flies into the player's chest first, and the payout happens on
   arrival (`docs/fx.md`).
 - Lifetime: 60 s since spawn, but the 30 s "seen" clock only runs while the pickup is
