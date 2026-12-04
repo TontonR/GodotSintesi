@@ -1815,3 +1815,13 @@ Formato de entrada:
   en el suelo en vez de frenar.
 - T-0141 movido a `resueltos/` como descartado (no llegó a fusionarse) y T-0142 abierto en su
   lugar. Docs `player`/`world`/`decor` reescritos. F5 pendiente de la salida y del encuadre.
+
+## 2026-12-04 · `buffy` · Skill de UI y tickets de interfaz, curación y veneno
+
+- Instalada la skill `godot-ui-polish` (`~/.config/opencode/skills/godot-ui-polish/`):
+  tema único, panel 9-slice, ritmo de espaciado, estados hover/focus/disabled, contraste
+  y capturas por pantalla.
+- Abiertos T-0143 (pase grande de interfaz: todo al nivel del menú de pausa, incluido el
+  viewport nuevo de 768×432), T-0144 (curación con el VFX de Sprite Fusion) y T-0145
+  (estado de veneno + VFX de veneno). Sin reclamar; cada uno con contexto, plan y
+  criterios.
