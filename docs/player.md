@@ -19,7 +19,7 @@ _2026-10-20 · 2026-11-13 · branch `feat/skills-and-complex-passives` · 2026-1
 
 ## Combat
 
-- Left click: `attack_1/2/3` combo, `combo_window` 0.35 s, `hitbox_damage` 20. Every swing draws the Sprite Fusion slash (T-0139) inscribed in the hitbox that is active, with the animation's own duration; enemies do not use it (`docs/fx.md`).
+- Left click: `attack_1/2/3` combo, `combo_window` 0.35 s, `hitbox_damage` 20. Every swing draws the Sprite Fusion slash (T-0139, three shapes T-0149): 1 rises, 2 falls, 3 stabs, with geometry copied from the art and the animation's own duration; enemies do not use it (`docs/fx.md`).
 - Right click or E: guard (10 + 12/s; before 15 + 20/s, tuned 2026-11-13); blocks frontal damage (`from_front`).
 - Parry: `parry_window` (0.2 s) from when the guard is raised. If a frontal hit lands within the window, it deals no damage, returns `parry_stamina_refund` (30) and fires `fx.parry()` (sparks, `PARRY!`, flash and shake); the window is consumed and the rest of the guard blocks normally. When the window opens a subtle notice plays (`fx.parry_ready()`). Every perfect parry emits `parried(attacker)` so the enemy can react: the wolf's charge is cut and it stays stunned 0.8 s (2026-11-13).
 - Anti-spam: `parry_cooldown` (0.3 s) is added to the window when it opens (`_parry_cooldown_timer = parry_window + parry_cooldown`), so holding or mashing the click doesn't chain parries and each attempt pays the guard (10 + 12/s). A successful parry also resets that cooldown.

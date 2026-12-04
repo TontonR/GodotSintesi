@@ -8,22 +8,43 @@ extends Node2D
 #   https://www.spritefusion.com/pixel-art-vfx/slash
 # The recipe lives in assets/vfx/spritefusion/slash.ts. One node per swing,
 # added as a child of the player so it follows him while the attack moves him.
-# The crescent is an ellipse **inscribed in the attack hitbox it belongs to**:
-# same centre, same half width and half height, so the arc always lines up with
-# the attack that is running (attack 3 is shorter and lower than 1 and 2). Its
-# duration is the animation's own, attack speed included. Only the player uses
-# it; enemy attacks keep their own tells.
+#
+# T-0143: the three attacks do not swing the same way, so there are three
+# shapes instead of one arc reused everywhere:
+#   * attack 1 rises: the crescent sweeps from the low front up over the head.
+#   * attack 2 falls: the same arc, swept from the top down to the low front.
+#   * attack 3 thrusts: no arc, a straight stab that shoots forward.
+# Each shape keeps its own angles and its own time window inside the animation,
+# matching the frame of the art where the blade is actually out. The arc is
+# fitted to the attack hitbox (same centre, half width as radius), so it also
+# covers what the hitbox really hits. Only the player uses it; enemy attacks
+# keep their own tells.
 
-## Share of the duration spent sweeping the arc, holding it and fading the trail
-## (the recipe's 0.06 / 0.06 / 0.24 s out of 0.36).
-const SWEEP_SHARE := 0.167
-const HOLD_SHARE := 0.167
-const TRAIL_SHARE := 0.666
-## Thickness of the crescent as a share of the arc radius (the recipe's 24/84).
-const WIDTH_SHARE := 0.32
-## Sweep on the ellipse's own axes (rad): up-left, over the top, to down-right.
-const SWEEP_FROM := -2.55
-const SWEEP_TO := 0.95
+## Shape of a swing: 1 rises, 2 falls, 3 thrusts.
+const SHAPE_UP := 0
+const SHAPE_DOWN := 1
+const SHAPE_THRUST := 2
+
+## When the blade is out, as shares of the animation's own duration. The three
+## sheets are read frame by frame: attack 1 raises the blade up to its frame 2,
+## attack 2 drops it to its frame 3 and attack 3 stabs on its frame 2.
+const SWEEP_IN: Array[float] = [0.20, 0.30, 0.30]
+const SWEEP_OUT: Array[float] = [0.55, 0.65, 0.62]
+## Where the artist draws the smear of the swing, in the player's space (art
+## x 36..55, y -24..+17 at the sprite's scale), fitted as a circle: a vertical
+## crescent 34 px in front of the body with a radius of 21 px. Both swings use
+## the same crescent; only the direction they are swept in changes.
+const ARC_CENTER := Vector2(34.0, -3.5)
+const ARC_RADIUS := 21.0
+## Half of the crescent's angular span (rad): ~170 degrees, the smear's own.
+const ARC_END := 1.48
+## Thickness of the crescent (px), the smear's middle thickness plus a hair.
+const ARC_WIDTH := 5.5
+## The stab of attack 3, in the player's space: the blade goes out at chest
+## height (art: from the hilt at x 18 to the tip at x 50, y +4).
+const THRUST_Y := 4.0
+const THRUST_BASE := 16.0
+const THRUST_TIP := 54.0
 ## Sparks at the tip and shavings along the arc when the sweep lands.
 const SPARKS := 10
 const SHAVINGS := 16
@@ -52,8 +73,8 @@ class Slash:
 	var radius := 18.0
 	var squash := 1.0
 	var tilt := 0.0
-	var from_angle := -2.55
-	var to_angle := 0.95
+	var from_angle := 1.25
+	var to_angle := -1.75
 	var width := 6.0
 	var delay := 0.0
 	var hold := 0.06
@@ -72,14 +93,18 @@ class Particle:
 	var spark := true
 
 
-## Arc radius (px): half the width of the attack hitbox.
-var radius := 18.0
-## Ellipse height over its width: half the hitbox height over half its width.
+## Which swing this node draws (`SHAPE_UP`, `SHAPE_DOWN`, `SHAPE_THRUST`).
+var shape := SHAPE_UP
+## Arc radius (px), the smear's own.
+var radius := ARC_RADIUS
+## Ellipse height over its width: 1, the crescent is circular.
 var squash := 1.0
 ## 1 when facing right, -1 when facing left: mirrors the sweep.
 var facing := 1
 ## Total length of the effect (s), the attack animation's real duration.
 var duration := 0.36
+## Where the crescent sits in the player's space (the node's own position).
+var center := ARC_CENTER
 
 var _time := 0.0
 var _swept := false
@@ -96,7 +121,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if not _swept and _time >= duration * SWEEP_SHARE:
+	var sweep := duration * _sweep_in()
+	var sweep_end := duration * _sweep_out()
+	if not _swept and _time >= sweep_end:
 		_swept = true
 		_burst()
 	_advance_particles(delta)
@@ -105,40 +132,57 @@ func _process(delta: float) -> void:
 		queue_free()
 
 
-## Fits the crescent to one attack. `center` is the hitbox centre in the
-## player's space, `half_size` half of the hitbox (px) and `length` the
-## animation's duration with the current attack speed (s).
-func play(center: Vector2, half_size: Vector2, facing_right: bool, length: float) -> void:
-	position = center
+## Fits the effect to one attack. `centre` is the hitbox centre in the player's
+## space, `half` half of the hitbox (px), `length` the animation's duration with
+## the current attack speed (s) and `swing` which of the three shapes to draw.
+func play(facing_right: bool, length: float, swing: int) -> void:
+	shape = clampi(swing, SHAPE_UP, SHAPE_THRUST)
 	facing = 1 if facing_right else -1
-	radius = maxf(half_size.x, 4.0)
-	squash = maxf(half_size.y, 1.0) / radius
+	center = Vector2(ARC_CENTER.x * facing, ARC_CENTER.y)
+	position = center
+	radius = ARC_RADIUS
+	squash = 1.0
 	duration = clampf(length, 0.16, 0.9)
 	_time = 0.0
 	_swept = false
 	_rng.randomize()
 
+	var sweep := duration * _sweep_in()
+	var tail := duration * (1.0 - _sweep_out())
 	_main.radius = radius
 	_main.squash = squash
-	_main.from_angle = _mirror(SWEEP_FROM)
-	_main.to_angle = _mirror(SWEEP_TO)
-	_main.width = radius * WIDTH_SHARE
+	# Rising sweeps from the low front up, falling the other way round.
+	var low := ARC_END
+	var high := -ARC_END
+	_main.from_angle = _mirror(low if shape == SHAPE_UP else high)
+	_main.to_angle = _mirror(high if shape == SHAPE_UP else low)
+	_main.width = ARC_WIDTH
 	_main.delay = 0.0
-	_main.hold = duration * HOLD_SHARE
-	_main.trail = duration * TRAIL_SHARE
+	_main.hold = tail * 0.28
+	_main.trail = tail * 0.72
 	_main.tone_offset = 0
 
 	# Thin inner echo of the recipe: a fraction of the radius, a little shorter
 	# and a hair later, so the arc reads as a blade and not as a single band.
+	var span := absf(_main.to_angle - _main.from_angle)
+	var grow := signf(_main.to_angle - _main.from_angle)
 	_echo.radius = radius * (33.0 / 42.0)
 	_echo.squash = squash
-	_echo.from_angle = _mirror(SWEEP_FROM + (SWEEP_TO - SWEEP_FROM) * 0.1)
-	_echo.to_angle = _mirror(SWEEP_TO - (SWEEP_TO - SWEEP_FROM) * (0.15 / 3.5))
-	_echo.width = radius * (4.5 / 42.0)
-	_echo.delay = 0.017 * duration / 0.36
+	_echo.from_angle = _main.from_angle + grow * span * 0.1
+	_echo.to_angle = _main.to_angle - grow * span * 0.0417
+	_echo.width = ARC_WIDTH * 0.55
+	_echo.delay = sweep * 0.05
 	_echo.hold = _main.hold * 0.5
 	_echo.trail = _main.trail * (5.0 / 6.0)
 	_echo.tone_offset = 1
+
+
+func _sweep_in() -> float:
+	return SWEEP_IN[shape]
+
+
+func _sweep_out() -> float:
+	return SWEEP_OUT[shape]
 
 
 # ==============================================================================
@@ -148,25 +192,32 @@ func play(center: Vector2, half_size: Vector2, facing_right: bool, length: float
 func _draw() -> void:
 	if _time <= 0.0:
 		return
-	var sweep := duration * SWEEP_SHARE
-	_draw_slash(_echo, sweep)
-	_draw_slash(_main, sweep)
-	_draw_glint(sweep)
+	if shape == SHAPE_THRUST:
+		_draw_thrust()
+		_draw_particles()
+		return
+	var sweep := duration * (_sweep_out() - _sweep_in())
+	var start := duration * _sweep_in()
+	var u := _time - start
+	if u >= 0.0:
+		_draw_slash(_echo, sweep, u, start)
+		_draw_slash(_main, sweep, u, start)
+	_draw_glint()
 	_draw_particles()
 
 
-func _draw_slash(s: Slash, sweep: float) -> void:
-	var u := _time - s.delay
-	if u < 0.0:
+func _draw_slash(s: Slash, sweep: float, u: float, start: float) -> void:
+	var v := u - s.delay
+	if v < 0.0:
 		return
 	var span := s.to_angle - s.from_angle
-	var head := _out_expo(u / sweep)
-	var tail := _smooth(sweep + s.hold, sweep + s.hold + s.trail, u)
-	var age := clampf(u / (sweep + s.hold + s.trail), 0.0, 1.0)
+	var head := _out_expo(v / sweep)
+	var tail := _smooth(sweep + s.hold, sweep + s.hold + s.trail, v)
+	var age := clampf(v / (sweep + s.hold + s.trail), 0.0, 1.0)
 	if tail < 1.0:
 		_crescent(s, s.from_angle + span * tail, span * (head - tail), s.width * (1.0 - tail * 0.55), age)
 	# Thin line along the arc that has already swept, fading last.
-	var thickness := 0.7 * (1.0 - clampf((u - sweep - s.hold) / (s.trail + 0.2), 0.0, 1.0))
+	var thickness := 0.7 * (1.0 - clampf((v - sweep - s.hold) / (s.trail + 0.2), 0.0, 1.0))
 	if tail > 0.02 and thickness > 0.0:
 		var step := 0.6 / maxf(absf(span) * s.radius, 0.001)
 		var k := 0.0
@@ -190,7 +241,6 @@ func _crescent(s: Slash, tail_angle: float, length: float, width: float, age: fl
 		for px in range(-bounds, bounds + 1):
 			var dx := px + 0.5
 			var dy := py + 0.5
-			# Sample in the ellipse's own space: rotated by -tilt and flattened.
 			var lx := dx * cos_rot + dy * sin_rot
 			var ly := (-dx * sin_rot + dy * cos_rot) / s.squash
 			var r := sqrt(lx * lx + ly * ly)
@@ -209,7 +259,6 @@ func _crescent(s: Slash, tail_angle: float, length: float, width: float, age: fl
 			var q := (s.radius - r) / w
 			if q < 0.0 or q > 1.0:
 				continue
-			# The head of the crescent is solid; the tail appears dithered.
 			var fade := minf(1.0, v / 0.4)
 			if fade < 1.0 and fade <= _bayer(px, py):
 				continue
@@ -217,10 +266,48 @@ func _crescent(s: Slash, tail_angle: float, length: float, width: float, age: fl
 			_px(Vector2(px, py), TONES[clampi(index, 0, count - 1) + s.tone_offset])
 
 
-## Star at the tip of the arc, right after the sweep.
-func _draw_glint(sweep: float) -> void:
+## Straight stab of attack 3: a tapered streak that shoots forward from the
+## body to the front of the hitbox, with a hot head and two speed lines.
+func _draw_thrust() -> void:
+	var sweep := duration * (_sweep_out() - _sweep_in())
+	var u := _time - duration * _sweep_in()
+	if u < 0.0:
+		return
+	var grow := _out_expo(u / sweep)
+	var fade := 1.0 - clampf((u - sweep) / maxf(duration - duration * _sweep_out(), 0.0001), 0.0, 1.0)
+	if fade <= 0.0:
+		return
+	# Reach: from the hilt to a little past the tip of the art.
+	var base_x := THRUST_BASE
+	var tip := lerpf(base_x, THRUST_TIP, grow)
+	# The node sits on the crescent's centre, so the stab (given in the player's
+	# space, on the blade) has to be moved back by that offset.
+	var shift := Vector2(-ARC_CENTER.x, -ARC_CENTER.y)
+	var y := roundi(THRUST_Y + shift.y)
+	var head := lerpf(base_x, tip, 0.78)
+	# Blade: three px at the hilt tapering to one, white at the head.
+	var x := floorf(base_x)
+	while x <= tip:
+		var t := inverse_lerp(base_x, tip, x)
+		var half := 1 if t < 0.7 else 0
+		for row in range(-half, half + 1):
+			var tone: Color = TONES[0] if x >= head else TONES[clampi(1 + absi(row), 1, 3)]
+			_px_alpha(Vector2((x + shift.x) * facing, y + row), tone, fade)
+		x += 1.0
+	# Speed lines above and below, straight and short: they sell the stab.
+	for side: int in [-1, 1]:
+		var line_y := y + side * 3
+		var line_end := lerpf(base_x, tip, 0.72) - 2.0
+		var lx := base_x + 3.0
+		while lx <= line_end:
+			_px_alpha(Vector2((lx + shift.x) * facing, line_y), TONES[2], 0.55 * fade)
+			lx += 1.0
+
+
+## Star right after the sweep, at the end of the arc (or of the stab).
+func _draw_glint() -> void:
 	var life := duration * 0.6
-	var g := _time - _main.delay - sweep * 0.6
+	var g := _time - duration * _sweep_out() - duration * 0.03
 	if g <= 0.0 or g >= life:
 		return
 	var tip := _tip()
@@ -247,7 +334,7 @@ func _glint(x: float, y: float, arm: int, color: Color, tip: Color) -> void:
 		_px(at + Vector2(-d, 0), tone)
 		_px(at + Vector2(0, d), tone)
 		_px(at + Vector2(0, -d), tone)
-	_px(at, Color.WHITE)
+		_px(at, Color.WHITE)
 
 
 # ==============================================================================
@@ -265,6 +352,12 @@ func _burst() -> void:
 		var angle := direction.angle() + _rng.randf_range(-0.5, 0.5)
 		var speed := radius * _rng.randf_range(9.0, 22.0)
 		_add_particle(tip, Vector2(cos(angle), sin(angle)) * speed, _rng.randf_range(0.12, 0.35), true)
+	if shape == SHAPE_THRUST:
+		# A stab only throws a few shavings off its head.
+		for i in 5:
+			var at := tip + Vector2(_rng.randf_range(-6.0, 2.0) * facing, _rng.randf_range(-4.0, 4.0))
+			_add_particle(at, Vector2(_rng.randf_range(20.0, 90.0) * facing, _rng.randf_range(-30.0, 30.0)), _rng.randf_range(0.2, 0.4), false)
+		return
 	for i in SHAVINGS:
 		var arc_angle := _main.from_angle + (_main.to_angle - _main.from_angle) * _rng.randf_range(0.3, 1.0)
 		var at := _on_arc(_main, radius, arc_angle)
@@ -301,12 +394,16 @@ func _advance_particles(delta: float) -> void:
 		p.pos += p.vel * delta
 
 
-## End of the swept arc, where the sparks leave.
+## End of the swept arc (or head of the stab), where the sparks leave.
 func _tip() -> Vector2:
+	if shape == SHAPE_THRUST:
+		return Vector2((THRUST_TIP - ARC_CENTER.x) * facing, THRUST_Y - ARC_CENTER.y)
 	return _on_arc(_main, radius - _main.width * 0.3, _main.to_angle)
 
 
 func _tip_direction() -> Vector2:
+	if shape == SHAPE_THRUST:
+		return Vector2(facing, 0.0)
 	var shift := signf(_main.to_angle - _main.from_angle) * 0.05
 	var direction := (_on_arc(_main, radius, _main.to_angle + shift) - _tip()).normalized()
 	return direction if direction != Vector2.ZERO else Vector2.RIGHT

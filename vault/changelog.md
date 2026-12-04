@@ -2,6 +2,21 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `buffy` · El slash va con cada ataque (T-0149)
+
+- **Tres formas** en `PlayerSlash`: ataque 1 sube, ataque 2 baja y ataque 3 es una estocada
+  horizontal con líneas de velocidad. Antes los tres eran el mismo creciente inscrito en la
+  caja de golpe.
+- **Geometría calcada del art** en vez de la caja: creciente vertical de radio 21 centrado
+  34 px delante (ajustado a la estela pintada de `Attack 1 f4` / `Attack 2 f2`) y estocada de
+  x 16 a 54 a la altura de la hoja (de `Attack 3 f2`). La "ventana" de barrido es propia por
+  ataque (0.20→0.55, 0.30→0.65, 0.30→0.62 de la animación).
+- `_spawn_slash()` deja de leer la caja de golpe: solo pasa forma, cara y duración.
+- **Verificado frame a frame con Godot 4.7.2 en xvfb**: `tools/slash_shot.gd` nuevo
+  (jugador solo, suelo plano, caja en magenta, un PNG por frame de animación). Cuatro
+  iteraciones hasta que la estocada clavó su punta blanca en la punta de la espada (x ≈ 50)
+  y el creciente cayó sobre la estela del sheet. Docs `fx` y `player` al día.
+
 ## 2026-12-04 · `buffy` · El arbusto tapa el spawn y el jugador sale andando (T-0142)
 
 - **Fuera la invisibilidad del spawn** (T-0141, descartado el mismo día): no hay

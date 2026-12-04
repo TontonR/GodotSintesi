@@ -1816,7 +1816,7 @@ Formato de entrada:
 - T-0141 movido a `resueltos/` como descartado (no llegó a fusionarse) y T-0142 abierto en su
   lugar. Docs `player`/`world`/`decor` reescritos. F5 pendiente de la salida y del encuadre.
 
-## 2026-12-04 · `buffy` · Slash por ataque, comprobado frame a frame (T-0143)
+## 2026-12-04 · `buffy` · Slash por ataque, comprobado frame a frame (T-0149)
 
 - Ruben: el slash está mal colocado; el ataque 1 sube, el 2 baja y el 3 es una estocada.
   Pide comprobarlo captura a captura, así que esta vez **sí se abre Godot** (4.7.2 en xvfb).
@@ -1830,7 +1830,8 @@ Formato de entrada:
   centro del creciente y se dibujaba en su espacio; corregido restando el offset. Líneas de
   velocidad sin puntear y eje de la estocada a la altura de la hoja (+4.5).
 - Al final la punta blanca cae en x ≈ 46..54, la punta real de la espada (`Attack 3 f2` marca
-  x ≈ 50) y el creciente se solapa con la estela rosa del sheet. T-0143 abierto.
+  x ≈ 50) y el creciente se solapa con la estela rosa del sheet. Ticket abierto (renumerado
+  a T-0149 porque el T-0143 lo ocupó el pase de interfaz mientras trabajaba).
 
 ## 2026-12-04 · `buffy` · Skill de UI y tickets de interfaz, curación y veneno
 

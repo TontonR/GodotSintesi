@@ -172,23 +172,33 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - **Limits**: the effect draws in world pixels, so a camera zoom other than 1 would scale it
   with the world; the pop only survives while the `fx` node exists.
 
-## Player slash (2026-12-04, T-0139)
+## Player slash (2026-12-04, T-0139 · three shapes T-0149)
 
 - **Effect**: the free (MIT) `slash` recipe from Sprite Fusion
   (https://www.spritefusion.com/pixel-art-vfx/slash, source in
   `assets/vfx/spritefusion/slash.ts`), ported to `scripts/fx/player_slash.gd`
   (`PlayerSlash`) and used **only by the player's attacks**. Enemy swings keep their own
   tells.
-- **Fitted to the hitbox, not to the sprite**: `Player._spawn_slash()` reads the active
-  hitbox (`hitbox_shapes[_active_hitbox]`) at the moment the animation starts and passes its
-  centre (`_hitbox_offsets[i]`, mirrored by facing) and half size. The crescent is an
-  ellipse **inscribed in that rectangle**, so attack 1 and 2 (36×37 at (20, −1.5) / (20, −1))
-  get a rounder arc than attack 3 (37×26 at (19.5, 0), flatter and lower). No hand-tuned
-  offsets: moving a hitbox in `player.tscn` moves the slash with it.
-- **Timing is the animation's**: `_attack_seconds()` = frames / fps / `speed_scale`, so
-  attack speed passives shorten the sweep too. Its shares are the recipe's
-  (sweep 0.167, hold 0.167, trail 0.666 of the total); the crescent is drawn twice (main
-  band plus a thin inner echo 20 % later) and the trail fades along the arc.
+- **One shape per attack** (`SHAPE_UP` / `SHAPE_DOWN` / `SHAPE_THRUST`, chosen in
+  `Player._spawn_slash()` by the combo step): attack 1 **rises** (the crescent is swept from
+  the low front upwards), attack 2 **falls** (the same arc the other way round) and attack 3
+  is a straight **stab** with speed lines and no arc.
+- **Fitted to the art, not to the hitbox** (T-0149): the geometry copies the smear the
+  artist paints in the sheets — a vertical crescent of radius 21 px centred 34 px in front of
+  the body (`ARC_CENTER`, `ARC_RADIUS`, ±`ARC_END` 1.48 rad ≈ 170°) and, for the stab, the
+  blade's own line (`THRUST_BASE` 16 → `THRUST_TIP` 54 at `THRUST_Y` +4). Checked against the
+  game pixels: the white head of the stab lands on the sword's tip and the crescent sits on
+  the painted trail. The hitbox is wider than both, so a hit at its outer edge is generous,
+  as it already was.
+- **Timing is per shape and the animation's own**: `_attack_seconds()` = frames / fps /
+  `speed_scale`, so attack speed passives shorten the sweep too. `SWEEP_IN`/`SWEEP_OUT`
+  place the cut on the frame where the sheet has the blade out (attack 1 0.20→0.55, attack 2
+  0.30→0.65, attack 3 0.30→0.62); the rest of the duration is hold and trail, and the
+  crescent is drawn twice (main band plus a thin inner echo 20 % later).
+- **Frame-by-frame review**: `tools/slash_shot.gd` spawns the player alone on a flat floor,
+  outlines the hitbox in magenta and saves one PNG per animation frame of each attack
+  (`xvfb-run -a godot --path . --script res://tools/slash_shot.gd` → `/tmp/slash_N_*.png`).
+  It is how the placement above was checked and how to re-check it after a change.
 - **Burst**: when the sweep lands, 10 hot sparks leave the tip (speed `radius × 9…22`, life
   0.12–0.35 s, gravity 520) and 16 steel shavings fly outwards from the arc (life
   0.25–0.55 s), plus a small glint at the tip and `fx.shake(0.6, 0.05)`.
@@ -196,7 +206,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   `z_index` 4 keeps it over the sprite. It mirrors by angles (`PI − a` when facing left)
   rather than by scale, so the pixels stay on the art grid, and it frees itself once the
   particles are gone.
-- **Cost**: the crescent tests the pixels of its own ellipse (41×41 at radius 18) per frame
+- **Cost**: the crescent tests the pixels of its own ellipse (43×43 at radius 21) per frame
   for the length of the swing; the echo doubles it. Noticeable only in bursts of ~0.3–0.5 s
   and never measured in game.
 

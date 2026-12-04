@@ -604,23 +604,18 @@ func _try_attack() -> void:
 	_spawn_slash(_active_hitbox, anim)
 
 
-## Sprite Fusion `slash` (T-0139), fitted to the hitbox of the attack that just
-## started: same centre, same half width and height and the animation's own
-## duration, so the arc always lines up with the swing. Player only.
+## Sprite Fusion `slash` (T-0139, three shapes T-0149): attack 1 rises, 2 falls
+## and 3 thrusts. The geometry is the artist's own smear of each swing (see
+## `PlayerSlash`), so the arc sits on the blade instead of on the hitbox, and the
+## duration is the animation's own. Player only.
 func _spawn_slash(index: int, anim: String) -> void:
 	if index < 0 or index >= hitbox_shapes.size():
 		return
-	var shape_node := hitbox_shapes[index]
-	if shape_node == null or not (shape_node.shape is RectangleShape2D):
-		return
-	var size := (shape_node.shape as RectangleShape2D).size * shape_node.scale
-	size = Vector2(absf(size.x), absf(size.y))
-	var offset := _hitbox_offsets[index]
-	var mirror := 1.0 if _facing_right else -1.0
 	var slash := PlayerSlash.new()
 	slash.name = "PlayerSlash"
 	add_child(slash)
-	slash.play(Vector2(offset.x * mirror, offset.y), size * 0.5, _facing_right, _attack_seconds(anim))
+	var swing: int = [PlayerSlash.SHAPE_UP, PlayerSlash.SHAPE_DOWN, PlayerSlash.SHAPE_THRUST][index]
+	slash.play(_facing_right, _attack_seconds(anim), swing)
 
 
 ## Real duration of an attack animation with the current attack speed (s).
