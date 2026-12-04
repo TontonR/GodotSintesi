@@ -196,8 +196,9 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   0.30→0.65, attack 3 0.30→0.62); the rest of the duration is hold and trail, and the
   crescent is drawn twice (main band plus a thin inner echo 20 % later).
 - **Frame-by-frame review**: `tools/slash_shot.gd` spawns the player alone on a flat floor,
-  outlines the hitbox in magenta and saves one PNG per animation frame of each attack
-  (`xvfb-run -a godot --path . --script res://tools/slash_shot.gd` → `/tmp/slash_N_*.png`).
+  outlines the hitbox in magenta and saves one PNG per animation frame of each attack, first
+  facing right and then (attacks 1 and 3) facing left, to check the mirror as well
+  (`xvfb-run -a godot --path . --script res://tools/slash_shot.gd` → `/tmp/slash_*.png`).
   It is how the placement above was checked and how to re-check it after a change.
 - **Burst**: when the sweep lands, 10 hot sparks leave the tip (speed `radius × 9…22`, life
   0.12–0.35 s, gravity 520) and 16 steel shavings fly outwards from the arc (life

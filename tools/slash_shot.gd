@@ -79,6 +79,38 @@ func _run() -> void:
 		for line in player.get_children():
 			if line is Line2D:
 				line.free()
+
+	# Same swings facing left: the arc mirrors by angles and the stab by facing,
+	# so the mirror has to be looked at too.
+	Input.parse_input_event(_key(KEY_A, true))
+	for _i in 8:
+		await physics_frame
+	Input.parse_input_event(_key(KEY_A, false))
+	for _i in 8:
+		await physics_frame
+	print("facing_right now ", player.get("_facing_right"))
+	for attack in [0, 2]:
+		var box: Vector4 = boxes[attack]
+		_outline(player, Vector4(-box.x, box.y, box.z, box.w))
+		player.set("_combo_index", attack)
+		player.call("_try_attack")
+		var seen_left := -1
+		var guard_left := 0
+		var shot_left := 0
+		while bool(player.get("_is_attacking")) and guard_left < 300:
+			await physics_frame
+			await RenderingServer.frame_post_draw
+			var frame := sprite.frame
+			if frame != seen_left:
+				seen_left = frame
+				_shot("/tmp/slash_L%d_%02d_f%d.png" % [attack + 1, shot_left, frame])
+				shot_left += 1
+			guard_left += 1
+		for _i in 40:
+			await physics_frame
+		for line in player.get_children():
+			if line is Line2D:
+				line.free()
 	player.queue_free()
 	await process_frame
 	quit(0)
@@ -109,6 +141,14 @@ func _outline(player: Node2D, box: Vector4) -> void:
 		line.default_color = Color(1.0, 0.1, 1.0)
 		line.z_index = 20
 		player.add_child(line)
+
+
+func _key(key: Key, pressed: bool) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = pressed
+	return event
 
 
 func _shot(path: String) -> void:
