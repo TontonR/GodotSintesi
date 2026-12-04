@@ -1857,3 +1857,14 @@ Formato de entrada:
   electricidad, fuego, hielo y agujeros negros/explosiones, con ropa y ataques propios).
 - T-0150 queda con preguntas abiertas para ampliarlo con Ruben: ubicación, convivencia con
   el mago actual, kit por variante, elección de variante, arte, estados elementales y loot.
+
+### T-0150 · decisiones de Ruben (2026-12-04)
+
+- Variante en la arena del castillo según el bioma donde está el castillo; nada de bosses
+  de mundo abierto. El mago morado actual pasa a ser la variante de cementerio.
+- Moveset personalizado por variante (no un kit recoloreado), usando todo lo posible los
+  VFX de Sprite Fusion; cada una con al menos un proyectil o un ataque telegrafiado en el
+  mapa. Tinte de ropa + FX nuevos, sin sprite nuevo. Estados elementales sí; loot fuera
+  del ticket.
+- El detalle de ataque/colores/valores de cada elemento lo dará Ruben; queda anotado en el
+  ticket como preguntas pendientes.

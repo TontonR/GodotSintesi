@@ -46,46 +46,62 @@ elemento. Cada variante cambia el color de la ropa y los ataques:
   ataques de área/proyectil se resuelven con escenas hijas (`dark_fire_column.tscn`,
   `wizard_projectile.tscn`).
 
-## Plan (borrador; crece con las respuestas a las preguntas)
+## Decisiones cerradas (2026-12-04, Ruben)
 
-1. Separar la identidad del boss en datos: una variante = color de ropa + paleta de
-   proyectiles + 1–2 ataques propios + elemento (estado y FX).
-2. Elegir el modelo: N escenas hijas del mismo script con exports distintos
-   (`bad_faith_wizard_poison.tscn`, etc.) o una sola escena con un `BiomeElement`
-   inyectado al spawn.
-3. Mantener la base que ya funciona (invocaciones, 75 % de daño, fase al 50 %, nova) y
-   sustituir/añadir casts por elemento:
-   - Veneno: charco/nube persistente y DOT (reutiliza `poison_cloud.gd` y T-0145).
-   - Electricidad: cadena/rayo telegrafiado con salto entre objetivos.
-   - Fuego: columna de fuego y quemadura (T-0149).
-   - Hielo: proyectil/onda que ralentiza o congela y suelos resbaladizos.
-   - Agujeros negros y explosiones: atracción breve + estallido, con telegráfico claro.
-4. Definir qué es común a todos (stats, invocaciones, arena, portal, guardado T-0137) y
-   qué cambia (ropa, proyectiles, FX, sonido, nombre).
-5. Respetar el guardado del boss derrotado y el portal de la arena; si los bosses salen
-   fuera del castillo, definir su persistencia por bioma.
+- **Dónde**: la variante sale en la **arena del castillo según el bioma en el que está el
+  castillo** (castillo de pradera → veneno, de bosque rojo → electricidad, de desierto →
+  fuego, de nieve → hielo, de cementerio → agujeros negros y explosiones). No hay bosses
+  elementales de mundo abierto.
+- **Mago actual**: el morado **se queda como variante de cementerio** (agujeros negros y
+  explosiones); no se borra, se reconvierte.
+- **Moveset**: **personalizado por variante**, no un kit único recoloreado. Aprovechar al
+  máximo los VFX de Sprite Fusion. Cada variante debe tener al menos uno de estos dos
+  tipos de ataque: **lanzar un proyectil** o **generar un ataque telegrafiado en el mapa**
+  (marca/runa en el suelo antes de golpear). El detalle de cada uno lo dará Ruben.
+- **Arte**: tinte de ropa + **FX nuevos** por elemento (sin sprite nuevo por ahora).
+- **Estados**: cada elemento aplica su estado (veneno, electrocutado, quemado, congelado;
+  el agujero negro con su efecto propio). **El loot no lo hace este ticket**: la
+  recompensa se decidirá aparte.
 
-## Preguntas para cerrar el diseño (Ruben)
+## Plan
 
-- ¿Dónde aparece cada variante: solo en el castillo temático del bioma, en la arena final,
-  o también como boss de mundo abierto en cada bioma?
-- ¿Sustituyen al mago actual o conviven (el mago morado sigue existiendo)?
-- ¿Los cinco comparten el mismo kit base (invocaciones, nova, fase) o cada uno tiene kit
-  propio?
-- ¿Cómo se elige la variante: bioma del castillo, seed, castillo de cada bioma?
-- ¿La ropa cambia solo de color o también de silueta/sprite?
-- ¿El elemento debe ser un estado (quemado, envenenado, congelado, electrocutado) o solo
-  visual/damage type?
-- ¿Loot y recompensa por variante? ¿Afecta al balance (vida/daño) o solo al moveset?
+1. Llevar el bioma del castillo al dungeon: `WorldStructures`/`WorldChunkBuilder` saben el
+   bioma de la puerta; `DungeonGenerator`/`DungeonLayer` deben recibirlo (seed + bioma) y
+   elegir la variante en `_spawn_floor_boss()`.
+2. Modelo de datos de variante: color de ropa, paleta de proyectiles/FX, estado que aplica
+   y 1–2 ataques propios. Mantener el kit base que ya funciona (invocaciones, 75 % de daño
+   con caballeros vivos, fase de invulnerabilidad al 50 %, nova) salvo que el ataque
+   elemental lo sustituya.
+3. Ataques por elemento (borrador a concretar con Ruben):
+   - **Cementerio (mago actual)**: agujero negro que atrae y explota; el `Cast.FIRE` oscuro
+     pasa a ser la explosión telegrafiada.
+   - **Veneno**: proyectil/charco persistente con DOT (reutiliza T-0145).
+   - **Electricidad**: rayo telegrafiado o proyectil en cadena que salta entre objetivos.
+   - **Fuego**: columna/bola de fuego con quemadura (T-0149).
+   - **Hielo**: onda o proyectil que ralentiza/congela.
+4. Elegir la variante con el bioma guardado y hacerla determinista por seed; el guardado
+   del boss derrotado (T-0137) sigue siendo el mismo por castillo.
+5. Mantener el portal de la arena y su desbloqueo igual para las cinco variantes.
+
+## Preguntas pendientes (por variante, Ruben las detallará)
+
+- Ataque concreto de cada elemento: ¿proyectil, ataque telegrafiado en el mapa o ambos?
+- Nombre/identidad de cada variante y color exacto de la ropa.
+- Valores: daño, cadencia, radio, duración de estados y telegráfico.
+- Qué pasa con las invocaciones de caballeros en cada variante: ¿se mantienen, cambian o
+  desaparecen en alguna?
+- Si el castillo puede estar en un bioma sin variante definida, cuál se usa por defecto.
 
 ## Criterios de aceptación
 
 - [ ] Cada bioma tiene su variante con ropa y ataques claramente distintos.
 - [ ] El kit base del boss (fase, invocaciones, portal, guardado) se mantiene estable.
-- [ ] Los ataques elementales tienen telegráfico y se leen a 1× y a 2×.
+- [ ] Cada variante tiene al menos un proyectil o un ataque telegrafiado en el mapa.
+- [ ] Los ataques elementales aplican su estado y tienen telegráfico legible a 1× y a 2×.
 - [ ] Los FX elementales respetan los ajustes de calidad/VFX.
 - [ ] `docs/enemies.md`/`docs/dungeon.md` actualizados; changelog y estado al cerrar.
 
 ## Resultado
 
-Pendiente.
+Pendiente. Diseño base cerrado con Ruben (2026-12-04); falta el detalle de ataque,
+colores y valores de cada elemento, que él especificará. El loot queda fuera del ticket.
