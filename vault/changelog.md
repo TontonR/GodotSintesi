@@ -2,6 +2,12 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-04 · `fusion-ruben-forge` — Arena lenta/densa, spawns exclusivos y sangre por enemigo
+
+- `SpriteFusionAmbient`: `SAND_GRAIN_MAX = 180`, 3 granos por columna destruida y regeneración lenta (`SAND_PRINT_LIFE = 18.0`, `SAND_PRINT_FADE = 8.0`).
+- `no_honour_warrior` (escala `1.3`) pasa a spawnear solo en castillos (`DungeonGenerator`, 2 por planta) y ruinas abandonadas (`WorldChunkBuilder`, 1–2 por ruina). `viking` (escala `1.6`) pasa a spawnear solo en `nieve.tres`.
+- `EnemyBase` añade `@export var has_blood: bool = true` y `fx.gd` lo respeta en golpe/muerte. `skeleton` y `ghost` quedan sin sangre; `slime` y `mutant_toad` usan sangre verde, `demon` violeta oscuro y `bad_faith_wizard` violeta arcano. Sin F5 aún.
+
 ## 2026-12-04 · `fusion-ruben-forge` — Partículas de arena al destruir columnas del manto (T-0118)
 
 - `SpriteFusionAmbient` extrae `_collect_press_by_column()` y añade `_update_sand_grains()` / `_spawn_sand_grain()` con pool `SandGrain` (tope `SAND_GRAIN_MAX = 40`).

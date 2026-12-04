@@ -1729,3 +1729,10 @@ Formato de entrada:
 ## 2026-12-04 · `fusion-ruben-forge` · Partículas de arena por destrucción de columna (T-0118)
 
 - `SpriteFusionAmbient` detecta la transición intacta → aplastada (`_sand_destroyed`) por columna donde `_cover_at()` es verdadero y genera `SandGrain` (máx. 40) justo en la columna destruida. Sin emitir desde entidades ni fuera del desierto. Sin F5.
+
+
+## 2026-12-04 · `fusion-ruben-forge` · Arena más densa/lenta, spawns y sangre por enemigo
+
+- Arena FX: 3 granos por columna (`SAND_GRAIN_MAX = 180`), `SAND_PRINT_LIFE = 18.0` y `SAND_PRINT_FADE = 8.0`.
+- Tamaños y spawns: `no_honour_warrior` a `1.3` solo en castillos y ruinas; `viking` a `1.6` solo en `nieve.tres`.
+- Sangre: `EnemyBase.has_blood` (`false` en esqueleto y fantasma) y `blood_color` verde en slime/sapo, violeta en demonio/mago. Sin F5.

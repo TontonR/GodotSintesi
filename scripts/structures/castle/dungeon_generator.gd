@@ -22,6 +22,7 @@ const PainterScript := preload("res://scripts/structures/castle/castle_painter.g
 const CRATE_SCENE := preload("res://scenes/world/breakable_block.tscn")
 const COIN_SCENE := preload("res://scenes/collectables/coin.tscn")
 const ARCHER_SCENE := preload("res://scenes/enemies/archer.tscn")
+const WARRIOR_SCENE := preload("res://scenes/enemies/no_honour_warrior.tscn")
 const BOSS_SCENE := preload("res://scenes/enemies/bad_faith_wizard.tscn")
 const TILE_SIZE := 32
 ## Violet of the portal that opens on the arena after the boss dies.
@@ -56,6 +57,8 @@ const FLOOR_ROWS := LayoutScript.HALL_HEIGHT + 12
 @export var coins_per_floor: int = 6
 ## Archers wandering the hall (0 = none).
 @export var archers_per_floor: int = 3
+## Knights patrolling the hall (0 = none).
+@export var warriors_per_floor: int = 2
 
 @export_group("Transition")
 ## Seconds the camera takes to rise from one door to the next floor. The door
@@ -652,6 +655,8 @@ func _spawn_floor_archers(floor_index: int) -> void:
 		return
 	for _i in archers_per_floor:
 		_add_archer(layout, free[rng.randi_range(0, free.size() - 1)], shift, col)
+	for _i in warriors_per_floor:
+		_add_warrior(layout, free[rng.randi_range(0, free.size() - 1)], shift, col)
 
 
 func _clear_contents() -> void:
@@ -688,15 +693,23 @@ func _add_coin(layout: Dictionary, tile_x: int, shift: int, col: int) -> void:
 
 
 func _add_archer(layout: Dictionary, tile_x: int, shift: int, col: int) -> void:
-	var archer := ARCHER_SCENE.instantiate() as Node2D
-	if archer == null:
+	_add_floor_enemy(ARCHER_SCENE, layout, tile_x, shift, col)
+
+
+func _add_warrior(layout: Dictionary, tile_x: int, shift: int, col: int) -> void:
+	_add_floor_enemy(WARRIOR_SCENE, layout, tile_x, shift, col)
+
+
+func _add_floor_enemy(scene: PackedScene, layout: Dictionary, tile_x: int, shift: int, col: int) -> void:
+	var enemy := scene.instantiate() as Node2D
+	if enemy == null:
 		return
-	var offset: float = archer.get("spawn_y_offset")
-	archer.position = Vector2(
+	var offset: float = enemy.get("spawn_y_offset")
+	enemy.position = Vector2(
 		(tile_x + col) * TILE_SIZE + TILE_SIZE * 0.5,
 		(_ground_top_in(layout, tile_x) + shift) * TILE_SIZE
-	) - Vector2(0.0, _body_bottom(archer) + offset)
-	_contents.add_child(archer)
+	) - Vector2(0.0, _body_bottom(enemy) + offset)
+	_contents.add_child(enemy)
 
 
 ## Distance from the origin to the body collider base. Same shortcut as the

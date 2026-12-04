@@ -52,6 +52,7 @@ var _attack_sprite: AnimatedSprite2D
 
 
 func _init() -> void:
+	blood_color = Color(0.55, 0.12, 0.45)
 	max_health = 180.0
 	base_attack = 5.0
 	flying_enemy = true

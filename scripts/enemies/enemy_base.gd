@@ -25,6 +25,8 @@ signal died
 @export var spawn_y_offset: float = 0.0
 
 @export_group("FX")
+## Whether this enemy emits blood on hit and death (disable for skeletons, ghosts, etc.).
+@export var has_blood: bool = true
 ## Blood color of this enemy's death burst; the burst layers derive from it.
 @export var blood_color: Color = Color(0.82, 0.11, 0.1)
 
@@ -665,7 +667,7 @@ func take_damage(amount: float, critical: bool = false) -> void:
 	health = maxf(health - damage, 0.0)
 	var fx := _fx()
 	if fx:
-		fx.call("enemy_hit", global_position + Vector2(0.0, -20.0), damage, critical, blood_color)
+		fx.call("enemy_hit", global_position + Vector2(0.0, -20.0), damage, critical, blood_color, has_blood)
 	if health <= 0.0:
 		_die()
 	else:
@@ -676,7 +678,7 @@ func _die() -> void:
 	_is_dead = true
 	var fx := _fx()
 	if fx:
-		fx.call("enemy_death", global_position + Vector2(0.0, -20.0), blood_color)
+		fx.call("enemy_death", global_position + Vector2(0.0, -20.0), blood_color, has_blood)
 	died.emit()
 	_is_attacking = false
 	_can_attack = false

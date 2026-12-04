@@ -30,7 +30,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   `base_attack`) / `projectile_spawn`; `flee_enemy` + `flee_area`.
 - Attack: `attack_impact_delay` 0.5 and `attack_duration` 1.0 (the enemy stands still while
   attacking; the hit lands on impact and the animation finishes before releasing it).
-- FX: `blood_color` (default `0.82, 0.11, 0.1`) feeds both `fx.enemy_hit()` (directional jet) and `fx.enemy_death()` (radial burst).
+- FX: `has_blood` (default `true`; `false` on skeleton/ghost) + `blood_color` (default `0.82, 0.11, 0.1`; green on slime/toad, dark purple on demon, arcane violet on wizard) feed both `fx.enemy_hit()` and `fx.enemy_death()`.
 - Loot: `coin_drop_chance` 0.45, `coin_drop_amount` 1, `item_drops`
   (`Array[LootEntry]`), `loot_drop_spread` 15, `loot_drop_y` 15. Full rules in
   [`docs/loot.md`](loot.md).
@@ -102,7 +102,7 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   the feet on the collider bottom: viking `0.8` @ `-23`, wizard `0.6` @ `-25`, warrior `1.0`
   @ `-40` — measured from each sheet's frame content, so do not reuse one value blindly.
 - Taking damage keeps the red `_flash_hit()` flash; no hit animation was added on purpose.
-- Spawned in biomes (2026-12-01; updated 2026-12-04): `viking` and `no_honour_warrior` stay in `enemy_scenes` in `world_generator.gd` **and** in `pradera`, `bosque_rojo` and `nieve` with count **2** (`bad_faith_wizard` moved out of overworld spawns into the castle top-floor boss arena). Every biome defines its own list, so the fallback alone would not spawn them; and `enemy_ramp_first_multiplier` is 0.5, so count 1 would yield 0 in the first two chunks.
+- Spawned by biome/structure (updated 2026-12-04): `viking` (scale 1.6) spawns exclusively in `nieve.tres`; `no_honour_warrior` (scale 1.3) spawns only inside castles (`DungeonGenerator`, 2 per floor) and abandoned ruins (`WorldChunkBuilder`, 1–2 per ruin); `bad_faith_wizard` is the castle top-floor boss.
 - **Warrior parry (2026-12-01: now a roll)**: exports `parry_window` (0.7 s) and
   `parry_cooldown` (2.5 s). `_update_parry()` ticks them and only while `_player` is valid,
   so the `parry_ready` cue never spams the map. While the window is open `take_damage()`

@@ -94,6 +94,7 @@ var _second_wave_done: bool = false
 
 
 func _init() -> void:
+	blood_color = Color(0.58, 0.22, 0.98)
 	max_health = 750.0
 	base_attack = 15.0
 	speed_movement = 45.0

@@ -69,8 +69,8 @@ const SNOW_SWAY := [8.0, 16.0, 30.0]
 const SNOW_PRINT_LIFE := 3.5
 const SNOW_PRINT_FADE := 1.0
 ## Sand keeps the footprint much longer, so it recovers slowly.
-const SAND_PRINT_LIFE := 9.0
-const SAND_PRINT_FADE := 3.0
+const SAND_PRINT_LIFE := 18.0
+const SAND_PRINT_FADE := 8.0
 const SNOW_PRINT_INTERVAL := 0.12
 const SNOW_PRINT_FALLOFF := 10.0
 
@@ -131,9 +131,9 @@ const SAND_TONES := ["f0b858", "ffd57c", "985a24", "be8347", "a96f37"]
 ## band. The two lightest keep it close to the tan ground (T-0118 follow-up).
 const SAND_BODY := [0, 3]
 ## Sand dust particles spawned only when an intact sand column is destroyed.
-const SAND_GRAIN_MAX := 40
-const SAND_GRAIN_LIFE_MIN := 0.28
-const SAND_GRAIN_LIFE_MAX := 0.55
+const SAND_GRAIN_MAX := 180
+const SAND_GRAIN_LIFE_MIN := 0.32
+const SAND_GRAIN_LIFE_MAX := 0.65
 const SAND_GRAIN_GRAVITY := 190.0
 const SAND_PRESS_THRESHOLD := 0.5
 
@@ -1411,17 +1411,20 @@ func _update_sand_grains(delta: float) -> bool:
 
 
 func _spawn_sand_grain(column: int) -> void:
-	if _sand_grains.size() >= SAND_GRAIN_MAX or _drift_colors.is_empty():
+	if _drift_colors.is_empty():
 		return
 	var center_x := float(column) + 0.5
 	var ground := roundf(_ground_at(center_x))
-	var grain := SandGrain.new()
-	grain.pos = Vector2(center_x, ground + 1.0)
-	grain.vel = Vector2(randf_range(-24.0, 24.0), randf_range(-62.0, -32.0))
-	grain.max_life = randf_range(SAND_GRAIN_LIFE_MIN, SAND_GRAIN_LIFE_MAX)
-	grain.life = grain.max_life
-	grain.color_idx = 1 if randf() < 0.6 else SAND_BODY[randi() % SAND_BODY.size()]
-	_sand_grains.append(grain)
+	for _i in 3:
+		if _sand_grains.size() >= SAND_GRAIN_MAX:
+			return
+		var grain := SandGrain.new()
+		grain.pos = Vector2(center_x + randf_range(-1.5, 1.5), ground + 1.0)
+		grain.vel = Vector2(randf_range(-38.0, 38.0), randf_range(-85.0, -40.0))
+		grain.max_life = randf_range(SAND_GRAIN_LIFE_MIN, SAND_GRAIN_LIFE_MAX)
+		grain.life = grain.max_life
+		grain.color_idx = 1 if randf() < 0.6 else SAND_BODY[randi() % SAND_BODY.size()]
+		_sand_grains.append(grain)
 
 
 ## Compressed footprints: the current ones are immediate and the marks left

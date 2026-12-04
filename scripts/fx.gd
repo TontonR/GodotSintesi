@@ -60,9 +60,11 @@ func enemy_hit(
 	world_position: Vector2,
 	damage: float,
 	critical: bool = false,
-	blood_color: Color = BLOOD_COLOR
+	blood_color: Color = BLOOD_COLOR,
+	emit_blood: bool = true
 ) -> void:
-	_blood_hit(world_position, blood_color)
+	if emit_blood:
+		_blood_hit(world_position, blood_color)
 	if critical:
 		_burst(world_position, Color(1.0, 0.8, 0.32), 14, 140.0, 0.45, 1.2, 280.0, 4.0)
 		_burst(world_position, Color(1.0, 1.0, 0.9), 6, 90.0, 0.25, 0.8, 120.0, 2.0)
@@ -102,12 +104,17 @@ func burn_tick(world_position: Vector2, damage: float) -> void:
 ## stains that dry on the ground) in the enemy's `blood_color`, a light spark
 ## burst and the camera hit. The spray is radial and heavier than a hit, so it
 ## reads as an explosion instead of a jet flying to one side.
-func enemy_death(world_position: Vector2, blood_color: Color = BLOOD_COLOR) -> void:
-	var spray := SpriteFusionBlood.new()
-	spray.blood_color = blood_color
-	add_child(spray)
-	spray.play(world_position, 0)
-	_burst(world_position, blood_color.lightened(0.75), 8, 120.0, 0.3, 0.7, 260.0, 4.0)
+func enemy_death(
+	world_position: Vector2,
+	blood_color: Color = BLOOD_COLOR,
+	emit_blood: bool = true
+) -> void:
+	if emit_blood:
+		var spray := SpriteFusionBlood.new()
+		spray.blood_color = blood_color
+		add_child(spray)
+		spray.play(world_position, 0)
+		_burst(world_position, blood_color.lightened(0.75), 8, 120.0, 0.3, 0.7, 260.0, 4.0)
 	shake(1.4, 0.12)
 
 

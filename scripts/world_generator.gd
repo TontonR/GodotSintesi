@@ -72,12 +72,10 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 	preload("res://scenes/enemies/werewolf.tscn"),
 	preload("res://scenes/enemies/slime.tscn"),
 	preload("res://scenes/enemies/skeleton.tscn"),
-	preload("res://scenes/enemies/archer.tscn"),
-	preload("res://scenes/enemies/viking.tscn"),
-	preload("res://scenes/enemies/no_honour_warrior.tscn")
+	preload("res://scenes/enemies/archer.tscn")
 ]
 ## Base counts per chunk, in the same order as the scenes.
-@export var enemy_counts_per_chunk: Array[int] = [4, 2, 1, 2, 2, 2, 2, 2]
+@export var enemy_counts_per_chunk: Array[int] = [4, 2, 1, 2, 2, 2]
 
 @export_group("Biomes")
 ## World biomes; the first one is the safe zone.

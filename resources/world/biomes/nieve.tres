@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/archer.tscn" id="3_arquero"]
 [ext_resource type="PackedScene" uid="uid://bbwk7g6kxmhbj" path="res://scenes/enemies/werewolf.tscn" id="4_lobo"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/viking.tscn" id="5_viking"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/no_honour_warrior.tscn" id="5_warrior"]
 
 [resource]
 script = ExtResource("1_biome")
@@ -26,5 +25,5 @@ screen_tint = Color(0.62, 0.8, 1, 0.45)
 screen_edge_color = Color(0.3, 0.52, 0.95, 0.4)
 spawn_weight = 0.2
 min_distance_tiles = 4096
-enemy_scenes = Array[PackedScene]([ExtResource("2_esqueleto"), ExtResource("3_arquero"), ExtResource("4_lobo"), ExtResource("5_viking"), ExtResource("5_warrior")])
-enemy_counts = Array[int]([2, 2, 1, 2, 2])
+enemy_scenes = Array[PackedScene]([ExtResource("2_esqueleto"), ExtResource("3_arquero"), ExtResource("4_lobo"), ExtResource("5_viking")])
+enemy_counts = Array[int]([2, 2, 1, 2])
