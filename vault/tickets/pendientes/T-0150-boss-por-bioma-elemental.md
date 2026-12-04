@@ -19,7 +19,7 @@ desarrolla con detalle y referencia a este.
 
 | Bioma | Elemento | Ticket |
 |---|---|---|
-| Pradera (Meadow) | veneno | **T-0152 · *Wizard of the Rot*** |
+| Pradera (Meadow) | veneno | **T-0152 · *Wizard of the Rot*** (hecho, en `revision`) |
 | Bosque rojo (Red Forest) | electricidad | pendiente de abrir |
 | Desierto | fuego | pendiente de abrir |
 | Zona nevada (Snow) | hielo | pendiente de abrir |

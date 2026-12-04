@@ -23,9 +23,9 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 - **El castillo ya sabe su bioma**: `DungeonLayer.enter()` lee `biome_at_world_x()` en la
   puerta antes de descargar el mundo y lo pasa a `DungeonGenerator.start(seed, floor,
   biome_name)`; `save_state()` guarda `{seed, floor, biome}` y `restore_from_save()` lo
-  devuelve, así que cargar dentro no cambia de variante. `BOSS_BY_BIOME` mapea `Meadow` →
-  `poison_wizard.tscn`; el resto de biomas sigue con el morado y el portal de la arena se
-  pinta verde en un castillo de pradera.
+  devuelve, así que cargar dentro no cambia de variante. `_boss_scene_for()` mapea
+  `Meadow` → `poison_wizard.tscn`; el resto de biomas sigue con el morado y el portal de la
+  arena se pinta verde en un castillo de pradera.
 - **`poison_wizard.gd`** (hereda `bad_faith_wizard`, sin tocar el base): ropa y sangre verdes
   (tinte, sin arte nuevo), esporas alrededor del cuerpo y tell verde en la nova. Orbe de
   veneno en lugar del abanico, charco telegrafiado en lugar de la columna de fuego oscuro y

@@ -73,6 +73,9 @@ var _jump_bonus_timer: float = 0.0
 var _temporary_speed_bonus: float = 0.0
 # Remaining seconds of the ice-axe chill (viking).
 var _viking_curse_timer: float = 0.0
+# Slow left by a hazard (poison puddle, T-0152): factor and remaining seconds.
+var _slow_factor: float = 1.0
+var _slow_timer: float = 0.0
 # Mucus particle emitter; created by passives and the slime potion.
 var _moco_emitter: Node2D
 # Run dust cadence and HUD pulse at low health.
@@ -469,6 +472,9 @@ func _physics_process(delta: float) -> void:
 	_control_lock_timer = maxf(_control_lock_timer - delta, 0.0)
 	_jump_bonus_timer = maxf(_jump_bonus_timer - delta, 0.0)
 	_viking_curse_timer = maxf(_viking_curse_timer - delta, 0.0)
+	_slow_timer = maxf(_slow_timer - delta, 0.0)
+	if _slow_timer <= 0.0:
+		_slow_factor = 1.0
 	_parry_timer = maxf(_parry_timer - delta, 0.0)
 	_parry_cooldown_timer = maxf(_parry_cooldown_timer - delta, 0.0)
 	_invulnerability_timer = maxf(_invulnerability_timer - delta, 0.0)
@@ -1015,16 +1021,30 @@ func effective_attack_speed() -> float:
 
 
 ## Move speed as the body should actually move it: the base stat, cut while the
-## ice-axe chill (viking) is active. Everything derived from `move_speed`
-## (including attack-move) follows automatically.
+## ice-axe chill (viking) is active or a hazard slow is on (T-0152). Everything
+## derived from `move_speed` (including attack-move) follows automatically.
 func effective_move_speed() -> float:
-	return move_speed * (viking_curse_move_speed if _viking_curse_timer > 0.0 else 1.0)
+	var curse := viking_curse_move_speed if _viking_curse_timer > 0.0 else 1.0
+	return move_speed * _slow_factor * curse
 
 
 ## Ice-axe chill: slows attack and move speed for `viking_curse_duration`.
 ## Re-applied by every viking hit, so it restarts instead of stacking.
 func apply_viking_curse() -> void:
 	_viking_curse_timer = viking_curse_duration
+
+
+## Hazard slow (poison puddle): `multiplier` 0.8 = 20 % slower. It only touches
+## the move speed, it never stacks (the strongest one wins) and it is renewed
+## while the player stays inside, so walking out clears it.
+func apply_slow(multiplier: float, seconds: float) -> void:
+	if seconds <= 0.0:
+		return
+	var factor := clampf(multiplier, 0.1, 1.0)
+	if _slow_timer > 0.0:
+		factor = minf(factor, _slow_factor)
+	_slow_factor = factor
+	_slow_timer = maxf(_slow_timer, seconds)
 
 
 ## Extra crit chance (0-1).

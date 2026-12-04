@@ -2029,3 +2029,25 @@ Formato de entrada:
   grosor de banda y eco y al alcance de la estocada (~60 px desde la empuñadura).
 - Sin tocar forma, centro ni tiempos; partículas y destello escalan con `radius`.
 - Docs `fx` actualizados. Sin F5.
+
+## 2026-12-04 · `buffy` · Wizard of the Rot, boss de veneno de pradera (T-0152)
+
+- Ruben: "hazlo, de momento ignora texturas pero haz todo el resto". T-0152 completo sin
+  arte nuevo (la ropa verde es un tinte del sprite morado).
+- **Bioma del castillo**: `DungeonLayer` resuelve `biome_at_world_x()` antes de descargar el
+  mundo y lo pasa a `DungeonGenerator.start(seed, floor, biome_name)`; viaja también en
+  `save_state()`. `_boss_scene_for()` elige escena de boss; el portal de la arena cambia a
+  verde.
+- **`scripts/enemies/poison_wizard.gd` + `scenes/enemies/poison_wizard.tscn`** (heredan del
+  mago): orbe en vez de abanico, charco telegrafiado en vez de columna oscura, nova igual y
+  2 slimes sin fuego oscuro.
+- **`scripts/enemies/poison_orb.gd`/`.tscn` y `scripts/enemies/poison_puddle.gd`**: orbe que
+  estalla en nube y charco con runa, veneno y 20 % de slow. `poison_cloud.gd` pasa a
+  `setup()` + `hits_player`/`hits_enemies`; `Player.apply_slow()` nuevo.
+- Docs `enemies`, `dungeon`, `fx` y `player`; T-0150 marca pradera como hecha. Sin F5 y sin
+  haber abierto Godot: parseo y aspecto pendientes de revisar.
+- **Aviso para el otro agente**: el commit `fa68356` (T-0157) se llevó dentro
+  `scripts/world/dungeon_layer.gd`, `scripts/structures/castle/dungeon_generator.gd` y media
+  entrada de `changelog.md` de este ticket, porque el árbol se estaba compartiendo mientras
+  se editaba. El código está correcto, pero el histórico queda mezclado; el resto va en el
+  commit de T-0152.

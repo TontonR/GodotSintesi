@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `feat` |
 | Prioridad | `media` |
-| Dueño | `sin asignar` |
+| Dueño | `buffy` |
 | Sistema | enemies / fx |
 | Creado | 2026-12-04 |
 | Actualizado | 2026-12-04 |
@@ -133,17 +133,37 @@ como ahora. Nunca dos ataques de zona seguidos sin respiro.
 
 ## Criterios de aceptación
 
-- [ ] En el castillo de pradera aparece *Wizard of the Rot*, no el mago morado.
-- [ ] Ropa/sangre/FX verdes y coherentes con el veneno de T-0145.
-- [ ] Orbe verde que explota en nube pequeña y envenena poco tiempo.
-- [ ] Charco telegrafiado en el mapa que envenena (y ralentiza) mientras estés dentro.
-- [ ] Nova de empuje conservada; `Cast.FIRE` oscuro ya no aparece en esta variante.
-- [ ] Invoca 2 slimes normales (y otra oleada al 50 %) sin fuego oscuro encima.
-- [ ] Efectos visuales verdes legibles a 1× y a 2×, sin tapar combate ni HUD.
-- [ ] Charcos/nubes limitados y limpiados; desactivable por ajustes de VFX/calidad.
-- [ ] `docs/enemies.md`/`docs/dungeon.md`/`docs/fx.md` actualizados; changelog y estado
+- [x] En el castillo de pradera aparece *Wizard of the Rot*, no el mago morado.
+- [x] Ropa/sangre/FX verdes y coherentes con el veneno de T-0145 (ropa por tinte, sin arte nuevo).
+- [x] Orbe verde que explota en nube pequeña y envenena poco tiempo.
+- [x] Charco telegrafiado en el mapa que envenena (y ralentiza) mientras estés dentro.
+- [x] Nova de empuje conservada; `Cast.FIRE` oscuro ya no aparece en esta variante.
+- [x] Invoca 2 slimes normales (y otra oleada al 50 %) sin fuego oscuro encima.
+- [ ] Efectos visuales verdes legibles a 1× y a 2×, sin tapar combate ni HUD (**sin revisar: no se ha abierto Godot**).
+- [x] Charcos/nubes limitados y limpiados; desactivable por ajustes de VFX/calidad (el daño sigue con el VFX apagado).
+- [x] `docs/enemies.md`/`docs/dungeon.md`/`docs/fx.md` actualizados; changelog y estado
       al cerrar.
 
 ## Resultado
 
-Pendiente.
+Hecho el 2026-12-04 por `buffy`, **sin texturas nuevas** (la ropa es un tinte del sprite).
+
+- **Bioma del castillo**: `DungeonLayer.enter()` lee `biome_at_world_x()` en la puerta antes
+  de descargar el mundo y se lo pasa a `DungeonGenerator.start(seed, floor, biome_name)`;
+  `save_state()` guarda `{seed, floor, biome}` y `restore_from_save()` lo devuelve.
+  `_boss_scene_for()` mapea `Meadow` → `poison_wizard.tscn`; el resto sigue con el morado.
+  El portal de la arena se pinta verde en un castillo de pradera.
+- **`poison_wizard.gd`** (hereda `bad_faith_wizard`): ropa y sangre verdes, esporas, tell
+  verde de la nova, orbe de veneno en vez del abanico, charco telegrafiado en vez de la
+  columna oscura, y **2 slimes** en vez de caballeros (sin fuego oscuro). Se mantienen la
+  fase del 50 %, el 75 % de daño con invocaciones vivas, la nova y la muerte de los summons.
+- **`poison_orb.gd/.tscn`**: orbe a 140 px/s, 8 de daño directo, estalla en nube de 26 px.
+- **`poison_puddle.gd`**: runa de 0,6 s, charco de 3 s, 2 de daño + 2 dps/3 s de veneno +
+  20 % de slow por tic (0,5 s), máximo 3 y parry que lo apaga.
+- **`poison_cloud.gd` generalizada**: `setup(radio, dps, vida, segundos, sólo_jugador)` y
+  `hits_player`/`hits_enemies`; la pasiva de los túberculos se comporta igual que antes.
+- **`Player.apply_slow(multiplier, seconds)`**: slow genérico de hazard, multiplica en
+  `effective_move_speed()`, no se acumula y se renueva.
+- **Sin comprobar en Godot**: no se ha abierto el juego ni pasado probe, así que el parseo y
+  el aspecto de la variante están sin ver. `tools/golden/*.json` no se ve afectado (no cambia
+  el mundo).

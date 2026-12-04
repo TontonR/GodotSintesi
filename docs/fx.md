@@ -248,6 +248,13 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   (`[vfx] poison` in `user://settings.cfg`); the status keeps ticking with the VFX off.
 - **Ticks**: `fx.poison_tick(pos, damage)` throws a small green bubble burst and the decimal
   number in the acid palette, so it reads apart from the orange burn tick.
+- **Boss hazards (2026-12-04, T-0152)**: `PoisonOrb` draws itself (a 7 px pixel circle with
+  a hot core and two specks, no texture), bursts into a `PoisonCloud` and calls
+  `poison_tick()` for the bubbles; `PoisonPuddle` draws its own rune ellipse, irregular pool
+  outline and rising bubbles (`CPUParticles2D` with a 2×2 white pixel), and both keep
+  damaging with **Poison effects** off — only the drawing checks
+  `fx.poison_vfx_enabled()`. The wizard's spore aura is a `CPUParticles2D` child of the
+  body, same white-pixel trick as the summons' dark fire.
 - **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves
   `/tmp/poison_shots/*.png` at 0.1/0.6/0.9/1.4 s (`xvfb-run -a godot --path . --script
   res://tools/poison_shot.gd`). It is how the pool width, the gas density and the band

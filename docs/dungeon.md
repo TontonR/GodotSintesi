@@ -136,3 +136,22 @@ _2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · branch `feat/estructura
 - **No exclusive loot yet (T-0081/T-0084)**: `bad_faith_wizard.tscn` has no `item_drops`,
   so killing it only rolls the base coins. The arena also has no crates, coins or archers:
   `_spawn_floor_contents()` returns early on `_is_arena_floor()`.
+
+## Boss by biome (2026-12-04, T-0152)
+
+- **The castle knows its biome**: `DungeonLayer.enter()` reads
+  `WorldGenerator.biome_at_world_x()` at the door **before unloading the world** (the door is
+  a chunk child and dies with its chunk) and passes `Biome.display_name` to
+  `DungeonGenerator.start(seed, floor, biome_name)`. `restore_from_save()` takes it back from
+  the save, so loading inside the castle never changes the variant.
+- **`save_state()` is `{seed, floor, biome}`** now (`DungeonLayer` adds `position` and
+  `world_position`). Old saves without `biome` fall back to `""` and keep the purple wizard.
+- **`_boss_scene_for()`** (`DungeonGenerator`) maps the biome to a scene: `Meadow` →
+  `POISON_BOSS_SCENE` (`poison_wizard.tscn`), anything else → `BOSS_SCENE`
+  (`bad_faith_wizard.tscn`). The pick happens once in `start()` and `_spawn_floor_boss()`
+  instantiates `_boss_scene`. A debug start (`auto_start_seed`) has no biome and therefore
+  the default boss.
+- **The arena portal follows the variant**: `_arena_portal_color()` returns
+  `POISON_PORTAL_COLOR` (green) in a meadow castle and violet everywhere else.
+- Variants still missing: Red Forest (electricity), Desert (fire), Snow (ice) and the
+  cemetery reconversion (black holes); see `T-0150`.

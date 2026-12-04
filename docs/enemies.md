@@ -216,6 +216,38 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   0.5 s, `fx.shake(2.0, 0.18)`), then `set_deferred("monitoring", false)` and `queue_free()`.
   `setup()` takes 6 args (erupt, tick, caster, telegraph, burn, interval).
 
+## Wizard of the Rot (meadow variant, 2026-12-04, T-0152)
+
+- **Who**: `scenes/enemies/poison_wizard.tscn` / `scripts/enemies/poison_wizard.gd`
+  (`poison_wizard`), inheriting `bad_faith_wizard`. The **meadow** castle picks it in
+  `DungeonGenerator.start()` by the door's biome (`_boss_scene_for()`); every other biome
+  still gets the purple wizard.
+- **Inherited untouched**: HP 1012.5, `damage_taken_multiplier` 0.75, the 50 % phase break,
+  the repel nova (0 damage, 6 s cooldown) and the 75 % cut while its summons live.
+- **Green look, no new art**: `sprite.modulate = ROBE_TINT` (0.62, 1.0, 0.6), `_base_tint()`
+  overridden so the hit flash returns to green instead of white, green `blood_color`
+  (0.35, 0.85, 0.3), a `Spores` `CPUParticles2D` around the body (18 particles, 2×2 white
+  pixel) and a green repel tell (`POISON_TELL`). The tint is a multiply over the purple
+  sprite: a placeholder until the variant gets its own frames.
+- **Two casts instead of three**: `_pick_cast()` rolls `puddle_chance` (0.4) for the puddle
+  and otherwise the orb; `Cast.FIRE` (dark column) never comes out and the scene nulls
+  `fire_column_scene`.
+  - **Orb** (`poison_orb.gd/.tscn`): `burst_count = 1`, 140 px/s, **8** direct damage, and it
+    bursts into a `PoisonCloud` (26 px, 2 s, 4 dps, 3 s of poison) on the player, on a wall
+    or after 3.5 s. Like the wizard's bolt only guard or parry stop it; drawn in code.
+  - **Puddle** (`poison_puddle.gd`, instantiated by code): 0.6 s rune telegraph on the
+    player's spot, then 3 s of pool. Every 0.5 s inside: **2** damage through
+    `take_damage_from` (so the guard and the parry count), 2 dps / 3 s of poison and a
+    **20 % slow** (`player.apply_slow`, renewed each tick so it clears after leaving). Max
+    **3** alive (`max_puddles`); the oldest closes early on the fourth. A perfect parry
+    against it closes it at once (`attacker == self`).
+- **Summons**: two normal `slime.tscn` instead of the knights, second wave at 50 %. Same
+  placement (`summon_offset` 72, `clamp_x_to_hall`, `_ground_y_at`), fade in from alpha 0
+  and a green spore puff (`fx.poison_pool` + `poison_tick`) instead of the abyssal portal.
+  No `_dress_in_dark_fire`: slimes carry no dark fire.
+- **Death**: a last spore burst and every living puddle closed, then the base corpse
+  animation (and its summons die with it).
+
 ## Debug training dummy (2026-11-19)
 
 - `scenes/enemies/training_dummy.tscn` + `scripts/enemies/training_dummy.gd` (`EnemyBase`):
