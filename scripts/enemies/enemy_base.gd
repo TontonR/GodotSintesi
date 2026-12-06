@@ -985,10 +985,12 @@ func _spawn_pickup(scene: PackedScene, parent: Node, item: Items) -> void:
 	# The enemy origin is at its feet: a positive offset was born inside the
 	# floor and the pickup settled buried. Drops always pop out upwards.
 	var drop_position := global_position + Vector2(offset_x, -absf(offset_y) - 4.0)
-	parent.add_child(pickup)
-	# Assigning global_position after parenting avoids adding the chunk
-	# offset twice; the pickup's physics starts on the next tick.
-	pickup.global_position = drop_position
+	# Drops happen inside a physics callback (the death hit): adding an Area2D
+	# during the query flush errors, so the pickup enters and is placed on the
+	# next idle turn, still before its first physics tick. Assigning
+	# global_position after parenting avoids adding the chunk offset twice.
+	parent.add_child.call_deferred(pickup)
+	pickup.set_deferred("global_position", drop_position)
 
 
 ## Extra drop percentage points given by the player's luck (luck = 5 → +5 %).

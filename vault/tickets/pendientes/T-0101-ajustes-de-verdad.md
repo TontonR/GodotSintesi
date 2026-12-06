@@ -63,3 +63,10 @@ Verificado con un probe headless: panel con 2 columnas, 8 filas de teclas, títu
 placeholder de semilla traducido, remapeo aplicado al `InputMap` y `Reset keys` devolviendo
 F, `particle_scale` 0.5/1.0 y `DebugHint` creado/eliminado al alternar la casilla. **F5
 pendiente** de verlo en el editor.
+
+2026-12-06: arranque en el modo guardado y robustez en Windows. `GameSettings` ya no se queda
+fuera del árbol cuando el panel de ajustes lo crea durante el `_ready` del menú principal
+(`add_child` diferido, valores cargados antes de entrar), así que VSync, tope de FPS y teclas
+se aplican al arrancar. `Fullscreen` pasa a `WINDOW_MODE_FULLSCREEN` si el driver rechaza el
+exclusivo (D3D12/DXGI). El fullscreen no funciona con el juego embebido en el editor: hay que
+poner Game → modo de incrustación → Disabled.
