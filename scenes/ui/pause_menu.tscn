@@ -4,24 +4,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="2_settings"]
 [ext_resource type="Theme" path="res://resources/ui/game_theme.tres" id="3_theme"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 20.0
-content_margin_top = 18.0
-content_margin_right = 20.0
-content_margin_bottom = 18.0
-bg_color = Color(0.0745098, 0.0627451, 0.109804, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.607843, 0.462745, 0.258824, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-shadow_color = Color(0, 0, 0, 0.7)
-shadow_size = 5
-
 [node name="PauseMenu" type="CanvasLayer"]
 visible = false
 process_mode = 3
@@ -50,7 +32,7 @@ offset_right = 170.0
 offset_bottom = 110.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_type_variation = &"ScreenWindow"
 
 [node name="Margin" type="MarginContainer" parent="Panel"]
 layout_mode = 2
@@ -61,8 +43,7 @@ theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="Panel/Margin/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 26
+theme_type_variation = &"DialogTitle"
 text = "Paused"
 metadata/locale_key = "pause.title"
 horizontal_alignment = 1
@@ -71,7 +52,7 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 4
 custom_minimum_size = Vector2(240, 38)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"MenuAction"
 text = "Resume"
 metadata/locale_key = "pause.resume"
 
@@ -79,7 +60,7 @@ metadata/locale_key = "pause.resume"
 layout_mode = 2
 size_flags_horizontal = 4
 custom_minimum_size = Vector2(240, 38)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"MenuAction"
 text = "Settings"
 metadata/locale_key = "pause.settings"
 
@@ -87,7 +68,7 @@ metadata/locale_key = "pause.settings"
 layout_mode = 2
 size_flags_horizontal = 4
 custom_minimum_size = Vector2(240, 38)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"MenuAction"
 text = "Save and quit"
 metadata/locale_key = "pause.save_quit"
 

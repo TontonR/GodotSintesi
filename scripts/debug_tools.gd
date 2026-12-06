@@ -19,6 +19,8 @@ extends Node
 # menu's seed dialog.
 
 const TILE_SIZE := 16
+## Shared UI theme for the debug notice and the loadout button.
+const UI_THEME := preload("res://resources/ui/game_theme.tres")
 const HINT := "speed %s · immortal %s · KP7/KP8/KP9 speed half/reset/double · KP4/KP6 quick travel · KP5 immortal · KP3 next structure/door · KP0 next biome"
 const IMMORTAL_LABELS: Array[String] = ["no", "yes"]
 ## Floor for KP7: halving never reaches x0, which would freeze the game.
@@ -252,7 +254,8 @@ func _build_loadout_button() -> void:
 	_loadout_button.offset_right = 164.0
 	_loadout_button.offset_bottom = -44.0
 	_loadout_button.focus_mode = Control.FOCUS_NONE
-	_loadout_button.add_theme_font_size_override("font_size", 10)
+	_loadout_button.theme = UI_THEME
+	_loadout_button.theme_type_variation = &"DebugButton"
 	_loadout_button.pressed.connect(_apply_t0054_loadout)
 	ui_layer.add_child(_loadout_button)
 
@@ -311,9 +314,8 @@ func _build_label() -> void:
 	_label.offset_top = -40.0
 	_label.offset_right = 620.0
 	_label.offset_bottom = -6.0
-	_label.add_theme_font_size_override("font_size", 11)
-	_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.75))
-	_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	_label.theme = UI_THEME
+	_label.theme_type_variation = &"HudDebug"
 	ui_layer.add_child(_label)
 	_refresh_info()
 

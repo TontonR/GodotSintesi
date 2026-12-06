@@ -13,7 +13,7 @@ func use(target: Node = null) -> void:
 		return
 
 	if heal_amount > 0 and target.has_method("heal"):
-		target.heal(heal_amount)
+		target.heal(heal_amount, true)
 		print("Restored ", heal_amount, " health to ", target.name)
 
 	if stamina_amount > 0 and target.has_method("restore_stamina"):

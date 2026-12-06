@@ -1,28 +1,13 @@
 [gd_scene load_steps=5 format=3 uid="uid://fqwwivfv2w2f"]
 
 [ext_resource type="Script" uid="uid://c7jnnmuupglut" path="res://item_pickup.gd" id="1_im1t2"]
+[ext_resource type="Theme" path="res://resources/ui/game_theme.tres" id="2_theme"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
 radius = 16.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_proximity"]
 radius = 40.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tooltip"]
-content_margin_left = 4.0
-content_margin_top = 3.0
-content_margin_right = 4.0
-content_margin_bottom = 3.0
-bg_color = Color(0.078, 0.078, 0.102, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.35, 0.35, 0.42, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
 
 [node name="ItemPickup" type="Area2D" unique_id=249990279]
 collision_layer = 8
@@ -70,19 +55,18 @@ mouse_filter = 2
 [node name="NameLabel" type="Label" parent="Tooltip/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 10
+theme = ExtResource("2_theme")
+theme_type_variation = &"TooltipTitle"
 horizontal_alignment = 2
 
 [node name="DescPanel" type="PanelContainer" parent="Tooltip/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_tooltip")
+theme = ExtResource("2_theme")
+theme_type_variation = &"TooltipPanel"
 
 [node name="DescLabel" type="Label" parent="Tooltip/VBox/DescPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 9
+theme_type_variation = &"TooltipBody"
 autowrap_mode = 3

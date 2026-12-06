@@ -7,12 +7,10 @@ signal slots_changed
 ## Total slots: all 3 for consumables (keys 1-3)
 const MAX_SLOTS: int = 3
 
-# DEBUG temporary: numpad keys to spawn items (0 clears, 1 consumable,
-# 2 passive) and `debug_apply_t0054_loadout` for the overlay button.
-# Remove this block and `_handle_debug_key` when no longer needed.
-## Numpad item cheats (T-0005). Off: the code stays for T-0002, which wants
-## `KP 3`, but no key reaches the game while this is false.
-const DEBUG_TOOLS: bool = false
+# DEBUG: numpad keys to spawn items (KP_DIVIDE clears, KP1 a consumable, KP2 a
+# passive) and `debug_apply_t0054_loadout` for the overlay button. They obey
+# Ajustes → Debug tools (`GameSettings.debug_tools`), the same switch as the
+# rest of the numpad tools, so cheating is one toggle away (T-0140).
 const _DEBUG_CONSUMABLES: Array[String] = [
 	"res://resources/pocion_mocos.tres",
 	"res://resources/pocion_cura.tres",
@@ -99,7 +97,7 @@ func _ready() -> void:
 		bar.call("bind", self)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if DEBUG_TOOLS and _handle_debug_key(event):
+	if GameSettings.get_instance().debug_tools and _handle_debug_key(event):
 		get_viewport().set_input_as_handled()
 		return
 	for i in MAX_SLOTS:
@@ -139,6 +137,9 @@ func _clear_debug_items() -> void:
 ## Debug: gives the item directly (inventory for consumables, list for passives)
 func _give_debug_item(path: String) -> void:
 	var item := load(path) as Items
+	if item == null:
+		push_warning("Debug item not found: %s" % path)
+		return
 	if item is PassiveItems:
 		var passives := get_parent().get_node_or_null("PlayerPassives") as PlayerPassives
 		if passives:

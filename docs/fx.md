@@ -13,9 +13,9 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - HUD: `add_coin()` gives the counter a scale pop; the health bar pulses red below 30 %.
 - To hook more effects: `fx.enemy_hit()`, `fx.enemy_death()`, `fx.player_hit()`, `fx.coin_pickup()`, `fx.item_pickup()`, `fx.heal()`, `fx.dust()`, `fx.shake()`. Consumers look up the node through the `fx` group.
 - Dust: the player emits it at `_feet_offset()` (bottom half of its hitbox, 27 px below the origin), so it comes out at ground level when jumping, landing and running, with its own gravity (240) to stay down. The color is no longer fixed: `dust()` asks for the biome at that X from `WorldGenerator.biome_at_world_x()` and uses its `grass_color` lightened by 35 % (green in meadow, reddish in red forest, whitish in snow); without a generator it falls back to the previous toasted gray.
-- Crates (`scripts/world/breakable_block.gd`): `fx.crate_hit(pos)` throws 6 wood splinters (streak texture aligned to velocity) plus a little dust on every sword hit; `fx.crate_break(pos)` fires a 26-plank explosion with a dust cloud, golden chips and `shake(1.2, 0.09)` when it breaks. Both receive the crate's center (`global_position + (8,-8)`) and are called through the `fx` group with `has_method`, so a crate still works without the node.
-- Parry: `fx.parry()` launches two bursts (16 fast white sparks + 10 gold ones with gravity), a floating `PARRY!`, `shake(1.2, 0.1)` and a warm flash at alpha 0.16. It is triggered by the player when the just-raised guard stops a frontal hit (`parry_window`, 0.2 s, with a 0.3 s cooldown).
-- Window-open notice: `fx.parry_ready()` releases 4 small gold sparks with no text or shake, to read the timing.
+- Crates (`scripts/world/breakable_block.gd`): `fx.crate_hit(pos)` throws 6 wood splinters (streak texture aligned to velocity) plus a little dust on every sword hit. `fx.crate_break(pos)` creates a `SpriteFusionCrate` (see below) and adds `shake(1.2, 0.09)`. Both receive the crate's center (`global_position + (8,-8)`) and are called through the `fx` group with `has_method`, so a crate still works without the node.
+- Parry: `fx.parry()` fires the Sprite Fusion `impact` clash (see the last section) plus a floating `PARRY!`, `shake(1.2, 0.1)` and a warm flash at alpha 0.16. It is triggered by the player when the just-raised guard stops a frontal hit (`parry_window`, 0.2 s, with a 0.3 s cooldown), and by the no-honour warrior with its ice-cyan tint.
+- Window-open notice: `fx.parry_ready()` releases 4 small gold sparks with no text or shake, to read the timing (it keeps the old `_burst`, not the impact).
 - Critical: `fx.enemy_hit(pos, damage, critical)` with `critical = true` switches to 14 gold sparks + 6 white, a 12 px amber number and `shake(1.0, 0.06)`. `_number()` accepts an optional font size (9 by default).
 - Burn tick: `fx.burn_tick(pos, damage)` throws 3 small embers and a decimal orange number. `EnemyBase._apply_dot_damage()` calls it every 1 s, so burn damage is visible even though the sprite does not flash.
 - Enemy death: since 2026-11-26 the burrito comes from `scripts/fx/spritefusion_blood.gd` (see the blood bullet below) plus a light spark burst and `shake(1.4, 0.12)`. `_burst()` still accepts `gravity`, `radius`, `spread` and `align_to_velocity` for the other effects.
@@ -133,6 +133,87 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   footprint interval with a 192-mark cap, so snow and sand compress and fade as before
   except for the longer sand life above.
 
+## Pickup magnet and sparkles (2026-12-04, T-0138)
+
+- **Effect**: the free (MIT) `pickup` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/pickup, source in
+  `assets/vfx/spritefusion/pickup.ts`). It is split in two: `PickupMagnet`
+  (`scripts/collectables/pickup_magnet.gd`) owns the motion and the shared player helpers;
+  `PickupSparkles` (`scripts/fx/pickup_sparkles.gd`) draws every pixel in code.
+- **Idle**: two specks orbit the object on a flat 9×2.6 ellipse (2.6 rad/s; the one whose
+  sine is negative is drawn behind and the other in front), a four-point star twinkles every
+  1.3 s at the upper left, and a dark shadow (`#0b0814`) sits on the ground, narrower and
+  fainter the higher the object is. The shadow follows the bob, not the sprite.
+- **Collection**: within `magnet_radius` (64 px on coins, which are picked up from afar, and 24 px on items since 2026-12-04 —an object has to be almost stepped on—; `0` turns it off)
+  the object hops 8 px in 0.1 s and then flies into the middle of the player's hurt box
+  (`PickupMagnet.chest_point()`) along a quadratic Bézier in 0.34 s with an ease of 2.2, its
+  control point `max(40, distance × 0.35)` px above both ends. Coins spin on their Y axis
+  (`|cos(5.2 t)|` with a 0.15 floor) and both leave a 7-point trail.
+- **Pop**: at the player the pickup pays out (coin `add_coin`, item `on_pickup()` or
+  `Inventory.add_item()`) and the sparkles detach to the `fx` node (which draws over the
+  world at z 60; the pop goes to 3, below the blood sprays' 4) with their scale reset to one
+  world pixel, so they outlive the pickup: white flash shrinking in 0.08 s, ring expanding to
+  20 px in 0.4 s, 14 sparks
+  (150–300 px/s) that fly free for 0.12 s and then curve into the chest at
+  `380 + 900·age` px/s, plus 2 motes per absorbed spark. Ring outlines walk the
+  circumference instead of testing a filled disc, so a frame costs ~260 pixels.
+  `fx.coin_pickup()` (10 sparks + `+1`) and `fx.item_pickup()` (14 green sparks) are
+  unchanged and fire on the same frame.
+- **No double pickup**: `body_entered` is ignored while the flight is active, so a coin that
+  overlaps the player on the way cannot pay twice.
+- **Refusal** (T-0124): with a full inventory or a passive the player already has, the item
+  returns to its rest spot and is not offered again until the player leaves the radius, so
+  the toast cannot loop while he stands on it. A flight that ends without a player
+  (respawn, chunk unload) also puts the pickup back on its spot.
+- **Pixels**: one world pixel per art pixel. The coin's own 0.72 scale is cancelled inside
+  the child; the item (2× sprite) passes `half_width`/`half_height` 16 so its shadow and
+  twinkle keep their size. Palettes are the recipe's `coin` gold and `orb` green (5 tones),
+  both in the scripts, not in the `.tres` files.
+- **Limits**: the effect draws in world pixels, so a camera zoom other than 1 would scale it
+  with the world; the pop only survives while the `fx` node exists.
+
+## Player slash (2026-12-04, T-0139 · three shapes T-0149)
+
+- **Effect**: the free (MIT) `slash` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/slash, source in
+  `assets/vfx/spritefusion/slash.ts`), ported to `scripts/fx/player_slash.gd`
+  (`PlayerSlash`) and used **only by the player's attacks**. Enemy swings keep their own
+  tells.
+- **One shape per attack** (`SHAPE_UP` / `SHAPE_DOWN` / `SHAPE_THRUST`, chosen in
+  `Player._spawn_slash()` by the combo step): attack 1 **rises** (the crescent is swept from
+  the low front upwards), attack 2 **falls** (the same arc the other way round) and attack 3
+  is a straight **stab** with speed lines and no arc.
+- **Fitted to the art, not to the hitbox** (T-0149): the geometry copies the smear the
+  artist paints in the sheets — a vertical crescent of radius 21 px centred 34 px in front of
+  the body (`ARC_CENTER`, `ARC_RADIUS`, ±`ARC_END` 1.48 rad ≈ 170°) and, for the stab, the
+  blade's own line (`THRUST_BASE` 16 → `THRUST_TIP` 54 at `THRUST_Y` +4). `SIZE_SCALE` 1.15
+  (T-0155) is the one knob that grows it: radius 21 → 24 px, band and echo 15 % thicker and
+  the stab's tip at ~60 (`_thrust_end()`, grown from the hilt so its base stays on the body).
+  Checked against the game pixels: the white head of the stab lands on the sword's tip and
+  the crescent sits on the painted trail. The hitbox is wider than both, so a hit at its
+  outer edge is generous, as it already was.
+- **Timing is per shape and the animation's own**: `_attack_seconds()` = frames / fps /
+  `speed_scale`, so attack speed passives shorten the sweep too. `SWEEP_IN`/`SWEEP_OUT`
+  place the cut on the frame where the sheet has the blade out (attack 1 0.20→0.55, attack 2
+  0.30→0.65, attack 3 0.30→0.62); the rest of the duration is hold and trail, and the
+  crescent is drawn twice (main band plus a thin inner echo 20 % later).
+- **Frame-by-frame review**: `tools/slash_shot.gd` spawns the player alone on a flat floor,
+  outlines the hitbox in magenta and saves one PNG per animation frame of each attack, first
+  facing right and then (attacks 1 and 3) facing left, to check the mirror as well
+  (`xvfb-run -a godot --path . --script res://tools/slash_shot.gd` → `/tmp/slash_*.png`).
+  It is how the placement above was checked and how to re-check it after a change.
+- **Burst**: when the sweep lands, 10 hot sparks leave the tip (speed `radius × 9…22`, life
+  0.12–0.35 s, gravity 520) and 16 steel shavings fly outwards from the arc (life
+  0.25–0.55 s), plus a small glint at the tip and `fx.shake(0.6, 0.05)`. Their speeds are
+  `radius × …` and the glint's arm `radius × 0.22`, so they follow `SIZE_SCALE` too.
+- **Placement**: the node is a child of the player, so it follows him during the attack;
+  `z_index` 4 keeps it over the sprite. It mirrors by angles (`PI − a` when facing left)
+  rather than by scale, so the pixels stay on the art grid, and it frees itself once the
+  particles are gone.
+- **Cost**: the crescent tests the pixels of its own ellipse (43×43 at radius 21) per frame
+  for the length of the swing; the echo doubles it. Noticeable only in bursts of ~0.3–0.5 s
+  and never measured in game.
+
 ## Arrow keys and attack boxes (2026-12-03, T-0125)
 
 - No code path connects the arrow keys to the player: `player.gd` reads `movement`
@@ -142,3 +223,155 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - Headless probe `tools/input_probe.gd`: pressing Left/Right/Up/Down leaves the player
   at x = 808, `is_attacking_now()` false and `attack_rects()` empty; a real `_try_attack()`
   then fills the rectangles. No gameplay change was needed.
+
+## Poison pool and body aura (2026-12-04, T-0145)
+
+- **Effect**: the free (MIT) `poison` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/poison, source in
+  `assets/vfx/spritefusion/poison.ts`). It ships two kinds and both are ported, each one a
+  node that draws every pixel in code:
+  - `SpriteFusionPoison` (`scripts/fx/spritefusion_poison.gd`), the `puddle`: a green pool
+    that opens on the ground, bubbles that grow and pop into drops, gas puffs that rise and
+    drift, specks in the air and a dithered damp patch around it. It casts nothing and needs
+    no floor query: it opens exactly on the point it is given (the target's feet).
+  - `PoisonAura` (`scripts/fx/poison_aura.gd`), the `aura`: a child of the poisoned body that
+    follows it, drops and bubbles out of its silhouette, gases around it, marks the ground
+    and sweeps a **green band upwards over the body**. The band samples the current frame of
+    the sprite (`sprite_frames.get_frame_texture()`) pixel by pixel, so it only tints the
+    silhouette and not the empty box.
+- **Palette**: the recipe's 8 acid tones (`#f6ffc2 #cfff63 #8eea3f #55b92f #318232 #23552e
+  #173320 #0e1d14`), white first. Two exports tune them in the pool: `size` (width, bubbles
+  and gas).
+- **Who draws what**: `fx.poison_pool(ground, lifetime, size)` creates the pool (world space,
+  `z_index` 3, under the slash's 4); the aura is created by the poisoned body so it moves
+  with it. Both check `fx.poison_vfx_enabled()`, which reads `VfxSettings.poison_enabled`
+  (`[vfx] poison` in `user://settings.cfg`); the status keeps ticking with the VFX off.
+- **Ticks**: `fx.poison_tick(pos, damage)` throws a small green bubble burst and the decimal
+  number in the acid palette, so it reads apart from the orange burn tick.
+- **Boss hazards (2026-12-04, T-0152)**: `PoisonOrb` draws itself (a 7 px pixel circle with
+  a hot core and two specks, no texture), bursts into a `PoisonCloud` and calls
+  `poison_tick()` for the bubbles; `PoisonPuddle` draws its own rune ellipse, irregular pool
+  outline and rising bubbles (`CPUParticles2D` with a 2×2 white pixel), and both keep
+  damaging with **Poison effects** off — only the drawing checks
+  `fx.poison_vfx_enabled()`. The wizard's spore aura is a `CPUParticles2D` child of the
+  body, same white-pixel trick as the summons' dark fire.
+- **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves
+  `/tmp/poison_shots/*.png` at 0.1/0.6/0.9/1.4 s (`xvfb-run -a godot --path . --script
+  res://tools/poison_shot.gd`). It is how the pool width, the gas density and the band
+  strength were tuned: the first pass filled the screen with gas and made the slime a lit
+  blob, so the pool is 14 px half-width, gas is capped at 18 puffs and the band tops at 0.38.
+
+## Crate break (2026-12-04)
+
+- **Effect**: `SpriteFusionCrate` (`scripts/fx/spritefusion_crate.gd`), built in the style
+  of the free (MIT) Sprite Fusion recipes already ported: everything is drawn per pixel
+  with Bayer dithering, no textures and no node per particle.
+- **Layers**: a white flash on the 16×16 crate footprint for the first 0.08 s; 13 planks and
+  splinters flying outwards, tumbling (their rect swaps width/height), with a light rim and
+  the crate's outline on the underside, bouncing once on the crate's own ground line (+8 px)
+  and settling; 12 dust puffs opening outwards behind them; 6 golden glints with a cross
+  twinkle. Everything lives 1.1 s and the node frees itself.
+- **Palette**: the four tones of the crate art (`#b07a42`, `#8b5a2b`, `#5c3a1c`, `#2a1a10`,
+  sampled from `assets/map/structures/crate.png`), lifted towards the light for the dust and
+  golden for the glints. `z_index` 4: over the ground and the enemies, under the player.
+- **Quality**: counts scale with `GameSettings.particle_scale()` (low quality keeps a
+  minimum of 4 shards / 3 puffs / 2 glints). `fx.crate_break()` is the only entry point;
+  the hit keeps the cheap `_burst` so a sword hit does not build a node.
+
+## Healing VFX (2026-12-04, T-0144)
+
+- **Effect**: the free (MIT) `heal` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/heal, source in
+  `assets/vfx/spritefusion/heal.ts`), ported to `scripts/fx/spritefusion_heal.gd`
+  (`SpriteFusionHeal`). Everything is drawn per pixel with Bayer dithering: no textures,
+  scenes or one node per glyph.
+- **Layers**: a light puddle widens on the ground (19.5 px × (1 − (1 − t/0.45)³), flattened
+  to 26×7 so it lies on the surface) with specks crawling up, 22 columns of light rise from
+  the feet, three bands climb the body (at 0.1 / 0.65 / 1.2 s) and 18 outlined crosses rise,
+  sway and glint white over 1–1.4 s.
+- **Entry point**: `fx.heal(feet_position, amount, big)` creates the node, calls `play()` and
+  keeps the green `+N` number, now 58 px above the feet. `big = true` only for consumables;
+  otherwise a small burst of green particles rises from the player. `Player.heal()` passes
+  the feet (`global_position + (0, 27)`).
+- **Body**: only the player triggers it, so the recipe's silhouette sweep uses an
+  approximate body: 24 px wide at the feet, narrowing to 12 px at the head, 54 px tall.
+  If the player's sprite or hitbox changes size, retune `BODY_HALF_WIDTH` / `BODY_HEIGHT`.
+- **Quality and lifecycle**: `GameSettings.particle_scale()` halves crosses and particles on
+  low quality, like `_burst`. The node lives 2.8 s (floor fades 1.9 → 2.7) and frees itself.
+  `tools/heal_probe.gd` checks that two overlapping effects leave nothing behind;
+  `tools/heal_shot.gd` saves `/tmp/heal_1x_*.png` and `/tmp/heal_2x_*.png` for review.
+
+## Fireflies at night (2026-12-04, T-0147)
+
+- **Effect**: the free (MIT) `fireflies` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/fireflies, source in
+  `assets/vfx/spritefusion/fireflies.ts`), ported to `scripts/world/fireflies.gd`
+  (`Fireflies`), the `fireflies` node of `game.tscn` (world space, `z_index` 5).
+  Fixed pool of 26 dots: warm core (`#faffbe`), lime glow ring (`#c8ff5a`) and a dim trail
+  (`#6f8f2a`), 1–2 px each, that blink with their own 2.2–3.6 Hz sine and drift in slow
+  curves (`sin`/`cos` around a home point plus a 3 px/s sideways wander).
+- **Only at night, only over forests**: `_update_level()` reads
+  `DayNightCycle.night_factor()` (the same 0..1 fade as the sky, the stars and the veil; new
+  public method) and `WorldGenerator.biome_at_world_x()`, and only wakes up for the biomes in
+  `forest_biomes` (`Red Forest` and `Meadow`, so the cemetery keeps its fog to itself). The
+  level is multiplied by `ambient_share_at_world_x()` and eased (`move_toward`, ×4/s) into
+  `modulate.a`, so they fade in and out without a switch. Inside the castle/dungeon
+  `is_unloaded()` returns 0 and nothing is drawn.
+- **Pool**: home points live 8–74 px above the ground (`ground_y_at()`, the player's feet or
+  the bottom of the view as fallbacks) inside the camera's visible world rect (the zoom is
+  divided out). Anything that leaves the view is re-seeded on the far side, so walking never
+  leaves a screen without fireflies and nothing is created or freed.
+- **Cost and toggles**: one `_draw()` with ~26 rects per frame (no particles, no nodes per
+  firefly), count × `density` × `GameSettings.particle_scale()`; **Fireflies at night** in
+  Settings → video (`VfxSettings.fireflies_enabled`, `[vfx] fireflies`, EN/ES).
+- **Review**: `tools/fireflies_shot.gd` runs the cycle, captures `/tmp/fireflies_shots/`
+  at night, with the toggle off and back in daytime, and prints the pool, the view and the
+  first homes (`xvfb-run -a godot --path . --script res://tools/fireflies_shot.gd`).
+
+## Cemetery fog (2026-12-04, T-0146)
+
+- **Effect**: low banks of mist for the cemetery, in the spirit of Sprite Fusion's free
+  (MIT) `fog` recipe (https://www.spritefusion.com/pixel-art-vfx/fog), in
+  `scripts/world/spritefusion_fog.gd` (`SpriteFusionFog`). No external texture: the bank
+  image (300×44) is generated once with a two-octave Perlin, dense at the bottom, ragged at
+  the top and faded at both horizontal ends, then drawn by a fixed pool of 9 sprites.
+- **World space and ground**: the `biome_particles` layer already copies the camera
+  transform, so the banks live in world coordinates. Each bank follows the lowest of three
+  `ground_y_at()` samples (so it hugs steps instead of floating over a pit), drifts at
+  3–8 px/s and recycles around the camera with a modulo, never creating nodes.
+- **Per-biome density**: `Biome.fog_density` (0 = none) is blended over the same
+  ±`biome_transition_tiles` window as the weather through
+  `WorldGenerator.fog_density_at_world_x()`; the cemetery sets 0.55, so the mist fades out
+  at the seam and no bank appears in the meadow or the dungeon (the layer is hidden there).
+- **Not only fog**: it is a fourth emitter in `BiomeParticles`, independent from `ambient`,
+  so the cemetery keeps its purple leaves and gets mist on top. The fog is translucent
+  (0.62 × density) and low, so it never covers the player's body or the HUD.
+- **Quality**: `GameSettings.particle_scale()` shows fewer banks and lowers their alpha on
+  medium; low quality drops the fog entirely (`SpriteFusionFog.set_active(false)`).
+  `tools/fog_probe.gd` checks density outside/inside the biome and the fixed pool;
+  `tools/fog_shot.gd` saves `/tmp/fog_1x_*.png` and `/tmp/fog_2x_*.png`.
+
+## Parry impact (2026-12-04, T-0153)
+
+- **Effect**: the free (MIT) `impact` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/impact, source in
+  `assets/vfx/spritefusion/impact.ts`), ported to `scripts/fx/spritefusion_parry.gd`
+  (`SpriteFusionParry`). It is the clash `fx.parry()` fires: no textures, every pixel drawn
+  in code with Bayer dithering, `z_index` 5 (over the blood sprays' 4).
+- **Layers** (the recipe's `hit` kind, the free-floating one; a parry has no surface, so
+  there are no chips, dust or smoke): a star of 8 spikes on the contact point, longer along
+  the aim, 4 crescent shards thrown outwards from the longest ones, a ring that opens to
+  20 px, sparks with pixel trails that fall with gravity, and a hot 50 ms pop.
+- **Tuning against the recipe**: its star only lasts the first two 60 fps frames, which at
+  this frame rate is a single blink, so the parry holds it **4 frames**, thinning out; its
+  ring is drawn thick against a 2× pixel grid, so at one world pixel it is now **1 px and
+  ember-coloured** and closes at 0.16 s, otherwise it read as a bubble around the player.
+- **Colour**: `tint` (transparent = default) rebuilds the recipe's six tones from it, exactly
+  like the old bursts did: gold for the player, ice cyan (`no_honour_warrior.PARRY_TINT`)
+  for the enemy. `PARRY!`, `shake(1.2, 0.1)` and the warm flash at 0.16 are unchanged;
+  `parry_ready()` keeps its small `_burst`.
+- **Cost**: ~50 pixels of star, a ~100-pixel ring and 18 sparks drawn for 0.3 s;
+  `GameSettings.particle_scale()` cuts the sparks on low quality.
+- **Review**: `tools/parry_shot.gd` fires the parry on the real player (gold at 1×, cyan and
+  2×) and saves `/tmp/parry_*.png`; `xvfb-run -a godot --path . --rendering-driver opengl3
+  --script res://tools/parry_shot.gd`. It is how the star hold and the ring were tuned.

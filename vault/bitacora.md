@@ -1751,3 +1751,303 @@ Formato de entrada:
 - `fusion-ruben-forge` fusionada en `main` por squash tras el commit de docs; sin F5.
 - Ficheros: `docs/*`, `vault/{estado,changelog,bitacora,roadmap,items,enemies,documentacion,planning-estructuras}.md`,
   `vault/items/*.md`, `vault/tickets/**`.
+
+## 2026-12-04 · `buffy` · Efecto de recogida de Sprite Fusion (T-0138)
+
+- Ruben pasa la página del efecto `pickup` de Sprite Fusion y pide implementarlo para
+  recoger objetos y monedas. Portado sin arte nuevo: `PickupMagnet` para el salto y el arco
+  (0.1 + 0.34 s, ease 2.2) y `PickupSparkles` para las motas, la sombra, la estela y el pop,
+  todo dibujado en `_draw()` a un píxel de mundo por píxel de arte.
+- `coin.gd` (`magnet_radius` 40) y `item_pickup.gd` (`magnet_radius` 44) se enganchan al
+  imán; el pago sigue en `add_coin()` / `on_pickup()` y ahora ocurre al llegar. El rechazo
+  por inventario lleno devuelve el objeto a su sitio y desarma el imán hasta que el jugador
+  se aleja.
+- Fuente de la receta en `assets/vfx/spritefusion/pickup.ts` (MIT) y fila en el README de
+  esa carpeta. `docs/fx.md`, `docs/loot.md` y `docs/items.md` actualizados.
+- Rama `feat/pickup-vfx`; no se ha abierto Godot: F5 pendiente de sensaciones (radio, arco y
+  pop).
+
+## 2026-12-04 · `buffy` · Slash del jugador con Sprite Fusion (T-0139)
+
+- Ruben pasa la página del efecto `slash` y pide encuadrarlo con los ataques del jugador,
+  sólo para él. `PlayerSlash` (`scripts/fx/player_slash.gd`) inscribe el creciente en la
+  hitbox del ataque activo: centro `_hitbox_offsets` espejado, radio = mitad del ancho y
+  `squash` = mitad del alto / radio; la duración sale de la animación
+  (`frames / fps / speed_scale`), así que la velocidad de ataque también acorta el barrido.
+- `player.gd`: `_spawn_slash()` en `_try_attack()` y `_attack_seconds()`. El nodo cuelga del
+  jugador (lo acompaña mientras se mueve atacando) y se libera solo al acabar las partículas.
+- Fuente de la receta en `assets/vfx/spritefusion/slash.ts` (MIT) y fila en el README de esa
+  carpeta. `docs/fx.md` y `docs/player.md` actualizados. Sin Godot: F5 pendiente del encuadre
+  exacto en los tres ataques y en las dos direcciones.
+
+## 2026-12-04 · `buffy` · Imán de objetos más corto y cheats de ítems (T-0140)
+
+- Ruben: el efecto de recoger objetos salta desde demasiado lejos y quiere de vuelta los
+  cheats del numpad. `item_pickup.gd:magnet_radius` baja de 44 a **24 px** (el contacto son
+  16); la moneda sigue en 40.
+- `scenes/inventory/inventory.gd`: se retira `DEBUG_TOOLS = false` (T-0005) y los cheats
+  (`KP 1`, `KP 2`, `KP /`) pasan a colgar de `GameSettings.debug_tools`, el interruptor de
+  **Ajustes → Debug tools** que ya enciende el resto del numpad. Ruta inexistente →
+  `push_warning` y nada más.
+- Comprobadas las 53 rutas de las listas de debug; docs `items`/`player`/`ui`, README y la
+  skill `estado-items` actualizados. F5 pendiente de la tecla y del radio nuevo.
+
+## 2026-12-04 · `buffy` · Spawn invisible y monedas desde lejos (T-0141, T-0138)
+
+- Ruben: el jugador no debería verse caer, tiene que ir apareciendo; y recuerda que las
+  monedas se recogen desde lejos.
+- `fall_intro.gd`: `modulate.a = 0` al arrancar y `_start_reveal()` encadena espera
+  (`reveal_delay_seconds` 0.4) + fundido (`reveal_seconds` 1.4) + `_finish`. El fundido lo
+  había quitado T-0129; vuelve.
+- `coin.gd`: `magnet_radius` 40 → 64 (los objetos siguen en 24 desde T-0140).
+- Docs `player`/`world`/`decor` corregidos (decían que el fundido ya no existía y seguían en
+  1 s / 2.5 s), `fx`/`loot` con el radio. F5 pendiente del fundido y del imán.
+
+## 2026-12-04 · `buffy` · Spawn: el arbusto tapa y el jugador sale andando (T-0142)
+
+- Ruben da marcha atrás a T-0141: nada de invisibilidad. El arbusto tiene que tapar siempre y
+  el jugador salir andando solo hacia la derecha; luego se juega.
+- `fall_intro.gd` reescrito: sin `modulate` ni fundidos; al aterrizar `spawn_auto_walk` y el
+  cuerpo corre hasta pasarse del borde derecho de la copia del arbusto (+24 px), momento en
+  que se retira la copia, vuelve el arbusto real y se entrega el control. `max_walk_seconds`
+  2.5 de red. La cámara sigue la X durante la salida para no saltar al cambiar de mando.
+- `player.gd`: `spawn_auto_walk` hace que la rama sin control tienda a `effective_move_speed()`
+  en el suelo en vez de frenar.
+- T-0141 movido a `resueltos/` como descartado (no llegó a fusionarse) y T-0142 abierto en su
+  lugar. Docs `player`/`world`/`decor` reescritos. F5 pendiente de la salida y del encuadre.
+
+## 2026-12-04 · `buffy` · Slash por ataque, comprobado frame a frame (T-0149)
+
+- Ruben: el slash está mal colocado; el ataque 1 sube, el 2 baja y el 3 es una estocada.
+  Pide comprobarlo captura a captura, así que esta vez **sí se abre Godot** (4.7.2 en xvfb).
+- Primer hallazgo con las capturas: el creciente inscrito en la caja era enorme y flotaba
+  delante de la espada. Segundo: el artista ya dibuja la estela del golpe en `Attack 1 f4` y
+  `Attack 2 f2` (art x 36..55, y −24..+17), así que el efecto se calca de ahí: radio 21 y
+  centro 34 px delante. Tercero: el barrido al 17 % ocurría antes de que saliera la hoja; la
+  ventana ahora es propia de cada ataque.
+- Tool nuevo `tools/slash_shot.gd` (jugador solo, suelo plano, caja en magenta, un PNG por
+  frame) y cuatro iteraciones: la estocada salía 34 px adelantada porque el nodo está sobre el
+  centro del creciente y se dibujaba en su espacio; corregido restando el offset. Líneas de
+  velocidad sin puntear y eje de la estocada a la altura de la hoja (+4.5).
+- Al final la punta blanca cae en x ≈ 46..54, la punta real de la espada (`Attack 3 f2` marca
+  x ≈ 50) y el creciente se solapa con la estela rosa del sheet. Ticket abierto (renumerado
+  a T-0149 porque el T-0143 lo ocupó el pase de interfaz mientras trabajaba).
+
+## 2026-12-04 · `buffy` · Skill de UI y tickets de interfaz, curación y veneno
+
+- Instalada la skill `godot-ui-polish` (`~/.config/opencode/skills/godot-ui-polish/`):
+  tema único, panel 9-slice, ritmo de espaciado, estados hover/focus/disabled, contraste
+  y capturas por pantalla.
+- Abiertos T-0143 (pase grande de interfaz: todo al nivel del menú de pausa, incluido el
+  viewport nuevo de 768×432), T-0144 (curación con el VFX de Sprite Fusion) y T-0145
+  (estado de veneno + VFX de veneno). Sin reclamar; cada uno con contexto, plan y
+  criterios.
+
+## 2026-12-04 · `buffy` · Tickets de FX ambientales (niebla, luciérnagas, lluvia)
+
+- Abiertos T-0146 (niebla en el cementerio), T-0147 (luciérnagas de noche en los bosques)
+  y T-0148 (lluvia ocasional en todo menos desierto y nieve), con las referencias de
+  Sprite Fusion. Cada uno lleva contexto del sistema de ambiente (`biome_particles.gd`,
+  `spritefusion_ambient.gd`, `DayNightCycle`), plan, decisiones abiertas y criterios.
+
+## 2026-12-04 · `buffy` · Tickets de quemadura visual y boss elemental
+
+- Abiertos T-0149 (el actor quemado arde con el VFX `fire` de Sprite Fusion, enganchado al
+  estado y no al tick) y T-0150 (una variante del Bad Faith Wizard por bioma: veneno,
+  electricidad, fuego, hielo y agujeros negros/explosiones, con ropa y ataques propios).
+- T-0150 queda con preguntas abiertas para ampliarlo con Ruben: ubicación, convivencia con
+  el mago actual, kit por variante, elección de variante, arte, estados elementales y loot.
+
+### T-0150 · decisiones de Ruben (2026-12-04)
+
+- Variante en la arena del castillo según el bioma donde está el castillo; nada de bosses
+  de mundo abierto. El mago morado actual pasa a ser la variante de cementerio.
+- Moveset personalizado por variante (no un kit recoloreado), usando todo lo posible los
+  VFX de Sprite Fusion; cada una con al menos un proyectil o un ataque telegrafiado en el
+  mapa. Tinte de ropa + FX nuevos, sin sprite nuevo. Estados elementales sí; loot fuera
+  del ticket.
+- El detalle de ataque/colores/valores de cada elemento lo dará Ruben; queda anotado en el
+  ticket como preguntas pendientes.
+
+## 2026-12-04 · `buffy` · T-0143 reclamado y entregado (pase grande de interfaz)
+
+- Reclamo T-0143 (`ui`): un tema único para HUD, inventario, menús, tienda, muerte, toast y
+  prompts. Ficheros: `resources/ui/game_theme.tres`, `scenes/ui/*`, `scenes/inventory/*`,
+  `scenes/game.tscn`, `scenes/main_menu.tscn`, `item_pickup.tscn`, `scripts/player.gd`,
+  `scripts/world/{merchant,dungeon_layer}.gd`, `scripts/structures/castle/dungeon_generator.gd`,
+  `scripts/ui/*`, `scripts/debug_tools.gd`, docs y vault.
+- Entregado en `revision`: se borraron los estilos inline y los tres `slot_*.tres`; cada
+  pantalla usa variaciones del tema. Verificado con `tools/ui_probe.gd` y capturas reales de
+  `tools/ui_shot.gd` a 768×432 (en `docs/ui.md`). Falta el F5 de Ruben.
+
+## 2026-12-04 · `buffy` · T-0151: el panel de stats vuelve a la izquierda
+
+- Ruben lo pide de vuelta: `Player.show_stats_panel` pasa de `false` a `true` por defecto
+  (T-0133 lo había apagado). Mismo panel, misma posición (5, 82), mismo alpha 0.6 y
+  `HudStats` del tema único. Docs `ui`/`player` corregidos y captura nueva del HUD.
+
+## 2026-12-04 · `buffy` · Ficha del boss de veneno de pradera (T-0152)
+
+- Abierto T-0152 (*Wizard of the Rot*) con la ficha completa: orbes verdes que explotan en
+  nube de veneno corto, charcos telegrafiados con slow, nova de empuje conservada, fuego
+  oscuro eliminado y **2 slimes normales** en vez de caballeros, sin fuego oscuro encima.
+  Efectos verdes de Sprite Fusion (aura de esporas, estela, anillos, burbujas) y plan
+  técnico con el prerrequisito del bioma del castillo.
+- T-0150 queda como paraguas con la tabla de variantes enlazando su ticket; las otras
+  cuatro siguen pendientes de detallar.
+
+## 2026-12-04 · `buffy` · T-0145: veneno y estar envenenado
+
+- Estado único que **renueva** en vez de acumular, para no duplicar el sistema de quemaduras:
+  `apply_poison(dps, seconds)` guarda la dosis máxima y el tiempo máximo, tica cada segundo y
+  escribe `health` saltándose guardia, defensa e i-frames. `has_dot()` cuenta veneno y
+  quemaduras.
+- **VFX**: port de la receta `poison` de Sprite Fusion en dos nodos world-space —
+  `SpriteFusionPoison` (charco) y `PoisonAura` (banda verde sobre la silueta muestreada del
+  frame del sprite). La primera pasada llenaba la pantalla de gas y dejaba al slime como un
+  blob iluminado: charco a 14 px de medio ancho, gas tope 18 bocanadas y banda a 0.38.
+- **Fuentes**: la nube de *Skin Tubercles* aplica veneno y el slime lo deja al morder; el resto
+  de enemigos puede activarlo con `poison_dps` / `poison_seconds` sin tocar código.
+- **HUD y ajustes**: `UILayer/Poison` (`POISONED Ns`) y casilla **Poison effects** en Ajustes →
+  vídeo, con la clave EN/ES en `game_settings.gd`; apagada, el estado sigue hiriendo.
+- Verificado con `tools/poison_shot.gd` (jugador 96/100 tras el primer tic de 4 dps, slime
+  27 → 3). Falta el F5 de Ruben.
+
+## 2026-12-04 · `buffy` · T-0144: curación con el VFX de Sprite Fusion
+
+- Portada la receta `heal` (MIT) a `SpriteFusionHeal` (`scripts/fx/spritefusion_heal.gd`),
+  dibujada píxel a píxel con dither Bayer: charco de luz, columnas que suben, tres bandas
+  por el cuerpo y cruces con contorno. Sin texturas ni dependencias.
+- `fx.heal()` deja de ser un `_burst` y pasa a instanciar el nodo; conserva el `+N`.
+  `Player.heal()` pasa los pies (`+27`) en vez del punto del pecho.
+- Dos pasadas de ajuste con capturas: la banda era una barra blanca que sobresalía del
+  cuerpo y el halo se derramaba bajo la plataforma; ahora el cuerpo se estrecha hacia la
+  cabeza (24 → 12 px) y el charco se aplana (26×7).
+- Verificado con `tools/heal_probe.gd` (dos heals solapados se liberan a los 2.8 s) y
+  `tools/heal_shot.gd` a 1× y 2×. Docs `fx`, ticket y vault al día. Falta el F5.
+
+## 2026-12-04 · `buffy` · T-0147: luciérnagas de noche en los bosques
+
+- Port de la receta `fireflies` (MIT) como **nodo propio** `Fireflies` en vez de un `ambient`
+  más: es un efecto nocturno con encendido y apagado, no clima de bioma permanente. Pool fijo
+  de 26 puntos, un solo `_draw()`, sin partículas ni nodos por luciérnaga.
+- **Señal de noche**: `DayNightCycle.night_factor()` pasa a ser público (0..1, el mismo fade
+  que cielo, estrellas y velo). Se multiplica por la parte del bioma y se limita a `Red Forest`
+  y `Meadow`; el cementerio conserva la niebla de T-0146 y desierto/nieve no lo ven.
+- **Reciclaje por rect visible** con el zoom dividido: en la primera prueba con la cámara a
+  zoom 4 las luciérnagas nacían fuera de cuadro; el rect se calcula desde la cámara y sirve
+  igual en juego y en las sondas.
+- Ajustes: `VfxSettings.fireflies_enabled` (`[vfx] fireflies`) + casilla **Fireflies at night**
+  en Ajustes → vídeo, EN/ES, y la cantidad escala con la calidad (`particle_scale()`).
+- Verificado con `tools/fireflies_shot.gd` (noche, toggle off, día) y una captura de
+  `game.tscn` de noche en Meadow. Falta el F5 de Ruben.
+
+## 2026-12-04 · `buffy` · T-0146: niebla de ambiente en el cementerio
+
+- `SpriteFusionFog` (`scripts/world/spritefusion_fog.gd`): 9 bancos bajos con una textura
+  300×44 generada una vez (Perlin, densa abajo, irregular arriba y difuminada en los
+  extremos), en world space, siguiendo el suelo y reciclándose alrededor de la cámara.
+- No se toca el `ambient`: el bioma estrena `fog_density` (cementerio 0.55), mezclado en
+  `WorldGenerator.fog_density_at_world_x()`, así que las hojas moradas siguen y la niebla
+  se apaga en la transición. En la mazmorra la capa ya se oculta.
+- Calidad: menos bancos y más tenues a media; en baja desaparece. Translúcida y baja, no
+  tapa al jugador ni al HUD.
+- Verificado con `tools/fog_probe.gd` y `tools/fog_shot.gd` (1× y 2×). Dos correcciones tras
+  las capturas: el mundo se resolvía antes de existir (niebla invisible) y los bancos se
+  veían como cajas (textura repetida → parches con extremos difuminados).
+
+## 2026-12-04 · `buffy` · Los slimes ya no envenenan (ajuste de T-0145)
+
+- A petición de Ruben: el mordisco del slime vuelve a ser melee puro. Se quitan de
+  `scripts/enemies/slime.gd` los `poison_dps` / `poison_seconds` que le puso T-0145, así que
+  ningún enemigo aplica veneno; el estado, el HUD y los VFX siguen para la nube de
+  *Skin Tubercles* y para quien active los exports de `EnemyBase`.
+- Docs `enemies` y `player` corregidos, nota en el ticket T-0145, changelog y estado al día.
+
+## 2026-12-04 · `buffy` · La aparición espera 1 s antes de correr
+
+- Petición de Ruben: al empezar la partida la aparición se espera un segundo antes de
+  correr, en vez de caer ya con el ciclo de carrera.
+- `fall_intro.gd`: nuevo export `run_delay_seconds` (1 s) con contador `_run_delay_left`;
+  `spawn_run_animation` se enciende al agotarlo y `_start_walk()` no arranca la salida del
+  arbusto hasta entonces. Con 0 se comporta como antes.
+- Docs `player` y `world` actualizados.
+
+## 2026-12-04 · `buffy` · Consumibles sueltos por el mapa
+
+- Petición de Ruben: que de vez en cuando aparezcan consumibles por el mapa.
+- `WorldGenerator`: grupo Consumables con escena, probabilidad por chunk (0.4), pool y
+  altura. `WorldSpawns.roll_consumables()` usa un RNG propio (seed + chunk + sal `i:`) para
+  no mover los rolls de decor ni de estructuras, y como mucho pone uno por chunk (chunks 1+).
+- `ItemPickup`: nueva señal `picked_up` y export `expires` (por defecto true, como estaban
+  los drops); los del mapa van con false para que no se desvanezcan. El id `i:x:y` se marca
+  como recogido en la persistencia, así que no reaparece ni al recargar el chunk ni al cargar
+  la partida.
+- Docs `loot` y `world` actualizados.
+
+## 2026-12-04 · `buffy` · Rotura de cajas más vistosa y coleccionables
+
+- Petición de Ruben: que romper una caja luzca estilo Sprite Fusion y que pueda soltar
+  consumible y, a veces, coleccionables aleatorios de su propia loot table.
+- `scripts/fx/spritefusion_crate.gd` (`SpriteFusionCrate`): destello, tablas que voltean y
+  rebotan en el suelo de la caja, polvo y destellos, todo a píxel con dither y la paleta del
+  `crate.png`. `fx.crate_break()` lo crea; el nodo se libera a los 1.1 s y baja sus counts
+  con la calidad.
+- `BreakableBlock`: `collectible_drops` (`Array[LootEntry]`) con tirada propia, suma de
+  probabilidades y elección ponderada, igual que los enemigos; `_spawn_item()` centraliza
+  el pickup para consumible y coleccionable. Tabla de 5 pasivas genéricas en la escena de
+  la caja (13 % total).
+- Docs `fx` y `loot` actualizados.
+
+## 2026-12-04 · `buffy` · Parry con el VFX `impact` de Sprite Fusion (T-0153)
+
+- Petición de Ruben: un efecto con estilo Sprite Fusion para el parry.
+- `SpriteFusionParry` (`scripts/fx/spritefusion_parry.gd`): receta `impact` (MIT,
+  `assets/vfx/spritefusion/impact.ts`) variante `hit` — estrella de 8 púas, 4 esquirlas
+  curvas, anillo, chispas con estela y pop caliente — dibujada píxel a píxel con dither.
+- `fx.parry()` la instancia con su `tint` (dorado, cian en el guerrero) y mantiene `PARRY!`,
+  sacudida y destello; `parry_ready()` sigue con su `_burst` pequeño.
+- Ajustes sobre la receta, vistos en las capturas: la estrella dura 4 frames (2 era un
+  parpadeo a 60 fps) y el anillo pasa a 1 px y ascua, porque a 1:1 se leía como una
+  burbuja alrededor del jugador.
+- Verificado con `tools/parry_shot.gd` (dorado 1×, cian y 2×, `/tmp/parry_*.png`). Sin F5.
+
+## 2026-12-04 · `buffy` · Castillos al 6 % y en cualquier bioma (T-0154)
+
+- Petición de Ruben: subir un poco la frecuencia del castillo y que salga en cualquier bioma.
+- `pradera.tres` y `bosque_rojo.tres`: `Test Tower` 0.04 → 0.06.
+- `cementerio.tres`, `nieve.tres` y `desierto.tres`: `structure_kinds` con sólo `Test Tower`
+  al 0.06; eran los tres biomas sin ninguna estructura.
+- Sin tocar `tower_test.tres` (`biomes` vacío = todos) ni el resto de estructuras.
+- Docs `world` y `biomes` actualizados. `tools/golden/*.json` desfasado hasta el próximo
+  `--write`. Sin F5.
+
+## 2026-12-04 · `buffy` · FX de ataque un 15 % más grandes (T-0155)
+
+- Petición de Ruben: subir un poco el tamaño de los efectos de ataque.
+- `scripts/fx/player_slash.gd`: `SIZE_SCALE` 1.15 aplicado al radio del arco (21 → 24), al
+  grosor de banda y eco y al alcance de la estocada (~60 px desde la empuñadura).
+- Sin tocar forma, centro ni tiempos; partículas y destello escalan con `radius`.
+- Docs `fx` actualizados. Sin F5.
+
+## 2026-12-04 · `buffy` · Wizard of the Rot, boss de veneno de pradera (T-0152)
+
+- Ruben: "hazlo, de momento ignora texturas pero haz todo el resto". T-0152 completo sin
+  arte nuevo (la ropa verde es un tinte del sprite morado).
+- **Bioma del castillo**: `DungeonLayer` resuelve `biome_at_world_x()` antes de descargar el
+  mundo y lo pasa a `DungeonGenerator.start(seed, floor, biome_name)`; viaja también en
+  `save_state()`. `_boss_scene_for()` elige escena de boss; el portal de la arena cambia a
+  verde.
+- **`scripts/enemies/poison_wizard.gd` + `scenes/enemies/poison_wizard.tscn`** (heredan del
+  mago): orbe en vez de abanico, charco telegrafiado en vez de columna oscura, nova igual y
+  2 slimes sin fuego oscuro.
+- **`scripts/enemies/poison_orb.gd`/`.tscn` y `scripts/enemies/poison_puddle.gd`**: orbe que
+  estalla en nube y charco con runa, veneno y 20 % de slow. `poison_cloud.gd` pasa a
+  `setup()` + `hits_player`/`hits_enemies`; `Player.apply_slow()` nuevo.
+- Docs `enemies`, `dungeon`, `fx` y `player`; T-0150 marca pradera como hecha. Sin F5 y sin
+  haber abierto Godot: parseo y aspecto pendientes de revisar.
+- **Aviso para el otro agente**: el commit `fa68356` (T-0157) se llevó dentro
+  `scripts/world/dungeon_layer.gd`, `scripts/structures/castle/dungeon_generator.gd` y media
+  entrada de `changelog.md` de este ticket, porque el árbol se estaba compartiendo mientras
+  se editaba. El código está correcto, pero el histórico queda mezclado; el resto va en el
+  commit de T-0152.

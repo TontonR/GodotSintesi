@@ -43,6 +43,27 @@ _2026-11-09 · 2026-11-12 · 2026-11-13 · 2026-12-03 · 2026-12-04_
 
 - `scripts/world/breakable_block.gd` (`BreakableBlock`, the ruins' crates) drops `coin_min`–`coin_max` coins (1–3) and makes **one extra roll** with `item_drop_chance` (**0.3**) for a consumable, independent from the coins like the enemies' two rolls.
 - The consumable comes from `item_pool` when the scene sets it; otherwise the built-in `CONSUMABLE_PATHS` list loads the 9 potions/tonics. The pickup is the legacy root `item_pickup.tscn`, with `item` assigned **before** `add_child` so `_ready()` paints the icon.
+- **Collectables** (2026-12-04): a third, independent roll over the crate's own
+  `collectible_drops` (`Array[LootEntry]`, the same shape as the enemies' `item_drops`): the
+  chances are summed and exactly one row is picked, weighted by its own chance. The table
+  lives in `scenes/world/breakable_block.tscn`: Attack Amulet, Vigor Ring and Light Feet at
+  3 % each, Iron Heart and Regeneration Talisman at 2 % (total 13 %). A passive the player
+  already owns can roll; the pickup then refuses it like any duplicate (T-0124).
+- Both item drops are born around the crate with `drop_spread` and never more than one copy
+  per break each; the coins and the two item rolls stay independent from each other.
+
+## World consumables
+
+- The generator also places **at most one consumable per chunk** (chunks 1+), rolled with
+  `consumable_chance_per_chunk` (**0.4**) and its own RNG (seed + chunk + `i:` salt), so
+  adding them did not move any decor or structure. The spawn chunk never has one.
+- It is a legacy `ItemPickup` on the ground (24 px above the row, it falls and settles)
+  with `expires = false`: it waits there until picked up instead of blinking at 25 s and
+  vanishing at 60 s. The item comes from `consumable_pool`; empty uses
+  `BreakableBlock.CONSUMABLE_PATHS` (the same 9 potions/tonics the crates drop).
+- `ItemPickup` emits `picked_up`; the generator stores the id (`i:chunk_x:chunk_y`) through
+  `WorldPersistence.mark_collected`, so walking away and back does not respawn it and it
+  travels in the save with the coin ids.
 
 ## Current tables (scene `item_drops`)
 
@@ -74,7 +95,9 @@ The items themselves (stats, effects, quality) are catalogued in
   impact exceeds 35 px/s, idle bob 1.5 px at 2.5 rad/s, `z_index` 1. Ground is searched
   **once** by raycast on the first physics tick (1024 px down). Auto pickup on
   `body_entered` with the player; the item's `on_pickup()` decides slot/passive and returns
-  false if the inventory is full (the pickup stays).
+  false if the inventory is full (the pickup stays). Within `magnet_radius` (24 px) the item
+  also leaves the ground and flies into the player's chest first, and the payout happens on
+  arrival (`docs/fx.md`).
 - Lifetime: 60 s since spawn, but the 30 s "seen" clock only runs while the pickup is
   inside the camera; it blinks for the last 5 s (`BLINK_START` 25, `SEEN_LIFETIME` 30).
   A tooltip with name and description appears when the player is near.
@@ -82,8 +105,9 @@ The items themselves (stats, effects, quality) are catalogued in
   settle + 1 px bob; ground searched by raycast with up to 30 retries while the freshly
   painted chunk registers its collision. Since 2026-11-13 the ray starts 64 px above the
   coin: a drop born a few pixels inside the floor (`loot_drop_y` ±15 around the corpse)
-  now detects the surface and pops out instead of settling underground. Touching gives
-  `add_coin(coin_value)` and fires `fx.coin_pickup()`.
+  now detects the surface and pops out instead of settling underground. Touching — or
+  getting within `magnet_radius` (64 px, coins are picked up from afar) and flying into the
+  player — gives `add_coin(coin_value)` and fires `fx.coin_pickup()` (`docs/fx.md`).
 - Both live on the chunk node and are freed with it (after `KEEP_CHUNKS_SIDE` = 2 chunks).
 
 ## Drops that never sink (2026-12-01)

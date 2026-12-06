@@ -18,6 +18,9 @@ const VFX_SETTINGS_SCRIPT := preload("res://scripts/vfx_settings.gd")
 var _leaves: SpriteFusionAmbient
 var _snow: SpriteFusionAmbient
 var _sand: SpriteFusionAmbient
+## Low ground mist (T-0146): independent from the leaf rain, so the cemetery
+## keeps its purple leaves and gets fog on top.
+var _fog: SpriteFusionFog
 var _vfx_settings: Node
 
 
@@ -25,6 +28,9 @@ func _ready() -> void:
 	_leaves = _make_effect("leaves", "leaves", 1.0, 3)
 	_snow = _make_effect("snow", "snow", 1.0, 7)
 	_sand = _make_effect("sand", "sand", 1.0, 11)
+	_fog = SpriteFusionFog.new()
+	_fog.name = "fog"
+	add_child(_fog)
 	if _get_vfx_settings() != null:
 		_vfx_settings.connect("changed", _apply_vfx_settings)
 	_apply_vfx_settings()
@@ -40,6 +46,9 @@ func _apply_quality() -> void:
 	_leaves.spawn_chance = scale
 	_snow.spawn_chance = scale
 	_sand.spawn_chance = scale
+	_fog.set_quality(scale)
+	# Fog is a heavy screen-wide layer: low quality drops it completely.
+	_fog.set_active(scale > 0.5)
 	var behind := get_node_or_null("../map/behind_leaves") as SpriteFusionAmbient
 	if behind != null:
 		behind.spawn_chance = scale

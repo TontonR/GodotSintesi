@@ -12,10 +12,13 @@ extends Node
 # exist, the fall does not start: the intro itself acts as a loading screen.
 #
 # Spawn cushion (T-0120): the giant bush of chunk 0 is hidden and a copy is put
-# in front of the player, so the landing happens behind it. On landing the copy
-# is removed, the real bush stays behind and the player appears running on the
-# spot (`spawn_run_animation`), instead of the old fade; control returns at the
-# end.
+# in front of the player, so the fall and the landing happen behind it.
+# T-0142: the body is **never** faded or made invisible; the bush copy covers it
+# and, once on the ground, the player runs himself to the right (`spawn_auto_walk`)
+# until he is out of the bush. Then the copy is removed, the real bush comes back
+# behind him and control is handed over.
+# The appearance waits `run_delay_seconds` (1 s) before running: the fall and the
+# landing do not pump the run cycle in the air.
 
 @export_group("Fall")
 ## Height above the landing spot from which the fall starts (px).
@@ -24,10 +27,18 @@ extends Node
 @export var fall_speed: float = 620.0
 ## Safety cap (s): when reached, the player lands anyway and control is returned.
 @export var max_seconds: float = 3.0
-## Wait after touching the ground before the run reveal starts (s).
-@export var reveal_delay_seconds: float = 0.4
-## Seconds the player runs on the spot before control returns (s).
-@export var reveal_seconds: float = 1.4
+
+@export_group("Walk out")
+## Extra px the body runs past the right edge of the bush before control
+## returns, so it is clearly out of it.
+@export var exit_margin_px: float = 24.0
+## Safety cap (s) for the walk: if it cannot get out (a step, a wall), control
+## comes back anyway.
+@export var max_walk_seconds: float = 2.5
+## Seconds the body waits after appearing before the run cycle starts: the fall
+## and the landing play their normal animation and only then he runs out of the
+## bush (0 = the old behaviour, running from the fall).
+@export var run_delay_seconds: float = 1.0
 
 var _player: CharacterBody2D
 var _world: Node
@@ -35,15 +46,20 @@ var _ui_layer: CanvasLayer
 var _camera: Camera2D
 ## Giant bush of the spawn tile; it waits hidden behind the front copy.
 var _cushion: Sprite2D
-## Static copy in front of the player during the fall and the landing.
+## Static copy in front of the player during the fall, the landing and the walk.
 var _cushion_front: Sprite2D
 ## Y of the player's resting origin on the ground (the camera's parked Y too).
 var _target_y: float = 0.0
 ## Start of the fall: above the camera's view, so the first frame has no player.
 var _start_y: float = 0.0
 var _elapsed: float = 0.0
+var _walk_elapsed: float = 0.0
+## Countdown until the appearance starts running (`run_delay_seconds`).
+var _run_delay_left: float = 0.0
+## World X the body has to reach to be out of the bush.
+var _exit_x: float = 0.0
+var _walking: bool = false
 var _finished: bool = false
-var _revealing: bool = false
 
 
 func _ready() -> void:
@@ -79,9 +95,11 @@ func _ready() -> void:
 	_player.set("camera_follow_enabled", false)
 	_player.set("_cam_y", _target_y)
 	_player.set("fall_speed_cap", fall_speed)
-	# The appearance is the run cycle: it plays from the fall and stays on the
-	# spot after landing, until control is handed back.
-	_player.set("spawn_run_animation", true)
+	# The appearance waits `run_delay_seconds` before running: the fall and the
+	# landing use the normal animation and then the run cycle leads into the
+	# walk out of the bush.
+	_run_delay_left = maxf(run_delay_seconds, 0.0)
+	_player.set("spawn_run_animation", _run_delay_left <= 0.0)
 	_place_camera()
 	if _ui_layer:
 		_ui_layer.visible = false
@@ -102,10 +120,28 @@ func _physics_process(delta: float) -> void:
 		_player.velocity.y = 0.0
 		_place_camera()
 		return
+	# The camera keeps following the body horizontally: it starts on the landing
+	# spot (the menu framing) and walks with him, so the handover never snaps.
 	_place_camera()
 	_elapsed += delta
-	if _player.is_on_floor() or _elapsed >= max_seconds:
-		_start_reveal()
+	_tick_run_delay(delta)
+	if not _walking:
+		if _player.is_on_floor() or _elapsed >= max_seconds:
+			_start_walk()
+		return
+	_walk_elapsed += delta
+	# Out of the bush (or stuck): the game is his.
+	if _player.global_position.x >= _exit_x or _walk_elapsed >= max_walk_seconds:
+		_finish()
+
+
+## Counts the wait before the run cycle starts and turns it on when it ends.
+func _tick_run_delay(delta: float) -> void:
+	if _run_delay_left <= 0.0:
+		return
+	_run_delay_left = maxf(_run_delay_left - delta, 0.0)
+	if _run_delay_left <= 0.0 and is_instance_valid(_player):
+		_player.set("spawn_run_animation", true)
 
 
 func _chunk_ready() -> bool:
@@ -148,8 +184,7 @@ func _place_camera() -> void:
 
 
 ## Hides the real bush and puts an identical static copy in front of the player.
-## The copy covers the body during the fall and the landing; the real one is
-## shown again when the copy is removed, so the fade-in happens in front of it.
+## The copy covers the body during the fall, the landing and the walk out.
 func _setup_cushion() -> void:
 	if _cushion != null and is_instance_valid(_cushion):
 		return
@@ -175,43 +210,58 @@ func _setup_cushion() -> void:
 	_cushion_front = front
 
 
-## Landing: the player is already behind the copy. Remove the copy in the same
-## frame, reveal the real bush behind him and let the run cycle play on the spot
-## for the reveal. Control stays off until it ends.
-func _start_reveal() -> void:
-	if _revealing:
+## Landing: the body stays behind the bush copy and runs to the right until it
+## is out of it. No fading: the bush is what hides him.
+func _start_walk() -> void:
+	if _walking:
 		return
-	_revealing = true
-	_finished = true
-	# Without the cushion (custom test scenes) keep the old landing behavior.
+	# Still in the wait: he stands where he landed until the run cycle starts.
+	if _run_delay_left > 0.0 and _elapsed < max_seconds:
+		return
+	_walking = true
+	_walk_elapsed = 0.0
+	# Without the cushion (custom test scenes) there is nothing to walk out of:
+	# hand control back at once, like before.
 	if _cushion == null or not is_instance_valid(_cushion):
 		_finish()
 		return
-	_player.modulate.a = 1.0
-	if _cushion_front != null and is_instance_valid(_cushion_front):
-		_cushion_front.queue_free()
-	_cushion_front = null
-	if _cushion != null and is_instance_valid(_cushion):
-		_cushion.visible = true
-		_cushion.set_process(true)
-	# The HUD comes back with the reveal: hiding it until control returns left
-	# the screen without bars for the whole intro (T-0129).
+	_exit_x = _cushion_right() + exit_margin_px
+	_player.set("spawn_auto_walk", true)
+	# The HUD comes back with the walk: hiding it until control returns left the
+	# screen without bars for the whole intro (T-0129).
 	if _ui_layer:
 		_ui_layer.visible = true
-	var tween := create_tween()
-	tween.tween_interval(maxf(reveal_delay_seconds, 0.0) + maxf(reveal_seconds, 0.0))
-	tween.finished.connect(_finish)
+
+
+## World X of the bush copy's right edge.
+func _cushion_right() -> float:
+	if _cushion_front == null or not is_instance_valid(_cushion_front):
+		return _player.global_position.x
+	var rect := _cushion_front.get_rect()
+	var scale_x := absf(_cushion_front.global_scale.x)
+	return _cushion_front.global_position.x + maxf(rect.position.x, rect.end.x) * scale_x
 
 
 func _finish() -> void:
+	if _finished:
+		return
+	_finished = true
 	if is_instance_valid(_player):
-		_player.modulate.a = 1.0
+		_player.set("spawn_auto_walk", false)
 		_player.set("spawn_run_animation", false)
 		_player.set("_cam_y", _target_y)
 		_place_camera()
 		_player.set("control_enabled", true)
 		_player.set("camera_follow_enabled", true)
 		_player.set("fall_speed_cap", 0.0)
+	# The copy goes away and the real bush comes back behind the body: same
+	# silhouette, so nothing pops.
+	if _cushion_front != null and is_instance_valid(_cushion_front):
+		_cushion_front.queue_free()
+	_cushion_front = null
+	if _cushion != null and is_instance_valid(_cushion):
+		_cushion.visible = true
+		_cushion.set_process(true)
 	if _ui_layer:
 		_ui_layer.visible = true
 	queue_free()

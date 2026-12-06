@@ -1,6 +1,10 @@
 class_name ItemPickup
 extends Area2D
 
+## Emitted when the item goes into the player. World consumables use it to
+## remember the spot was already taken.
+signal picked_up
+
 ## Half the sprite height (px): the item rests with its base on the ground
 const HALF_HEIGHT: float = 16.0
 ## Maximum distance (px) searched downwards for the ground when spawning
@@ -19,10 +23,21 @@ const BLINK_START: float = 25.0
 const SEEN_LIFETIME: float = 30.0
 ## Blink interval in seconds (sprite on/off).
 const BLINK_INTERVAL: float = 0.2
+## Palette of the pickup glints and its pop: the `orb` recipe's five greens.
+const SPARKLE_TONES: Array[Color] = [
+	Color(1.0, 1.0, 1.0),
+	Color(0.902, 1.0, 0.878),
+	Color(0.549, 1.0, 0.478),
+	Color(0.184, 0.788, 0.353),
+	Color(0.082, 0.478, 0.275),
+]
 
 @export_group("Item")
 ## Item this entity gives when picked up
 @export var item: Items
+## Expire after `SPAWN_LIFETIME` / `SEEN_LIFETIME` (enemy and crate drops).
+## World consumables set it false: they wait on the ground until picked up.
+@export var expires: bool = true
 
 @export_group("Physics")
 ## Falling acceleration (px/s²)
@@ -38,6 +53,11 @@ const BLINK_INTERVAL: float = 0.2
 @export var float_height: float = 1.5
 ## Idle bob speed (radians/second)
 @export var float_speed: float = 2.5
+
+@export_group("Pickup")
+## Distance (px) at which the item lifts and flies into the player (0 = off).
+## Kept short: an object should be almost stepped on, unlike a coin.
+@export var magnet_radius: float = 24.0
 
 enum State { FALLING, FLOATING }
 
@@ -55,6 +75,15 @@ var _spawn_age: float = 0.0
 var _seen_age: float = 0.0
 var _blink_timer: float = 0.0
 var _blink_visible: bool = true
+## X of the spot it settled on: a refused pickup puts it back there.
+var _rest_x: float = 0.0
+## Flight into the player (null while it rests or falls) and its target.
+var _magnet: PickupMagnet
+var _player: Node2D
+## Glints, shadow and pop (Sprite Fusion `pickup` recipe).
+var _glints: PickupSparkles
+## Set when the player has no room: it is not offered again until he walks away.
+var _magnet_disarmed: bool = false
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var _proximity_area: Area2D = get_node_or_null("ProximityArea")
@@ -68,6 +97,7 @@ func _ready() -> void:
 	_velocity_y = -drop_hop
 	# Always above the tiles: the bob never ends up half hidden.
 	z_index = 1
+	_build_sparkles()
 	if item and item.icon and sprite:
 		sprite.texture = item.icon
 	_setup_tooltip()
@@ -76,6 +106,9 @@ func _ready() -> void:
 		_proximity_area.body_exited.connect(_on_proximity_body_exited)
 
 func _physics_process(delta: float) -> void:
+	if _magnet != null:
+		_fly(delta)
+		return
 	if _update_expiry(delta):
 		return
 
@@ -91,6 +124,8 @@ func _physics_process(delta: float) -> void:
 	if _state == State.FLOATING:
 		_time += delta
 		global_position.y = _rest_y + sin(_time * float_speed + _phase) * float_height
+		_update_shadow()
+		_try_magnet()
 		return
 
 	_velocity_y += fall_gravity * delta
@@ -108,6 +143,8 @@ func _physics_process(delta: float) -> void:
 ## first seen (blinks from `BLINK_START`). Returns true when the
 ## object has already been freed and should not keep processing.
 func _update_expiry(delta: float) -> bool:
+	if not expires:
+		return false
 	_spawn_age += delta
 	if _spawn_age >= SPAWN_LIFETIME:
 		queue_free()
@@ -143,23 +180,50 @@ func _is_seen() -> bool:
 
 ## Auto pickup: touching the item is enough (no key press)
 func _on_body_entered(body: Node2D) -> void:
-	if not body.is_in_group("player") or item == null:
+	# While it flies the item is already going into the player.
+	if _magnet != null:
 		return
+	_try_collect(body)
+
+
+## Gives the item to the player. Returns false (and leaves it on the ground)
+## when it cannot be stored: full inventory or a passive it already has (T-0124).
+func _try_collect(body: Node2D) -> bool:
+	if body == null or not body.is_in_group("player") or item == null:
+		return false
 	# The object decides where it goes (bar or passives); if it does not define
 	# on_pickup, it goes to the inventory
 	if item.has_method("on_pickup"):
-		if item.on_pickup(body):
-			_pickup_fx()
-			queue_free()
-		else:
+		if not item.on_pickup(body):
 			_show_pickup_full(body)
-		return
-	var inventory := body.get_node_or_null("Inventory")
-	if inventory and inventory.call("add_item", item):
-		_pickup_fx()
-		queue_free()
+			_refuse_flight()
+			return false
 	else:
-		_show_pickup_full(body)
+		var inventory := body.get_node_or_null("Inventory")
+		if inventory == null or not inventory.call("add_item", item):
+			_show_pickup_full(body)
+			_refuse_flight()
+			return false
+	_pickup_fx()
+	if _glints != null:
+		_glints.pop(body)
+	picked_up.emit()
+	queue_free()
+	return true
+
+
+## Not stored: the item goes back to its spot and is not offered again until
+## the player walks away, so a full inventory cannot toast on a loop.
+func _refuse_flight() -> void:
+	_magnet_disarmed = true
+	if _magnet == null:
+		return
+	_magnet = null
+	_player = null
+	global_position = Vector2(_rest_x, _rest_y)
+	_state = State.FLOATING
+	if _glints != null:
+		_glints.stop_flight()
 
 
 ## T-0124: the pickup stays on the ground, so say why instead of doing nothing.
@@ -220,4 +284,60 @@ func _settle(y: float) -> void:
 	global_position.y = y
 	_rest_y = y
 	_velocity_y = 0.0
+	_rest_x = global_position.x
 	_state = State.FLOATING
+
+
+# ==============================================================================
+# MAGNET (SPRITE FUSION `pickup` RECIPE)
+# ==============================================================================
+
+## Idle glints, shadow and pop, as a child so they follow the item.
+func _build_sparkles() -> void:
+	_glints = PickupSparkles.new()
+	_glints.tones = PackedColorArray(SPARKLE_TONES)
+	_glints.half_width = 16.0
+	_glints.half_height = 16.0
+	add_child(_glints)
+
+
+## The shadow belongs on the ground, not on the sprite that bobs.
+func _update_shadow() -> void:
+	if _glints != null:
+		_glints.ground_y = _rest_y + HALF_HEIGHT - global_position.y
+
+
+## The player came close enough: lift the item and fly into him.
+func _try_magnet() -> void:
+	if magnet_radius <= 0.0:
+		return
+	var player := PickupMagnet.player_node(get_tree())
+	if player == null:
+		return
+	if global_position.distance_squared_to(player.global_position) > magnet_radius * magnet_radius:
+		_magnet_disarmed = false
+		return
+	# Already refused while he stays here: keep it on the ground.
+	if _magnet_disarmed:
+		return
+	_player = player
+	_magnet = PickupMagnet.new()
+	_magnet.begin(global_position)
+	if _tooltip:
+		_tooltip.visible = false
+	if _glints != null:
+		_glints.begin_flight()
+
+
+func _fly(delta: float) -> void:
+	if not is_instance_valid(_player):
+		_magnet = null
+		_player = null
+		if _glints != null:
+			_glints.stop_flight()
+		return
+	global_position = _magnet.step(delta, PickupMagnet.chest_point(_player))
+	if _glints != null:
+		_glints.ground_y = NAN
+	if _magnet.finished():
+		_try_collect(_player)

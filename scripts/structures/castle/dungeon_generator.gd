@@ -21,12 +21,19 @@ const TilesScript := preload("res://scripts/structures/castle/castle_tiles.gd")
 const PainterScript := preload("res://scripts/structures/castle/castle_painter.gd")
 const CRATE_SCENE := preload("res://scenes/world/breakable_block.tscn")
 const COIN_SCENE := preload("res://scenes/collectables/coin.tscn")
+## Shared UI theme: the stairs prompt uses its WorldPrompt variation.
+const UI_THEME := preload("res://resources/ui/game_theme.tres")
 const ARCHER_SCENE := preload("res://scenes/enemies/archer.tscn")
 const WARRIOR_SCENE := preload("res://scenes/enemies/no_honour_warrior.tscn")
 const BOSS_SCENE := preload("res://scenes/enemies/bad_faith_wizard.tscn")
+## Boss of a meadow castle: the poison variant (T-0152). Every other biome, and
+## a castle opened without a biome, keeps `BOSS_SCENE` (the purple wizard).
+const POISON_BOSS_SCENE := preload("res://scenes/enemies/poison_wizard.tscn")
 const TILE_SIZE := 32
 ## Violet of the portal that opens on the arena after the boss dies.
 const PORTAL_COLOR := Color(0.62, 0.24, 1.0, 1.0)
+## Green of that portal when the boss is the poison variant.
+const POISON_PORTAL_COLOR := Color(0.35, 0.85, 0.3, 1.0)
 ## Player origin is ~27 px above the feet; 30 leaves a 3 px fall.
 const SPAWN_ABOVE_PX := 30.0
 ## Radius (px) around a pad where the prompt shows and F works.
@@ -100,6 +107,11 @@ var _prompt: Label
 var _prompt_layer: CanvasLayer
 var _interact_lock := 0.0
 var _dungeon_seed: int = 0
+## Biome of the world door, which picks the boss variant. Empty when nobody
+## told us (debug start, old save): the default wizard then.
+var _biome_name: String = ""
+## Boss scene of this castle, resolved once in `start()`.
+var _boss_scene: PackedScene = BOSS_SCENE
 var _floor_index: int = 0
 var _exit_emitted := false
 var _bound := false
@@ -123,13 +135,17 @@ func _ready() -> void:
 
 
 ## Builds the whole tower from `seed` and puts the player's floor at `floor`
-## (0-based). The same pair always paints the same castle; calling it again
-## replaces the current tower. Never uses the global RNG.
-func start(seed: int, floor: int = 0) -> void:
+## (0-based). `biome_name` is the `Biome.display_name` of the world door and only
+## chooses the boss variant (T-0152). The same trio always paints the same
+## castle; calling it again replaces the current tower. Never uses the global
+## RNG.
+func start(seed: int, floor: int = 0, biome_name: String = "") -> void:
 	_bind_nodes()
 	if spawn_point == null:
 		return
 	_dungeon_seed = seed
+	_biome_name = biome_name
+	_boss_scene = _boss_scene_for(biome_name)
 	_floor_index = clampi(floor, 0, floor_count() - 1)
 	_interact_lock = INTERACT_LOCK_SECONDS
 	_exit_emitted = false
@@ -142,6 +158,13 @@ func start(seed: int, floor: int = 0) -> void:
 ## roll1 AND roll2, …).  Uses its own RNG so the layout RNG is unaffected.
 func floor_count() -> int:
 	return _compute_floor_count(_dungeon_seed)
+
+## Public accessors used by the HUD (DungeonLayer) and probes.
+func is_boss_floor() -> bool:
+	return _is_arena_floor(_floor_index)
+
+func boss() -> EnemyBase:
+	return _boss
 
 
 ## Compute floor count from a seed without touching the global RNG.
@@ -219,12 +242,16 @@ func clamp_x_to_hall(world_x: float, margin_px: float = 24.0) -> float:
 
 ## Pure save data: the layout is rebuilt from seed + floor, not stored tile by tile.
 func save_state() -> Dictionary:
-	return {"seed": _dungeon_seed, "floor": _floor_index}
+	return {"seed": _dungeon_seed, "floor": _floor_index, "biome": _biome_name}
 
 
 ## Rebuilds the castle from `save_state()`. No file access here on purpose.
 func load_state(state: Dictionary) -> void:
-	start(int(state.get("seed", 0)), int(state.get("floor", 0)))
+	start(
+		int(state.get("seed", 0)),
+		int(state.get("floor", 0)),
+		String(state.get("biome", ""))
+	)
 
 
 func _generate() -> void:
@@ -300,7 +327,7 @@ func _build_doors() -> void:
 			_add_door("Entry%d" % f, layout["spawn_cell"], shift, col)
 		var exit_pad := _add_door(
 			"Exit%d" % f, layout["exit_cell"], shift, col,
-			PORTAL_COLOR if _is_arena_floor(f) else Color.BLACK
+			_arena_portal_color() if _is_arena_floor(f) else Color.BLACK
 		)
 		if _is_arena_floor(f):
 			# The arena portal only opens when the boss dies.
@@ -569,6 +596,21 @@ func _is_arena_floor(floor_index: int) -> bool:
 	return not _layouts.is_empty() and floor_index == _layouts.size() - 1
 
 
+## Boss scene of a biome by its `Biome.display_name` (T-0152). Only the meadow
+## has a variant so far; an unknown or empty name falls back to the base wizard.
+func _boss_scene_for(biome_name: String) -> PackedScene:
+	match biome_name:
+		"Meadow":
+			return POISON_BOSS_SCENE
+		_:
+			return BOSS_SCENE
+
+
+## Portal colour of the arena: green in a poison castle, violet in the rest.
+func _arena_portal_color() -> Color:
+	return POISON_PORTAL_COLOR if _boss_scene == POISON_BOSS_SCENE else PORTAL_COLOR
+
+
 ## Boss of the arena, spawned once when its floor is loaded. It takes the
 ## middle of the flat floor and rests its collider on it, like the archers.
 func _spawn_floor_boss(floor_index: int) -> void:
@@ -581,7 +623,7 @@ func _spawn_floor_boss(floor_index: int) -> void:
 	var spawn: Vector2i = layout["spawn_cell"]
 	var exit_cell: Vector2i = layout["exit_cell"]
 	var tile_x := (spawn.x + exit_cell.x) / 2
-	_boss = BOSS_SCENE.instantiate() as EnemyBase
+	_boss = _boss_scene.instantiate() as EnemyBase
 	if _boss == null:
 		return
 	var offset: float = _boss.get("spawn_y_offset")
@@ -741,11 +783,8 @@ func _build_prompt() -> void:
 	_prompt.size = Vector2(80, 20)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	_prompt.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
-	_prompt.add_theme_constant_override("shadow_offset_x", 1)
-	_prompt.add_theme_constant_override("shadow_offset_y", 1)
-	_prompt.add_theme_font_size_override("font_size", 10)
+	_prompt.theme = UI_THEME
+	_prompt.theme_type_variation = &"WorldPrompt"
 	_prompt_layer.add_child(_prompt)
 
 

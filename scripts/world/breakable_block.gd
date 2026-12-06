@@ -38,6 +38,10 @@ const CONSUMABLE_PATHS: Array[String] = [
 @export var item_scene: PackedScene = preload("res://item_pickup.tscn")
 ## Consumables it can drop; empty uses `CONSUMABLE_PATHS`.
 @export var item_pool: Array[Items] = []
+## Collectables it can drop (passives and the like), like the enemies'
+## `item_drops`: the chances are summed, exactly one row drops and it is picked
+## weighted by its own chance. Independent from the consumable roll.
+@export var collectible_drops: Array[LootEntry] = []
 
 ## Stable id assigned by the generator (`b:chunk_x:chunk_y:tile_x`).
 var spawn_id: String = ""
@@ -56,6 +60,7 @@ func take_damage(amount: float) -> void:
 		_play_fx("crate_break")
 		_drop_coins()
 		_drop_item()
+		_drop_collectable()
 		broken.emit(spawn_id)
 		queue_free()
 		return
@@ -105,7 +110,37 @@ func _drop_item() -> void:
 	var pool := item_pool
 	if pool.is_empty():
 		pool = _default_pool()
-	if pool.is_empty() or item_scene == null:
+	if pool.is_empty():
+		return
+	_spawn_item(pool[randi_range(0, pool.size() - 1)])
+
+
+## One roll over its own table, independent from the consumable: the chances
+## are summed (like `EnemyBase`) and one entry is picked, weighted by its own
+## chance. Duplicates are allowed to drop; the pickup refuses a passive the
+## player already owns.
+func _drop_collectable() -> void:
+	var total := 0.0
+	for entry in collectible_drops:
+		if entry == null or entry.item == null or entry.drop_chance <= 0.0:
+			continue
+		total += entry.drop_chance
+	if total <= 0.0 or randf() >= minf(total, 1.0):
+		return
+	var roll := randf() * total
+	for entry in collectible_drops:
+		if entry == null or entry.item == null or entry.drop_chance <= 0.0:
+			continue
+		roll -= entry.drop_chance
+		if roll <= 0.0:
+			_spawn_item(entry.item)
+			return
+
+
+## Drops one pickup slightly above and around the crate. The item is assigned
+## before entering the tree so `_ready()` can paint the icon.
+func _spawn_item(item: Items) -> void:
+	if item == null or item_scene == null:
 		return
 	var parent := get_parent()
 	if parent == null:
@@ -113,8 +148,7 @@ func _drop_item() -> void:
 	var pickup := item_scene.instantiate() as Node2D
 	if pickup == null:
 		return
-	# Assigned before entering the tree so `_ready()` can paint the icon.
-	pickup.set("item", pool[randi_range(0, pool.size() - 1)])
+	pickup.set("item", item)
 	parent.add_child(pickup)
 	pickup.global_position = global_position + Vector2(
 		8.0 + randf_range(-drop_spread, drop_spread),

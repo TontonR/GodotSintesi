@@ -1,6 +1,70 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://co6rc451rbj74"]
 
-[ext_resource type="Texture2D" path="res://assets/enemies/viking/Viking(Ice Axe)-Sheet.png" id="t0"]
+[ext_resource type="Texture2D" uid="uid://ch83ucesq84ym" path="res://assets/enemies/viking/Viking(Ice Axe)-Sheet.png" id="t0"]
+
+[sub_resource type="AtlasTexture" id="attack0"]
+atlas = ExtResource("t0")
+region = Rect2(0, 672, 115, 84)
+
+[sub_resource type="AtlasTexture" id="attack1"]
+atlas = ExtResource("t0")
+region = Rect2(115, 672, 115, 84)
+
+[sub_resource type="AtlasTexture" id="attack2"]
+atlas = ExtResource("t0")
+region = Rect2(230, 672, 115, 84)
+
+[sub_resource type="AtlasTexture" id="attack3"]
+atlas = ExtResource("t0")
+region = Rect2(345, 672, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death0"]
+atlas = ExtResource("t0")
+region = Rect2(0, 336, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death1"]
+atlas = ExtResource("t0")
+region = Rect2(115, 336, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death2"]
+atlas = ExtResource("t0")
+region = Rect2(230, 336, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death3"]
+atlas = ExtResource("t0")
+region = Rect2(345, 336, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death4"]
+atlas = ExtResource("t0")
+region = Rect2(460, 336, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death5"]
+atlas = ExtResource("t0")
+region = Rect2(575, 336, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death6"]
+atlas = ExtResource("t0")
+region = Rect2(690, 336, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death7"]
+atlas = ExtResource("t0")
+region = Rect2(805, 336, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death8"]
+atlas = ExtResource("t0")
+region = Rect2(920, 336, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death9"]
+atlas = ExtResource("t0")
+region = Rect2(1035, 336, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death10"]
+atlas = ExtResource("t0")
+region = Rect2(1150, 336, 115, 84)
+
+[sub_resource type="AtlasTexture" id="death11"]
+atlas = ExtResource("t0")
+region = Rect2(1265, 336, 115, 84)
 
 [sub_resource type="AtlasTexture" id="idle0"]
 atlas = ExtResource("t0")
@@ -66,73 +130,66 @@ region = Rect2(690, 84, 115, 84)
 atlas = ExtResource("t0")
 region = Rect2(805, 84, 115, 84)
 
-[sub_resource type="AtlasTexture" id="death0"]
-atlas = ExtResource("t0")
-region = Rect2(0, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="death1"]
-atlas = ExtResource("t0")
-region = Rect2(115, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="death2"]
-atlas = ExtResource("t0")
-region = Rect2(230, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="death3"]
-atlas = ExtResource("t0")
-region = Rect2(345, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="death4"]
-atlas = ExtResource("t0")
-region = Rect2(460, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="death5"]
-atlas = ExtResource("t0")
-region = Rect2(575, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="death6"]
-atlas = ExtResource("t0")
-region = Rect2(690, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="death7"]
-atlas = ExtResource("t0")
-region = Rect2(805, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="death8"]
-atlas = ExtResource("t0")
-region = Rect2(920, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="death9"]
-atlas = ExtResource("t0")
-region = Rect2(1035, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="death10"]
-atlas = ExtResource("t0")
-region = Rect2(1150, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="death11"]
-atlas = ExtResource("t0")
-region = Rect2(1265, 336, 115, 84)
-
-[sub_resource type="AtlasTexture" id="attack0"]
-atlas = ExtResource("t0")
-region = Rect2(0, 672, 115, 84)
-
-[sub_resource type="AtlasTexture" id="attack1"]
-atlas = ExtResource("t0")
-region = Rect2(115, 672, 115, 84)
-
-[sub_resource type="AtlasTexture" id="attack2"]
-atlas = ExtResource("t0")
-region = Rect2(230, 672, 115, 84)
-
-[sub_resource type="AtlasTexture" id="attack3"]
-atlas = ExtResource("t0")
-region = Rect2(345, 672, 115, 84)
-
-
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("attack0")
+}, {
+"duration": 1.0,
+"texture": SubResource("attack1")
+}, {
+"duration": 1.0,
+"texture": SubResource("attack2")
+}, {
+"duration": 1.0,
+"texture": SubResource("attack3")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("death0")
+}, {
+"duration": 1.0,
+"texture": SubResource("death1")
+}, {
+"duration": 1.0,
+"texture": SubResource("death2")
+}, {
+"duration": 1.0,
+"texture": SubResource("death3")
+}, {
+"duration": 1.0,
+"texture": SubResource("death4")
+}, {
+"duration": 1.0,
+"texture": SubResource("death5")
+}, {
+"duration": 1.0,
+"texture": SubResource("death6")
+}, {
+"duration": 1.0,
+"texture": SubResource("death7")
+}, {
+"duration": 1.0,
+"texture": SubResource("death8")
+}, {
+"duration": 1.0,
+"texture": SubResource("death9")
+}, {
+"duration": 1.0,
+"texture": SubResource("death10")
+}, {
+"duration": 1.0,
+"texture": SubResource("death11")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 10.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("idle0")
@@ -189,63 +246,5 @@ animations = [{
 }],
 "loop": 1,
 "name": &"walk",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("death0")
-}, {
-"duration": 1.0,
-"texture": SubResource("death1")
-}, {
-"duration": 1.0,
-"texture": SubResource("death2")
-}, {
-"duration": 1.0,
-"texture": SubResource("death3")
-}, {
-"duration": 1.0,
-"texture": SubResource("death4")
-}, {
-"duration": 1.0,
-"texture": SubResource("death5")
-}, {
-"duration": 1.0,
-"texture": SubResource("death6")
-}, {
-"duration": 1.0,
-"texture": SubResource("death7")
-}, {
-"duration": 1.0,
-"texture": SubResource("death8")
-}, {
-"duration": 1.0,
-"texture": SubResource("death9")
-}, {
-"duration": 1.0,
-"texture": SubResource("death10")
-}, {
-"duration": 1.0,
-"texture": SubResource("death11")
-}],
-"loop": 0,
-"name": &"death",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("attack0")
-}, {
-"duration": 1.0,
-"texture": SubResource("attack1")
-}, {
-"duration": 1.0,
-"texture": SubResource("attack2")
-}, {
-"duration": 1.0,
-"texture": SubResource("attack3")
-}],
-"loop": 0,
-"name": &"attack",
 "speed": 10.0
 }]

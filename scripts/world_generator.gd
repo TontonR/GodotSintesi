@@ -93,9 +93,9 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 ## Lengths of the biome runs are rounded to this many tiles (0 = one chunk).
 @export var biome_sector_tiles: int = 0
 ## Shortest a biome can last before it may change (avoids micro-biomes).
-@export var min_biome_tiles: int = 512
+@export var min_biome_tiles: int = 384
 ## Longest a biome can last before it has to change (avoids endless ones).
-@export var max_biome_tiles: int = 2048
+@export var max_biome_tiles: int = 1536
 ## Blocks the color transition between biomes lasts (0 = one full chunk).
 @export var biome_transition_tiles: int = 0
 ## Nodes (Sprite2D) of the background forests, tinted by the biome's `forest_color`.
@@ -142,6 +142,19 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 ## Height above the ground where coins spawn: they then fall, bounce and
 ## settle with their own gravity (`scripts/collectables/coin.gd`).
 @export var coin_spawn_height: float = 40.0
+@export_group("Consumables")
+## Pickup scene for the consumables found on the map (the legacy root
+## `item_pickup.tscn`, the same one enemy drops use).
+@export var consumable_scene: PackedScene = preload("res://item_pickup.tscn")
+## Chance (0-1) that a chunk carries one consumable resting on its ground.
+## 0 disables world consumables.
+@export_range(0.0, 1.0, 0.05) var consumable_chance_per_chunk: float = 0.4
+## Consumables it can place; empty uses the same potions and tonics the crates
+## drop (`BreakableBlock.CONSUMABLE_PATHS`).
+@export var consumable_pool: Array[Items] = []
+## Height above the ground where the consumable appears: it falls and settles
+## with the pickup's own physics.
+@export var consumable_spawn_height: float = 24.0
 @export_group("Decor")
 ## Decor names the biomes use in `Biome.decor_kinds` (same order as the arrays below).
 @export var decor_names: Array[String] = [
@@ -401,6 +414,11 @@ func ambient_share_at_world_x(world_x: float, ambient: String) -> float:
 ## Density multiplier of the ambient, blended over the transition window.
 func ambient_density_at_world_x(world_x: float, ambient: String) -> float:
 	return _biomes_or_create().ambient_density_at_world_x(world_x, ambient)
+
+
+## Fog density of the biome at `world_x`, blended at the seam (T-0146).
+func fog_density_at_world_x(world_x: float) -> float:
+	return _biomes_or_create().fog_density_at_world_x(world_x)
 
 
 ## Open-sky leaf tint of the biome at `world_x`; transparent = autumn palette.

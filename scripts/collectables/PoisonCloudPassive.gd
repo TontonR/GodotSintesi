@@ -10,8 +10,10 @@ const CLOUD_SCRIPT := preload("res://scripts/collectables/poison_cloud.gd")
 @export var cooldown_seconds: float = 4.0
 ## Cloud radius (px).
 @export var radius: float = 44.0
-## Damage per tick to each enemy inside.
-@export var damage_per_tick: float = 2.0
+## Poison damage per second left on each enemy inside (T-0145).
+@export var poison_dps: float = 4.0
+## Seconds of poison applied on each tick.
+@export var poison_seconds: float = 3.0
 ## Seconds each cloud lasts.
 @export var cloud_lifetime: float = 4.0
 
@@ -46,7 +48,8 @@ func _spawn_cloud() -> void:
 		return
 	var cloud := CLOUD_SCRIPT.new() as Area2D
 	cloud.radius = radius
-	cloud.damage_per_tick = damage_per_tick
+	cloud.poison_dps = poison_dps
+	cloud.poison_seconds = poison_seconds
 	cloud.lifetime = cloud_lifetime
 	parent.add_child(cloud)
 	cloud.global_position = player_2d.global_position + Vector2(0.0, 12.0)

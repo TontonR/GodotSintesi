@@ -8,6 +8,7 @@ func _init() -> void:
 	blood_color = Color(0.25, 0.85, 0.3)
 	max_health = 20.0
 	base_attack = 6.0
+	# Its bite leaves no poison (T-0145: it was removed on 2026-12-04).
 	speed_movement = 35.0
 	attack_cooldown = 1.8
 

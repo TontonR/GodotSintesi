@@ -100,6 +100,13 @@ const ITEM_PICKUP_SCENE: PackedScene = preload("res://item_pickup.tscn")
 ## True if the sprite's default facing is to the right.
 @export var sprite_faces_right: bool = true
 
+@export_group("Poison")
+## Poison this enemy leaves on whoever it hits (0 = it is not poisonous): damage
+## per second and seconds the status lasts (T-0145).
+@export var poison_dps: float = 0.0
+## Seconds of poison applied on hit (paired with `poison_dps`).
+@export var poison_seconds: float = 0.0
+
 
 ## Radius (px) around a merchant where enemies hold their fire (T-0104).
 const SHOP_SAFE_RADIUS := 96.0
@@ -133,6 +140,13 @@ var _slow_timer: float = 0.0
 ## Active burns: each entry has `dps`, `remaining` and `special`.
 var _burns: Array[Dictionary] = []
 var _dot_tick: float = 0.0
+## Poison status (T-0145): it refreshes instead of stacking, so the strongest
+## dose and the longest time win and repeated hits do not snowball.
+const POISON_TINT := Color(0.74, 1.0, 0.6)
+var _poison_dps: float = 0.0
+var _poison_timer: float = 0.0
+var _poison_tick: float = 0.0
+var _poison_aura: PoisonAura
 ## Movement is blocked while this is above zero.
 var _immobilize_timer: float = 0.0
 var _hit_tween: Tween
@@ -221,6 +235,7 @@ func _physics_process(delta: float) -> void:
 	if _immobilize_timer > 0.0:
 		_immobilize_timer = maxf(_immobilize_timer - delta, 0.0)
 	_update_dots(delta)
+	_update_poison(delta)
 	if _is_dead:
 		return
 
@@ -574,6 +589,9 @@ func _deal_damage_to(body: Node2D) -> void:
 		body.take_damage_from(base_attack, global_position, 0.0, 0.0, 0.0, self)
 	else:
 		body.take_damage(base_attack)
+	# A poisonous enemy leaves the status on whoever it hits (T-0145).
+	if poison_dps > 0.0 and poison_seconds > 0.0 and body.has_method("apply_poison"):
+		body.call("apply_poison", poison_dps, poison_seconds)
 
 
 # ---------------------------------------------------------------------------
@@ -676,6 +694,7 @@ func take_damage(amount: float, critical: bool = false) -> void:
 
 func _die() -> void:
 	_is_dead = true
+	_clear_poison()
 	var fx := _fx()
 	if fx:
 		fx.call("enemy_death", global_position + Vector2(0.0, -20.0), blood_color, has_blood)
@@ -748,7 +767,92 @@ func has_special_burn() -> bool:
 
 ## Any damage-over-time effect is active.
 func has_dot() -> bool:
-	return not _burns.is_empty()
+	return not _burns.is_empty() or has_poison()
+
+
+## Poison damage per second in effect right now (0 = not poisoned).
+func poison_dps_now() -> float:
+	return _poison_dps
+
+
+func has_poison() -> bool:
+	return _poison_timer > 0.0
+
+
+## Applies poison (T-0145). It does not stack: the strongest dose and the
+## longest time win, so a hit renews the status instead of piling up.
+func apply_poison(dps: float, seconds: float) -> void:
+	if _is_dead or dps <= 0.0 or seconds <= 0.0:
+		return
+	var fresh := not has_poison()
+	_poison_dps = maxf(_poison_dps, dps)
+	_poison_timer = maxf(_poison_timer, seconds)
+	if fresh:
+		_start_poison_fx()
+	_apply_poison_tint()
+
+
+## Green pool under the body and the aura over it, when the VFX are on.
+func _start_poison_fx() -> void:
+	var fx := _fx()
+	if fx != null and fx.has_method("poison_pool"):
+		fx.call("poison_pool", global_position + Vector2(0.0, 20.0), 2.5, 0.7)
+	if sprite == null or _poison_aura != null:
+		return
+	var fx_node := _fx()
+	if fx_node != null and fx_node.has_method("poison_vfx_enabled") and not bool(fx_node.call("poison_vfx_enabled")):
+		return
+	_poison_aura = PoisonAura.new()
+	_poison_aura.name = "PoisonAura"
+	add_child(_poison_aura)
+	_poison_aura.play(sprite)
+
+
+func _update_poison(delta: float) -> void:
+	if _poison_timer <= 0.0:
+		return
+	_poison_timer = maxf(_poison_timer - delta, 0.0)
+	_poison_tick += delta
+	if _poison_tick >= 1.0:
+		var damage := _poison_dps * _poison_tick
+		_poison_tick = 0.0
+		_apply_poison_damage(damage)
+	if _poison_timer <= 0.0:
+		_clear_poison()
+
+
+func _apply_poison_damage(amount: float) -> void:
+	if _is_dead or amount <= 0.0:
+		return
+	var fx := _fx()
+	if fx:
+		fx.call("poison_tick", global_position + Vector2(0.0, -20.0), amount)
+	health = maxf(health - amount, 0.0)
+	if health <= 0.0:
+		_die()
+
+
+func _clear_poison() -> void:
+	_poison_dps = 0.0
+	_poison_timer = 0.0
+	_poison_tick = 0.0
+	if _poison_aura != null and is_instance_valid(_poison_aura):
+		_poison_aura.stop()
+	_poison_aura = null
+	_apply_poison_tint()
+
+
+## Green while poisoned; the damage flash comes back to this, not to white.
+func _apply_poison_tint() -> void:
+	if sprite == null:
+		return
+	if _hit_tween != null and _hit_tween.is_valid():
+		return
+	sprite.modulate = _base_tint()
+
+
+func _base_tint() -> Color:
+	return POISON_TINT if has_poison() else Color.WHITE
 
 
 func apply_immobilize(seconds: float) -> void:
@@ -936,4 +1040,5 @@ func _flash_hit() -> void:
 		_hit_tween.kill()
 	sprite.modulate = Color(1.0, 0.2, 0.2)
 	_hit_tween = create_tween()
-	_hit_tween.tween_property(sprite, "modulate", Color.WHITE, 0.15)
+	# Back to green while poisoned, white otherwise (T-0145).
+	_hit_tween.tween_property(sprite, "modulate", _base_tint(), 0.15)

@@ -30,6 +30,17 @@ signal jumped
 ## and `move_and_slide` can tunnel through the 16 px ground. Frames of 1/30 s
 ## or shorter never use it, so normal play keeps its speed.
 const MAX_MOVE_PX_PER_FRAME := 16.0
+## Shared UI theme for the HUD nodes this script builds when the scene lacks them.
+const UI_THEME := preload("res://resources/ui/game_theme.tres")
+
+## Poison status (T-0145): it refreshes instead of stacking, ticks once per
+## second, ignores guard and shows "POISONED" in the HUD.
+const POISON_TINT := Color(0.78, 1.0, 0.62)
+var _poison_dps: float = 0.0
+var _poison_timer: float = 0.0
+var _poison_tick: float = 0.0
+var _poison_aura: PoisonAura
+var _poison_label: Label
 
 # Sprite offset when stepping up: the body jumps up, the drawing does not.
 var _visual_step_offset: float = 0.0
@@ -48,6 +59,9 @@ var fall_speed_cap: float = 0.0
 ## Spawn intro: keep the run cycle while control is off, so the appearance is
 ## the player running instead of an idle frame (`FallIntro`).
 var spawn_run_animation: bool = false
+## Spawn intro: while control is off, the body walks itself to the right until
+## it is out of the bush (`FallIntro`, T-0142).
+var spawn_auto_walk: bool = false
 ## Debug immortality (KP5): while active, takes no damage.
 var immortal: bool = false
 # Seconds of control lock after a knockup (wolf).
@@ -59,6 +73,9 @@ var _jump_bonus_timer: float = 0.0
 var _temporary_speed_bonus: float = 0.0
 # Remaining seconds of the ice-axe chill (viking).
 var _viking_curse_timer: float = 0.0
+# Slow left by a hazard (poison puddle, T-0152): factor and remaining seconds.
+var _slow_factor: float = 1.0
+var _slow_timer: float = 0.0
 # Mucus particle emitter; created by passives and the slime potion.
 var _moco_emitter: Node2D
 # Run dust cadence and HUD pulse at low health.
@@ -88,9 +105,9 @@ var stamina: float
 @export var crit_damage: float = 2.0
 ## Luck in percentage points: raises enemy drop chance.
 @export var luck: float = 0.0
-## Debug stats panel on the left of the HUD. Off by default: it covered the
-## world with damage/speed numbers in every run (T-0133).
-@export var show_stats_panel: bool = false
+## Stats panel on the left of the HUD. On by default again (T-0151): it was
+## hidden in T-0133, but it is part of the HUD the player expects.
+@export var show_stats_panel: bool = true
 
 @export_group("Viking curse")
 ## Seconds the ice-axe chill lasts; every new viking hit restarts the timer.
@@ -420,6 +437,10 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	_update_poison(delta)
+	if _is_dead:
+		return
+
 	if door_transition:
 		# Castle floor change: the door layer tweens the position, so there is
 		# no physics and no collision here. The walk cycle loops in place and
@@ -435,7 +456,10 @@ func _physics_process(delta: float) -> void:
 	# No control (fall intro): no input, jump, attack or guard; the
 	# fall speed is capped with `fall_speed_cap` so it's predictable.
 	if not control_enabled:
-		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+		# Spawn intro: no input, but once on the ground the body runs himself to
+		# the right until he leaves the bush (T-0142).
+		var walk_speed := effective_move_speed() if spawn_auto_walk and is_on_floor() else 0.0
+		velocity.x = move_toward(velocity.x, walk_speed, acceleration * delta)
 		velocity.y += gravity * delta * fall_gravity_multiplier
 		if fall_speed_cap > 0.0:
 			velocity.y = minf(velocity.y, fall_speed_cap)
@@ -448,6 +472,9 @@ func _physics_process(delta: float) -> void:
 	_control_lock_timer = maxf(_control_lock_timer - delta, 0.0)
 	_jump_bonus_timer = maxf(_jump_bonus_timer - delta, 0.0)
 	_viking_curse_timer = maxf(_viking_curse_timer - delta, 0.0)
+	_slow_timer = maxf(_slow_timer - delta, 0.0)
+	if _slow_timer <= 0.0:
+		_slow_factor = 1.0
 	_parry_timer = maxf(_parry_timer - delta, 0.0)
 	_parry_cooldown_timer = maxf(_parry_cooldown_timer - delta, 0.0)
 	_invulnerability_timer = maxf(_invulnerability_timer - delta, 0.0)
@@ -595,6 +622,33 @@ func _try_attack() -> void:
 	# Attack speed: accelerates the animation (and with it the combo cadence).
 	animated_sprite.speed_scale = effective_attack_speed()
 	animated_sprite.play(anim)
+	_spawn_slash(_active_hitbox, anim)
+
+
+## Sprite Fusion `slash` (T-0139, three shapes T-0149): attack 1 rises, 2 falls
+## and 3 thrusts. The geometry is the artist's own smear of each swing (see
+## `PlayerSlash`), so the arc sits on the blade instead of on the hitbox, and the
+## duration is the animation's own. Player only.
+func _spawn_slash(index: int, anim: String) -> void:
+	if index < 0 or index >= hitbox_shapes.size():
+		return
+	var slash := PlayerSlash.new()
+	slash.name = "PlayerSlash"
+	add_child(slash)
+	var swing: int = [PlayerSlash.SHAPE_UP, PlayerSlash.SHAPE_DOWN, PlayerSlash.SHAPE_THRUST][index]
+	slash.play(_facing_right, _attack_seconds(anim), swing)
+
+
+## Real duration of an attack animation with the current attack speed (s).
+func _attack_seconds(anim: String) -> float:
+	var frames := animated_sprite.sprite_frames
+	if frames == null:
+		return 0.3
+	var count := frames.get_frame_count(anim)
+	var speed := frames.get_animation_speed(anim)
+	if count <= 0 or speed <= 0.0:
+		return 0.3
+	return float(count) / speed / maxf(animated_sprite.speed_scale, 0.05)
 
 
 func _on_attack_finished() -> void:
@@ -842,13 +896,14 @@ func _apply_damage(amount: int, from_front: bool, attacker: Node = null) -> bool
 	return true
 
 
-func heal(amount: int) -> void:
+func heal(amount: int, big_fx: bool = false) -> void:
 	health = mini(health + amount, max_health)
 	_update_health_ui()
 	if amount > 0:
 		var fx := _fx()
 		if fx:
-			fx.call("heal", global_position + Vector2(0.0, -20.0), amount)
+			# Feet point: the heal VFX opens its floor light there and climbs the body.
+			fx.call("heal", global_position + Vector2(0.0, 27.0), amount, big_fx)
 
 
 ## Invisibility cloak: ignores the next hit while the window is open.
@@ -966,16 +1021,30 @@ func effective_attack_speed() -> float:
 
 
 ## Move speed as the body should actually move it: the base stat, cut while the
-## ice-axe chill (viking) is active. Everything derived from `move_speed`
-## (including attack-move) follows automatically.
+## ice-axe chill (viking) is active or a hazard slow is on (T-0152). Everything
+## derived from `move_speed` (including attack-move) follows automatically.
 func effective_move_speed() -> float:
-	return move_speed * (viking_curse_move_speed if _viking_curse_timer > 0.0 else 1.0)
+	var curse := viking_curse_move_speed if _viking_curse_timer > 0.0 else 1.0
+	return move_speed * _slow_factor * curse
 
 
 ## Ice-axe chill: slows attack and move speed for `viking_curse_duration`.
 ## Re-applied by every viking hit, so it restarts instead of stacking.
 func apply_viking_curse() -> void:
 	_viking_curse_timer = viking_curse_duration
+
+
+## Hazard slow (poison puddle): `multiplier` 0.8 = 20 % slower. It only touches
+## the move speed, it never stacks (the strongest one wins) and it is renewed
+## while the player stays inside, so walking out clears it.
+func apply_slow(multiplier: float, seconds: float) -> void:
+	if seconds <= 0.0:
+		return
+	var factor := clampf(multiplier, 0.1, 1.0)
+	if _slow_timer > 0.0:
+		factor = minf(factor, _slow_factor)
+	_slow_factor = factor
+	_slow_timer = maxf(_slow_timer, seconds)
 
 
 ## Extra crit chance (0-1).
@@ -1040,6 +1109,7 @@ func _die() -> void:
 	if _is_dead:
 		return
 	_is_dead = true
+	_clear_poison()
 	_is_guarding = false
 	_is_running = false
 	_is_attacking = false
@@ -1209,25 +1279,10 @@ func _ensure_health_ui() -> void:
 			ui_layer.name = "UILayer"
 			ui_layer.layer = 10
 			root.add_child(ui_layer)
-		var bg = StyleBoxFlat.new()
-		bg.bg_color = Color(0.176, 0.176, 0.176, 1)
-		bg.corner_radius_top_left = 6
-		bg.corner_radius_top_right = 6
-		bg.corner_radius_bottom_right = 6
-		bg.corner_radius_bottom_left = 6
-		bg.border_width_left = 2
-		bg.border_width_top = 2
-		bg.border_width_right = 2
-		bg.border_width_bottom = 2
-		bg.border_color = Color(0, 0, 0, 1)
-		var fg = StyleBoxFlat.new()
-		fg.bg_color = Color(0.859, 0.192, 0.192, 1)
-		fg.corner_radius_top_left = 4
-		fg.corner_radius_top_right = 4
-		fg.corner_radius_bottom_right = 4
-		fg.corner_radius_bottom_left = 4
 		var bar = ProgressBar.new()
 		bar.name = "HealthBar"
+		bar.theme = UI_THEME
+		bar.theme_type_variation = &"HudHealthBar"
 		bar.anchor_left = 1.0
 		bar.anchor_top = 0.0
 		bar.anchor_right = 1.0
@@ -1239,8 +1294,6 @@ func _ensure_health_ui() -> void:
 		bar.max_value = max_health
 		bar.value = health
 		bar.show_percentage = false
-		bar.add_theme_stylebox_override("background", bg)
-		bar.add_theme_stylebox_override("fill", fg)
 		ui_layer.add_child(bar)
 		health_bar = bar
 	health_label = null
@@ -1262,25 +1315,10 @@ func _ensure_stamina_ui() -> void:
 			ui_layer.name = "UILayer"
 			ui_layer.layer = 10
 			root.add_child(ui_layer)
-		var bg = StyleBoxFlat.new()
-		bg.bg_color = Color(0.176, 0.176, 0.176, 1)
-		bg.corner_radius_top_left = 6
-		bg.corner_radius_top_right = 6
-		bg.corner_radius_bottom_right = 6
-		bg.corner_radius_bottom_left = 6
-		bg.border_width_left = 2
-		bg.border_width_top = 2
-		bg.border_width_right = 2
-		bg.border_width_bottom = 2
-		bg.border_color = Color(0, 0, 0, 1)
-		var fg = StyleBoxFlat.new()
-		fg.bg_color = STAMINA_COLOR
-		fg.corner_radius_top_left = 4
-		fg.corner_radius_top_right = 4
-		fg.corner_radius_bottom_right = 4
-		fg.corner_radius_bottom_left = 4
 		var bar = ProgressBar.new()
 		bar.name = "StaminaBar"
+		bar.theme = UI_THEME
+		bar.theme_type_variation = &"HudStaminaBar"
 		bar.anchor_left = 1.0
 		bar.anchor_top = 0.0
 		bar.anchor_right = 1.0
@@ -1290,8 +1328,6 @@ func _ensure_stamina_ui() -> void:
 		bar.offset_right = -12.0
 		bar.offset_bottom = 60.0
 		bar.show_percentage = false
-		bar.add_theme_stylebox_override("background", bg)
-		bar.add_theme_stylebox_override("fill", fg)
 		ui_layer.add_child(bar)
 		stamina_bar = bar
 	stamina_label = null
@@ -1324,9 +1360,8 @@ func _ensure_coins_ui() -> void:
 		lbl.offset_bottom = 42.0
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 12)
-		lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-		lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
+		lbl.theme = UI_THEME
+		lbl.theme_type_variation = &"HudGold"
 		ui_layer.add_child(lbl)
 		coins_label = lbl
 
@@ -1358,9 +1393,8 @@ func _ensure_toast_ui() -> void:
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl.add_theme_font_size_override("font_size", 11)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55, 1.0))
-	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
+	lbl.theme = UI_THEME
+	lbl.theme_type_variation = &"HudToast"
 	ui_layer.add_child(lbl)
 	_toast_label = lbl
 
@@ -1396,12 +1430,130 @@ func _get_or_create_bar_label(bar: ProgressBar, text: String) -> Label:
 		lbl.grow_vertical = 2
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 14)
-		lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-		lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
+		lbl.theme = UI_THEME
+		lbl.theme_type_variation = &"HudSmall"
 		bar.add_child(lbl)
 	lbl.text = text
 	return lbl
+
+
+# ==============================================================================
+# POISON (T-0145)
+# ==============================================================================
+
+## Applies poison. It refreshes instead of stacking: the strongest dose and the
+## longest time win, so staying inside a cloud does not snowball the damage.
+func apply_poison(dps: float, seconds: float) -> void:
+	if _is_dead or dps <= 0.0 or seconds <= 0.0:
+		return
+	var fresh := not has_poison()
+	_poison_dps = maxf(_poison_dps, dps)
+	_poison_timer = maxf(_poison_timer, seconds)
+	if fresh:
+		_start_poison_fx()
+	_update_poison_ui()
+
+
+func has_poison() -> bool:
+	return _poison_timer > 0.0
+
+
+func poison_dps_now() -> float:
+	return _poison_dps
+
+
+## Green pool at the feet and the aura over the body, if the VFX are on.
+func _start_poison_fx() -> void:
+	var fx := _fx()
+	if fx != null and fx.has_method("poison_pool"):
+		fx.call("poison_pool", global_position + Vector2(0.0, 27.0), 2.0, 0.7)
+	if animated_sprite == null or _poison_aura != null:
+		return
+	if fx != null and fx.has_method("poison_vfx_enabled") and not bool(fx.call("poison_vfx_enabled")):
+		return
+	_poison_aura = PoisonAura.new()
+	_poison_aura.name = "PoisonAura"
+	add_child(_poison_aura)
+	_poison_aura.play(animated_sprite)
+
+
+func _update_poison(delta: float) -> void:
+	if _poison_timer <= 0.0:
+		return
+	_poison_timer = maxf(_poison_timer - delta, 0.0)
+	_poison_tick += delta
+	if _poison_tick >= 1.0:
+		var damage := _poison_dps * _poison_tick
+		_poison_tick = 0.0
+		_apply_poison_damage(damage)
+	_update_poison_ui()
+	if _poison_timer <= 0.0:
+		_clear_poison()
+
+
+## Poison is a status, not a hit: it skips guard, defence and invulnerability.
+func _apply_poison_damage(amount: float) -> void:
+	if _is_dead or amount <= 0.0:
+		return
+	var fx := _fx()
+	if fx != null and fx.has_method("poison_tick"):
+		fx.call("poison_tick", global_position + Vector2(0.0, -20.0), amount)
+	health = maxi(health - roundi(amount), 0)
+	_update_health_ui()
+	if health <= 0:
+		_die()
+
+
+func _clear_poison() -> void:
+	_poison_dps = 0.0
+	_poison_timer = 0.0
+	_poison_tick = 0.0
+	if _poison_aura != null and is_instance_valid(_poison_aura):
+		_poison_aura.stop()
+	_poison_aura = null
+	_update_poison_ui()
+
+
+## "POISONED 2s" at the bottom of the HUD while the status lasts.
+func _update_poison_ui() -> void:
+	if _poison_label == null or not is_instance_valid(_poison_label):
+		_ensure_poison_ui()
+	if _poison_label == null:
+		return
+	_poison_label.visible = has_poison()
+	if _poison_label.visible:
+		_poison_label.text = "POISONED %ds" % ceili(_poison_timer)
+
+
+func _ensure_poison_ui() -> void:
+	var root: Node = get_parent()
+	if root == null:
+		root = get_tree().current_scene
+	if root == null:
+		return
+	var ui_layer := root.get_node_or_null("UILayer") as CanvasLayer
+	if ui_layer == null:
+		return
+	var existing := ui_layer.get_node_or_null("Poison") as Label
+	if existing != null:
+		_poison_label = existing
+		return
+	var lbl := Label.new()
+	lbl.name = "Poison"
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	lbl.offset_left = -90.0
+	lbl.offset_top = -44.0
+	lbl.offset_right = 90.0
+	lbl.offset_bottom = -28.0
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.theme = UI_THEME
+	lbl.theme_type_variation = &"HudSmall"
+	lbl.add_theme_color_override("font_color", Color(0.68, 0.95, 0.4))
+	lbl.visible = false
+	ui_layer.add_child(lbl)
+	_poison_label = lbl
 
 
 func _update_health_ui() -> void:
@@ -1474,22 +1626,17 @@ func _ensure_stats_ui() -> void:
 		key.text = settings.tr_key(stat_key)
 		key.set_meta("locale_key", stat_key)
 		key.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		key.add_theme_font_size_override("font_size", 9)
-		key.add_theme_color_override("font_color", Color(0.87, 0.91, 0.87, 1.0))
-		key.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 1.0))
-		key.add_theme_constant_override("shadow_offset_x", 1)
-		key.add_theme_constant_override("shadow_offset_y", 1)
+		key.theme = UI_THEME
+		key.theme_type_variation = &"HudStats"
 		grid.add_child(key)
 		var value := Label.new()
 		value.text = "0"
 		value.custom_minimum_size.x = 34.0
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		value.add_theme_font_size_override("font_size", 9)
+		value.theme = UI_THEME
+		value.theme_type_variation = &"HudStats"
 		value.add_theme_color_override("font_color", _stats_value_color(false))
-		value.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 1.0))
-		value.add_theme_constant_override("shadow_offset_x", 1)
-		value.add_theme_constant_override("shadow_offset_y", 1)
 		grid.add_child(value)
 		_stats_values.append(value)
 	_stats_crit_bonus = false

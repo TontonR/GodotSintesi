@@ -57,13 +57,23 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   cancel an attack that was already in progress, nor clear the burn.
 - `ChainPerpetualConsumable` arms the player; on the next enemy hit the player applies a burn and,
   if the enemy already had burns, immobilizes it for 2 s.
+- **Poison (2026-12-04, T-0145)**: `apply_poison(dps, seconds)` keeps a single status that
+  **refreshes and never stacks** (the strongest dose and the longest time win), exposed through
+  `has_poison()` and `poison_dps_now()`. It ticks once per second in `_update_poison()` and goes
+  to `_apply_poison_damage()`, which writes `health` directly: guard, defence and i-frames do
+  not stop it, and each tick calls `fx.poison_tick()`. While it lasts the sprite carries
+  `POISON_TINT` (the red hit flash returns to that tint, not to white) and a `PoisonAura` hangs
+  from the body; `has_dot()` answers true while poisoned too. The exports `poison_dps` /
+  `poison_seconds` (group *Poison*) make an enemy leave the status on hit through
+  `_deal_damage_to()`. No enemy ships a dose right now: the slime used to leave 1.5 dps for 3 s and
+  lost it on 2026-12-04 (slimes carry no poison at all).
 
 ## Catalog (stats before the difficulty multipliers)
 
 | Enemy | Scene / script | HP | Damage | Speed | Cooldown | Notes |
 |---|---|---|---|---|---|---|
 | Orc (ogre) | `orc.tscn` / `orc.gd` | 50 (67.5) | 15 (18.75) | 75 | 2.0 | Melee, hit window 0.66 s, 2.5 s animation |
-| Slime | `slime.tscn` / `slime.gd` | 20 (27) | 6 (7.5) | 35 | 1.8 | Smallest: ×1.2 scale |
+| Slime | `slime.tscn` / `slime.gd` | 20 (27) | 6 (7.5) | 35 | 1.8 | Smallest: ×1.2 scale; its bite leaves no poison (2026-12-04) |
 | Skeleton | `skeleton.tscn` / `skeleton.gd` | 40 (54) | 10 (12.5) | 50 | 2.0 | The first hit it takes deals 0 (flash only) |
 | Archer | `archer.tscn` / `archer.gd` | 30 (40.5) | 8 (10) | 55 | 2.2 | Ranged, arrow at 240 px/s |
 | Werewolf | `werewolf.tscn` / `werewolf.gd` | 60 (81) | 10 (12.5) | 75 | — | Roams, charges at 140; after 2 charges, a jump ×2; a perfect parry stuns it 0.8 s |
@@ -205,6 +215,38 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   0.75 s) → `BURN` (tapered tongue + violet `CPUParticles2D`, 1.6 s, first tick after
   0.5 s, `fx.shake(2.0, 0.18)`), then `set_deferred("monitoring", false)` and `queue_free()`.
   `setup()` takes 6 args (erupt, tick, caster, telegraph, burn, interval).
+
+## Wizard of the Rot (meadow variant, 2026-12-04, T-0152)
+
+- **Who**: `scenes/enemies/poison_wizard.tscn` / `scripts/enemies/poison_wizard.gd`
+  (`poison_wizard`), inheriting `bad_faith_wizard`. The **meadow** castle picks it in
+  `DungeonGenerator.start()` by the door's biome (`_boss_scene_for()`); every other biome
+  still gets the purple wizard.
+- **Inherited untouched**: HP 1012.5, `damage_taken_multiplier` 0.75, the 50 % phase break,
+  the repel nova (0 damage, 6 s cooldown) and the 75 % cut while its summons live.
+- **Green look, no new art**: `sprite.modulate = ROBE_TINT` (0.62, 1.0, 0.6), `_base_tint()`
+  overridden so the hit flash returns to green instead of white, green `blood_color`
+  (0.35, 0.85, 0.3), a `Spores` `CPUParticles2D` around the body (18 particles, 2×2 white
+  pixel) and a green repel tell (`POISON_TELL`). The tint is a multiply over the purple
+  sprite: a placeholder until the variant gets its own frames.
+- **Two casts instead of three**: `_pick_cast()` rolls `puddle_chance` (0.4) for the puddle
+  and otherwise the orb; `Cast.FIRE` (dark column) never comes out and the scene nulls
+  `fire_column_scene`.
+  - **Orb** (`poison_orb.gd/.tscn`): `burst_count = 1`, 140 px/s, **8** direct damage, and it
+    bursts into a `PoisonCloud` (26 px, 2 s, 4 dps, 3 s of poison) on the player, on a wall
+    or after 3.5 s. Like the wizard's bolt only guard or parry stop it; drawn in code.
+  - **Puddle** (`poison_puddle.gd`, instantiated by code): 0.6 s rune telegraph on the
+    player's spot, then 3 s of pool. Every 0.5 s inside: **2** damage through
+    `take_damage_from` (so the guard and the parry count), 2 dps / 3 s of poison and a
+    **20 % slow** (`player.apply_slow`, renewed each tick so it clears after leaving). Max
+    **3** alive (`max_puddles`); the oldest closes early on the fourth. A perfect parry
+    against it closes it at once (`attacker == self`).
+- **Summons**: two normal `slime.tscn` instead of the knights, second wave at 50 %. Same
+  placement (`summon_offset` 72, `clamp_x_to_hall`, `_ground_y_at`), fade in from alpha 0
+  and a green spore puff (`fx.poison_pool` + `poison_tick`) instead of the abyssal portal.
+  No `_dress_in_dark_fire`: slimes carry no dark fire.
+- **Death**: a last spore burst and every living puddle closed, then the base corpse
+  animation (and its summons die with it).
 
 ## Debug training dummy (2026-11-19)
 

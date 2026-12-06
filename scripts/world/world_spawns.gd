@@ -117,11 +117,48 @@ func roll_coins(
 	return coins
 
 
-## Keeps the enemies and coins whose column a footprint leveled standing on the
-## new surface instead of floating or sinking into it.
+## At most one consumable per chunk, on the ground. It rolls with its own RNG
+## (seed + coords + salt) so the decor and the structures of the chunk do not
+## move: adding world consumables leaves the rest of the world where it was.
+func roll_consumables(coord: Vector2i, heights: PackedInt32Array) -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	if _world.consumable_scene == null or _world.consumable_chance_per_chunk <= 0.0:
+		return items
+	# Not in the spawn chunk: the first steps should not hand out potions.
+	if coord.x <= 0:
+		return items
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("i:%d:%d:%d" % [_world.current_seed(), coord.x, coord.y])
+	# Every roll happens even when the chunk ends up empty, so the item of a
+	# chunk never changes between loads.
+	var roll := rng.randf()
+	var pool := _consumable_pool()
+	var pick := rng.randi_range(0, maxi(pool.size() - 1, 0))
+	var min_x := _world.enemy_spawn_margin_tiles
+	var max_x := _world.chunk_width_tiles - _world.enemy_spawn_margin_tiles - 1
+	var local_x := rng.randi_range(min_x, max_x)
+	if roll >= _world.consumable_chance_per_chunk or pool.is_empty():
+		return items
+	var spawn_id := "i:%d:%d" % [coord.x, coord.y]
+	if _persistence.is_collected(spawn_id):
+		return items
+	items.append({
+		"id": spawn_id,
+		"item": pool[pick],
+		"position": Vector2(
+			local_x * WorldGenerator.TILE_SIZE,
+			heights[local_x] * WorldGenerator.TILE_SIZE - _world.consumable_spawn_height
+		)
+	})
+	return items
+
+
+## Keeps the enemies, coins and consumables whose column a footprint leveled
+## standing on the new surface instead of floating or sinking into it.
 func level_entities(
 		enemies: Array[Dictionary],
 		coins: Array[Dictionary],
+		consumables: Array[Dictionary],
 		center: int,
 		half: int,
 		ground_row: int
@@ -142,6 +179,13 @@ func level_entities(
 		var pos: Vector2 = coin["position"]
 		pos.y = ground_y - float(_world.coin_spawn_height)
 		coin["position"] = pos
+	for consumable in consumables:
+		var tile := floori(float(consumable["position"].x) / float(tile_size))
+		if absi(tile - center) > half:
+			continue
+		var pos: Vector2 = consumable["position"]
+		pos.y = ground_y - float(_world.consumable_spawn_height)
+		consumable["position"] = pos
 
 
 ## Enemy nodes of a chunk; their `died` signal is connected with their spawn id
@@ -178,6 +222,45 @@ func spawn_coins(chunk: WorldChunk, data: Dictionary) -> void:
 		chunk.entities.add_child(coin)
 		if coin.has_signal("collected"):
 			coin.connect("collected", _on_coin_collected.bind(spawn_id))
+
+
+## Consumable nodes of a chunk. Taken ones are skipped through their spawn id,
+## so a potion cannot be farmed by walking away and coming back.
+func spawn_consumables(chunk: WorldChunk, data: Dictionary) -> void:
+	if _world.consumable_scene == null:
+		return
+	for entry in data.get("consumables", []):
+		var spawn_id: String = entry["id"]
+		if _persistence.is_collected(spawn_id):
+			continue
+		var item := entry["item"] as Items
+		var pickup := _world.consumable_scene.instantiate() as ItemPickup
+		if pickup == null or item == null:
+			continue
+		# World loot stays on the ground until somebody takes it, and the item
+		# goes in before entering the tree so `_ready()` paints the icon.
+		pickup.expires = false
+		pickup.item = item
+		pickup.position = entry["position"]
+		chunk.entities.add_child(pickup)
+		pickup.picked_up.connect(_on_consumable_picked.bind(spawn_id))
+
+
+func _on_consumable_picked(spawn_id: String) -> void:
+	_persistence.mark_collected(spawn_id)
+
+
+## `consumable_pool` of the generator, or the same potions and tonics the
+## crates drop when it is empty.
+func _consumable_pool() -> Array[Items]:
+	if not _world.consumable_pool.is_empty():
+		return _world.consumable_pool
+	var pool: Array[Items] = []
+	for path in BreakableBlock.CONSUMABLE_PATHS:
+		var item := load(path) as Items
+		if item != null:
+			pool.append(item)
+	return pool
 
 
 ## Distance from the origin to the body collider base (to rest it on the ground).

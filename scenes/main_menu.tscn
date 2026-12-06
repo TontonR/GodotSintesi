@@ -6,22 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://3na0ga7glp0b" path="res://assets/map/background/pine2.png" id="4_near"]
 [ext_resource type="Script" uid="uid://d4cdtquweia8m" path="res://scripts/ui/main_menu.gd" id="5_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="6_settings"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_seed"]
-content_margin_left = 18.0
-content_margin_top = 16.0
-content_margin_right = 18.0
-content_margin_bottom = 16.0
-bg_color = Color(0.078431, 0.109804, 0.14902, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0, 0, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[ext_resource type="Theme" path="res://resources/ui/game_theme.tres" id="7_theme"]
 
 [node name="main_menu" type="Node2D" unique_id=2110153718]
 script = ExtResource("5_menu")
@@ -86,6 +71,7 @@ texture = ExtResource("4_near")
 layer = 10
 
 [node name="Layout" type="VBoxContainer" parent="Menu" unique_id=1196322217]
+theme = ExtResource("7_theme")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -98,11 +84,7 @@ alignment = 1
 
 [node name="Title" type="Label" parent="Menu/Layout" unique_id=1985723400]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0.086, 0.121, 0.278, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 44
+theme_type_variation = &"MenuTitle"
 text = "OffBeaten Path"
 horizontal_alignment = 1
 
@@ -110,7 +92,7 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(240, 40)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"MenuAction"
 text = "New Game"
 metadata/locale_key = "menu.new_game"
 
@@ -119,7 +101,7 @@ visible = false
 custom_minimum_size = Vector2(240, 40)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"MenuAction"
 text = "Continue"
 metadata/locale_key = "menu.continue"
 
@@ -127,7 +109,7 @@ metadata/locale_key = "menu.continue"
 custom_minimum_size = Vector2(240, 40)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"MenuAction"
 text = "Load"
 metadata/locale_key = "menu.load"
 
@@ -135,7 +117,7 @@ metadata/locale_key = "menu.load"
 custom_minimum_size = Vector2(240, 40)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"MenuAction"
 text = "Settings"
 metadata/locale_key = "menu.settings"
 
@@ -143,12 +125,14 @@ metadata/locale_key = "menu.settings"
 custom_minimum_size = Vector2(240, 40)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"MenuAction"
 text = "Quit"
 metadata/locale_key = "menu.quit"
 
 [node name="SeedDialog" type="PanelContainer" parent="Menu" unique_id=1738366604]
 visible = false
+theme = ExtResource("7_theme")
+theme_type_variation = &"ScreenWindow"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -160,7 +144,6 @@ offset_right = 210.0
 offset_bottom = 110.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_seed")
 
 [node name="Margin" type="MarginContainer" parent="Menu/SeedDialog" unique_id=607883287]
 layout_mode = 2
@@ -171,15 +154,14 @@ theme_override_constants/separation = 14
 
 [node name="SeedTitle" type="Label" parent="Menu/SeedDialog/Margin/Content" unique_id=1354164529]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"DialogTitle"
 text = "New world"
 metadata/locale_key = "menu.new_world"
 horizontal_alignment = 1
 
 [node name="SeedLabel" type="Label" parent="Menu/SeedDialog/Margin/Content" unique_id=501283217]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"DialogBody"
 text = "World seed (empty = random)"
 metadata/locale_key = "menu.seed_label"
 horizontal_alignment = 1
@@ -187,7 +169,7 @@ horizontal_alignment = 1
 [node name="SeedInput" type="LineEdit" parent="Menu/SeedDialog/Margin/Content" unique_id=528674999]
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"DialogInput"
 placeholder_text = "Empty = random"
 metadata/locale_placeholder = "menu.empty_random"
 alignment = 1
@@ -201,19 +183,21 @@ alignment = 1
 [node name="SeedBack" type="Button" parent="Menu/SeedDialog/Margin/Content/Buttons" unique_id=1877138642]
 custom_minimum_size = Vector2(120, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"MenuAction"
 text = "Back"
 metadata/locale_key = "menu.back"
 
 [node name="SeedStart" type="Button" parent="Menu/SeedDialog/Margin/Content/Buttons" unique_id=1489193126]
 custom_minimum_size = Vector2(120, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"MenuAction"
 text = "Start"
 metadata/locale_key = "menu.start"
 
 [node name="LoadDialog" type="PanelContainer" parent="Menu"]
 visible = false
+theme = ExtResource("7_theme")
+theme_type_variation = &"ScreenWindow"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -225,7 +209,6 @@ offset_right = 250.0
 offset_bottom = 130.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_seed")
 
 [node name="Margin" type="MarginContainer" parent="Menu/LoadDialog"]
 layout_mode = 2
@@ -236,8 +219,7 @@ theme_override_constants/separation = 12
 
 [node name="LoadTitle" type="Label" parent="Menu/LoadDialog/Margin/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"DialogTitle"
 text = "Load run"
 metadata/locale_key = "menu.load_run"
 horizontal_alignment = 1
@@ -254,13 +236,12 @@ alignment = 1
 [node name="Play" type="Button" parent="Menu/LoadDialog/Margin/Content/Slots/Slot1"]
 custom_minimum_size = Vector2(320, 38)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_type_variation = &"RowButton"
 text = "Slot 1 — Empty"
 
 [node name="Erase" type="Button" parent="Menu/LoadDialog/Margin/Content/Slots/Slot1"]
 custom_minimum_size = Vector2(85, 38)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
 text = "Erase"
 metadata/locale_key = "menu.erase"
 
@@ -272,13 +253,12 @@ alignment = 1
 [node name="Play" type="Button" parent="Menu/LoadDialog/Margin/Content/Slots/Slot2"]
 custom_minimum_size = Vector2(320, 38)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_type_variation = &"RowButton"
 text = "Slot 2 — Empty"
 
 [node name="Erase" type="Button" parent="Menu/LoadDialog/Margin/Content/Slots/Slot2"]
 custom_minimum_size = Vector2(85, 38)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
 text = "Erase"
 metadata/locale_key = "menu.erase"
 
@@ -290,13 +270,12 @@ alignment = 1
 [node name="Play" type="Button" parent="Menu/LoadDialog/Margin/Content/Slots/Slot3"]
 custom_minimum_size = Vector2(320, 38)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_type_variation = &"RowButton"
 text = "Slot 3 — Empty"
 
 [node name="Erase" type="Button" parent="Menu/LoadDialog/Margin/Content/Slots/Slot3"]
 custom_minimum_size = Vector2(85, 38)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
 text = "Erase"
 metadata/locale_key = "menu.erase"
 
@@ -304,7 +283,7 @@ metadata/locale_key = "menu.erase"
 layout_mode = 2
 size_flags_horizontal = 4
 custom_minimum_size = Vector2(120, 36)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"MenuAction"
 text = "Back"
 metadata/locale_key = "menu.back"
 

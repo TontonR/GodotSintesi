@@ -60,6 +60,9 @@ func build(coord: Vector2i) -> Dictionary:
 	var biome := _biomes.biome_for_chunk(coord.x)
 	var enemies := _spawns.roll_enemies(coord, biome, heights, rng)
 	var coins := _spawns.roll_coins(coord, heights, rng)
+	# World consumables use their own RNG: they are added without moving the
+	# decor or the structures that come after.
+	var consumables := _spawns.roll_consumables(coord, heights)
 	# Decor is rolled after enemies and coins so their positions never change.
 	var decor := _decor.roll(coord, biome, rng)
 
@@ -95,7 +98,7 @@ func build(coord: Vector2i) -> Dictionary:
 		for dx in range(-span_half, span_half + 1):
 			heights[clampi(int(entry["x"]) + dx, 0, width - 1)] = flat
 		entry["y"] = flat
-		_spawns.level_entities(enemies, coins, int(entry["x"]), span_half, flat)
+		_spawns.level_entities(enemies, coins, consumables, int(entry["x"]), span_half, flat)
 	# Nothing grows inside a ruin: decor under its span is dropped.
 	if not structures_here.is_empty():
 		decor = _decor.outside_structures(decor, structures_here)
@@ -110,6 +113,7 @@ func build(coord: Vector2i) -> Dictionary:
 		"edge_right_next": edge_right_next,
 		"enemies": enemies,
 		"coins": coins,
+		"consumables": consumables,
 		"decor": decor,
 		"structures": structures_here,
 		"biome": biome,
