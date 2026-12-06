@@ -35,7 +35,7 @@ This is the only file always in context. **Do not read anything else "just in ca
 - **Do not touch anything that wasn't asked for.** No tests, validation or Godot commands unless explicitly requested.
 - **Everything is always versioned (standing rule).** Every finished task ends with a commit containing **all** its changes — code, scenes, resources, assets, docs and vault — on the feature branch, never on `main`. Leave `git status` clean; if the open editor reserialized a scene you did not touch, commit it on its own as `chore:`. **Push after every commit, always** (`git push` to the feature branch): the user expects the work to be on the remote, not only local. Open a PR only when asked.
 - **Before touching code**: read `vault/estado.md` and work from a ticket in `vault/tickets/` (contract in `vault/README.md`). When closing, update the ticket, `changelog.md` and `estado.md`.
-- **Git flow**: never commit to `main`; each feature uses its own `feat/<slug>` branch and lands through a PR (see `vault/README.md`).
+- **Git flow**: never commit to `main`; each feature uses its own `feat/<slug>` branch. **When the user says a branch is ready**, merge it into `main`, push and delete it (local and remote) instead of leaving it open; open a PR only when asked (see `vault/README.md`).
 - The Godot editor is usually **open**: after a `checkout/reset` it reserializes open scenes (adds `unique_id`/`node_paths`). If `git status` shows a scene you didn't touch, it's the editor.
 - Terminal output: **always filter**. Never list `assets/` unfiltered (+1000 PNGs blow up the context).
 
