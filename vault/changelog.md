@@ -2,6 +2,16 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-06 · arena del castillo: lados, ladrillo tras las puertas y salida negra
+
+- El último piso de la torre ya no muestra cielo a los lados: `build_arena()`
+  devuelve `flanks` y `CastlePainter._paint_flanks()` los rellena con piedra
+  hasta el ancho de una planta normal.
+- Detrás de las dos puertas de la arena hay un parche de ladrillo de 5×6 tiles
+  apoyado en el suelo, así que la puerta negra no es un recorte contra el cielo.
+- La puerta de salida de la arena es negra como el resto; se elimina el portal
+  violeta/verde por variante de boss.
+
 ## 2026-12-06 · arranque en fullscreen y dos errores del log (T-0101)
 
 - El juego arranca en el modo de ventana guardado: `Fullscreen` cae a

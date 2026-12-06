@@ -30,10 +30,6 @@ const BOSS_SCENE := preload("res://scenes/enemies/bad_faith_wizard.tscn")
 ## a castle opened without a biome, keeps `BOSS_SCENE` (the purple wizard).
 const POISON_BOSS_SCENE := preload("res://scenes/enemies/poison_wizard.tscn")
 const TILE_SIZE := 32
-## Violet of the portal that opens on the arena after the boss dies.
-const PORTAL_COLOR := Color(0.62, 0.24, 1.0, 1.0)
-## Green of that portal when the boss is the poison variant.
-const POISON_PORTAL_COLOR := Color(0.35, 0.85, 0.3, 1.0)
 ## Player origin is ~27 px above the feet; 30 leaves a 3 px fall.
 const SPAWN_ABOVE_PX := 30.0
 ## Radius (px) around a pad where the prompt shows and F works.
@@ -325,10 +321,7 @@ func _build_doors() -> void:
 		var col := _floor_col_shift(f)
 		if f > 0:
 			_add_door("Entry%d" % f, layout["spawn_cell"], shift, col)
-		var exit_pad := _add_door(
-			"Exit%d" % f, layout["exit_cell"], shift, col,
-			_arena_portal_color() if _is_arena_floor(f) else Color.BLACK
-		)
+		var exit_pad := _add_door("Exit%d" % f, layout["exit_cell"], shift, col)
 		if _is_arena_floor(f):
 			# The arena portal only opens when the boss dies.
 			exit_pad.visible = false
@@ -604,11 +597,6 @@ func _boss_scene_for(biome_name: String) -> PackedScene:
 			return POISON_BOSS_SCENE
 		_:
 			return BOSS_SCENE
-
-
-## Portal colour of the arena: green in a poison castle, violet in the rest.
-func _arena_portal_color() -> Color:
-	return POISON_PORTAL_COLOR if _boss_scene == POISON_BOSS_SCENE else PORTAL_COLOR
 
 
 ## Boss of the arena, spawned once when its floor is loaded. It takes the

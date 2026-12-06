@@ -126,9 +126,9 @@ _2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · branch `feat/estructura
 ## Boss arena on the top floor (2026-12-04)
 
 - The last floor (`f == count - 1`) calls `CastleLayout.build_arena()` (28×22, flat floor at `MAX_BLOCK_TOP = 17`, no platforms, windows or banners, `arena = true`).
-- `CastlePainter.paint()` skips `_paint_backdrop()` on the arena and `DungeonGenerator._update_arena_sky()` lays `ArenaSky` (`z_index = -5`) over `DungeonVoid` above the arena floor, reading `RenderingServer.get_default_clear_color()` (falling back to daytime blue in standalone test scenes).
+- `CastlePainter.paint()` skips `_paint_backdrop()` on the arena and `DungeonGenerator._update_arena_sky()` lays `ArenaSky` (`z_index = -5`) over `DungeonVoid` above the arena floor, reading `RenderingServer.get_default_clear_color()` (falling back to daytime blue in standalone test scenes). Since 2026-12-06 the layout also returns `flanks`: stone masses at both sides, outside the room, up to the 64 tiles of a normal hall, so the arena does not float in the sky. `_paint_flanks()` fills them with `STONE_BODY`, and `_paint_door_bricks()` adds a 5×6 brick patch sitting on the floor behind both doors.
 - `_spawn_floor_boss()` places `bad_faith_wizard.tscn` in the middle of the arena on load (`_is_arena_floor()` skips archers, crates and coins). `DungeonGenerator.clamp_x_to_hall()` keeps boss summons inside the arena walls.
-- The arena exit pad (`_portal_pad`, `PORTAL_COLOR`) starts hidden and locked in `_nearest_pad()`; `_on_boss_died()` reveals and unlocks it to exit back to the world.
+- The arena exit pad (`_portal_pad`) is a normal black door, starts hidden and locked in `_nearest_pad()`; `_on_boss_died()` reveals and unlocks it to exit back to the world.
 - **Not persisted yet (open gap, T-0137)**: `save_state()` returns `{seed, floor, biome}`
   (the biome only picks the variant, T-0152) and `_generate()` still resets `_boss_spawned` /
   `_boss_defeated` / `_portal_pad`, so saving inside the arena and loading brings the boss
@@ -152,7 +152,7 @@ _2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · branch `feat/estructura
   (`bad_faith_wizard.tscn`). The pick happens once in `start()` and `_spawn_floor_boss()`
   instantiates `_boss_scene`. A debug start (`auto_start_seed`) has no biome and therefore
   the default boss.
-- **The arena portal follows the variant**: `_arena_portal_color()` returns
-  `POISON_PORTAL_COLOR` (green) in a meadow castle and violet everywhere else.
+- **The arena exit is a black door** like every other door; its colour no longer follows the
+  boss variant (the old violet/green portal was removed on 2026-12-06).
 - Variants still missing: Red Forest (electricity), Desert (fire), Snow (ice) and the
   cemetery reconversion (black holes); see `T-0150`.

@@ -127,12 +127,20 @@ func build(seed: int, floor: int, width: int = HALL_WIDTH) -> Dictionary:
 
 ## Flat, open-air hall for the boss fight: one continuous floor, no platforms,
 ## windows or banners, and the `arena` flag so the painter leaves the backdrop
-## empty (the generator puts the sky behind it instead).
+## empty (the generator puts the sky behind it instead). The `flanks` are stone
+## masses at both sides, outside the room, so the tower keeps the width of a
+## normal floor and only the arena itself stays open.
 func build_arena(seed: int, floor: int, width: int = 28) -> Dictionary:
 	var hall_width := maxi(width, 16)
 	var top := MAX_BLOCK_TOP
 	var spawn_cell := Vector2i(ENTRY_COLUMN, top)
 	var exit_cell := Vector2i(hall_width - EXIT_MARGIN, top)
+	var flanks: Array[Rect2i] = []
+	var flank := maxi((HALL_WIDTH - hall_width) / 2, 0)
+	if flank > 0:
+		var rows := BOTTOM_ROW - TOP_ROW + 1
+		flanks.append(Rect2i(-flank, TOP_ROW, flank, rows))
+		flanks.append(Rect2i(hall_width, TOP_ROW, flank, rows))
 	return {
 		"seed": seed,
 		"floor": floor,
@@ -146,6 +154,7 @@ func build_arena(seed: int, floor: int, width: int = 28) -> Dictionary:
 		"platforms": [],
 		"windows": [],
 		"banners": [],
+		"flanks": flanks,
 		"spawn_cell": spawn_cell,
 		"exit_cell": exit_cell,
 		"arena": true,
