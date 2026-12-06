@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-06 · arranque en fullscreen y dos errores del log (T-0101)
+
+- El juego arranca en el modo de ventana guardado: `Fullscreen` cae a
+  `WINDOW_MODE_FULLSCREEN` si el driver rechaza el exclusivo (D3D12/DXGI).
+  Ojo: el fullscreen no se puede probar con el juego embebido en el editor.
+- `GameSettings.get_instance()` ya no deja el nodo fuera del árbol cuando el panel
+  de ajustes lo crea durante el `_ready` del menú: VSync, tope de FPS y teclas
+  guardadas se aplican al arrancar de verdad.
+- Los drops de enemigos añaden el pickup en diferido: se acabó el error
+  `area_set_shape_disabled ... while flushing queries` al matar cerca del jugador.
+
 ## 2026-12-04 · `buffy` · HUD del castillo: el contador muestra el piso y bossbar (T-0157)
 
 - Dentro del castillo el contador de metros pasa a mostrar `Floor N`; en la arena del

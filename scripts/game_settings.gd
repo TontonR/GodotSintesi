@@ -190,7 +190,16 @@ static func get_instance() -> GameSettings:
 	if _instance == null:
 		_instance = GameSettings.new()
 		_instance.name = "GameSettings"
-		tree.root.add_child(_instance)
+		# Values are valid before the node enters the tree, so the screen that
+		# creates it already reads the saved settings.
+		_instance._load_settings()
+		# The first screen asks for it while the root is still building the main
+		# scene: `add_child()` fails there and leaves the node detached, so its
+		# `_ready` (vsync, FPS cap, bindings) never ran. Wait for the root.
+		if tree.root.is_node_ready():
+			tree.root.add_child(_instance)
+		else:
+			tree.root.add_child.call_deferred(_instance)
 	return _instance
 
 

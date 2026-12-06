@@ -374,6 +374,10 @@ func _apply_window() -> void:
 	match _window_mode:
 		WindowMode.FULLSCREEN:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+			# D3D12/DXGI has no exclusive mode and some drivers ignore it; plain
+			# fullscreen still fills the screen, so use it when the first failed.
+			if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 			_apply_layout(DisplayServer.screen_get_size())
 		WindowMode.BORDERLESS:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
