@@ -74,6 +74,16 @@ enum Cast { BURST, FIRE, REPEL }
 ## Seconds of golden beat between the health crossing and the nova.
 @export var phase_telegraph: float = 0.35
 
+@export_group("Teleport")
+## Seconds between teleports: slower than the ghost's 8 s.
+@export var teleport_cooldown: float = 15.0
+## Distance (px) from the player where it reappears.
+@export var teleport_min_distance: float = 120.0
+## Upper bound of that distance.
+@export var teleport_max_distance: float = 240.0
+## Seconds of each fade, out and back in.
+@export var teleport_fade: float = 0.16
+
 ## Golden beat the player reads before a nova lands.
 const REPEL_TELL := Color(1.0, 0.82, 0.32)
 ## World radius of `detection_area` when it cannot be read (r=200 ×2).
@@ -91,6 +101,10 @@ var _tell_tween: Tween
 var _summons: Array[Node2D] = []
 ## Set once the second wave has been pulled, so it never fires twice.
 var _second_wave_done: bool = false
+## Remaining seconds before the next teleport.
+var _teleport_cd_left: float = 0.0
+## True from the fade-out until the fade-in finishes: the AI stands still.
+var _teleporting: bool = false
 
 
 func _init() -> void:
@@ -127,11 +141,17 @@ func _ready() -> void:
 
 	# The pull: two dark knights answer as soon as the fight starts.
 	_summon_wave()
+	_teleport_cd_left = teleport_cooldown
 
 
 func _physics_process(delta: float) -> void:
 	_repel_cd_left = maxf(_repel_cd_left - delta, 0.0)
 	_phase_invuln = maxf(_phase_invuln - delta, 0.0)
+	_teleport_cd_left = maxf(_teleport_cd_left - delta, 0.0)
+	if _teleporting:
+		return
+	if _teleport_cd_left <= 0.0 and _can_teleport():
+		_teleport()
 	super(delta)
 
 
@@ -246,6 +266,73 @@ func _ground_y_at(world_x: float) -> float:
 	if world and world.has_method("ground_y_at"):
 		return float(world.call("ground_y_at", world_x))
 	return global_position.y
+
+
+# ---------------------------------------------------------------------------
+# Teleport (like the ghost, but rarer and always grounded)
+# ---------------------------------------------------------------------------
+
+func _can_teleport() -> bool:
+	return (
+		not _is_dead
+		and not _is_attacking
+		and _phase_invuln <= 0.0
+		and is_instance_valid(_player)
+	)
+
+
+## Fades out, reappears on the far side of the player and fades back in. The
+## invulnerability window is the ghost's: short, so it cannot be farmed.
+func _teleport() -> void:
+	var at := _teleport_target()
+	if not at.is_finite():
+		_teleport_cd_left = teleport_cooldown * 0.5
+		return
+	_teleport_cd_left = teleport_cooldown
+	_phase_invuln = teleport_fade * 2.0 + 0.05
+	_teleporting = true
+	velocity = Vector2.ZERO
+	_dust(global_position)
+	var tween := create_tween()
+	tween.tween_property(self, "modulate:a", 0.0, teleport_fade)
+	tween.tween_callback(_land_from_teleport.bind(at))
+	tween.tween_property(self, "modulate:a", 1.0, teleport_fade)
+	tween.tween_callback(_end_teleport)
+
+
+func _end_teleport() -> void:
+	_teleporting = false
+
+
+func _land_from_teleport(at: Vector2) -> void:
+	global_position = at
+	velocity = Vector2.ZERO
+	_dust(at)
+
+
+## Farthest side of the player, clamped inside the hall and standing on its floor.
+func _teleport_target() -> Vector2:
+	var player_x := _player.global_position.x
+	var distance := randf_range(teleport_min_distance, teleport_max_distance)
+	var left := _clamp_hall_x(player_x - distance)
+	var right := _clamp_hall_x(player_x + distance)
+	var x := left if absf(left - player_x) >= absf(right - player_x) else right
+	if absf(x - player_x) < teleport_min_distance * 0.5:
+		return Vector2.INF
+	return Vector2(x, _ground_y_at(x))
+
+
+func _clamp_hall_x(x: float) -> float:
+	var dungeon := get_tree().get_first_node_in_group("dungeon")
+	if dungeon and dungeon.has_method("clamp_x_to_hall"):
+		return float(dungeon.call("clamp_x_to_hall", x, 24.0))
+	return x
+
+
+func _dust(at: Vector2) -> void:
+	var fx := get_tree().get_first_node_in_group("fx")
+	if fx != null and fx.has_method("dust"):
+		fx.call("dust", at, 6, 1.2)
 
 
 # ---------------------------------------------------------------------------

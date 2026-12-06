@@ -4,9 +4,10 @@ extends Area2D
 ## touches the player, a wall or its own timeout, it bursts into a small poison
 ## cloud. The direct hit is small on purpose; the cloud is the real threat.
 ##
-## Same contract as `archer_projectile` (`setup(dir, speed, damage, shooter)`)
-## and, like the wizard's bolt, it cannot be shot down: only guard or parry stop
-## it. No texture: the orb and its glow are drawn in code.
+## Parry or guard stop it and a player hit destroys it: in all three cases it
+## pops without leaving the cloud, so a good defence never poisons the player.
+## Same contract as `archer_projectile` (`setup(dir, speed, damage, shooter)`).
+## No texture: the orb, its trail and its glow are drawn in code.
 
 ## Script of the cloud left on impact.
 const CLOUD_SCRIPT := preload("res://scripts/collectables/poison_cloud.gd")
@@ -58,6 +59,7 @@ func _ready() -> void:
 	shape.shape = circle
 	add_child(shape)
 	body_entered.connect(_on_body_entered)
+	_build_trail()
 
 
 func _physics_process(delta: float) -> void:
@@ -65,6 +67,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_age += delta
 	global_position += direction * speed * delta
+	queue_redraw()
 	if _age >= lifetime:
 		burst()
 
@@ -72,11 +75,17 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if _spent or body == _shooter or not body.is_in_group("player"):
 		return
+	var removed_health := true
 	if body.has_method("take_damage_from"):
-		body.take_damage_from(damage, global_position, 0.0, 0.15, 0.0, self)
+		removed_health = bool(body.call("take_damage_from", damage, global_position, 0.0, 0.15, 0.0, self))
 	elif body.has_method("take_damage"):
 		body.take_damage(damage)
-	burst()
+	# Guard, parry or i-frames absorb the hit: pop without the cloud. Only a
+	# clean hit is allowed to poison the ground.
+	if removed_health:
+		burst()
+	else:
+		pop()
 
 
 ## Leaves the cloud where the orb stopped and frees itself. Idempotent: the hit
@@ -92,14 +101,68 @@ func burst() -> void:
 			cloud.call("setup", cloud_radius, cloud_dps, cloud_lifetime, cloud_poison_seconds, true)
 		parent.add_child(cloud)
 		cloud.global_position = global_position
-	# Bubbles where it pops; no damage number, the cloud does the talking.
-	var fx := get_tree().get_first_node_in_group("fx")
-	if fx != null and fx.has_method("poison_tick"):
-		fx.call("poison_tick", global_position, 0.0)
+	_pop_gas()
 	queue_free()
 
 
+## Popped by a guard, a parry or a player hit: no cloud, so defence never
+## poisons the player. Same burst of gas as a normal pop, without the hazard.
+func pop() -> void:
+	if _spent:
+		return
+	_spent = true
+	_pop_gas()
+	queue_free()
+
+
+## Player hits destroy the orb (melee, arrows and the bow).
+func take_damage(_amount: float, _critical: bool = false) -> void:
+	pop()
+
+
+func is_destructible() -> bool:
+	return true
+
+
+func _pop_gas() -> void:
+	var fx := get_tree().get_first_node_in_group("fx")
+	if fx != null and fx.has_method("poison_tick"):
+		fx.call("poison_tick", global_position, 0.0)
+
+
+## Gas left behind while flying: a 2x2 white pixel with a green ramp, kept in
+## world space so the trail stays behind the orb instead of following it.
+func _build_trail() -> void:
+	var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+	image.fill(Color.WHITE)
+	var trail := CPUParticles2D.new()
+	trail.name = "Trail"
+	trail.texture = ImageTexture.create_from_image(image)
+	trail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	trail.z_index = -1
+	trail.local_coords = false
+	trail.amount = 10
+	trail.lifetime = 0.28
+	trail.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	trail.emission_sphere_radius = 2.0
+	trail.direction = Vector2.ZERO
+	trail.spread = 180.0
+	trail.gravity = Vector2.ZERO
+	trail.initial_velocity_min = 0.0
+	trail.initial_velocity_max = 8.0
+	trail.scale_amount_min = 0.4
+	trail.scale_amount_max = 0.9
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 1.0])
+	ramp.colors = PackedColorArray([BODY, Color(RIM, 0.0)])
+	trail.color_ramp = ramp
+	add_child(trail)
+
+
 func _draw() -> void:
+	# Soft pulsing halo behind the pixel orb, so it glows against the hall.
+	var pulse := 0.5 + 0.5 * sin(_age * 11.0)
+	draw_circle(Vector2.ZERO, 7.0 + pulse * 1.5, Color(BODY, 0.14 + 0.07 * pulse))
 	# Pixel circle: one rect per row, hot core and darker rim, no texture.
 	for row in ROWS.size():
 		var half: int = ROWS[row]

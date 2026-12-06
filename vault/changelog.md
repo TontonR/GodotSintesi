@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-06 · bolas de veneno, FX y teleport de los bosses
+
+- Las bolas del Wizard of the Rot se pueden parar y destruir: el guard y el parry
+  las apagan, y un golpe del jugador (espada o flecha) las revienta. En esos
+  casos no dejan `PoisonCloud`, así que defenderte no te envenena el suelo.
+- FX de veneno: la nube deja de ser dos círculos planos (lóbulos que oscilan,
+  halo y motas que suben) y la bola gana un halo pulsante y una estela de gas.
+- Los dos bosses magos (púrpura y de pradera) se teletransportan como el
+  fantasma cada 15 s: se desvanecen, aparecen al lado lejano del jugador dentro
+  de la sala y vuelven, con invulnerabilidad breve e inmóviles durante el fundido.
+
 ## 2026-12-06 · arranque en fullscreen y dos errores del log (T-0101)
 
 - El juego arranca en el modo de ventana guardado: `Fullscreen` cae a

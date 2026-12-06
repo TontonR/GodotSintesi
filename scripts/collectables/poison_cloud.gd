@@ -23,8 +23,19 @@ extends Area2D
 ## Tone of the drawn gas.
 @export var cloud_color: Color = Color(0.32, 0.62, 0.16, 0.28)
 
+## Gas lobes around the centre (unit offsets, scaled by `radius`), so the cloud
+## reads as a puff instead of a flat disc.
+const LOBES: Array[Vector2] = [
+	Vector2(0.0, 0.0), Vector2(-0.58, 0.08), Vector2(0.58, 0.04),
+	Vector2(-0.34, -0.46), Vector2(0.38, -0.42), Vector2(0.02, 0.46),
+	Vector2(-0.66, -0.18), Vector2(0.68, -0.14),
+]
+## Small bright specks rising through the gas.
+const BUBBLE_COLOR := Color(0.8, 1.0, 0.55)
+
 var _age: float = 0.0
 var _tick: float = 0.0
+var _time: float = 0.0
 
 
 ## Fields only: called before the node enters the tree, so `_ready()` builds the
@@ -52,6 +63,11 @@ func _ready() -> void:
 	circle.radius = radius
 	shape.shape = circle
 	add_child(shape)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -89,5 +105,22 @@ func _dose(body: Node2D, is_player: bool) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, radius, cloud_color)
-	draw_circle(Vector2.ZERO, radius * 0.6, Color(cloud_color, cloud_color.a * 0.8))
+	# Soft halo, then wobbling lobes and rising specks: layered gas instead of a
+	# flat green disc. Cheaper than a texture and reads at any radius.
+	var fade := clampf(1.0 - _age / maxf(lifetime, 0.01), 0.0, 1.0)
+	var base := Color(cloud_color, cloud_color.a * fade)
+	draw_circle(Vector2.ZERO, radius * 1.05, Color(base, base.a * 0.35))
+	for i in LOBES.size():
+		var phase := _time * 1.7 + float(i) * 1.3
+		var off: Vector2 = LOBES[i] * radius
+		off += Vector2(sin(phase), cos(phase * 0.8)) * radius * 0.06
+		var lobe := radius * (0.4 + 0.06 * sin(phase * 1.4))
+		draw_circle(off, lobe, Color(base, base.a * 0.34))
+		draw_circle(off * 0.9, lobe * 0.58, Color(cloud_color.lightened(0.12), base.a * 0.26))
+	var count := 7
+	for i in count:
+		var rise := fmod(_time * 0.8 + float(i) * 0.19, 1.0)
+		var angle := float(i) * TAU / float(count) + _time * 0.2
+		var at := Vector2(cos(angle), sin(angle) * 0.7) * radius * (0.35 + 0.6 * rise)
+		at.y -= rise * radius * 0.8
+		draw_circle(at, 1.0 + float(i % 3) * 0.6, Color(BUBBLE_COLOR, (1.0 - rise) * 0.55 * fade))
