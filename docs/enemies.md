@@ -267,6 +267,32 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   `_player = null` (and the idle that follows) at the far end. Both answers were needed:
   attack range alone would leave the boss standing still *and* silent over there.
 
+## Wizard boss: black hole fixes (2026-12-10)
+
+Playtest pass over the 2026-12-05 hole. Three changes:
+
+- **The hole is the second phase.** New export `black_hole_below_health_ratio`
+  (default **0.5**): `_pick_cast()` only rolls `Cast.BLACKHOLE` when
+  `health <= max_health * black_hole_below_health_ratio`, and the health test runs
+  *before* the cooldown/`randf()` ones so no random number is burnt before the fight
+  reaches that point. It used to be able to open the fight with the boss off screen.
+- **The wizard comes back for sure.** `_return_from_black_hole()` now sets `visible`,
+  the hitbox and `_refresh_area_flags()` **before** touching the position, and only
+  then mirrors + grounds: grounding that returns `NAN`, or a height more than 400 px
+  from where he vanished (the overworld fallback answering for an unloaded world),
+  leaves the old Y alone. A wizard that reappears where he stood beats one nobody can
+  find. `_ground_y_at()` also guards its world fallback with `is_nan`, so a `NAN`
+  height can no longer reach any caller (summons included).
+- **No more frame drop.** `_draw_hole()`'s per-pixel pass — ~6 k cells of
+  `sin`/`pow`/`atan2` plus one `draw_rect` each, every frame — was the cost. The
+  recipe is now baked once into a static `ImageTexture` (`_bake_art()`, paid by the
+  first hole of the session, shared by every hole after) and drawn as a single
+  `draw_texture` under `draw_set_transform`. Live per frame: form/collapse scale,
+  wobble, collapse shake, horizon flicker, brightness (alpha below 1, white-hot above).
+  **Known trade-off: the disk's `tex()` swirl is frozen** at the start of the
+  lifetime — it is the only part no transform can fake, and baking frames for it
+  would cost more than the frame drop it replaces.
+
 ## Debug training dummy (2026-11-19)
 
 - `scenes/enemies/training_dummy.tscn` + `scripts/enemies/training_dummy.gd` (`EnemyBase`):

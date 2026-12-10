@@ -86,6 +86,8 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 2
 	monitorable = false
+	if _baked == null:
+		_bake_art()
 
 
 func _exit_tree() -> void:
@@ -180,6 +182,28 @@ func _player() -> CharacterBody2D:
 # Drawing
 # ------------------------------------------------------------------------------
 
+## The recipe baked once, in art px at full radius, and shared by every hole
+## for the whole session. The per-pixel pass is far too expensive to run at
+## frame rate, but it only depends on constants, so it never changes.
+static var _baked: ImageTexture = null
+## Half-size of `_baked` in art px; the pattern's origin is its centre.
+static var _baked_ext: int = 0
+
+
+## Renders the recipe into `_baked`. One-off: the first hole of the session
+## pays for it, every hole after that just transforms it.
+func _bake_art() -> void:
+	var rs := CORE_RADIUS / PX
+	var ext := int(ceil(rs * DISK_OUT * 1.05)) + 2
+	var side := ext * 2 + 1
+	var img := Image.create(side, side, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	_paint_hole(img, ext, rs)
+	_baked_ext = ext
+	# Last, so a failed bake leaves the hole blank instead of half-painted.
+	_baked = ImageTexture.create_from_image(img)
+
+
 ## Radius of the black core: eased in over `FORM`, held, then imploded over
 ## `COLLAPSE` so the burst has something to replace.
 func _radius() -> float:
@@ -212,20 +236,51 @@ func _draw() -> void:
 	_draw_hole(rw, bright)
 
 
-## The whole recipe in one pass over the art-pixel grid: the disk behind the
-## hole, the hole itself, and the near half of the disk crossing in front of
-## it. That crossing is what makes it read as a hole and not as a ring.
+## The baked recipe, drawn as a single transformed texture. The original ran
+## the whole per-pixel pass every frame — about 6 k cells of `sin`/`pow`/
+## `atan2` plus one `draw_rect` each — and that is what made the hole eat the
+## frame budget. Everything cheap enough to keep live stays live: the form and
+## collapse scale, the wobble, the collapse shake, the horizon flicker and the
+## brightness.
 func _draw_hole(rw: float, bright: float) -> void:
-	var rs := rw / PX
+	if _baked == null:
+		return
 	var t := _age
-	var tilt := TILT + sin(t * 1.7) * 0.04
-	var ct := cos(tilt)
-	var st := sin(tilt)
+	var wobble := sin(t * 1.7) * 0.04
 	var shake := (0.9 + 0.8 * maxf(_collapse_k(), 0.0)) * 0.35
 	var ax := sin(t * 71.0) * shake
 	var ay := cos(t * 63.0) * shake
-	var ext := int(ceil(rs * DISK_OUT * 1.05)) + 2
 	var flicker := 1.0 + sin(t * 23.0) * 0.04 + sin(t * 57.0) * 0.03
+	var lit := bright * flicker
+	# Fading in through alpha below one; above one the collapse pushes it
+	# white-hot, and the framebuffer clamps the ramp the way `_tone` used to.
+	var tint := Color(1.0, 1.0, 1.0, clampf(lit, 0.0, 1.0))
+	if lit > 1.0:
+		tint = Color(lit, lit, lit, 1.0)
+	# The bake is in art px at full radius, so this scale carries both the
+	# world size of an art px and how far the live radius is from full.
+	var zoom := (rw / CORE_RADIUS) * PX
+	# The pattern's origin is the bake's centre, so the scaling and the wobble
+	# both happen around the hole itself.
+	draw_set_transform(Vector2(ax * PX, ay * PX), wobble, Vector2(zoom, zoom))
+	draw_texture(_baked, Vector2(-float(_baked_ext), -float(_baked_ext)), tint)
+
+
+## The whole recipe in one pass over the art-pixel grid: the disk behind the
+## hole, the hole itself, and the near half of the disk crossing in front of
+## it. That crossing is what makes it read as a hole and not as a ring. Runs
+## once into `_baked`, so the swirl is frozen at the start of the lifetime —
+## the wobble, the flicker and the scale are re-applied per frame instead, by
+## `_draw_hole`, because those are cheap and this is not.
+func _paint_hole(img: Image, ext: int, rs: float) -> void:
+	var t := 0.0
+	var tilt := TILT
+	var ct := cos(tilt)
+	var st := sin(tilt)
+	var ax := 0.0
+	var ay := 0.0
+	var flicker := 1.0
+	var bright := 1.0
 
 	for py in range(-ext, ext + 1):
 		for px in range(-ext, ext + 1):
@@ -290,9 +345,9 @@ func _draw_hole(rw: float, bright: float) -> void:
 				color = _tone(intensity * bright, px, py)
 			if color.a <= 0.0:
 				if r < 1.0:
-					_px(px, py, HOLE_DARK)
+					img.set_pixel(px + ext, py + ext, HOLE_DARK)
 				continue
-			_px(px, py, color)
+			img.set_pixel(px + ext, py + ext, color)
 
 
 ## Expanding dithered shell plus eight spikes on the disk's axis: the recipe's

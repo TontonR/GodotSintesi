@@ -86,6 +86,9 @@ enum Cast { BURST, FIRE, REPEL, BLACKHOLE }
 @export var black_hole_scene: PackedScene
 ## Chance a cast picks the hole once `black_hole_cooldown` is over.
 @export var black_hole_chance: float = 0.3
+## Health fraction the hole waits for. It is the fight's second phase, so it
+## never comes out above this, however the roll goes.
+@export var black_hole_below_health_ratio: float = 0.5
 ## Seconds between two holes.
 @export var black_hole_cooldown: float = 14.0
 ## While the hole lives the wizard leaves the screen and cannot be hurt, and
@@ -275,7 +278,12 @@ func _ground_y_at(world_x: float) -> float:
 			return dungeon_y
 	var world := get_tree().get_first_node_in_group("world_generator")
 	if world and world.has_method("ground_y_at"):
-		return float(world.call("ground_y_at", world_x))
+		var world_y := float(world.call("ground_y_at", world_x))
+		# The overworld is unloaded while the castle is open, and answers NAN
+		# for it. Falling through keeps the caller's own Y instead of a NaN
+		# position, which is not something a body can come back from.
+		if not is_nan(world_y):
+			return world_y
 	return global_position.y
 
 
@@ -347,8 +355,12 @@ func _pick_cast() -> void:
 		attack_animation = &"attack2"
 		_start_repel_tell()
 		return
-	# The hole fills whatever is left of the roll while it is recharging.
-	if _black_hole_cd_left <= 0.0 and randf() < black_hole_chance:
+	# The hole fills whatever is left of the roll, but only as the second
+	# phase: below `black_hole_below_health_ratio`, and only once its
+	# cooldown is over. Short-circuiting on the health test keeps the roll
+	# from burning a random number before the fight reaches that point.
+	var second_phase := health <= max_health * black_hole_below_health_ratio
+	if second_phase and _black_hole_cd_left <= 0.0 and randf() < black_hole_chance:
 		_pending_cast = Cast.BLACKHOLE
 		attack_animation = &"attack"
 		return
@@ -528,15 +540,27 @@ func _return_from_black_hole() -> void:
 		return
 	_vanished = false
 	_immobilize_timer = 0.0
-	if is_instance_valid(_player):
-		var mirrored := _mirror_x(_player.global_position.x)
-		global_position.x = mirrored
-		global_position.y = _ground_y_at(mirrored)
+	# Show first: coming back is the promise, the new spot is only a nicety.
+	# If the grounding below ever misbehaves, a wizard where he vanished beats
+	# one nobody can find.
 	visible = true
 	var shape := get_node_or_null("body_hitbox") as CollisionShape2D
 	if shape:
 		shape.set_deferred("disabled", false)
 	_refresh_area_flags()
+	if not is_instance_valid(_player):
+		return
+	# The Y he vanished at: still valid, and the fallback for everything below.
+	var safe_y := global_position.y
+	var mirrored := _mirror_x(_player.global_position.x)
+	var grounded := _ground_y_at(mirrored)
+	global_position.x = mirrored
+	# `ground_y_at` answers NAN while no hall is painted, and its overworld
+	# fallback can hand back a height from the unloaded world. Neither may
+	# reach the body: NaN strands the wizard forever, a stale height parks him
+	# off screen. Both are far more than one floor away from where he stood.
+	if not is_nan(grounded) and absf(grounded - safe_y) < 400.0:
+		global_position.y = grounded
 
 
 ## The opposite side of where the player stands: if the wizard was left of
