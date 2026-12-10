@@ -9,7 +9,7 @@
 | Sistema | enemies |
 | Creado | 2026-12-04 |
 | Actualizado | 2026-12-04 |
-| Relacionado | T-0137, T-0134, T-0149, T-0146, T-0147, T-0152 |
+| Relacionado | T-0137, T-0134, T-0149, T-0146, T-0147, T-0152, T-0161 |
 
 ## Tickets por variante
 
@@ -20,7 +20,7 @@ desarrolla con detalle y referencia a este.
 | Bioma | Elemento | Ticket |
 |---|---|---|
 | Pradera (Meadow) | veneno | **T-0152 · *Wizard of the Rot*** (hecho, en `revision`) |
-| Bosque rojo (Red Forest) | electricidad | pendiente de abrir |
+| Bosque rojo (Red Forest) | electricidad | **T-0161 · *Wizard of the Storm*** |
 | Desierto | fuego | pendiente de abrir |
 | Zona nevada (Snow) | hielo | pendiente de abrir |
 | Cementerio | agujeros negros y explosiones | pendiente de abrir (reconversión del mago actual) |
@@ -93,7 +93,8 @@ elemento. Cada variante cambia el color de la ropa y los ataques:
 3. Ataques por elemento (borrador a concretar con Ruben):
    - **Veneno (T-0152, cerrado)**: orbes que explotan en nube + charco telegrafiado;
      invoca 2 slimes; sin fuego oscuro; conserva la nova.
-   - **Electricidad**: rayo telegrafiado o proyectil en cadena que salta entre objetivos.
+   - **Electricidad (T-0161)**: rayo telegrafiado + proyectil de energía + orbe de
+     fase 2; invoca 2 storm wisps (a confirmar).
    - **Fuego**: columna/bola de fuego con quemadura (T-0149).
    - **Hielo**: onda o proyectil que ralentiza/congela.
    - **Cementerio (mago actual)**: agujero negro que atrae y explota; el `Cast.FIRE` oscuro
@@ -105,7 +106,9 @@ elemento. Cada variante cambia el color de la ropa y los ataques:
 ## Preguntas pendientes (por variante, Ruben las detallará)
 
 - **Pradera**: cerrada en T-0152 (slimes, sin fuego oscuro, nova sí).
-- **Electricidad / fuego / hielo / cementerio**: ataque concreto de cada elemento
+- **Bosque rojo**: ficha propuesta en T-0161 (*Wizard of the Storm*, rayo, bolt,
+  orbe de fase 2 y storm wisps); pendiente del visto bueno de Ruben.
+- **Fuego / hielo / cementerio**: ataque concreto de cada elemento
   (¿proyectil, telegrafiado en el mapa o ambos?), nombre, color de ropa, valores
   (daño, cadencia, radio, duración de estados y telegráfico), invocaciones (caballeros u
   otra cosa) y qué ocurre si el castillo cae en un bioma sin variante definida.

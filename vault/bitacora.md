@@ -2051,3 +2051,13 @@ Formato de entrada:
   entrada de `changelog.md` de este ticket, porque el árbol se estaba compartiendo mientras
   se editaba. El código está correcto, pero el histórico queda mezclado; el resto va en el
   commit de T-0152.
+
+## 2026-12-10 · `buffy` · Ficha del boss de electricidad de bosque rojo (T-0161)
+
+- Leídas las recetas MIT de Sprite Fusion `lightning` (strike/impact/arc/crackle) y
+  `energy` (charge/bolt/orb/beam) y abierto T-0161 (*Wizard of the Storm*): rayo
+  telegrafiado de 0,8 s, proyectil de energía con aviso y shock que ralentiza sin DOT,
+  nova de empuje conservada, orbe de plasma limitado a 1 en fase 2 y 2 storm wisps
+  propuestos. Todo el daño es evitable y con números para 100 hp de jugador.
+- T-0150 actualiza su tabla de variantes con el enlace a T-0161; quedan fuego, hielo y
+  cementerio. A la espera de que Ruben confirme nombre, invocaciones y alcance.
