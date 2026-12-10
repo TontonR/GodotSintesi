@@ -8,6 +8,8 @@ var _first_hit_blocked: bool = false
 
 func _init() -> void:
 	has_blood = false
+	shatters = true
+	shatter_color = Color(0.85, 0.82, 0.75)
 	max_health = 40.0
 	base_attack = 10.0
 	speed_movement = 50.0

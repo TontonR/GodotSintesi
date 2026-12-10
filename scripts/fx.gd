@@ -61,9 +61,13 @@ func enemy_hit(
 	damage: float,
 	critical: bool = false,
 	blood_color: Color = BLOOD_COLOR,
-	emit_blood: bool = true
+	emit_blood: bool = true,
+	shatter: bool = false,
+	shatter_color: Color = Color(0.85, 0.85, 0.85)
 ) -> void:
-	if emit_blood:
+	if shatter:
+		_shatter_hit(world_position, shatter_color)
+	elif emit_blood:
 		_blood_hit(world_position, blood_color)
 	if critical:
 		_burst(world_position, Color(1.0, 0.8, 0.32), 14, 140.0, 0.45, 1.2, 280.0, 4.0)
@@ -80,6 +84,13 @@ func enemy_hit(
 ## Directional spray for a normal hit. It flies away from the player and is
 ## lighter than the death burst, so every sword hit reads without covering the
 ## screen in blood.
+func _shatter_hit(world_position: Vector2, shatter_color: Color) -> void:
+	var shat := SpriteFusionShatter.new()
+	shat.shatter_color = shatter_color
+	add_child(shat)
+	shat.play(world_position)
+
+
 func _blood_hit(world_position: Vector2, blood_color: Color) -> void:
 	var direction := 1
 	var player := get_tree().get_first_node_in_group("player") as Node2D
@@ -133,9 +144,16 @@ func poison_vfx_enabled() -> bool:
 func enemy_death(
 	world_position: Vector2,
 	blood_color: Color = BLOOD_COLOR,
-	emit_blood: bool = true
+	emit_blood: bool = true,
+	shatter: bool = false,
+	shatter_color: Color = Color(0.85, 0.85, 0.85)
 ) -> void:
-	if emit_blood:
+	if shatter:
+		var shat := SpriteFusionShatter.new()
+		shat.shatter_color = shatter_color
+		add_child(shat)
+		shat.play(world_position)
+	elif emit_blood:
 		var spray := SpriteFusionBlood.new()
 		spray.blood_color = blood_color
 		add_child(spray)

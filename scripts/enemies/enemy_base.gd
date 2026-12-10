@@ -29,6 +29,11 @@ signal died
 @export var has_blood: bool = true
 ## Blood color of this enemy's death burst; the burst layers derive from it.
 @export var blood_color: Color = Color(0.82, 0.11, 0.1)
+## If true, the enemy shatters into many pixels on hit/death instead of bleeding.
+## Incompatible with `has_blood`; used by bone/stone enemies (skeleton, etc.).
+@export var shatters: bool = false
+## Base color of the shatter pixels; the burst layers derive from it.
+@export var shatter_color: Color = Color(0.85, 0.85, 0.85)
 
 @export_group("Difficulty")
 ## Health multiplier applied on spawn (1 = scene stats).
@@ -685,7 +690,7 @@ func take_damage(amount: float, critical: bool = false) -> void:
 	health = maxf(health - damage, 0.0)
 	var fx := _fx()
 	if fx:
-		fx.call("enemy_hit", global_position + Vector2(0.0, -20.0), damage, critical, blood_color, has_blood)
+		fx.call("enemy_hit", global_position + Vector2(0.0, -20.0), damage, critical, blood_color, has_blood and not shatters, shatters, shatter_color)
 	if health <= 0.0:
 		_die()
 	else:
@@ -697,7 +702,7 @@ func _die() -> void:
 	_clear_poison()
 	var fx := _fx()
 	if fx:
-		fx.call("enemy_death", global_position + Vector2(0.0, -20.0), blood_color, has_blood)
+		fx.call("enemy_death", global_position + Vector2(0.0, -20.0), blood_color, has_blood and not shatters, shatters, shatter_color)
 	died.emit()
 	_is_attacking = false
 	_can_attack = false

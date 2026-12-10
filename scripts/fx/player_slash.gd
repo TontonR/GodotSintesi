@@ -352,10 +352,6 @@ func _burst() -> void:
 	var fx := get_tree().get_first_node_in_group("fx")
 	if fx != null and fx.has_method("shake"):
 		fx.call("shake", 0.6, 0.05)
-	for i in SPARKS:
-		var angle := direction.angle() + _rng.randf_range(-0.5, 0.5)
-		var speed := radius * _rng.randf_range(9.0, 22.0)
-		_add_particle(tip, Vector2(cos(angle), sin(angle)) * speed, _rng.randf_range(0.12, 0.35), true)
 	if shape == SHAPE_THRUST:
 		# A stab only throws a few shavings off its head.
 		for i in 5:

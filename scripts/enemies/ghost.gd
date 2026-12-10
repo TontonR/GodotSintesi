@@ -40,7 +40,8 @@ var _body_shape: CollisionShape2D
 
 
 func _init() -> void:
-	has_blood = false
+	has_blood = true
+	blood_color = Color(0.3, 0.55, 1.0)
 	max_health = 40.0
 	speed_movement = 85.0
 	move_animation = &"chase"

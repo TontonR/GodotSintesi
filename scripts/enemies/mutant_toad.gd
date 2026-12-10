@@ -36,6 +36,7 @@ var _state_timer: float = 0.0
 var _jumps_done: int = 0
 var _jump_dir: float = 1.0
 var _jump_taken_off: bool = false
+var _jump_takeoff_timer: float = 0.0
 var _spawn_position: Vector2 = Vector2.ZERO
 var _collision_excluded_player: CharacterBody2D = null
 var _windup_tween: Tween = null
@@ -113,19 +114,29 @@ func _start_jump() -> void:
 	velocity.x = dir * hop_speed
 	velocity.y = minf(jump_force, -1.0)
 	_jump_taken_off = false
+	_jump_takeoff_timer = 0.0
 	_state = State.JUMP
 	_play_animation(move_animation, true)
 
 
-func _process_jump(_delta: float) -> void:
-	# The jump counts as started once physics lifts it off the ground.
+func _process_jump(delta: float) -> void:
+	# The jump counts as started once physics lifts it off the ground. A small
+	# grace window avoids getting stuck when the body barely leaves the floor,
+	# which left the toad frozen on its landing frame.
 	if not _jump_taken_off:
-		if not is_on_floor():
+		_jump_takeoff_timer += delta
+		if _jump_takeoff_timer >= 0.05 and not is_on_floor():
 			_jump_taken_off = true
+		elif _jump_takeoff_timer >= 0.2:
+			# Never left the ground: abort the jump and land immediately.
+			_jump_taken_off = true
+			if is_on_floor():
+				_on_land()
+				return
 		return
 
 	velocity.x = _jump_dir * hop_speed
-	if is_on_floor():
+	if is_on_floor() and velocity.y >= 0.0:
 		_on_land()
 
 
