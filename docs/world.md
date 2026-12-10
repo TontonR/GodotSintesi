@@ -9,6 +9,16 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
 - Terrain with `FastNoiseLite` 1D Perlin over the global X. `base_height` 60 (scene: 50), amplitude 20, frequency 0.007: soft hills. Measured with the scene values on seeds 12345, 775344231 and 777 (40k tiles): rows 35–65, i.e. 30 tiles of relief at most, and never more than 1 row of step between neighbors.
 - Flat start in tiles 0–49 and a 24-tile transition (scene `safe_start_tiles=50`); the player appears at `x=808`, 6 tiles above the ground.
 
+## Architecture (2026-11-26, T-0094)
+
+`WorldGenerator` keeps the chunk streaming, terrain heights, the left mountain and the public API (`ground_y_at`, `biome_at_world_x`, `meters_at`…). The rest lives in three `RefCounted` helpers it builds in `_ready` and talks to through `_biome`, `_decor` and `_spawner`:
+
+- `scripts/world/world_biome_manager.gd` (`WorldBiomeManager`): biome runs, transition windows and blended colors, per-column amplitude/frequency, `ambient_weight_at_world_x`.
+- `scripts/world/world_decor_manager.gd` (`WorldDecorManager`): decor kind picking, tints, scale/z/sway lookup, tinted tilesets for structures.
+- `scripts/world/world_spawner.gd` (`WorldSpawner`): rolls a chunk's enemies/coins/structures/crates as data and instantiates them; keeps the defeated/collected/broken ids.
+
+`world_generator.gd` is ~670 lines; the public API and the scene exports did not change, so the same seed builds the same world.
+
 ## Terrain tiles
 
 - 3-column atlas: row 0 = surface, row 1 = fill. Row 2 is unused.

@@ -1,9 +1,9 @@
 class_name WorldGenerator
 extends Node
-
-# ==============================================================================
-# PROCEDURAL WORLD BY CHUNKS
-# ==============================================================================
+## Procedural world by chunks. Owns the terrain height chain, the chunk
+## streaming loop and the public API. Biome logic lives in WorldBiomeManager,
+## decor selection/tinting in WorldDecorManager and entity spawning in
+## WorldSpawner — each managed as a RefCounted, instantiated in _ready.
 
 ## Tile size in pixels. The only place where it is defined.
 const TILE_SIZE := 16
@@ -39,8 +39,7 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @export var min_height: int = 5
 ## Maximum ground row (deepest valley).
 @export var max_height: int = 110
-## Maximum rise/drop between two neighboring columns, in tiles. Without it the
-## noise (and the red forest's x1.35) chains 3-4 tile walls that need a jump potion.
+## Maximum rise/drop between two neighboring columns, in tiles.
 @export var max_step_tiles: int = 1
 
 @export_group("Tiles")
@@ -55,13 +54,11 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @export var swap_left_right: bool = false
 
 @export_group("Left wall")
-## Columns painted left of tile 0 as a mountain. It hides the world's left edge
-## (there is no chunk to the left) instead of showing a flat cut into the void.
+## Columns painted left of tile 0 as a mountain.
 @export var left_wall_tiles: int = 56
-## First columns of the wall you can climb (1 tile each) before it turns steep.
+## First columns of the wall you can climb (1 tile each).
 @export var left_wall_climb_tiles: int = 2
-## Rows each wall column rises after that stretch. Above 2 it cannot be jumped
-## (the jump is ~2.6 tiles), which is what makes the wall a barrier.
+## Rows each wall column rises after the climbable stretch.
 @export var left_wall_step_rows: int = 4
 
 @export_group("Enemies")
@@ -89,7 +86,7 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 	preload("res://resources/world/biomes/desierto.tres"),
 	preload("res://resources/world/biomes/cementerio.tres")
 ]
-## Frequency of the noise that distributes biomes (per chunk); lower = bigger biomes.
+## Frequency of the noise that distributes biomes (per chunk).
 @export var biome_frequency: float = 0.12
 ## Biome noise contrast; higher = extremes more frequent.
 @export var biome_contrast: float = 2.0
@@ -115,7 +112,7 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @export var rock_tint_paths: Array[NodePath] = [
 	^"../mountains/Sprite2D",
 ]
-## Nodes (Sprite2D) of the mountain snow cap, which use the biome's `snow_color`.
+## Nodes (Sprite2D) of the mountain snow cap.
 @export var snow_tint_paths: Array[NodePath] = [
 	^"../mountains/Sprite2DSnow",
 ]
@@ -130,9 +127,9 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @export var enemy_spawn_margin_tiles: int = 2
 ## Safe margin tiles after the player spawn before the first enemy.
 @export var enemy_safe_gap_tiles: int = 20
-## Initial chunks with fewer enemies (base count × multiplier).
+## Initial chunks with fewer enemies.
 @export var enemy_ramp_first_chunks: int = 2
-## Enemy multiplier in those first chunks.
+## Enemy multiplier in the first chunks.
 @export var enemy_ramp_first_multiplier: float = 0.5
 ## Multiplier increase per chunk beyond the initial stretch.
 @export var enemy_ramp_per_chunk: float = 0.2
@@ -142,8 +139,7 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @export_group("Coins")
 @export var coin_scene: PackedScene = preload("res://scenes/collectables/coin.tscn")
 @export var coins_per_chunk: int = 2
-## Height above the ground where coins spawn: they then fall, bounce and
-## settle with their own gravity (`scripts/collectables/coin.gd`).
+## Height above the ground where coins spawn.
 @export var coin_spawn_height: float = 40.0
 @export_group("Consumables")
 ## Pickup scene for the consumables found on the map (the legacy root
@@ -159,12 +155,11 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 ## with the pickup's own physics.
 @export var consumable_spawn_height: float = 24.0
 @export_group("Decor")
-## Decor names the biomes use in `Biome.decor_kinds` (same order as the arrays below).
+## Decor names the biomes use in `Biome.decor_kinds` (same order as arrays below).
 @export var decor_names: Array[String] = [
 	"bush_1", "bush_2", "tree", "tree_dead", "rock_1", "rock_2"
 ]
-## Textures in `assets/map/decor`. Foliage ones get a runtime copy where only
-## the leaf pixels take the biome tint, so the trunks keep their own browns.
+## Textures in `assets/map/decor`.
 @export var decor_textures: Array[Texture2D] = [
 	preload("res://assets/map/decor/Bush/bush_1.png"),
 	preload("res://assets/map/decor/Bush/bush_2.png"),
@@ -173,15 +168,15 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 	preload("res://assets/map/decor/Rock/rock_1.png"),
 	preload("res://assets/map/decor/Rock/rock_2.png"),
 ]
-## Whether each texture takes the biome's `decor_colors` tint (same order).
+## Whether each texture takes the biome tint (same order).
 @export var decor_tinted: Array[bool] = [true, true, true, false, false, false]
-## Sprite scale (same order): decoration is big and never scaled by depth.
+## Sprite scale (same order).
 @export var decor_scales: Array[float] = [1.9, 1.9, 1.8, 1.8, 1.7, 1.7]
-## Draw order inside the chunk: negative values go behind the grass row.
+## Draw order inside the chunk; negative values go behind the grass row.
 @export var decor_z_index: Array[int] = [0, 0, 0, 0, -1, -1]
 ## Bushes wobble and drop leaves while the player walks through them.
 @export var decor_sways: Array[bool] = [true, true, false, false, false, false]
-## Fallback weights for biomes without `decor_kinds` (same order as `decor_names`).
+## Fallback weights for biomes without `decor_kinds`.
 @export var decor_weights: Array[int] = [4, 4, 1, 1, 2, 2]
 ## Fallback decor per chunk for biomes without `decor_per_chunk`.
 @export var decor_per_chunk: int = 16
@@ -208,6 +203,7 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @export var crate_scene: PackedScene = preload("res://scenes/world/breakable_block.tscn")
 ## Crates rolled per ruin; 0 disables them.
 @export var crates_per_ruin: int = 2
+
 @export_group("Chunks")
 @export var chunk_scene: PackedScene = preload("res://scenes/world/chunk.tscn")
 
@@ -238,9 +234,13 @@ var _structures: WorldStructures
 ## Assembly of one chunk's data (`world_chunk_builder.gd`).
 var _builder: WorldChunkBuilder
 
+## Sub-managers (RefCounted, rebuilt per run).
+var _biome: WorldBiomeManager
+var _decor: WorldDecorManager
+var _spawner: WorldSpawner
+
 
 func _ready() -> void:
-	# Enemies find it by group to read the world configuration.
 	add_to_group("world_generator")
 	# What the run remembers: killed enemies, taken coins, crates, purchases.
 	_persistence = WorldPersistence.new()
@@ -251,11 +251,9 @@ func _ready() -> void:
 		grass_tile_set = _template_grass.tile_set
 
 	_seed = world_seed if world_seed != 0 else randi()
-	# New Game: the seed typed in the menu (0 = the random one above).
 	if SaveGame.pending_seed != 0:
 		_seed = SaveGame.pending_seed
 		SaveGame.pending_seed = 0
-	# Continue: same world and spawn state as the saved run.
 	if SaveGame.pending_load:
 		_seed = int(SaveGame.data.get("seed", _seed))
 		_persistence.restore(SaveGame.data)
@@ -323,6 +321,72 @@ func _process(_delta: float) -> void:
 		_keep_player_inside_world()
 		_streamer.update_chunks(false)
 		_update_biome_tint(false)
+
+
+# ==============================================================================
+# MANAGERS SETUP
+# ==============================================================================
+
+func _build_biome_manager() -> void:
+	_biome = WorldBiomeManager.new()
+	_biome.biomes = biomes
+	_biome.chunk_width_tiles = chunk_width_tiles
+	_biome.transition_tiles = biome_transition_tiles
+	_biome.min_biome_tiles = min_biome_tiles
+	_biome.max_biome_tiles = max_biome_tiles
+	_biome.biome_sector_tiles = biome_sector_tiles
+	_biome.biome_contrast = biome_contrast
+	_biome.setup(_seed, biome_frequency)
+	for path in forest_tint_paths:
+		var node := get_node_or_null(path) as CanvasItem
+		if node:
+			_biome.forest_tint_nodes.append(node)
+	for path in rock_tint_paths:
+		var node := get_node_or_null(path) as CanvasItem
+		if node:
+			_biome.rock_tint_nodes.append(node)
+	for path in snow_tint_paths:
+		var node := get_node_or_null(path) as CanvasItem
+		if node:
+			_biome.snow_tint_nodes.append(node)
+	for path in base_tint_paths:
+		var node := get_node_or_null(path) as ColorRect
+		if node:
+			_biome.base_tint_nodes.append(node)
+
+
+func _build_decor_manager() -> void:
+	_decor = WorldDecorManager.new()
+	_decor.decor_names = decor_names
+	_decor.decor_textures = decor_textures
+	_decor.decor_tinted = decor_tinted
+	_decor.decor_scales = decor_scales
+	_decor.decor_z_index = decor_z_index
+	_decor.decor_sways = decor_sways
+	_decor.decor_weights = decor_weights
+	_decor.biome_manager = _biome
+
+
+func _build_spawner() -> void:
+	_spawner = WorldSpawner.new()
+	_spawner.enemy_scenes = enemy_scenes
+	_spawner.enemy_counts_per_chunk = enemy_counts_per_chunk
+	_spawner.coin_scene = coin_scene
+	_spawner.crate_scene = crate_scene
+	_spawner.structures = structures
+	_spawner.chunk_width_tiles = chunk_width_tiles
+	_spawner.enemy_spawn_margin_tiles = enemy_spawn_margin_tiles
+	_spawner.enemy_safe_gap_tiles = enemy_safe_gap_tiles
+	_spawner.enemy_ramp_first_chunks = enemy_ramp_first_chunks
+	_spawner.enemy_ramp_first_multiplier = enemy_ramp_first_multiplier
+	_spawner.enemy_ramp_per_chunk = enemy_ramp_per_chunk
+	_spawner.enemy_ramp_max_multiplier = enemy_ramp_max_multiplier
+	_spawner.coins_per_chunk = coins_per_chunk
+	_spawner.coin_spawn_height = coin_spawn_height
+	_spawner.crates_per_ruin = crates_per_ruin
+	_spawner.structure_min_gap_tiles = structure_min_gap_tiles
+	_spawner.decor_sway_radius_px = decor_sway_radius_px
+	_spawner.decor_manager = _decor
 
 
 # ==============================================================================
@@ -446,7 +510,7 @@ func next_biome_start_x(world_x: float) -> float:
 
 
 # ==============================================================================
-# CHUNK LOAD / UNLOAD
+# CHUNK STREAMING
 # ==============================================================================
 ## True when the chunk containing `world_x` is already instantiated. Used by the
 ## initial fall: without world below, the fall cannot end.
