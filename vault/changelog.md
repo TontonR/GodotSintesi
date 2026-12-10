@@ -2,6 +2,21 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-10 — la OST entera de cuatro minutos y el bosque rojo rehecho (T-0158, T-0160)
+
+- Los **15 temas** se regeneraron en ACE-Step SFT a 64 pasos con tomas de 240 s:
+  los 29 bucles duran **3:54–3:57** (antes ~1:25 en los biomas y ~2:56 en los
+  boss). Mismos nombres de archivo, así que `Music.GROUPS` no cambia.
+- Cada caption pide un **arco** de cuatro minutos (entrada, desarrollo, medio más
+  fino y vuelta) en vez de un ánimo plano, que es lo que hacía cansino un bucle
+  largo.
+- **Bosque rojo, enfoque nuevo**: fuera el colchón de día. Ahora es *ember folk*
+  en 6/8 con un motivo de cinco notas de flauta sobre mandolina/charango, arpa
+  de marco coja y cello drone — 88 BPM en D dórico de día y el mismo motivo a
+  66 BPM en D menor de noche.
+- Medido (no escuchado): dinámica p10–p90 de 7–21 dB y 1,2–2,4 ataques/s; ninguna
+  toma vacía. Falta el F5 de Ruben.
+
 ## 2026-12-10 — los boss con groove y aire (T-0162)
 
 - Los dos temas de boss se regeneraron como **groove**: `boss` a 112 BPM (D

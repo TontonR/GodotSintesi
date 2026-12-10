@@ -1,8 +1,8 @@
 # Audio / music — 2026-12-10
 
 Instrumental loops generated locally with **ACE-Step 1.5** (`acestep-v15-sft`;
-32 steps for the first pass, 64 for the boss themes; RTX 4060, no LM). The generator lives **outside the repo**:
-`C:\Users\Usuario\Documents\programacion\personal\ACE-Step-1.5`
+64 steps for the current pass; RTX 4060, no LM). The generator lives **outside
+the repo**: `C:\Users\Usuario\Documents\programacion\personal\ACE-Step-1.5`
 (`ost_gen.py` submits the prompts, `make_loops.py` cuts the loops).
 
 ## Direction
@@ -18,6 +18,19 @@ short string motif instead of a lead, and an arrangement that enters from a
 single pulse, breaks down to a drone mid-track and returns heavier. That is
 what keeps the pulse without flattening into one energy level.
 
+**Red Forest is the exception to the day rule.** Its old ambient bed was
+scrapped: day and night now share one **ember-folk** identity — a five-note
+wooden-flute motif over plucked mandolin/charango in 6/8, a limping frame drum
+and a low bowed drone (88 BPM, D dorian by day; 66 BPM, D minor at night with
+the motif low and slow). The biome has a melody to recognise instead of
+another texture, and the two versions are the same tune heard two ways.
+
+Every theme was regenerated on 2026-12-10 for **length**: takes are 240 s and
+the loops land at ~3:55, so a biome visit or a shop stop does not hear the same
+phrase twice. Each caption describes the arc of those four minutes (intro,
+development, a thinner middle, return) instead of a single mood, which is what
+stops a long loop from flattening.
+
 ## Files
 
 `assets/audio/music/*.ogg` (48 kHz stereo Vorbis, import with `loop=true`).
@@ -28,7 +41,7 @@ the generator always makes are the two variants the game rotates between.
 |---|---|---|
 | `title` | main menu | 78 |
 | `meadow_day` / `_night` | Meadow | 76 / 70 |
-| `forest_day` / `_night` | Red Forest | 76 / 74 |
+| `forest_day` / `_night` | Red Forest | 88 / 66 |
 | `cemetery_day` / `_night` | Cemetery | 60 / 60 |
 | `desert_day` / `_night` | Desert | 72 / 72 |
 | `snow_day` / `_night` | Snow | 68 / 66 |
@@ -71,14 +84,14 @@ There are still no SFX, so the `SFX` slider is a placeholder.
 
 `make_loops.py` cuts at a whole number of bars, blends the 3 s after the cut
 into the head (equal weight) so the wrap is continuous, normalises the peak
-(~0.84), encodes with ffmpeg (`libvorbis q6`) and runs
+(~0.89; day themes then 3 dB lower), encodes with ffmpeg (`libvorbis q6`) and runs
 `highpass=f=25,loudnorm=I=-16:TP=-1.5:LRA=11` — gentle on purpose.
 `libsndfile`'s Vorbis writer crashes on multi-minute buffers on Windows, hence
 ffmpeg.
 
 Why SFT and not turbo: turbo (8 steps) was the one that sounded harsh and
-tiring; SFT at 64 steps takes ~70 s per 180 s take on the 4060, and the boss
-loops come out ~2:56 long, so a fight does not hear the same phrase twice.
+tiring; SFT at 64 steps takes ~100 s per 240 s take on the 4060, and the loops
+come out ~3:55 long, so a fight does not hear the same phrase twice.
 Regenerate with `uv run acestep-api` (with `ACESTEP_CONFIG_PATH=acestep-v15-sft`),
 then `uv run python ost_gen.py --takes 2` and `make_loops.py <group>=1 <group>=2`.
 

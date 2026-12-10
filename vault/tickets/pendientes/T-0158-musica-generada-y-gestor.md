@@ -43,3 +43,11 @@ reproductores, crossfade, rotacion de variantes) conectado en
 fuera). Volumen de musica y SFX en Ajustes, en los buses `Music`/`SFX` que crea
 `GameSettings` y guarda en `[audio]`. Probado headless (27/27 cargan con loop);
 falta el F5. Fuera: SFX, stingers y ducking.
+
+**Pase del 2026-12-10: los 15 temas, de 4 minutos.** Se regeneró la OST entera
+en SFT a 64 pasos con tomas de 240 s y bucles de **3:54–3:57** (antes ~1:25–2:56),
+29 archivos con los mismos nombres. Cada caption describe el arco de los cuatro
+minutos en vez de un solo ánimo. `forest_day`/`forest_night` se rehicieron desde
+cero como *ember folk* (ver T-0160). Medido con `ost_metrics.py`: dinámica
+p10–p90 entre 7 y 21 dB y 1,2–2,4 ataques/s, ninguna toma vacía. Falta oírlos en
+F5.
