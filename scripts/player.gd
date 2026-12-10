@@ -772,6 +772,8 @@ func take_damage(amount: int) -> void:
 
 ## New enemies (wolf, toad, demon) also send knockback, knockup and
 ## control lock; those that don't pass them behave as before.
+## Returns true only when the hit removed health: guard, parry, i-frames and
+## immortality return false, so a projectile can tell a clean hit from a stop.
 func take_damage_from(
 	amount: int,
 	attacker_position: Vector2,
@@ -779,14 +781,14 @@ func take_damage_from(
 	knockup_lock: float = 0.0,
 	knockup: float = 0.0,
 	attacker: Node = null
-) -> void:
+) -> bool:
 	var from_front := is_attack_from_front(attacker_position)
 	# If guard (or parry) or the cloak stops the hit, there is no knockback.
 	# Debug immortality does not change knockback: it still applies.
 	var invulnerable := _invulnerability_timer > 0.0
 	var applied := _apply_damage(amount, from_front, attacker)
 	if not applied and ((from_front and _is_guarding) or invulnerable):
-		return
+		return false
 	var away := signf(global_position.x - attacker_position.x)
 	if is_zero_approx(away):
 		away = -1.0 if _facing_right else 1.0
@@ -796,6 +798,7 @@ func take_damage_from(
 		velocity.y = -knockup
 	if knockup_lock > 0.0:
 		_control_lock_timer = maxf(_control_lock_timer, knockup_lock)
+	return applied
 
 
 ## Used by the demon's jet to know if guard stops the hit.

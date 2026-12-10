@@ -200,6 +200,13 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   so `_update_behavior()` cannot overwrite the cue, shows the golden beat for
   `phase_telegraph` (0.35 s), then plays `attack2`, fires the free push and pulls the
   second wave — invulnerable, golden and shoving at the same time.
+- **Teleport (2026-12-06)**: `_physics_process()` decays `_teleport_cd_left` and, when it
+  reaches 0 with the wizard idle, calls `_teleport()`: fade out (`teleport_fade` 0.16 s),
+  `_land_from_teleport()` moves it to the farthest side of the player clamped by
+  `dungeon.clamp_x_to_hall()` and grounded with `_ground_y_at()`, then fades back in. The
+  fade sets `_phase_invuln` (same as the ghost) and freezes the AI with `_teleporting`, which
+  ends with the tween. Cooldown **15 s**, slower than the ghost's 8 s, and distance
+  120-240 px; `fx.dust()` marks both ends. The poison variant inherits it untouched.
 - **Death**: `_on_death()` calls `_die()` on every living summon before `super._on_death()`.
 - `wizard_projectile.tscn` **runs `wizard_bolt.gd`** (2026-12-04), which
   `extends archer_projectile` and keeps its contract `setup(dir, speed, damage,
@@ -248,8 +255,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   and otherwise the orb; `Cast.FIRE` (dark column) never comes out and the scene nulls
   `fire_column_scene`.
   - **Orb** (`poison_orb.gd/.tscn`): `burst_count = 1`, 140 px/s, **8** direct damage, and it
-    bursts into a `PoisonCloud` (26 px, 2 s, 4 dps, 3 s of poison) on the player, on a wall
-    or after 3.5 s. Like the wizard's bolt only guard or parry stop it; drawn in code.
+    bursts into a `PoisonCloud` (26 px, 2 s, 4 dps, 3 s of poison) on a clean hit, on a wall
+    or after 3.5 s. Guard, parry, i-frames and player hits stop or destroy it and pop it
+    **without** the cloud (`pop()`); drawn in code with a pulsing halo and a gas trail.
   - **Puddle** (`poison_puddle.gd`, instantiated by code): 0.6 s rune telegraph on the
     player's spot, then 3 s of pool. Every 0.5 s inside: **2** damage through
     `take_damage_from` (so the guard and the parry count), 2 dps / 3 s of poison and a
