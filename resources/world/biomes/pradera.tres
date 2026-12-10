@@ -4,9 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://wk8mu4wmlpjf" path="res://scenes/enemies/slime.tscn" id="2_6un0d"]
 [ext_resource type="PackedScene" uid="uid://dbyg0vpbauvxa" path="res://scenes/enemies/orc.tscn" id="2_orc"]
 [ext_resource type="PackedScene" uid="uid://r5htf5w2ha3y" path="res://scenes/enemies/mutant_toad.tscn" id="3_swogl"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/viking.tscn" id="4_viking"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/bad_faith_wizard.tscn" id="4_wizard"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/no_honour_warrior.tscn" id="4_warrior"]
 
 [resource]
 script = ExtResource("1_biome")
@@ -26,5 +23,5 @@ ambient_density = 0.2
 ambient_leaf_color = Color(0.55, 0.95, 0.4, 1)
 spawn_weight = 0.55
 terrain_amplitude_multiplier = 0.95
-enemy_scenes = Array[PackedScene]([ExtResource("2_orc"), ExtResource("2_6un0d"), ExtResource("3_swogl"), ExtResource("4_viking"), ExtResource("4_wizard"), ExtResource("4_warrior")])
-enemy_counts = Array[int]([3, 3, 1, 2, 2, 2])
+enemy_scenes = Array[PackedScene]([ExtResource("2_orc"), ExtResource("2_6un0d"), ExtResource("3_swogl")])
+enemy_counts = Array[int]([3, 3, 1])

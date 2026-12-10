@@ -30,6 +30,8 @@ const BOSS_SCENE := preload("res://scenes/enemies/bad_faith_wizard.tscn")
 ## a castle opened without a biome, keeps `BOSS_SCENE` (the purple wizard).
 const POISON_BOSS_SCENE := preload("res://scenes/enemies/poison_wizard.tscn")
 const TILE_SIZE := 32
+## Violet of the portal that opens on the arena after the boss dies.
+const PORTAL_COLOR := Color(0.62, 0.24, 1.0, 1.0)
 ## Player origin is ~27 px above the feet; 30 leaves a 3 px fall.
 const SPAWN_ABOVE_PX := 30.0
 ## Radius (px) around a pad where the prompt shows and F works.
