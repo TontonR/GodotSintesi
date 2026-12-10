@@ -93,8 +93,8 @@ elemento. Cada variante cambia el color de la ropa y los ataques:
 3. Ataques por elemento (borrador a concretar con Ruben):
    - **Veneno (T-0152, cerrado)**: orbes que explotan en nube + charco telegrafiado;
      invoca 2 slimes; sin fuego oscuro; conserva la nova.
-   - **Electricidad (T-0161)**: rayo telegrafiado + proyectil de energía + orbe de
-     fase 2; invoca 2 storm wisps (a confirmar).
+   - **Electricidad (T-0161, cerrado)**: cadena de puntos de electricidad, beam
+     horizontal y bolt; **sin invocaciones**; ropa amarilla.
    - **Fuego**: columna/bola de fuego con quemadura (T-0149).
    - **Hielo**: onda o proyectil que ralentiza/congela.
    - **Cementerio (mago actual)**: agujero negro que atrae y explota; el `Cast.FIRE` oscuro
@@ -106,8 +106,8 @@ elemento. Cada variante cambia el color de la ropa y los ataques:
 ## Preguntas pendientes (por variante, Ruben las detallará)
 
 - **Pradera**: cerrada en T-0152 (slimes, sin fuego oscuro, nova sí).
-- **Bosque rojo**: ficha propuesta en T-0161 (*Wizard of the Storm*, rayo, bolt,
-  orbe de fase 2 y storm wisps); pendiente del visto bueno de Ruben.
+- **Bosque rojo**: cerrada en T-0161 (*Wizard of the Storm*: sin invocaciones,
+  cadena de puntos, beam y bolt, ropa amarilla).
 - **Fuego / hielo / cementerio**: ataque concreto de cada elemento
   (¿proyectil, telegrafiado en el mapa o ambos?), nombre, color de ropa, valores
   (daño, cadencia, radio, duración de estados y telegráfico), invocaciones (caballeros u

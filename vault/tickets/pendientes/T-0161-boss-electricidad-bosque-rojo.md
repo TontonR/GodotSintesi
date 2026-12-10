@@ -14,22 +14,28 @@
 ## Problema
 
 Segunda variante del boss por bioma (T-0150): el castillo de **bosque rojo
-(`Red Forest`)** debe tener su propio Bad Faith Wizard, con ropa eléctrica y un kit
-basado en los efectos de electricidad de Sprite Fusion. Nombre propuesto:
+(`Red Forest`)** debe tener su propio Bad Faith Wizard, con **ropa amarilla** y un kit
+basado en los efectos de electricidad de Sprite Fusion. Nombre aprobado:
 **Wizard of the Storm**.
 
-Regla de balance de este ticket: **todo el daño es evitable**; cada ataque tiene
-aviso previo, radio/tiempo para esquivar y ninguna cadena hace daño sin telegráfico.
+Regla de balance: **todo el daño es evitable**; cada ataque tiene aviso previo,
+radio/tiempo para esquivar y ninguna cadena hace daño sin telegráfico.
 
 ## Identidad
 
-- Ropa cian/azul eléctrico: tinte del sprite (multiply, como el verde de T-0152) y
-  `blood_color` cian.
-- Paleta de Sprite Fusion `VOLT` (la de `lightning`): blanco `#ffffff`, `#e9f8ff`,
-  `#a3dcff`, `#5eb0ff`, `#5b6cff`, `#4733c4` y azul noche `#2a1b78`. El rayo es
-  **blanco-azul, no amarillo**, para no confundirse con el oro de la UI ni con el parry.
-- Kit base heredado: fase de invulnerabilidad al 50 %, 75 % de daño mientras queden
-  invocaciones, portal de arena y guardado del boss (T-0137).
+- **Ropa amarilla**. El sprite es morado y un `modulate` multiplicativo no lo vuelve
+  amarillo: hace falta un **shader de reemplazo de tono** (morado → amarillo,
+  conservando luminancia) aplicado al `AnimatedSprite2D` de la variante, o arte nuevo.
+  Es el único punto del ticket que no se resuelve con exports.
+- Rayos y partículas en la paleta `VOLT` de Sprite Fusion: blanco `#ffffff`,
+  `#e9f8ff`, `#a3dcff`, `#5eb0ff`, `#5b6cff`, `#4733c4` y azul noche `#2a1b78`.
+  El rayo es **blanco-azul, no amarillo**, para no confundirse con el oro de la UI ni
+  con el parry.
+- `blood_color`: amarillo eléctrico suave (propuesta `0.95, 0.85, 0.3`) para que las
+  chispas del golpe acompañen a la ropa; ajustable a cian si desentona.
+- **Sin invocaciones**: no hay caballeros, slimes ni storm wisps. Por tanto tampoco
+  hay reducción del 75 % al daño: el boss recibe daño completo. Se mantienen la fase
+  de invulnerabilidad al 50 %, el portal y el guardado del boss (T-0137).
 
 ## Efectos de Sprite Fusion que se usan
 
@@ -38,146 +44,167 @@ Referencias (MIT): <https://www.spritefusion.com/pixel-art-vfx/lightning> y
 `assets/vfx/spritefusion/lightning.ts` y `energy.ts` y se portan a nodos dibujados en
 código, sin texturas, como `spritefusion_parry.gd`/`spritefusion_blood.gd`.
 
-| Receta | Variante | Dónde se usa en el boss |
+| Receta | Variante | Dónde se usa |
 |---|---|---|
-| `lightning` | **strike** | Ataque de zona: nube/aviso, rayo triple desde el cielo, destello, sacudida, marca quemada y arcos que reptan |
-| `lightning` | **impact** | Impacto del proyectil (estrella de rayos, anillo, chispas y humo) y estallido al morir |
-| `lightning` | **arc** | Cadena visual entre el punto de impacto y 2 puntos laterales; arcos del orbe de fase 2 |
-| `lightning` | **crackle** | Aura del boss y estado “electrocutado” del jugador (arcos sobre el contorno) |
-| `energy` | **charge** | Aviso de 0,35 s en la mano antes de lanzar el proyectil (motas que convergen) |
-| `energy` | **bolt** | Proyectil: esfera/rayo con estela afilada y fogonazo de salida |
-| `energy` | **orb** | Peligro de fase 2: orbe flotante que descarga contra el suelo cada ~1,4 s |
-| `energy` | **beam** | Opcional, no en la primera pasada: barrido horizontal telegrafiado |
+| `lightning` | **arc (chain)** | **Ataque insignia**: hasta 3 puntos de electricidad (4 en fase 2) que se encienden y se conectan en cadena; los arcos saltan de uno a otro |
+| `lightning` | **impact** | Estallido en cada punto de la cadena, en los extremos del beam, al impactar el bolt y al morir el boss |
+| `lightning` | **crackle** | Aura del boss y marco de la pantalla al recibir el shock |
+| `lightning` | **strike** | No se usa en la primera pasada (queda como opción futura) |
+| `energy` | **charge** | Aviso de 0,35 s en la mano antes de lanzar el bolt |
+| `energy` | **bolt** | Proyectil básico con estela afilada |
+| `energy` | **beam** | **Rayo horizontal** telegrafiado que cruza la arena y se salta |
+| `energy` | **orb** | No se usa (era el peligro de la fase 2 con invocaciones) |
 
-La receta `strike` real: aviso de nubes (0,42 s), 3 descargas a 0,62/1,02/1,36 s,
-destello, `ripple` y sacudida; `impact`: estrella de 7 rayos 0,3 s + anillo + 64
-chispas; `arc`: saltos cada 0,05 s durante 0,9 s; `crackle`: arcos sobre la silueta
-y descargas cada 0,5–0,8 s; `orb`: orbe con filamentos y zap al suelo cada 1,1–1,5 s.
+Recetas reales: `arc` enlaza puntos cada 0,05 s durante ~0,9 s, con marcas en el suelo
+y descargas al conectar; `impact` es una estrella de 7 rayos de 0,3 s + anillo + 64
+chispas; `beam` abre en 0,07 s con borde dentado y pulso; `crackle` dibuja arcos sobre
+el contorno.
 
 ## Ataques
 
-1. **Sky strike** (zona telegrafiada, sustituye al `Cast.FIRE` oscuro).
-   - Runa circular bajo el jugador con **0,8 s** de aviso (se puede andar fuera).
-   - Al caer: rayo triple de `lightning.strike` en el punto marcado.
-   - **16 de daño** una sola vez en 28 px de radio; no deja tick ni charco.
-   - Tras el impacto, 2 arcos cortos reptan hacia los lados: **solo visual**, sin daño.
-   - Deja marca quemada 2 s y sacudida suave.
-2. **Energy bolt** (proyectil, sustituye al abanico de 3 bolas).
-   - `energy.charge` en la mano durante el wind-up (0,35 s) y una sola esfera.
-   - Velocidad ~200 px/s, legible; se puede saltar o esquivar.
-   - Impacto: **10 de daño** + `lightning.impact` + estado *electrocutado* (~2,5 s).
-   - Si el jugador lo para o bloquea, el proyectil muere **sin** aplicar el estado
-     (mismo contrato que el orbe de veneno de T-0152: defender bien no castiga).
-3. **Nova de empuje** (`Cast.REPEL`): se conserva, cian, **0 daño**; solo desplaza.
-4. **Plasma orb** (fase 2, por debajo del 50 %).
-   - Un orbe flotante en la arena (`energy.orb`), máximo **1** a la vez, 6 s de vida.
-   - Descarga contra el suelo cada **1,4 s**, con brillo de aviso 0,25 s antes.
-   - **8 de daño** en 14 px; se esquiva andando. Reaparece 4 s después mientras el
-     boss siga en fase 2.
-5. **Invocaciones**: 2 **storm wisps** propuestos = `ghost.tscn` a escala 0,7, tinte
-   cian, `base_attack` 5 y recarga 3,0 s (más lentos y flojos que uno salvaje), sin
-   fuego oscuro. Alternativa si resulta caótico: 2 slimes cian como en pradera.
+1. **Cadena de puntos** (zona telegrafiada; ataque principal).
+   - Aparecen **3 puntos** de electricidad en el suelo (en fase 2, **4**): uno bajo el
+     jugador y el resto a los lados, dentro de la sala.
+   - **0,7 s de aviso**: cada punto es un círculo/aro cian con chispas que suben; se
+     puede andar fuera.
+   - Al cerrarse: `lightning.arc` conecta los puntos en cadena y cada uno estalla con
+     `lightning.impact`.
+   - **9 de daño** al jugador por cada punto que pise en el instante de la descarga
+     (radio 16 px). Los arcos entre puntos son **solo visuales**: no dañan la línea.
+   - Los puntos se colocan con `clamp_x_to_hall()` y sobre `ground_y_at()`.
+2. **Beam horizontal** (zona telegrafiada; “invocar rayos”).
+   - Una línea fina cian a la altura del pecho del jugador cruza la arena durante
+     **0,7 s** (aviso), con chispas en el suelo bajo la línea.
+   - Después, `energy.beam` dispara un rayo horizontal durante **0,3 s**.
+   - **14 de daño** una vez si el jugador está en la franja; **se salta** (el salto
+     limpia la altura) o se esquiva saliendo del tramo.
+   - El beam se ancla en dos puntos del suelo que estallan con `lightning.impact` al
+     empezar y al terminar: el impacto tiene función, no es solo decoración.
+   - En fase 2 el aviso baja a 0,6 s y el beam puede salir dos veces con 0,9 s de
+     separación; sigue siendo esquivable con un salto bien timed.
+3. **Energy bolt** (proyectil básico).
+   - `energy.charge` en la mano 0,35 s y una esfera a ~200 px/s.
+   - **10 de daño** + `lightning.impact`; al impactar aplica el **shock** (punto 3).
+   - Si lo para o bloquea, muere **sin** aplicar shock (mismo contrato que el orbe de
+     veneno de T-0152: defender bien no castiga).
+4. **Nova de empuje** (`Cast.REPEL`): se conserva, cian, **0 daño**; solo desplaza.
+5. **Sin invocaciones**: la oleada al 50 % no existe; la fase solo cambia el kit
+   (4 puntos de cadena, beam más rápido) y mantiene la invulnerabilidad del break.
 
-**Reparto de casts**: nova si el jugador está pegado; en fase 2 el orbe cuando no haya
-uno activo; el resto, ~50 % strike y ~50 % bolt. Nunca dos strikes seguidos sin respiro.
+**Reparto de casts**: nova si el jugador está pegado; el resto alterna cadena y beam
+con el bolt como relleno. Nunca dos cadenas seguidas sin respiro.
 
-## Estado “electrocutado” (jugador)
+## Shock: aturdimiento de pantalla
 
-- Duración **2,5 s**, se refresca pero no se acumula.
-- **−15 % velocidad** de movimiento (reutiliza `apply_slow(0.85, 2.5)` de T-0152).
-- **Sin daño por tick**: el daño va en el golpe, así que todo el daño sigue siendo
-  evitable y no hay muertes por un DOT que no se ve.
-- Visual: `lightning.crackle` sobre el jugador (arcos cian) mientras dure; si los VFX
-  están apagados, el estado sigue aplicando el slow.
+Al recibir un ataque eléctrico (bolt, cadena o beam):
+
+- **Un frame congelado** (hit-stop de un solo frame renderizado).
+- **Brillo cian-blanca más alto** durante **0,2 s** (flash a alpha ~0,55).
+- Después **se desvanece durante ~1 s**, no de golpe.
+- No hace daño por tick, no ralentiza ni bloquea el control más allá del frame
+  congelado: el castigo es el daño del golpe y la pérdida de lectura.
+- El estado no se guarda ni se acumula: cada impacto reinicia el flash.
+
+Implementación propuesta en `FX`: `shock_screen()`, con un `CanvasLayer` de flash en
+`process_mode = ALWAYS`; congela un frame con `get_tree().paused = true` + espera un
+`process_frame` y despausa, y mantiene el tween de alpha en tiempo real. Si el pause
+choca con el menú/inventario, la alternativa es `Engine.time_scale = 0` durante un
+frame con un nodo ALWAYS que lo restaure. Es la única pieza delicada del ticket.
 
 ## Valores iniciales (ajustables)
 
 | Cosa | Valor |
 |---|---|
 | Vida / daño base | 750 / 15 (igual que el mago actual) |
-| Strike: daño / radio / aviso | 16 / 28 px / 0,8 s |
+| Cadena: puntos / aviso / daño / radio | 3 (4 en fase 2) / 0,7 s / 9 / 16 px |
+| Beam: daño / aviso / activo / franja | 14 / 0,7 s / 0,3 s / ~16 px de alto |
 | Bolt: daño / velocidad / radio | 10 / 200 px/s / 5 px |
-| Shock: duración / slow | 2,5 s / −15 % |
-| Orbe fase 2: daño / radio / intervalo / vida | 8 / 14 px / 1,4 s / 6 s |
-| Aviso del zap del orbe | 0,25 s |
+| Shock: freeze / brillo / fundido | 1 frame / 0,2 s / 1 s |
 | Nova | 0 daño, igual que el base |
-| Storm wisps | 2 + 2 (oleada al 50 %), 40 hp, escala 0,7 |
 
-Con 100 hp de jugador, un fallo del strike (16) o del bolt (10) deja margen para
-seguir; dos fallos seguidos no matan.
+Con 100 hp, fallar la cadena entera (9) o el beam (14) deja margen; el bolt (10) no
+mata ni encadenado con un solo fallo.
 
 ## Plan técnico
 
 1. **VFX compartidos**
-   - `scripts/fx/spritefusion_lightning.gd` (`SpriteFusionLightning`): `strike`,
-     `impact`, `arc` y `crackle` en world-space, con dither Bayer y `particle_scale`.
+   - `scripts/fx/spritefusion_lightning.gd` (`SpriteFusionLightning`): `arc`, `impact`
+     y `crackle` en world-space con dither Bayer y `particle_scale`; `strike` se puede
+     portar ya o dejar para después.
    - `scripts/fx/spritefusion_energy.gd` (`SpriteFusionEnergy`): `charge`, `bolt` y
-     `orb`; el `beam` se deja para una segunda pasada.
+     `beam`.
+   - `FX.shock_screen()` con el hit-stop y el flash descritos.
    - Guardar las recetas MIT en `assets/vfx/spritefusion/` y anotarlas en el README.
-2. **Selección por bioma**
-   - `DungeonGenerator`: nueva constante `ELECTRIC_BOSS_SCENE` y caso `"Red Forest"`
-     en `_boss_scene_for()`; el resto sigue cayendo al mago morado.
-   - `scenes/enemies/electric_wizard.tscn` hereda la escena del mago y solo cambia
-     `projectile` (bolt eléctrico), `summon_scene` (ghost), `blood_color` y valores.
-3. **Variante** (`scripts/enemies/electric_wizard.gd`, hereda de `bad_faith_wizard`)
-   - `_init`: tinte/tint de ropa, `projectile_damage = 10`, `projectile_speed = 200`,
+2. **Ropa amarilla**
+   - `resources/shaders/storm_robe.gdshader` (o similar): convierte los tonos morados
+     del sprite a amarillo conservando brillo/sombra; se aplica solo en la escena de la
+     variante. Si el resultado no convence, la alternativa es arte dedicado.
+3. **Selección por bioma**
+   - `DungeonGenerator`: `ELECTRIC_BOSS_SCENE` y caso `"Red Forest"` en
+     `_boss_scene_for()`; el resto sigue cayendo al mago morado.
+   - `scenes/enemies/electric_wizard.tscn` hereda la escena del mago, **sin**
+     `summon_scene`, con `projectile` = bolt eléctrico y los valores de arriba.
+4. **Variante** (`scripts/enemies/electric_wizard.gd`, hereda de `bad_faith_wizard`)
+   - `_init`: ropa/`blood_color`, `projectile_damage = 10`, `projectile_speed = 200`,
      `burst_count = 1`, `attack_cooldown` ~2,4 s.
-   - `_pick_cast`/`_perform_attack`: `BURST` = bolt, `CAST_STRIKE = 7` = rayo,
-     `REPEL` se conserva, `CAST_ORB = 8` en fase 2; `Cast.FIRE` no sale nunca.
-   - `_spawn_strike()`: instancia `LightningStrike` en la posición del jugador.
-   - `_spawn_orb()`: instancia `PlasmaOrb` con límite de 1 y lo recuerda.
-   - `_summon_wave()`: 2 ghosts con tinte/escala/daño ajustados, sin
-     `_dress_in_dark_fire`.
+   - `_pick_cast`/`_perform_attack`: `BURST` = bolt, `CAST_CHAIN = 7`,
+     `CAST_BEAM = 8`, `REPEL` se conserva; `Cast.FIRE` no sale nunca.
+   - `_spawn_chain()`: pide a `ChainNodes` los puntos y espera su señal de descarga
+     para aplicar daño; máximo de puntos según fase.
+   - `_spawn_beam()`: instancia `ElectricBeam`; fase 2 cambia aviso/cadencia.
+   - `_summon_wave()`: no se llama (sin escena de invocación).
    - `_build_crackle()`: aura del cuerpo (partículas 1×1 + arcos procedurales).
    - `_on_death`: `lightning.impact` grande + cadena de arcos, sin daño.
-4. **Nodos de ataque**
-   - `scripts/enemies/lightning_strike.gd` (+ escena o instancia directa): rune de
-     aviso, rayo, daño único, marca y limpieza; `setup(damage, telegraph, radius)`.
+5. **Nodos de ataque**
+   - `scripts/enemies/chain_nodes.gd`: coloca 3–4 puntos, dibuja aros/chispas de
+     aviso, conecta con arcos, aplica daño en cada punto y se limpia; emite `zapped`.
+   - `scripts/enemies/electric_beam.gd`: línea de aviso, beam activo, hitbox/franja,
+     anclajes con impact y limpieza.
    - `scripts/enemies/electric_bolt.gd` (+ `.tscn`): mismo contrato que
      `poison_orb.gd` (`setup(dir, speed, damage, shooter)`), dibujo propio, impacto
-     `lightning.impact` y `apply_shock` al jugador; guardia/parry lo destruyen sin estado.
-   - `scripts/enemies/plasma_orb.gd`: flota, aviso, zap al `ground_y_at()`, límite y
-     `queue_free()` limpio.
-5. **Jugador**
-   - `apply_shock(seconds)` (o llamada directa a `apply_slow`) + `ShockAura` visual;
-     `_clear_shock` al morir/cargar y `save_state` sin persistir el estado.
-   - No duplicar el sistema de veneno: el shock no hace DOT.
+     `lightning.impact` y `FX.shock_screen()` al acertar; guardia/parry lo destruyen
+     sin shock.
 6. **Ajustes VFX**
    - `VfxSettings.lightning_enabled` (config `[vfx] lightning`) + fila en Ajustes si
-     entra en el alcance de T-0143; el daño no se apaga, solo el dibujo.
+     entra en T-0143; el daño no se apaga, solo el dibujo. El shock visual también
+     respeta el ajuste (el daño sigue).
 7. **Verificación**
-   - `tools/electric_shot.gd`: forzar cada cast, comprobar daño y aviso, que el orbe
-     se limita a 1, que los nodos se limpian y que el parry anula el shock.
-   - Capturas 1× y 2× de: strike antes/después, bolt, aura, orbe y muerte.
+   - `tools/electric_shot.gd`: forzar cada cast, comprobar aviso/daño, que la cadena
+     respeta 3/4 puntos, que el beam se salta, que el parry anula el shock, que el
+     hit-stop dura un frame y que todos los nodos se limpian.
+   - Capturas 1× y 2×: cadena antes/después, beam, bolt, aura, shock y muerte.
 8. **Docs**: `docs/enemies.md` (ficha de la variante), `docs/dungeon.md` (mapa de
-   biomas → boss), `docs/fx.md` (sección de rayo/energía), `docs/player.md` (shock);
-   changelog, estado y ticket al cerrar.
+   biomas → boss), `docs/fx.md` (rayo/energía y shock), `docs/player.md` si toca el
+   estado; changelog, estado y ticket al cerrar.
 
-## Decisiones a confirmar (Ruben)
+## Decisiones ya cerradas (2026-12-10, Ruben)
 
-- ¿Nombre **Wizard of the Storm** o prefieres otro?
-- ¿Invocaciones: 2 ghosts (“storm wisps”) o 2 slimes cian? ¿O ninguna?
-- ¿El shock solo ralentiza y se ve, o quieres también 1 dps durante 2,5 s?
-- ¿El **plasma orb** solo en fase 2 o también antes, con menos frecuencia?
-- ¿Quieres el `beam` horizontal telegrafiado como ataque extra, o lo dejamos fuera?
-- ¿El strike es uno solo por cast o quieres dos marcas seguidas (la segunda en la
-  posición actual del jugador) para castigar quedarse quieto?
+- Nombre **Wizard of the Storm**.
+- **Sin invocaciones**: la identidad son los puntos de electricidad conectados en
+  cadena (un ataque).
+- Shock = **pantalla congelada un frame + brillo alto 0,2 s + fundido de 1 s**.
+- El **impact** de Sprite Fusion se usa en cadena, beam, bolt y muerte.
+- El boss **invoca rayos** con el **beam**.
+- **Ropa amarilla**.
 
 ## Criterios de aceptación
 
 - [ ] En el castillo de bosque rojo aparece *Wizard of the Storm*, no el mago morado.
-- [ ] Ropa/sangre/FX cian-blancos coherentes con `lightning`/`energy`.
-- [ ] Strike telegrafiado (0,8 s) que se puede esquivar andando; daño único.
-- [ ] Bolt con aviso de carga, esquivable, y shock que no se aplica si se para.
+- [ ] Ropa amarilla real (shader o arte), con rayos blanco-azules.
+- [ ] Cadena de 3 puntos (4 en fase 2) telegrafiada 0,7 s, esquivable, con arcos e
+      `impact` en cada punto.
+- [ ] Beam horizontal telegrafiado que se puede saltar/esquivar, con anclajes de
+      `impact`.
+- [ ] Bolt con aviso de carga y shock que no se aplica si se para.
+- [ ] Shock: un frame congelado, brillo 0,2 s y fundido ~1 s, sin DOT ni bloqueo extra.
 - [ ] Nova de empuje conservada; `Cast.FIRE` oscuro ya no aparece.
-- [ ] Plasma orb de fase 2 limitado a 1, con aviso antes de cada descarga.
-- [ ] 2 invocaciones ajustadas, sin fuego oscuro, y segunda oleada al 50 % intacta.
-- [ ] Aura/crackle del boss y del jugador legibles a 1× y 2×, sin tapar el combate.
+- [ ] Sin invocaciones y sin reducción del 75 %; fase al 50 % con invulnerabilidad.
+- [ ] Aura/crackle legibles a 1× y 2×, sin tapar el combate ni el HUD.
 - [ ] Todos los nodos se limpian; sin acumulación; desactivable por VFX/calidad.
-- [ ] `docs/enemies.md`/`docs/dungeon.md`/`docs/fx.md`/`docs/player.md` actualizados;
-      changelog y estado al cerrar.
+- [ ] `docs/enemies.md`/`docs/dungeon.md`/`docs/fx.md` actualizados; changelog y
+      estado al cerrar.
 
 ## Resultado
 
-Pendiente. Diseño propuesto a partir de las recetas MIT de Sprite Fusion; Ruben
-revisa y dice qué cambiar antes de implementar.
+Pendiente. Diseño cerrado con Ruben (2026-12-10) sobre las recetas MIT de Sprite
+Fusion; listo para implementar.

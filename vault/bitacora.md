@@ -2061,3 +2061,12 @@ Formato de entrada:
   propuestos. Todo el daño es evitable y con números para 100 hp de jugador.
 - T-0150 actualiza su tabla de variantes con el enlace a T-0161; quedan fuego, hielo y
   cementerio. A la espera de que Ruben confirme nombre, invocaciones y alcance.
+
+### T-0161 · decisiones de Ruben (2026-12-10)
+
+- Nombre *Wizard of the Storm*; **sin invocaciones** (ni slimes ni ghosts): el ataque
+  identitario es una cadena de hasta 3 puntos de electricidad (4 en fase 2).
+- Shock = un frame congelado + brillo alto 0,2 s + fundido de ~1 s, sin DOT.
+- El `impact` de Sprite Fusion se usa en cadena, beam, bolt y muerte; el boss invoca
+  rayos con el **beam**; ropa **amarilla** (necesita shader de tono, el multiply no vale).
+- Ticket reescrito sin orbe ni invocaciones; el 75 % de reducción desaparece con ellas.
