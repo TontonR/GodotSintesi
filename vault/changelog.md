@@ -2,6 +2,23 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-10 — salto al siguiente castillo en el numpad y tres fichas de boss
+
+- **Debug**: `KP .` (y `Ctrl+.`) lleva al jugador a la siguiente **puerta de castillo**
+  a la derecha sin parar en ruinas, tiendas ni campamentos.
+  `WorldGenerator.next_castle_door_x()` filtra la estructura de la puerta por
+  `CASTLE_DOOR_STRUCTURE_PATH` sobre los mismos 64 chunks que ya recorría KP3, y
+  `DebugTools._teleport_to_castle()` reutiliza `_travel_to_x()`, así que el cuerpo cae
+  sobre el suelo al lado de la torre y el prompt `F: enter` aparece. **No entra solo**:
+  la puerta mantiene su regla de una visita por run (T-0134). Dentro del castillo no
+  hace nada, porque el mundo está descargado.
+- **Tickets**: T-0163 (*Wizard of the Embers*, fuego, desierto), T-0164 (*Wizard of the
+  Frost*, hielo, nieve) y T-0165 (*Wizard of the Void*, agujeros negros y explosiones,
+  cementerio) abiertos con propuesta de identidad, ataques, valores, FX y las preguntas
+  que Ruben tiene que cerrar. Sin empezar: la tabla de T-0150 queda completa.
+- **OST aprobada**: Ruben dio por buena la música el 2026-12-10, así que el F5 de
+  T-0158 y T-0160 queda cerrado y sólo falta el merge de `feat/audio-ost`.
+
 ## 2026-12-10 — OST entera rehecha, sin flautas y con instrumentos fantásticos (T-0158, T-0160)
 
 - **15 temas nuevos** (2 tomas de 240 s cada uno). Fuera los bancos genéricos:

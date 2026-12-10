@@ -20,10 +20,10 @@ desarrolla con detalle y referencia a este.
 | Bioma | Elemento | Ticket |
 |---|---|---|
 | Pradera (Meadow) | veneno | **T-0152 · *Wizard of the Rot*** (hecho, en `revision`) |
-| Bosque rojo (Red Forest) | electricidad | **T-0161 · *Wizard of the Storm*** |
-| Desierto | fuego | pendiente de abrir |
-| Zona nevada (Snow) | hielo | pendiente de abrir |
-| Cementerio | agujeros negros y explosiones | pendiente de abrir (reconversión del mago actual) |
+| Bosque rojo (Red Forest) | electricidad | **T-0161 · *Wizard of the Storm*** (hecho, en `revision`) |
+| Desierto | fuego | **T-0163 · *Wizard of the Embers*** (`abierto`, espera repaso de Ruben) |
+| Zona nevada (Snow) | hielo | **T-0164 · *Wizard of the Frost*** (`abierto`, espera repaso de Ruben) |
+| Cementerio | agujeros negros y explosiones | **T-0165 · *Wizard of the Void*** (`abierto`, espera repaso; reconvierte el mago actual) |
 
 Cada ticket de variante debe cerrar: nombre e identidad, color de ropa, ataques
 (proyectil y/o telegrafiado), estados, invocaciones, valores y FX. El loot queda fuera
@@ -108,10 +108,11 @@ elemento. Cada variante cambia el color de la ropa y los ataques:
 - **Pradera**: cerrada en T-0152 (slimes, sin fuego oscuro, nova sí).
 - **Bosque rojo**: cerrada en T-0161 (*Wizard of the Storm*: sin invocaciones,
   cadena de puntos, beam y bolt, ropa amarilla).
-- **Fuego / hielo / cementerio**: ataque concreto de cada elemento
-  (¿proyectil, telegrafiado en el mapa o ambos?), nombre, color de ropa, valores
-  (daño, cadencia, radio, duración de estados y telegráfico), invocaciones (caballeros u
-  otra cosa) y qué ocurre si el castillo cae en un bioma sin variante definida.
+- **Fuego / hielo / cementerio**: cada uno tiene ya ticket con una **propuesta**
+  cerrada de ataque, valores e invocaciones (T-0163, T-0164, T-0165); Ruben tiene que
+  repasarlas y cerrar nombre, invocaciones y estados (quemadura, congelación, atracción)
+  antes de empezar. Queda abierto qué ocurre si el castillo cae en un bioma sin variante
+  definida.
 
 ## Criterios de aceptación
 
@@ -125,6 +126,7 @@ elemento. Cada variante cambia el color de la ropa y los ataques:
 
 ## Resultado
 
-Pendiente. Diseño base cerrado con Ruben (2026-12-04); la variante de pradera ya tiene
-ficha completa en T-0152. Faltan las otras cuatro variantes y sus tickets. El loot queda
-fuera.
+Pendiente. Diseño base cerrado con Ruben (2026-12-04). Las cinco variantes tienen
+ficha: T-0152 (pradera, en `revision`), T-0161 (bosque rojo, en `revision`), T-0163
+(desierto), T-0164 (nieve) y T-0165 (cementerio), estas tres **abiertas y sin empezar**
+hasta que Ruben las repase. El loot queda fuera.

@@ -8,7 +8,8 @@ extends Node
 # x1; 4/6 make a quick
 # trip left/right + a bit upward, to avoid getting stuck
 # inside a mountain while testing, 5 toggles player immortality, 3 jumps to the
-# next structure or dungeon door on the right and 0 to the next biome start.
+# next structure or dungeon door on the right, 0 to the next biome start and `.`
+# (numpad dot) to the next castle door, skipping ruins, tents and stalls.
 # Every one of those also answers to Ctrl + the same digit on the top row
 # (Ctrl+7 = KP7, and so on), so a keyboard without a numeric pad loses
 # nothing; the plain digits stay with the consumable slots. Ctrl+1 respawns
@@ -26,7 +27,10 @@ extends Node
 const TILE_SIZE := 16
 ## Shared UI theme for the debug notice and the loadout button.
 const UI_THEME := preload("res://resources/ui/game_theme.tres")
-const HINT := "speed %s · immortal %s · KP7/KP8/KP9 speed half/reset/double · KP4/KP6 quick travel · KP5 immortal · KP3 next structure/door · KP0 next biome"
+const HINT := "speed %s · immortal %s · KP7/KP8/KP9 speed half/reset/double · KP4/KP6 quick travel · KP5 immortal · KP3 next structure/door · KP. next castle · KP0 next biome"
+## `_run_debug_action()` digit of the castle jump: no numpad digit was left, so
+## the numpad dot (`KP .`) gets a number of its own.
+const CASTLE_DIGIT := 10
 const IMMORTAL_LABELS: Array[String] = ["no", "yes"]
 ## Floor for KP7: halving never reaches x0, which would freeze the game.
 const MIN_SPEED := 0.001
@@ -124,6 +128,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_run_debug_action(0)
 		KEY_KP_3:
 			_run_debug_action(3)
+		KEY_KP_PERIOD:
+			_run_debug_action(CASTLE_DIGIT)
 		KEY_KP_4:
 			_run_debug_action(4)
 		KEY_KP_5:
@@ -141,8 +147,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Ctrl + a digit on the top row: every tool of the numpad without needing a
-## numeric pad, plus Ctrl+1 (respawn the dummy) and Ctrl+2 (spawn the boss).
+## Ctrl + a digit on the top row (and Ctrl+`.` for KP .): every tool of the
+## numpad without needing a numeric pad, plus Ctrl+1 (respawn the dummy) and
+## Ctrl+2 (spawn the boss).
 ## Read in `_input` on purpose: the inventory matches
 ## `event.is_action_pressed("use_slot_N")` without exact modifiers, so Ctrl+1
 ## would otherwise drink a consumable. Taking the event here keeps it out of
@@ -151,9 +158,14 @@ func _input(event: InputEvent) -> void:
 	if not _ctrl_held(event):
 		return
 	var key := _pressed_key(event)
-	if key < KEY_0 or key > KEY_9:
+	var digit := -1
+	if key >= KEY_0 and key <= KEY_9:
+		digit = key - KEY_0
+	elif key == KEY_PERIOD:
+		digit = CASTLE_DIGIT
+	if digit < 0:
 		return
-	_run_debug_action(key - KEY_0)
+	_run_debug_action(digit)
 	get_viewport().set_input_as_handled()
 
 
@@ -181,6 +193,8 @@ func _run_debug_action(digit: int) -> void:
 			_spawn_boss_wizard()
 		3:
 			_teleport_to_structure()
+		10:  # `CASTLE_DIGIT` (KP .)
+			_teleport_to_castle()
 		4:
 			_teleport(-1.0)
 		5:
@@ -238,6 +252,23 @@ func _teleport_to_structure() -> void:
 	if world == null or not world.has_method("next_structure_x"):
 		return
 	var target_x := float(world.call("next_structure_x", player.global_position.x))
+	if target_x >= 0.0:
+		_travel_to_x(target_x)
+
+
+## `KP .` / Ctrl+`.`: jumps to the next castle door right of the player, whatever
+## other structures are in between, and leaves the body above its ground so the
+## "F: enter" prompt shows up. It does not enter: the door keeps its own rule
+## (T-0134) and entering would need the door node, which is a chunk child.
+func _teleport_to_castle() -> void:
+	var player := _player_node()
+	if player == null or _dungeon_node() != null:
+		# Same reason as KP3: inside the castle the world is unloaded.
+		return
+	var world := _world_node()
+	if world == null or not world.has_method("next_castle_door_x"):
+		return
+	var target_x := float(world.call("next_castle_door_x", player.global_position.x))
 	if target_x >= 0.0:
 		_travel_to_x(target_x)
 

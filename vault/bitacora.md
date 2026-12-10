@@ -2070,3 +2070,19 @@ Formato de entrada:
 - El `impact` de Sprite Fusion se usa en cadena, beam, bolt y muerte; el boss invoca
   rayos con el **beam**; ropa **amarilla** (necesita shader de tono, el multiply no vale).
 - Ticket reescrito sin orbe ni invocaciones; el 75 % de reducción desaparece con ellas.
+
+## 2026-12-10 · `buffy` · Salto al siguiente castillo y fichas de los tres bosses que faltan
+
+- Ruben da la OST **por buena**: T-0158 y T-0160 pasan el F5 y sólo esperan el merge de
+  `feat/audio-ost`.
+- Debug nuevo: **`KP .` / `Ctrl+.`** salta a la siguiente puerta de castillo a la derecha.
+  `WorldGenerator.next_castle_door_x()` reutiliza el recorrido de 64 chunks de
+  `next_structure_x()` filtrando por `CASTLE_DOOR_STRUCTURE_PATH`; `DebugTools` gana
+  `_teleport_to_castle()` y aterriza con `_travel_to_x()`. No entra en el castillo (la
+  puerta sigue su regla de una visita, T-0134) y dentro no hace nada. Docs `player` y
+  `world` y el README al día; sin abrir Godot.
+- Tickets **T-0163** (fuego/desierto), **T-0164** (hielo/nieve) y **T-0165**
+  (vacío/cementerio) abiertos con propuesta de nombre, ataques, valores, FX y preguntas
+  para Ruben. T-0150 actualiza su tabla. **No se empiezan** hasta su repaso. Ficheros
+  previstos: `scripts/enemies/*wizard*`, `scripts/structures/castle/dungeon_generator.gd`,
+  `assets/vfx/spritefusion/`, `docs/enemies.md`, `docs/dungeon.md`, `docs/fx.md`.

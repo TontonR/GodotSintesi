@@ -71,3 +71,6 @@ motivo de cuatro notas), el desierto **huesos** (marimba de costillas, mazas
 huecas), la nieve **hielo/carámbanos** y el castillo órgano y metal. Captions
 exactas en `docs/ost-prompts.md`. Cortados con la cadena limpia: 29 bucles de
 ~3:55, -16 LUFS (día -3 dB).
+
+**Aprobada por Ruben el 2026-12-10**: tras la tercera pasada da la música por buena.
+El F5 de este ticket queda cerrado; sólo falta el merge de `feat/audio-ost`.

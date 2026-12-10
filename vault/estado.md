@@ -9,7 +9,7 @@ _Actualizado 2026-12-10 por `buffy`_
 | Rama | `feat/pickup-vfx` sobre `main` `c47efbf` (fusión de la cadena de Ruben + trabajo de Jorge, ya en `main`) |
 | Árbol | `revision`: T-0138 (efecto de recogida, monedas a 64 px), T-0139 (slash del jugador), T-0140 (imán de objetos a 24 px + cheats de ítems) T-0142 (el arbusto tapa el spawn y el jugador sale andando; T-0141 descartado), T-0143 (tema único de interfaz), T-0151 (panel de stats de vuelta a la izquierda), T-0149 (slash por ataque, verificado frame a frame), T-0144 (curación con el VFX `heal` de Sprite Fusion), T-0146 (niebla baja en el cementerio) y T-0145 (veneno y estar envenenado con el VFX `poison` de Sprite Fusion), y T-0147 (luciérnagas de noche en los bosques) y T-0153 (choque del parry con el VFX `impact` de Sprite Fusion) y T-0154 (castillos al 6 % en los cinco biomas) y T-0155 (slash de ataque un 15 % más grande) y T-0152 (Wizard of the Rot, boss de veneno del castillo de pradera) y T-0161 (Wizard of the Storm, boss de tormenta del castillo de bosque rojo) implementados y documentados. La doc de la fusión sigue auditada y el vault al día |
 | Fase | Ruben en F5 de la fusión; `buffy` acaba de cerrar T-0138 y T-0139. PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
-| Siguiente paso | F5 de T-0138 (radio del imán, arco, pop y aviso de inventario lleno), de T-0139 (encuadre del slash en los tres ataques y en ambas direcciones), de T-0144 (curación: banda por el cuerpo y charco de luz a 1× y 2×), de T-0146 (niebla del cementerio a 1× y 2×) y de T-0143 (HUD, inventario, ajustes, menú, tienda, muerte y prompts con el tema nuevo) y de T-0151 (stats a la izquierda), de T-0154 (un castillo cada ~17 chunks y en cualquier bioma) de T-0155 (tamaño del slash), de T-0160 (paseo de día: la música debe quedar de fondo) y de T-0158 (oír los 15 temas nuevos de 4 minutos, sobre todo el bosque rojo) y de T-0162 (el mago verde con `boss_poison`) y de T-0152 (el mago verde en el castillo de pradera: orbe, charco y slimes), de T-0161 (el mago amarillo en un castillo de bosque rojo: cadena de puntos, beam, bolt, shock y ropa), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
+| Siguiente paso | F5 de T-0138 (radio del imán, arco, pop y aviso de inventario lleno), de T-0139 (encuadre del slash en los tres ataques y en ambas direcciones), de T-0144 (curación: banda por el cuerpo y charco de luz a 1× y 2×), de T-0146 (niebla del cementerio a 1× y 2×) y de T-0143 (HUD, inventario, ajustes, menú, tienda, muerte y prompts con el tema nuevo) y de T-0151 (stats a la izquierda), de T-0154 (un castillo cada ~17 chunks y en cualquier bioma) de T-0155 (tamaño del slash) y de T-0162 (el mago verde con `boss_poison`) y de T-0152 (el mago verde en el castillo de pradera: orbe, charco y slimes), de T-0161 (el mago amarillo en un castillo de bosque rojo: cadena de puntos, beam, bolt, shock y ropa), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
 | Ramas | `main` con la fusión. `feat/audio-ost` integra T-0158, T-0159, T-0160 (ticket), el fix de niebla/arena (2026-12-10), shatter/sangre azul/slash sin chispas/toad landing (2026-12-10) y las ramas `enemy-changes`, `BOSSCODING+NEWITEMS`, `feat/boss-veneno-y-teleport`, `feat/arena-ultimo-piso`, `refactor/world-split` y `fusion-ruben-forge`. `feat/pickup-vfx` ya estaba en `main`. `refactor/world-split` integrada. |
 | Bloqueos | Ninguno: lo pendiente depende del F5 |
 
@@ -24,7 +24,7 @@ _Actualizado 2026-12-10 por `buffy`_
 > una. Autoload **`Music`** (`scripts/audio/music.gd`) con dos reproductores y
 > crossfade; `game.gd::_update_music` elige el tema cada segundo. Volumen de
 > música y SFX en Ajustes (buses `Music`/`SFX` de `GameSettings`, guardados en
-> `[audio]`). Falta el F5. Fuera: SFX, stingers y ducking. Ver `docs/audio.md`.
+> `[audio]`). **Ruben dio la OST por buena el 2026-12-10**, así que el F5 queda cerrado y sólo falta el merge de `feat/audio-ost`. Fuera: SFX, stingers y ducking. Ver `docs/audio.md`.
 >
 > **T-0160 en `revision` (`buffy`)**: cuatro pistas de **día** siguen como
 > underscore de fondo (colchones, drones, sin melodía protagonista, tempo más
@@ -35,13 +35,25 @@ _Actualizado 2026-12-10 por `buffy`_
 > (huesos, almas, hielo, órgano), captions archivadas en `docs/ost-prompts.md`. **El bosque rojo es la excepción**: se descartó su colchón y ahora es
 > *ember folk* con un motivo de cinco notas de flauta sobre mandolina en 6/8 —
 > 88 BPM en D dórico de día y el mismo motivo lento (66 BPM, D menor) de noche.
-> Mismos nombres de archivo en las 15 pistas.
+> Mismos nombres de archivo en las 15 pistas. **Aprobada por Ruben el 2026-12-10**
+> igual que T-0158: F5 cerrado, sólo falta el merge.
 >
 > **T-0162 en `revision` (`buffy`)**: cada boss tiene su tema y su **groove**:
 > `boss` a 112 BPM (D menor) y `boss_poison` a 108 BPM (G menor), con percusión
 > sincopada y silencios, motivo corto y arreglo con entrada, breakdown y
 > vuelta; dos tomas por boss rotando entre peleas. El boss declara
 > `music_theme` y `game.gd` lo lee. El de tormenta (T-0161) espera escena.
+>
+> **T-0163 · T-0164 · T-0165 en `abierto`**: los tres bosses que faltaban de T-0150 ya
+> tienen ficha con una propuesta cerrada: **fuego** en desierto (*Wizard of the Embers*),
+> **hielo** en nieve (*Wizard of the Frost*) y **agujeros negros y explosiones** en
+> cementerio (*Wizard of the Void*, que reconvierte el mago morado). **No se empiezan**
+> hasta que Ruben los repase (nombre, invocaciones, quemadura/congelación/atracción).
+>
+> **Debug (2026-12-10)**: `KP .` / `Ctrl+.` salta a la siguiente **puerta de castillo** a
+> la derecha (`WorldGenerator.next_castle_door_x()`), saltándose ruinas, tiendas y
+> campamentos; aterriza sobre el suelo al lado de la torre, así que aparece el prompt
+> `F: enter`, pero no entra. Dentro del castillo no hace nada.
 >
 > **T-0159 en `revision` (`buffy`)**: romper una caja dentro de un callback de
 > física ya no cae el juego: `breakable_block.gd` añade el pickup y las monedas

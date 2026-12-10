@@ -59,6 +59,10 @@ protagonista, tempo más lento y dinámica baja. Los nombres de archivo no
 cambiaron y las tomas de noche no se tocaron. `docs/audio.md` recoge la nueva
 dirección. Falta el F5 paseando por cada bioma de día.
 
+**Aprobada por Ruben el 2026-12-10**: la OST entera (15 temas, sin vientos y con
+instrumentación fantástica) se da por buena, así que el F5 de este ticket queda
+cerrado; sólo falta el merge de `feat/audio-ost`.
+
 **Pase del 2026-12-10 (Ruben):** el colchón del **bosque rojo** no gustó y deja
 de ser underscore. `forest_day` es ahora *ember folk* en 6/8 con un motivo de
 cinco notas de flauta sobre mandolina, arpa de marco coja y drone de cello a 88

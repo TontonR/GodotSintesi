@@ -431,6 +431,32 @@ func next_structure_x(world_x: float, search_chunks: int = 64) -> float:
 	return -1.0
 
 
+## Resource of the dungeon door. Its scene is the only structure that carries
+## `DungeonEntrance`, so the path is what the castle key looks for; renaming the
+## tower inside its `.tres` does not matter, but swapping the resource does.
+const CASTLE_DOOR_STRUCTURE_PATH := "res://resources/world/structures/tower_test.tres"
+
+## Next castle door to the right of `world_x`: its center X in pixels, or -1 when
+## `search_chunks` chunks ahead have none. Unlike `next_structure_x()` it skips
+## the ruin, the tent and the stall, which is what the `KP .` debug key wants.
+func next_castle_door_x(world_x: float, search_chunks: int = 64) -> float:
+	var first := chunk_at_world_x(world_x)
+	for i in range(search_chunks):
+		var coord := Vector2i(first + i, 0)
+		var data := _streamer.ensure_data(coord)
+		var nearest := -1.0
+		for entry in data["structures"]:
+			var structure: WorldStructure = entry["structure"]
+			if structure == null or structure.resource_path != CASTLE_DOOR_STRUCTURE_PATH:
+				continue
+			var x := (coord.x * chunk_width_tiles + int(entry["x"])) * TILE_SIZE + TILE_SIZE * 0.5
+			if x > world_x + 1.0 and (nearest < 0.0 or x < nearest):
+				nearest = x
+		if nearest >= 0.0:
+			return nearest
+	return -1.0
+
+
 ## Ground Y in pixels at `world_x`, i.e. the top row of that column. Used by the
 ## debug quick travel, the blood fallback, the ambient weather and the spawn.
 ## A generated chunk answers with its painted rows, because structures that

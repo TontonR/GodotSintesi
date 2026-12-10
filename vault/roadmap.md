@@ -43,6 +43,9 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0142](tickets/pendientes/T-0142-spawn-arbusto-tapa-y-salida-andando.md) | world / player | El arbusto tapa el spawn y el jugador sale andando solo a la derecha | `revision` |
 | [T-0143](tickets/pendientes/T-0143-pase-grande-interfaz.md) | ui | Un tema único para HUD, inventario, menús, tienda, muerte, avisos y prompts | `revision` |
 | [T-0151](tickets/pendientes/T-0151-stats-panel-izquierda.md) | player / ui | El panel de stats vuelve a la izquierda del HUD por defecto | `revision` |
+| [T-0163](tickets/pendientes/T-0163-boss-fuego-desierto.md) | enemies / fx | *Wizard of the Embers*: boss de fuego del castillo de desierto (propuesta, espera repaso de Ruben) | `abierto` |
+| [T-0164](tickets/pendientes/T-0164-boss-hielo-nieve.md) | enemies / fx | *Wizard of the Frost*: boss de hielo del castillo de nieve (propuesta, espera repaso de Ruben) | `abierto` |
+| [T-0165](tickets/pendientes/T-0165-boss-vacio-cementerio.md) | enemies / fx | *Wizard of the Void*: boss de agujeros negros del castillo de cementerio (propuesta, espera repaso de Ruben) | `abierto` |
 | [T-0144](tickets/pendientes/T-0144-curacion-vfx-sprite-fusion.md) | fx / player | Curación con el VFX `heal` de Sprite Fusion: charco, columnas, bandas y cruces | `revision` |
 | [T-0146](tickets/pendientes/T-0146-niebla-cementerio.md) | world / fx | Niebla de ambiente en el cementerio: bancos bajos que siguen el suelo | `revision` |
 | [T-0149](tickets/pendientes/T-0149-slash-por-ataque.md) | fx / player | El slash sube en el ataque 1, baja en el 2 y es una estocada en el 3, calcado del art | `revision` |
