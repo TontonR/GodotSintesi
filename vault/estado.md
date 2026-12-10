@@ -38,6 +38,13 @@ _Actualizado 2026-12-11 por `buffy`_
 > Mismos nombres de archivo en las 15 pistas. **Aprobada por Ruben el 2026-12-10**
 > igual que T-0158: F5 cerrado, sólo falta el merge.
 >
+> **T-0167 `resuelto` (`buffy`)**: el checkout de **ACE-Step 1.5** que vivía fuera del
+> repo (`~/Documents/programacion/personal/ACE-Step-1.5`) se ha borrado el 2026-12-11 para
+> recuperar disco: **29 GB** (53 → 82 GB libres). Antes se archivaron en el repo los dos
+> scripts que sólo existían allí, `tools/ace-step/ost_gen.py` y `make_loops.py`, y las
+> captions ya estaban en `docs/ost-prompts.md`. Reponer el generador es clonar el upstream
+> y volver a bajar los pesos (~14 GB); ver `docs/audio.md`.
+>
 > **T-0162 en `revision` (`buffy`)**: cada boss tiene su tema y su **groove**:
 > `boss` a 112 BPM (D menor) y `boss_poison` a 108 BPM (G menor), con percusión
 > sincopada y silencios, motivo corto y arreglo con entrada, breakdown y

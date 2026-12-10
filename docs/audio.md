@@ -1,9 +1,14 @@
 # Audio / music — 2026-12-10
 
 Instrumental loops generated locally with **ACE-Step 1.5** (`acestep-v15-sft`;
-64 steps for the current pass; RTX 4060, no LM). The generator lives **outside
-the repo**: `C:\Users\Usuario\Documents\programacion\personal\ACE-Step-1.5`
-(`ost_gen.py` submits the prompts, `make_loops.py` cuts the loops).
+64 steps for the current pass; RTX 4060, no LM). The two scripts are in
+`tools/ace-step/`: `ost_gen.py` submits the captions and `make_loops.py` cuts the
+loops. They run **inside an ACE-Step checkout**, which is not kept on the
+machine: the 29 GB one used in December 2026 was deleted on 2026-12-11 to
+recover disk (T-0167). To rebuild it, clone
+`https://github.com/ACE-Step/ACE-Step-1.5`, copy `tools/ace-step/*.py` next to
+`cli.py` and let the first run download the weights again (~14 GB). The captions
+survive in `docs/ost-prompts.md`, so no track depends on the checkout.
 
 ## Direction
 
@@ -115,7 +120,9 @@ Why SFT and not turbo: turbo (8 steps) was the one that sounded harsh and
 tiring; SFT at 64 steps takes ~100 s per 240 s take on the 4060, and the loops
 come out ~3:55 long, so a fight does not hear the same phrase twice.
 Regenerate with `uv run acestep-api` (with `ACESTEP_CONFIG_PATH=acestep-v15-sft`),
-then `uv run python ost_gen.py --takes 2` and `make_loops.py <group>=1 <group>=2`.
+then `uv run python ost_gen.py --takes 2` and `make_loops.py <group>=1 <group>=2`,
+both run from `tools/ace-step/` (takes land in `ost_out/`, loops in `loops/`,
+next to the scripts).
 
 ## Missing
 

@@ -2,6 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-11 — fuera el checkout de ACE-Step 1.5: 29 GB recuperados (T-0167)
+
+- El generador de la OST vivía fuera del repo (`~/Documents/programacion/personal/ACE-Step-1.5`,
+  29 GB entre pesos, `.venv` y cachés) y el disco estaba al 95 %. Se borra entero: de
+  **53 GB a 82 GB libres**.
+- **Lo valioso estaba dentro y no versionado**: `ost_gen.py` y `make_loops.py` se copian a
+  `tools/ace-step/` sin cambios, así que la cadena de generación y de corte ya vive en el repo.
+  Las captions ya estaban en `docs/ost-prompts.md`.
+- `docs/audio.md` explica dónde están ahora los scripts y cómo reponer el generador (clonar
+  el upstream y bajar los pesos otra vez) si hay que regenerar algún tema.
+- Hubo que parar `acestep-api.exe` (era el que bloqueaba `.venv` y su Redis local).
+
 ## 2026-12-11 — el español cubre todos los textos del juego (T-0166)
 
 - **Objetos**: los 58 `.tres` siguen con `item_name`/`description` en inglés como reserva,

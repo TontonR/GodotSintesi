@@ -2099,3 +2099,17 @@ Formato de entrada:
   `language_changed` para relabelar en caliente.
 - Docs `ui.md` e `items.md` con la nota del 2026-12-11; ticket **T-0166**. Sin abrir Godot:
   comprobación estática y cruce de los 58 ids contra el diccionario. Falta F5 en español.
+
+## 2026-12-11 · `buffy` · Fuera el checkout de ACE-Step 1.5 (T-0167)
+
+- Ruben pide borrar el proyecto de ACE-Step 1.5 para recuperar GB, salvo que haya algo valioso.
+  El disco estaba al 95 % (53 GB libres) y el checkout pesaba 29 GB, casi todo pesos (14 GB),
+  `.venv` (6,4 GB) y `.cache` (8 GB).
+- **Sí había algo valioso y no versionado**: `ost_gen.py` (captions, 64 pasos, SFT) y
+  `make_loops.py` (compases, fade, denoise, ganancia estática). Se copian tal cual a
+  `tools/ace-step/` y se borra el checkout entero, con sus logs y `ost_out/`.
+- Hizo falta parar `acestep-api.exe` y su árbol de procesos: mantenían bloqueados `.venv` y el
+  Redis local. Resultado: **29 GB recuperados**, 82 GB libres.
+- Reponerlo es clonar `github.com/ACE-Step/ACE-Step-1.5`, copiar los dos scripts junto a
+  `cli.py` y dejar que baje los pesos otra vez; queda escrito en `docs/audio.md`. No merece
+  repo propio.
