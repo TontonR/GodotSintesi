@@ -20,6 +20,8 @@ var enhanced_vfx_physics := true
 var poison_enabled := true
 ## Fireflies over the forests at night (T-0147).
 var fireflies_enabled := true
+## Electric arcs, impacts and the screen shock of the storm wizard (T-0161).
+var lightning_enabled := true
 
 
 func _ready() -> void:
@@ -58,6 +60,14 @@ func set_fireflies_enabled(enabled: bool) -> void:
 	changed.emit()
 
 
+func set_lightning_enabled(enabled: bool) -> void:
+	if lightning_enabled == enabled:
+		return
+	lightning_enabled = enabled
+	_save_settings()
+	changed.emit()
+
+
 func _load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) != OK:
@@ -66,6 +76,7 @@ func _load_settings() -> void:
 	enhanced_vfx_physics = bool(config.get_value("vfx", "enhanced_physics", true))
 	poison_enabled = bool(config.get_value("vfx", "poison", true))
 	fireflies_enabled = bool(config.get_value("vfx", "fireflies", true))
+	lightning_enabled = bool(config.get_value("vfx", "lightning", true))
 
 
 func _save_settings() -> void:
@@ -76,4 +87,5 @@ func _save_settings() -> void:
 	config.set_value("vfx", "enhanced_physics", enhanced_vfx_physics)
 	config.set_value("vfx", "poison", poison_enabled)
 	config.set_value("vfx", "fireflies", fireflies_enabled)
+	config.set_value("vfx", "lightning", lightning_enabled)
 	config.save(SETTINGS_PATH)

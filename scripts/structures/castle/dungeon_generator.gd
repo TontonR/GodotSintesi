@@ -26,9 +26,10 @@ const UI_THEME := preload("res://resources/ui/game_theme.tres")
 const ARCHER_SCENE := preload("res://scenes/enemies/archer.tscn")
 const WARRIOR_SCENE := preload("res://scenes/enemies/no_honour_warrior.tscn")
 const BOSS_SCENE := preload("res://scenes/enemies/bad_faith_wizard.tscn")
-## Boss of a meadow castle: the poison variant (T-0152). Every other biome, and
-## a castle opened without a biome, keeps `BOSS_SCENE` (the purple wizard).
+## Boss of a meadow castle: the poison variant (T-0152).
 const POISON_BOSS_SCENE := preload("res://scenes/enemies/poison_wizard.tscn")
+## Boss of a red-forest castle: the storm variant (T-0161).
+const ELECTRIC_BOSS_SCENE := preload("res://scenes/enemies/electric_wizard.tscn")
 const TILE_SIZE := 32
 ## Violet of the portal that opens on the arena after the boss dies.
 const PORTAL_COLOR := Color(0.62, 0.24, 1.0, 1.0)
@@ -595,12 +596,15 @@ func _is_arena_floor(floor_index: int) -> bool:
 	return not _layouts.is_empty() and floor_index == _layouts.size() - 1
 
 
-## Boss scene of a biome by its `Biome.display_name` (T-0152). Only the meadow
-## has a variant so far; an unknown or empty name falls back to the base wizard.
+## Boss scene of a biome by its `Biome.display_name` (T-0152, T-0161). The
+## meadow and the red forest have a variant; any other biome, or a castle
+## opened without one, falls back to the base wizard.
 func _boss_scene_for(biome_name: String) -> PackedScene:
 	match biome_name:
 		"Meadow":
 			return POISON_BOSS_SCENE
+		"Red Forest":
+			return ELECTRIC_BOSS_SCENE
 		_:
 			return BOSS_SCENE
 

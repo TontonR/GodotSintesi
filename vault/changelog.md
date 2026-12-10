@@ -2,6 +2,26 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-10 — el bosque rojo estrena boss de tormenta (T-0161)
+
+- **Wizard of the Storm**: el castillo de bosque rojo ya no cae al mago morado. La
+  variante hereda cuerpo, fase al 50 %, teleport y portal, pero **no invoca**: sin
+  caballeros no hay reducción del 75 % y el daño entra completo.
+- **Ropa amarilla** por shader (`storm_robe.gdshader`) que remapea el violeta a
+  amarillo conservando luces y sombras; el `modulate` multiplicativo no bastaba.
+- **Kit**: cadena de 3 puntos eléctricos en el suelo (4 en fase 2, aviso 0,7 s, 9 de
+  daño por punto), **beam** horizontal a la altura del pecho (aviso 0,7/0,6 s, 14 de
+  daño, se salta o se sale del tramo, dos pasadas en fase 2) y bolt cargado (10 de
+  daño) que aplica el **shock** de pantalla: un frame congelado, flash 0,2 s y
+  fundido de 1 s, sin DOT. Guardia o parry lo apagan sin castigo. `Cast.FIRE` ya no
+  sale y la nova de empuje se queda, en cian.
+- **VFX**: `SpriteFusionLightning` (arcos, impactos, aura) y `SpriteFusionEnergy`
+  (carga, beam) portados de las recetas MIT; `lightning.ts` guardada junto a
+  `energy.ts`. Ajuste nuevo en vídeo: **Lightning effects**, que apaga el dibujo y
+  el flash pero no el daño.
+- Docs `enemies`, `dungeon` y `fx` al día. Sin F5: parseo, shader y aspecto quedan
+  pendientes de que Ruben entre a un castillo de bosque rojo.
+
 ## 2026-12-10 — la OST entera de cuatro minutos y el bosque rojo rehecho (T-0158, T-0160)
 
 - Los **15 temas** se regeneraron en ACE-Step SFT a 64 pasos con tomas de 240 s:

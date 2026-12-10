@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/bad_faith_wizard.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/enemies/electric_wizard.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/electric_bolt.tscn" id="3_bolt"]
+
+[node name="ElectricWizard" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+projectile = ExtResource("3_bolt")
+burst_count = 1
+burst_spread_deg = 0.0
+summon_scene = null
+summon_portal_scene = null
+fire_column_scene = null

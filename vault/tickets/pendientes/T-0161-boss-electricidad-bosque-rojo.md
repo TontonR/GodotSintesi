@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `feat` |
 | Prioridad | `media` |
-| Dueño | `sin asignar` |
+| Dueño | `buffy` |
 | Sistema | enemies / fx |
 | Creado | 2026-12-10 |
 | Actualizado | 2026-12-10 |
@@ -206,5 +206,37 @@ mata ni encadenado con un solo fallo.
 
 ## Resultado
 
-Pendiente. Diseño cerrado con Ruben (2026-12-10) sobre las recetas MIT de Sprite
-Fusion; listo para implementar.
+Implementado el 2026-12-10 sin abrir Godot (regla del repo): queda el F5.
+
+- **Escena y variante**: `electric_wizard.tscn` hereda del mago base con
+  `projectile` = `electric_bolt.tscn` y `summon_scene` / `summon_portal_scene` /
+  `fire_column_scene` a `null`. `electric_wizard.gd` fija `projectile_damage` 10,
+  `projectile_speed` 200, `burst_count` 1 y `attack_cooldown` 2.4, y reparte
+  `CAST_CHAIN`/`CAST_BEAM`/`BURST` sin dos cadenas seguidas. `_phase_break()` es el
+  base, así que la invulnerabilidad al 50 %, el portal y el guardado siguen ahí;
+  sin invocaciones no hay reducción del 75 %.
+- **Ropa amarilla**: `resources/shaders/storm_robe.gdshader` sobre el sprite de la
+  variante; remapea la banda violeta a amarillo conservando saturación y valor,
+  con máscara por saturación para no tocar contornos ni piel. El tinte de blood es
+  el amarillo eléctrico del ticket y el tell del repel es cian.
+- **Ataques**: `chain_nodes.gd` (3 puntos, 4 en fase 2; aviso 0.7 s; 9 de daño por
+  punto en radio 16 px con distancia a los pies; arcos visuales), `electric_beam.gd`
+  (aviso 0.7 s / 0.6 en fase 2, 320 px centrados en el jugador y recortados a la
+  sala, activo 0.3 s, 14 de daño si el cuerpo cruza la línea, segunda pasada a 0.9 s
+  en fase 2, anclajes con impact al empezar y terminar) y `electric_bolt.gd/.tscn`
+  (carga 0.28 s, 200 px/s, 10 de daño, shock solo en impacto limpio; guardia/parry
+  lo apagan con `fizzle()`).
+- **VFX**: `SpriteFusionLightning` (arc, chain, impact de 7 rayos + anillo + 64
+  chispas, crackle) y `SpriteFusionEnergy` (charge, beam) portados de las recetas
+  `lightning.ts` (descargada y guardada) y `energy.ts`. `FX.shock_screen()` congela
+  un frame con `Engine.time_scale = 0`, flash cian-blanco 0.55 durante 0.2 s y
+  fundido de 1 s; no se acumula ni pelea con el árbol pausado.
+- **Selección por bioma**: `ELECTRIC_BOSS_SCENE` y caso `"Red Forest"` en
+  `_boss_scene_for()`; el resto sigue igual.
+- **Ajuste**: `VfxSettings.lightning_enabled` (`[vfx] lightning`) con fila nueva
+  **Lightning effects / Efectos eléctricos** en Ajustes → vídeo. El daño no se
+  apaga.
+- **Docs**: `docs/enemies.md`, `docs/dungeon.md` y `docs/fx.md` actualizados, más
+  la tabla de recetas en `assets/vfx/spritefusion/README.md`.
+- **Falta**: F5 dentro de un castillo de bosque rojo — parseo, compilación del
+  shader, aspecto de la ropa, avisos, shock a 1× y 2× y que el beam se salte.

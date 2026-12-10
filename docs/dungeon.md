@@ -148,14 +148,17 @@ _2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · branch `feat/estructura
 - **`save_state()` is `{seed, floor, biome}`** now (`DungeonLayer` adds `position` and
   `world_position`). Old saves without `biome` fall back to `""` and keep the purple wizard.
 - **`_boss_scene_for()`** (`DungeonGenerator`) maps the biome to a scene: `Meadow` →
-  `POISON_BOSS_SCENE` (`poison_wizard.tscn`), anything else → `BOSS_SCENE`
+  `POISON_BOSS_SCENE` (`poison_wizard.tscn`), `Red Forest` → `ELECTRIC_BOSS_SCENE`
+  (`electric_wizard.tscn`, T-0161), anything else → `BOSS_SCENE`
   (`bad_faith_wizard.tscn`). The pick happens once in `start()` and `_spawn_floor_boss()`
   instantiates `_boss_scene`. A debug start (`auto_start_seed`) has no biome and therefore
   the default boss.
 - **The arena exit is a black door** like every other door; its colour no longer follows the
   boss variant (the old violet/green portal was removed on 2026-12-06).
-- Variants still missing: Red Forest (electricity), Desert (fire), Snow (ice) and the
-  cemetery reconversion (black holes); see `T-0150`.
+- Variants done: meadow (poison, T-0152) and red forest (storm, T-0161). Still missing:
+  Desert (fire), Snow (ice) and the cemetery reconversion (black holes); see `T-0150`.
+  The storm wizard brings no summons, so its arena drops the 75 % damage cut: the phase
+  break still fires at 50 % with the portal and the save.
 - **Boss reference (2026-12-10)**: `_boss` is cleared in `_on_boss_died()` and `boss()` guards
   against a freed instance, so `game.gd::_update_music` and `DungeonLayer._update_boss_bar`
   no longer receive a previously freed instance (crash after killing the boss).

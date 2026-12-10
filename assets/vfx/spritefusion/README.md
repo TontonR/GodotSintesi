@@ -4,7 +4,8 @@ Free, open source (MIT) pixel-art effects from Sprite Fusion's VFX library.
 The `.ts` files are the original recipes; Godot ports them: ambient weather
 goes through `scripts/world/spritefusion_ambient.gd`, combat VFX through the
 effect that uses them (`dark_fire_column.gd` for the energy orb,
-`wizard_bolt.gd` for the energy bolt).
+`wizard_bolt.gd` for the energy bolt, and `spritefusion_lightning.gd` /
+`spritefusion_energy.gd` for the storm wizard's arcs, impacts, charge and beam).
 
 | Effect | Page | ZIP |
 |---|---|---|
@@ -16,6 +17,8 @@ effect that uses them (`dark_fire_column.gd` for the energy orb,
 | Poison | https://www.spritefusion.com/pixel-art-vfx/poison | https://www.spritefusion.com/downloads/pixel-art-vfx/poison.zip |
 | Fireflies | https://www.spritefusion.com/pixel-art-vfx/fireflies | https://www.spritefusion.com/downloads/pixel-art-vfx/fireflies.zip |
 | Impact | https://www.spritefusion.com/pixel-art-vfx/impact | https://www.spritefusion.com/downloads/pixel-art-vfx/impact.zip |
+| Lightning | https://www.spritefusion.com/pixel-art-vfx/lightning | https://www.spritefusion.com/downloads/pixel-art-vfx/lightning.zip |
+| Energy | https://www.spritefusion.com/pixel-art-vfx/energy | https://www.spritefusion.com/downloads/pixel-art-vfx/energy.zip |
 
 License: MIT, free for commercial use (see `LICENSE`). The MCP/API channel was
 not used: the ZIPs are public downloads and the library endpoints need an

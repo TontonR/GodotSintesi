@@ -25,6 +25,10 @@ var _text_layer: CanvasLayer
 var _dot_texture: ImageTexture
 var _streak_texture: ImageTexture
 var _vfx_settings: Node
+## Cyan-white flash of the electric shock (T-0161) and its one-frame hitch.
+var _shock: ColorRect
+var _shock_tween: Tween
+var _hit_stopping := false
 
 
 func _ready() -> void:
@@ -135,6 +139,15 @@ func poison_vfx_enabled() -> bool:
 	if settings == null:
 		return true
 	return bool(settings.get("poison_enabled"))
+
+
+## Whether the storm effects are on (Settings > VFX). Every electric attack
+## keeps its damage and its timing; only the drawing and the shock flash go.
+func lightning_vfx_enabled() -> bool:
+	var settings := _get_vfx_settings()
+	if settings == null:
+		return true
+	return bool(settings.get("lightning_enabled"))
 
 
 ## Enemy death: the Sprite Fusion blood spray (strands, drops, mist, drips and
@@ -312,6 +325,41 @@ func damage_flash(color: Color = Color(1.0, 0.12, 0.12), alpha: float = 0.3) -> 
 	_flash_tween.tween_property(_flash, "color:a", 0.0, 0.28)
 
 
+## Electric shock (T-0161): the screen freezes for a frame, flashes cold white
+## for 0.2 s and fades out over a second. It is not a stun: no damage over time
+## and no extra lock, only the hitch. Every impact restarts the flash instead of
+## stacking, and the whole thing is skipped with the storm VFX off.
+func shock_screen() -> void:
+	if not lightning_vfx_enabled():
+		return
+	if _shock == null:
+		_build_shock_layer()
+	if _shock_tween and _shock_tween.is_valid():
+		_shock_tween.kill()
+	_shock.color = Color(0.86, 0.98, 1.0, 0.55)
+	_shock_tween = create_tween()
+	_shock_tween.tween_interval(0.2)
+	_shock_tween.tween_property(_shock, "color:a", 0.0, 1.0)
+	_hit_stop()
+
+
+## One rendered frame at zero speed: a hitch, not a pause. Two `process_frame`
+## waits are used because the signal fires before the frame is drawn, so a
+## single one could restore the speed before anything freezes. Never fights
+## with a paused tree or an already frozen clock.
+func _hit_stop() -> void:
+	if _hit_stopping or not is_inside_tree():
+		return
+	if get_tree().paused or Engine.time_scale <= 0.0:
+		return
+	_hit_stopping = true
+	Engine.time_scale = 0.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Engine.time_scale = 1.0
+	_hit_stopping = false
+
+
 # ==============================================================================
 # CONSTRUCTION
 # ==============================================================================
@@ -338,6 +386,27 @@ func _build_layers() -> void:
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_flash)
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## Cold flash of the electric shock, on its own layer so it can stack above the
+## red damage flash. Built on first use: the storm acts are the only ones that
+## ever ask for it.
+func _build_shock_layer() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "ShockFlash"
+	layer.layer = 9
+	add_child(layer)
+	var root := Control.new()
+	root.name = "ShockRoot"
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_shock = ColorRect.new()
+	_shock.name = "Color"
+	_shock.color = Color(0.86, 0.98, 1.0, 0.0)
+	_shock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_shock)
+	_shock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 ## Floating number: rises and fades. Placed in screen coordinates

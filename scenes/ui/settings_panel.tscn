@@ -166,6 +166,19 @@ metadata/locale_key = "settings.fireflies"
 [node name="Fireflies" type="CheckButton" parent="Margin/Content/Columns/Video/FirefliesRow"]
 layout_mode = 2
 
+[node name="LightningRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LightningLabel" type="Label" parent="Margin/Content/Columns/Video/LightningRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Lightning effects"
+metadata/locale_key = "settings.lightning"
+
+[node name="Lightning" type="CheckButton" parent="Margin/Content/Columns/Video/LightningRow"]
+layout_mode = 2
+
 [node name="DebugRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
 layout_mode = 2
 theme_override_constants/separation = 10

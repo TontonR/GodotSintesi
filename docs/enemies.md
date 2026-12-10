@@ -271,6 +271,47 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Death**: a last spore burst and every living puddle closed, then the base corpse
   animation (and its summons die with it).
 
+## Wizard of the Storm (red-forest variant, 2026-12-10, T-0161)
+
+- **Who**: `scenes/enemies/electric_wizard.tscn` / `scripts/enemies/electric_wizard.gd`
+  (`electric_wizard`), inheriting `bad_faith_wizard`. A **Red Forest** castle picks it in
+  `DungeonGenerator._boss_scene_for()`; the meadow keeps the Rot, every other biome the
+  purple wizard.
+- **Inherited untouched**: HP 750, the 50 % phase break (0.5 s invulnerability, portal and
+  save, T-0137) and the 15 s teleport. The repel nova stays (0 damage, 6 s cooldown), now
+  read in cyan.
+- **No summons at all**: `summon_scene`, `summon_portal_scene` and `fire_column_scene` are
+  null, so there is no pull, no second wave and **no 75 % damage cut**: the boss always
+  takes full damage. `Cast.FIRE` cannot come out.
+- **Yellow robe**: `resources/shaders/storm_robe.gdshader`, applied to the sprite only in
+  this variant. The violet band (hue 0.58–0.88 above 0.18 saturation) is rewritten into
+  0.09–0.16 yellow keeping saturation and value, so folds, outlines, skin and staff
+  survive; a `modulate` multiply could never turn purple into yellow. Blood is soft
+  electric yellow (0.95, 0.85, 0.3).
+- **Chain (main attack)**: `chain_nodes.gd` places 3 spots on the floor (4 in phase 2),
+  one under the player and the rest to the sides, clamped to the hall and grounded. 0.7 s
+  of ring plus rising sparks, then bolts chain them and every spot bursts. **9 damage per
+  spot** the player's feet are standing on (radius 16 px); the arcs between spots are
+  visual only. Stepping out of the ring is the whole dodge.
+- **Beam**: `electric_beam.gd` draws a dashed line at chest height (`origin.y + 7`) over a
+  **320 px** stretch centred on the player and clamped to the arena, warning 0.7 s. Then
+  `energy.beam` fires 0.3 s: **14 damage once** if the body still crosses the line.
+  Jumping clears it and so does walking out of the stretch. Ground impacts mark both
+  anchors when it starts and when it ends. In phase 2 the warning is 0.6 s and the cast
+  fires **twice**, 0.9 s apart, re-aimed at the player.
+- **Bolt**: `electric_bolt.gd/.tscn`, one per cast: 0.28 s charge in the hand, 200 px/s,
+  **10 damage**, radius 5. A clean hit bursts and applies the shock; guard, parry,
+  i-frames and player hits fizzle it **without** the shock.
+- **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with beam and
+  chain alternating. The chain never repeats back to back, and in phase 2 neither does the
+  beam. `attack_cooldown` 2.4 s.
+- **Aura and death**: a crackling-arcs child of radius 15 world px (scale 0.5 inside the
+  ×2 root) freed on death; the death plays four impacts and a chain across the body, with
+  no damage.
+- **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
+  `[vfx] lightning`). With it off every attack keeps its damage and timing; the drawing
+  and the screen flash go with it.
+
 ## Debug training dummy (2026-11-19)
 
 - `scenes/enemies/training_dummy.tscn` + `scripts/enemies/training_dummy.gd` (`EnemyBase`):

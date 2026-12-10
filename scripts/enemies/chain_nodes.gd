@@ -1,0 +1,163 @@
+class_name ChainNodes
+extends Node2D
+## Chain of electric points of the storm wizard (T-0161): three (four in the
+## second phase) spots on the hall floor light up with a ring and rising
+## sparks, and 0.7 s later the chain arcs jumps between them while every spot
+## bursts. Only the spots hurt (9, radius 16 px), never the arc between them:
+## walking out of a ring is the whole dodge, the chain is the show.
+## Everything is drawn in code; the damage keeps working with the VFX off.
+
+## Emitted once the chain has fired, with how many spots caught the player.
+signal zapped(hits: int)
+
+## Seconds the rings warn before the discharge (the dodge window).
+@export var telegraph_time: float = 0.7
+## Damage of each spot the player is standing on.
+@export var damage: int = 9
+## Radius (px) of a spot.
+@export var radius: float = 16.0
+## Seconds the burnt rings stay fading after the strike.
+@export var fade_time: float = 0.25
+
+## Palette of the telegraph and the burns.
+const CORE := Color(1.0, 1.0, 1.0)
+const LIGHT := Color(0.639, 0.863, 1.0)
+const MID := Color(0.369, 0.69, 1.0)
+## Player origin sits ~27 px above its feet; the rings are on the floor.
+const FEET_OFFSET := 27.0
+
+var _points := PackedVector2Array()
+var _caster: Node2D
+var _age := 0.0
+var _struck := false
+
+
+## Called by the wizard before adding the node: world-space spots on the floor,
+## the damage of the cast and its warning time.
+func setup(caster: Node2D, points: PackedVector2Array, hit_damage: int = 9, warning: float = 0.7) -> void:
+	_caster = caster
+	_points = points
+	damage = hit_damage
+	telegraph_time = maxf(warning, 0.1)
+
+
+func _ready() -> void:
+	# Above the floor decor, below the enemies and the player.
+	z_index = 4
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	_age += delta
+	if not _struck and _age >= telegraph_time:
+		_strike()
+	if _struck and _age >= telegraph_time + fade_time:
+		queue_free()
+		return
+	queue_redraw()
+
+
+# ---------------------------------------------------------------------------
+# Discharge
+# ---------------------------------------------------------------------------
+
+func _strike() -> void:
+	_struck = true
+	var hits := _hit_player()
+	_burst_spots()
+	zapped.emit(hits)
+
+
+## One hit per spot under the player's feet. Guard, parry and i-frames still
+## absorb it through `take_damage_from`, but the spot counts as landed.
+func _hit_player() -> int:
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player == null:
+		return 0
+	var feet: Vector2 = player.global_position + Vector2(0.0, FEET_OFFSET)
+	var hits := 0
+	for point in _points:
+		if feet.distance_to(point) > radius + 4.0:
+			continue
+		hits += 1
+		var origin := point
+		if is_instance_valid(_caster):
+			origin = _caster.global_position
+		if player.has_method("take_damage_from"):
+			player.call("take_damage_from", damage, origin, 0.0, 0.0, 0.0, self)
+		elif player.has_method("take_damage"):
+			player.call("take_damage", damage)
+	return hits
+
+
+## An impact on each spot plus one lightning chaining all of them.
+func _burst_spots() -> void:
+	if not _vfx_enabled():
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	for point in _points:
+		var impact := SpriteFusionLightning.new()
+		parent.add_child(impact)
+		impact.play_impact(point, 0.9)
+	if _points.size() >= 2:
+		var chain := SpriteFusionLightning.new()
+		parent.add_child(chain)
+		chain.play_chain(_points, telegraph_time * 0.5 + 0.1)
+
+
+# ---------------------------------------------------------------------------
+# Drawing
+# ---------------------------------------------------------------------------
+
+func _draw() -> void:
+	if not _vfx_enabled():
+		return
+	if _struck:
+		_draw_burns()
+		return
+	var u := clampf(_age / maxf(telegraph_time, 0.01), 0.0, 1.0)
+	var pulse := 1.0 + 0.08 * sin(_age * 17.0)
+	for point in _points:
+		var at := point - global_position
+		var ring := _ellipse(radius * 0.95 * pulse, radius * 0.42)
+		draw_colored_polygon(ring, Color(MID, 0.08 + 0.14 * u))
+		var outline := ring.duplicate()
+		outline.append(ring[0])
+		draw_polyline(outline, Color(LIGHT, 0.35 + 0.55 * u), 1.0 + 1.5 * u, false)
+		# Sparks climbing inside the ring: three per spot, out of phase.
+		for i in 3:
+			var phase := fmod(_age * 1.9 + float(i) / 3.0 + point.x * 0.01, 1.0)
+			var drift := sin(phase * TAU + float(i) * 2.1) * radius * 0.4
+			var spark := Vector2(drift, -phase * 26.0)
+			draw_rect(Rect2((at + spark).round(), Vector2(1.0, 2.0)), Color(CORE, 0.75 * (1.0 - phase)))
+		# Core dot, so a spot reads even with the ring lost behind a sprite.
+		draw_rect(Rect2((at + Vector2(-1.0, -1.0)).round(), Vector2(2.0, 1.0)), Color(CORE, 0.5 + 0.5 * u))
+
+
+func _draw_burns() -> void:
+	var k := clampf((_age - telegraph_time) / maxf(fade_time, 0.01), 0.0, 1.0)
+	for point in _points:
+		var at := point - global_position
+		var ring := _ellipse(radius * (1.0 + 0.6 * k), radius * (0.42 + 0.25 * k))
+		var outline := ring.duplicate()
+		outline.append(ring[0])
+		draw_polyline(outline, Color(MID, 0.6 * (1.0 - k)), 1.0, false)
+		draw_circle(at, radius * 0.5 * (1.0 - k), Color(LIGHT, 0.25 * (1.0 - k)), true, -1.0, false)
+
+
+## Flat ellipse of `points` samples lying on the floor.
+func _ellipse(radius_x: float, radius_y: float, points: int = 20) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in points:
+		var angle := TAU * float(i) / float(points)
+		out.append(Vector2(cos(angle) * radius_x, sin(angle) * radius_y))
+	return out
+
+
+func _vfx_enabled() -> bool:
+	var fx := get_tree().get_first_node_in_group("fx")
+	if fx == null or not fx.has_method("lightning_vfx_enabled"):
+		return true
+	return bool(fx.call("lightning_vfx_enabled"))

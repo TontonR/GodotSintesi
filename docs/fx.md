@@ -381,3 +381,30 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - **Review**: `tools/parry_shot.gd` fires the parry on the real player (gold at 1×, cyan and
   2×) and saves `/tmp/parry_*.png`; `xvfb-run -a godot --path . --rendering-driver opengl3
   --script res://tools/parry_shot.gd`. It is how the star hold and the ring were tuned.
+
+## Storm lightning, energy and the electric shock (2026-12-10, T-0161)
+
+- **Sources**: the free (MIT) `lightning.ts` and `energy.ts` recipes from Sprite Fusion
+  (both in `assets/vfx/spritefusion/`), ported to two code-drawn nodes.
+- **`SpriteFusionLightning`** (`scripts/fx/spritefusion_lightning.gd`): `play_arc(from,
+  to)`, `play_chain(points)`, `play_impact(at, size)` and `play_crackle(radius)`. Bolts are
+  midpoint-displacement paths (3 rounds, one fork), re-jagged every 50 ms and drawn in
+  three passes (night-blue halo, deep body, white core every third segment); the impact is
+  a 7-ray star, a dithered opening ring and 64 sparks, halved on low quality; the crackle
+  is the aura the wizard carries (3 arcs every 70 ms). `z_index` 5, above the blood and
+  below the HUD, and every one-shot node frees itself.
+- **`SpriteFusionEnergy`** (`scripts/fx/spritefusion_energy.gd`): `play_charge(seconds)`
+  (orb growing in the hand, arcs and motes closing in) and `play_beam(from, to, seconds,
+  width)` (a jagged polyline in three passes with hot anchors at both ends). One draw call
+  per layer instead of a per-pixel fill: 320 px at 60 fps.
+- **Shock** (`FX.shock_screen()`): one rendered frame at `Engine.time_scale = 0` (two
+  `process_frame` waits, since the signal fires before the draw), a cold white flash
+  (alpha 0.55) held 0.2 s and faded over 1 s on its own `CanvasLayer` (9), above the red
+  damage flash. It never fights a paused tree or a frozen clock, never stacks (each impact
+  restarts the tween) and does nothing with the lightning toggle off. No DOT and no extra
+  lock: the cost is the hit and the lost half second of reading.
+- **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
+  `[vfx] lightning`, EN/ES). Attacks keep their damage, timing and hit tests with it off;
+  only the drawing and the flash go.
+- **Not verified in-engine**: closed without running Godot (repo rule). Parse, shader
+  compile and feel are for the F5 inside a red-forest castle.
