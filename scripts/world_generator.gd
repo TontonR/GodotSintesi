@@ -233,7 +233,7 @@ var _builder: WorldChunkBuilder
 
 ## Sub-managers (RefCounted, rebuilt per run).
 var _biome: WorldBiomeManager
-var _decor: WorldDecorManager
+var _decor_manager: WorldDecorManager
 var _spawner: WorldSpawner
 
 
@@ -353,15 +353,15 @@ func _build_biome_manager() -> void:
 
 
 func _build_decor_manager() -> void:
-	_decor = WorldDecorManager.new()
-	_decor.decor_names = decor_names
-	_decor.decor_textures = decor_textures
-	_decor.decor_tinted = decor_tinted
-	_decor.decor_scales = decor_scales
-	_decor.decor_z_index = decor_z_index
-	_decor.decor_sways = decor_sways
-	_decor.decor_weights = decor_weights
-	_decor.biome_manager = _biome
+	_decor_manager = WorldDecorManager.new()
+	_decor_manager.decor_names = decor_names
+	_decor_manager.decor_textures = decor_textures
+	_decor_manager.decor_tinted = decor_tinted
+	_decor_manager.decor_scales = decor_scales
+	_decor_manager.decor_z_index = decor_z_index
+	_decor_manager.decor_sways = decor_sways
+	_decor_manager.decor_weights = decor_weights
+	_decor_manager.biome_manager = _biome
 
 
 func _build_spawner() -> void:
@@ -383,7 +383,7 @@ func _build_spawner() -> void:
 	_spawner.crates_per_ruin = crates_per_ruin
 	_spawner.structure_min_gap_tiles = structure_min_gap_tiles
 	_spawner.decor_sway_radius_px = decor_sway_radius_px
-	_spawner.decor_manager = _decor
+	_spawner.decor_manager = _decor_manager
 
 
 # ==============================================================================
