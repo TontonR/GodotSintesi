@@ -156,3 +156,6 @@ _2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · branch `feat/estructura
   `POISON_PORTAL_COLOR` (green) in a meadow castle and violet everywhere else.
 - Variants still missing: Red Forest (electricity), Desert (fire), Snow (ice) and the
   cemetery reconversion (black holes); see `T-0150`.
+- **Boss reference (2026-12-10)**: `_boss` is cleared in `_on_boss_died()` and `boss()` guards
+  against a freed instance, so `game.gd::_update_music` and `DungeonLayer._update_boss_bar`
+  no longer receive a previously freed instance (crash after killing the boss).

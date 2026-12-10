@@ -164,6 +164,10 @@ func is_boss_floor() -> bool:
 	return _is_arena_floor(_floor_index)
 
 func boss() -> EnemyBase:
+	# `_boss` can outlive the node (it is freed on death); clear the dangling
+	# reference so callers never receive a previously freed instance.
+	if not is_instance_valid(_boss):
+		_boss = null
 	return _boss
 
 
@@ -638,6 +642,9 @@ func _spawn_floor_boss(floor_index: int) -> void:
 ## The arena portal is unlocked by the boss death. It returns to the world for
 ## now (a rope down the tower is future work).
 func _on_boss_died() -> void:
+	# Drop the reference now, while the node is still valid, so music/HUD checks
+	# stop seeing a freed boss.
+	_boss = null
 	_boss_defeated = true
 	if _portal_pad != null:
 		_portal_pad.visible = true

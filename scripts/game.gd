@@ -140,7 +140,7 @@ func _update_music() -> void:
 	if dungeon_layer != null and bool(dungeon_layer.call("is_inside")):
 		var dungeon := get_tree().get_first_node_in_group("dungeon")
 		if dungeon != null and bool(dungeon.call("is_boss_floor")):
-			var boss: Node = dungeon.call("boss")
+			var boss = dungeon.call("boss")
 			if boss != null and is_instance_valid(boss) and not boss.is_queued_for_deletion():
 				Music.play("boss")
 				return
