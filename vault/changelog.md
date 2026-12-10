@@ -2,6 +2,22 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-10 — pradera contenida y OST sin ruido de radio (T-0158, T-0160)
+
+- **Pradera rehecha**: fuera el colchón pastoral en Sol mayor con arpa, flauta y
+  brisa. Ahora es un underscore contenido en **D menor a 88 BPM** (noche en A
+  menor a 72): pad grave, pulso apagado y notas oscuras al fondo, sin melodía ni
+  timbres brillantes. Sigue de fondo, pero ya no pide atención.
+- **Fin del "ruido de radio"** en toda la OST: el modelo dejaba hiss/aire en las
+  pausas y el `loudnorm` de una pasada subía ese floor ~5 dB en cada pasaje
+  tranquilo porque era dinámico. Ahora la cadena es `afftdn` (12 dB, floor -42) +
+  highpass 30 Hz + -1,2 dB en 320 Hz y **ganancia estática** a -16 LUFS (día -3
+  dB, true-peak -1,5), encode q7. El prompt de producción pide mezcla limpia en
+  vez de "warm analog".
+- Los 29 bucles se re-cortaron desde los WAV existentes: la música es la misma
+  salvo la pradera, el fondo de ruido baja ~15 dB allí y ~5 dB en el resto
+  (medido en las pausas; falta oírlo en F5).
+
 ## 2026-12-10 — el bosque rojo estrena boss de tormenta (T-0161)
 
 - **Wizard of the Storm**: el castillo de bosque rojo ya no cae al mago morado. La

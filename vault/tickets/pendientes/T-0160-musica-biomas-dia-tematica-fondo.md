@@ -65,3 +65,9 @@ cinco notas de flauta sobre mandolina, arpa de marco coja y drone de cello a 88
 BPM en D dórico; `forest_night` es el mismo motivo lento (66 BPM, D menor) con
 flauta grave, cuerdas pulsadas dispersas y lobo lejano. Cuatro pistas de día
 siguen como fondo; ver `docs/audio.md`.
+
+**Segundo ajuste del 2026-12-10 (pradera):** el colchón de la pradera seguía
+siendo demasiado alegre y protagonista. Se rehízo en **D menor a 88 BPM** (noche
+A menor a 72): pad de cuerdas grave, pulso grave apagado, notas pulsadas oscuras
+al fondo, sin melodía, sin flauta ni arpa ni campanas. Sigue siendo día de fondo,
+pero contenido y algo tenso, a juego con un roguelike de acción.

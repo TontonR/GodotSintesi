@@ -51,3 +51,13 @@ minutos en vez de un solo ánimo. `forest_day`/`forest_night` se rehicieron desd
 cero como *ember folk* (ver T-0160). Medido con `ost_metrics.py`: dinámica
 p10–p90 entre 7 y 21 dB y 1,2–2,4 ataques/s, ninguna toma vacía. Falta oírlos en
 F5.
+
+**Pase de limpieza del 2026-12-10 ("radio vieja").** El ruido venía de dos
+sitios: el modelo dejaba hiss/aire en las pausas (el prompt pedía "warm analog")
+y el `loudnorm` de una pasada era **dinámico**, así que subía el floor ~5 dB en
+cada pasaje tranquilo. Ahora `make_loops.py` aplica `afftdn` (12 dB, floor -42),
+highpass 30 Hz, -1,2 dB en 320 Hz y una **ganancia estática** medida a -16 LUFS
+(día -3 dB) con techo true-peak -1,5; encode Vorbis q7. Los 29 bucles se
+re-cortaron desde los WAV sin regenerar la música: el ruido de fondo en las
+pausas cae ~15 dB en la pradera y ~5 dB en el resto (medido, no escuchado). El
+prompt de producción ya no pide "analog warm" sino mezcla limpia y seca.

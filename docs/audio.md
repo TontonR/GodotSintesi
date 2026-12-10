@@ -18,6 +18,13 @@ short string motif instead of a lead, and an arrangement that enters from a
 single pulse, breaks down to a drone mid-track and returns heavier. That is
 what keeps the pulse without flattening into one energy level.
 
+**The meadow is not pastoral any more (2026-12-10).** The old brief (warm
+strings, harp arpeggios, a flute fleck, G major) came out too cheerful and too
+attention-seeking for an action roguelike. It is now a restrained **D minor** bed
+at 88 BPM: low string pad, a soft muted pulse on the beat and sparse dark plucks
+far back, no melody and no bright timbres; the night is a deeper A minor at 72
+with felt-piano fragments and a slow heartbeat.
+
 **Red Forest is the exception to the day rule.** Its old ambient bed was
 scrapped: day and night now share one **ember-folk** identity — a five-note
 wooden-flute motif over plucked mandolin/charango in 6/8, a limping frame drum
@@ -27,7 +34,9 @@ another texture, and the two versions are the same tune heard two ways.
 
 Every theme was regenerated on 2026-12-10 for **length**: takes are 240 s and
 the loops land at ~3:55, so a biome visit or a shop stop does not hear the same
-phrase twice. Each caption describes the arc of those four minutes (intro,
+phrase twice. On the same day the whole set was re-cut through the cleaned
+chain below (denoise plus static gain) without regenerating it: the music is
+the same, the hiss and the pumping are not. Each caption describes the arc of those four minutes (intro,
 development, a thinner middle, return) instead of a single mood, which is what
 stops a long loop from flattening.
 
@@ -40,7 +49,7 @@ the generator always makes are the two variants the game rotates between.
 | Group | When | BPM |
 |---|---|---|
 | `title` | main menu | 78 |
-| `meadow_day` / `_night` | Meadow | 76 / 70 |
+| `meadow_day` / `_night` | Meadow | 88 / 72 |
 | `forest_day` / `_night` | Red Forest | 88 / 66 |
 | `cemetery_day` / `_night` | Cemetery | 60 / 60 |
 | `desert_day` / `_night` | Desert | 72 / 72 |
@@ -83,9 +92,14 @@ There are still no SFX, so the `SFX` slider is a placeholder.
 ## Loops
 
 `make_loops.py` cuts at a whole number of bars, blends the 3 s after the cut
-into the head (equal weight) so the wrap is continuous, normalises the peak
-(~0.89; day themes then 3 dB lower), encodes with ffmpeg (`libvorbis q6`) and runs
-`highpass=f=25,loudnorm=I=-16:TP=-1.5:LRA=11` — gentle on purpose.
+into the head (equal weight) so the wrap is continuous, and encodes with ffmpeg
+(`libvorbis q7`). The chain targets the "old radio" complaint of 2026-12-10:
+`afftdn` denoise (12 dB, floor -42), 30 Hz highpass and a -1.2 dB cut at 320 Hz,
+then a **static gain** to -16 LUFS (day themes 3 dB lower), capped by the true
+peak at -1.5. The old single-pass `loudnorm` was dynamic and pushed the noise
+floor ~5 dB up in every quiet passage, which is most of what sounded dirty; a
+fixed gain cannot breathe. Measured on the meadow take: noise above 10 kHz in
+the quiet frames drops ~10 dB, and the quiet-frame level stops rising.
 `libsndfile`'s Vorbis writer crashes on multi-minute buffers on Windows, hence
 ffmpeg.
 
