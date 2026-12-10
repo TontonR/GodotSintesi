@@ -69,8 +69,8 @@ const SNOW_SWAY := [8.0, 16.0, 30.0]
 const SNOW_PRINT_LIFE := 3.5
 const SNOW_PRINT_FADE := 1.0
 ## Sand keeps the footprint much longer, so it recovers slowly.
-const SAND_PRINT_LIFE := 18.0
-const SAND_PRINT_FADE := 8.0
+const SAND_PRINT_LIFE := 24.0
+const SAND_PRINT_FADE := 24.0
 const SNOW_PRINT_INTERVAL := 0.12
 const SNOW_PRINT_FALLOFF := 10.0
 
@@ -282,6 +282,9 @@ var _litter_pool: Array[GroundLeaf] = []
 var _flakes: Array[Flake] = []
 var _snow_prints: Array[SnowPrint] = []
 var _snow_print_timer := 0.0
+## Per-column life for the sand drift recovery (gradual, starts decaying as soon
+## as the actor leaves instead of holding at full strength).
+var _sand_column_life: Dictionary = {}
 ## Fancy leaf motion; BiomeParticles mirrors the SettingsPanel toggle here.
 var enhanced_physics := true
 var _player: CharacterBody2D
@@ -1315,7 +1318,7 @@ func _draw() -> void:
 	var first := floori(_area.position.x - 16.0)
 	var last := ceili(_area.end.x + 16.0)
 	var cover := _snow_cover_columns(first, last)
-	var fade := SAND_PRINT_FADE if sand else SNOW_PRINT_FADE
+	var fade := (SAND_PRINT_LIFE if sand else SNOW_PRINT_FADE)
 	var press_by_column := _collect_press_by_column(first, last, fade)
 	for column in range(first, last + 1):
 		if cover[column - first] == 0:
@@ -1361,8 +1364,18 @@ func _draw() -> void:
 
 ## Stamps current footprints and active marks into a per-column max array.
 func _collect_press_by_column(first: int, last: int, fade: float) -> PackedFloat32Array:
+	var sand := effect == "sand"
 	var press_by_column := PackedFloat32Array()
 	press_by_column.resize(last - first + 1)
+	if sand:
+		for col in _sand_column_life:
+			if col < first or col > last:
+				continue
+			var strength := clampf(float(_sand_column_life[col]) / SAND_PRINT_LIFE, 0.0, 1.0)
+			var idx := int(col) - first
+			if strength > press_by_column[idx]:
+				press_by_column[idx] = strength
+		return press_by_column
 	for footprint in _footprints():
 		_stamp_press(press_by_column, first, last, footprint.x, footprint.y, 1.0)
 	if enhanced_physics:
@@ -1432,6 +1445,31 @@ func _spawn_sand_grain(column: int) -> void:
 ## much longer than snow. The kicked-up sand grains were removed (T-0118): the
 ## mantle still compresses under actors but throws no particles.
 func _update_snow_prints(delta: float) -> bool:
+	if effect == "sand":
+		var had_sand := not _sand_column_life.is_empty()
+		var to_remove: Array = []
+		for col in _sand_column_life:
+			_sand_column_life[col] -= delta
+			if _sand_column_life[col] <= 0.0:
+				to_remove.append(col)
+		for col in to_remove:
+			_sand_column_life.erase(col)
+		if not enhanced_physics:
+			_sand_column_life.clear()
+			return had_sand
+		var sand_footprints := _footprints()
+		var sand_active := not sand_footprints.is_empty()
+		if sand_active:
+			for footprint in sand_footprints:
+				var center := footprint.x
+				var half := footprint.y
+				var from := maxi(-1000000, floori(center - half - SNOW_PRINT_FALLOFF))
+				var to := mini(1000000, ceili(center + half + SNOW_PRINT_FALLOFF))
+				for column in range(from, to + 1):
+					var value := _snow_press(float(column) + 0.5, center, half) * SAND_PRINT_LIFE
+					if not _sand_column_life.has(column) or value > float(_sand_column_life[column]):
+						_sand_column_life[column] = value
+		return sand_active or not _sand_column_life.is_empty()
 	var had_prints := not _snow_prints.is_empty()
 	for i in range(_snow_prints.size() - 1, -1, -1):
 		var mark := _snow_prints[i]

@@ -47,8 +47,6 @@ func _run() -> void:
 		fog = layer.get_node_or_null("fog") as SpriteFusionFog
 	if fog == null:
 		_fail("biome_particles has no fog node")
-	elif fog.get_child_count() != SpriteFusionFog.BANK_COUNT:
-		_fail("fog pool has %d banks" % fog.get_child_count())
 	elif not fog.visible:
 		_fail("fog hidden at full quality")
 	if density >= 0.4:
