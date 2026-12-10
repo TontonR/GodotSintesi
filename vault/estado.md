@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-04 por `buffy`_
+_Actualizado 2026-12-10 por `buffy`_
 
 ## Ahora mismo
 
@@ -10,8 +10,17 @@ _Actualizado 2026-12-04 por `buffy`_
 | Árbol | `revision`: T-0138 (efecto de recogida, monedas a 64 px), T-0139 (slash del jugador), T-0140 (imán de objetos a 24 px + cheats de ítems) T-0142 (el arbusto tapa el spawn y el jugador sale andando; T-0141 descartado), T-0143 (tema único de interfaz), T-0151 (panel de stats de vuelta a la izquierda), T-0149 (slash por ataque, verificado frame a frame), T-0144 (curación con el VFX `heal` de Sprite Fusion), T-0146 (niebla baja en el cementerio) y T-0145 (veneno y estar envenenado con el VFX `poison` de Sprite Fusion), y T-0147 (luciérnagas de noche en los bosques) y T-0153 (choque del parry con el VFX `impact` de Sprite Fusion) y T-0154 (castillos al 6 % en los cinco biomas) y T-0155 (slash de ataque un 15 % más grande) y T-0152 (Wizard of the Rot, boss de veneno del castillo de pradera) implementados y documentados. La doc de la fusión sigue auditada y el vault al día |
 | Fase | Ruben en F5 de la fusión; `buffy` acaba de cerrar T-0138 y T-0139. PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
 | Siguiente paso | F5 de T-0138 (radio del imán, arco, pop y aviso de inventario lleno), de T-0139 (encuadre del slash en los tres ataques y en ambas direcciones), de T-0144 (curación: banda por el cuerpo y charco de luz a 1× y 2×), de T-0146 (niebla del cementerio a 1× y 2×) y de T-0143 (HUD, inventario, ajustes, menú, tienda, muerte y prompts con el tema nuevo) y de T-0151 (stats a la izquierda), de T-0154 (un castillo cada ~17 chunks y en cualquier bioma) de T-0155 (tamaño del slash) y de T-0152 (el mago verde en el castillo de pradera: orbe, charco y slimes), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
-| Ramas | `main` con la fusión. `feat/pickup-vfx` con T-0138, T-0139, T-0142, T-0143 y T-0149 (sin PR). `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar |
+| Ramas | `main` con la fusión. `feat/pickup-vfx` con T-0138, T-0139, T-0142, T-0143 y T-0149 (sin PR). `feat/boss-veneno-y-teleport` con T-0152 (sin PR). `feat/audio-ost` con T-0158. `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar |
 | Bloqueos | Ninguno: lo pendiente depende del F5 |
+
+> **T-0158 en `revision` (`buffy`)**: la OST son siete bucles `.ogg` en
+> `assets/audio/music/` generados con **ACE-Step 1.5** en local (fuera del repo,
+> `~/Documents/programacion/personal/ACE-Step-1.5`). Autoload **`Music`**
+> (`scripts/audio/music.gd`) con dos reproductores, crossfade y bus `Music` a
+> -6 dB; `game.gd::_update_music` elige el tema cada segundo (boss, castillo,
+> cementerio, noche, día), el menú pide `title` y la tienda `shop`. Falta el F5
+> (que suene y que los bucles no hagan clic). Fuera: SFX, stingers y sliders de
+> volumen. Ver `docs/audio.md`.
 
 > **T-0153 en `revision` (`buffy`)**: `SpriteFusionParry` (`scripts/fx/spritefusion_parry.gd`)
 > porta la receta `impact` (MIT) como choque del parry: estrella de 8 púas, 4 esquirlas,

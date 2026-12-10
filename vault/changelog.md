@@ -2,6 +2,21 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-10 — música de la OST y gestor de audio (T-0158)
+
+- Siete temas instrumentales generados en local con **ACE-Step 1.5** (RTX 4060,
+  DiT 2B turbo, sin LM) y cortados en bucles alineados al compás: `title`,
+  `world_day`, `world_night`, `cemetery`, `castle`, `boss` y `shop`, en
+  `assets/audio/music/*.ogg` (48 kHz, import con `loop=true`).
+- Autoload **`Music`** (`scripts/audio/music.gd`): dos `AudioStreamPlayer` con
+  crossfade y un bus `Music` a -6 dB. `play()` es idempotente, así que el mundo
+  puede pedir el tema cada segundo sin reiniciar el bucle.
+- `game.gd` cambia de tema cada segundo según el contexto: boss y castillo
+  dentro de la dungeon, cementerio por bioma y noche/día fuera. El menú pide
+  `title` y la tienda `shop`.
+- Bosque rojo, nieve y desierto reutilizan día/noche: los filtros, tintes y
+  ambient ya los separan. Sin SFX, stingers ni sliders de volumen todavía.
+
 ## 2026-12-06 · arranque en fullscreen y dos errores del log (T-0101)
 
 - El juego arranca en el modo de ventana guardado: `Fullscreen` cae a

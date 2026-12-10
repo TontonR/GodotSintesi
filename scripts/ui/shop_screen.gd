@@ -72,6 +72,7 @@ func open(merchant) -> void:
 	_build_rows()
 	visible = true
 	get_tree().paused = true
+	Music.play("shop", 0.8)
 	_input_lock = 0.2
 	_selected = 0
 	_refresh()

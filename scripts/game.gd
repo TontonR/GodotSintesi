@@ -15,6 +15,11 @@ extends Node2D
 const DEATH_DELAY := 1.4
 const DEATH_SCREEN_SCENE := "res://scenes/ui/death_screen.tscn"
 
+## Seconds between music context checks (biome, night, castle, boss).
+const MUSIC_CHECK_SECONDS := 1.0
+
+var _music_timer := 0.0
+
 
 func _ready() -> void:
 	_ensure_death_screen()
@@ -93,7 +98,12 @@ func _on_player_died() -> void:
 
 ## Top-center meter counter: blocks traveled from the spawn point. Only the
 ## text is rewritten, and only when the block changes.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_music_timer -= delta
+	if _music_timer <= 0.0:
+		_music_timer = MUSIC_CHECK_SECONDS
+		_update_music()
+
 	var dungeon_layer := get_node_or_null("DungeonLayer")
 	if dungeon_layer != null and dungeon_layer.has_method("is_inside") and bool(dungeon_layer.call("is_inside")):
 		return
@@ -108,6 +118,37 @@ func _process(_delta: float) -> void:
 	var text := "%d m" % int(world.call("meters_at", position.x))
 	if label.text != text:
 		label.text = text
+
+
+## Picks the theme every second: boss or castle inside the dungeon, cemetery,
+## night or day outside. `Music` ignores a request that is already playing.
+func _update_music() -> void:
+	var player := get_node_or_null("player")
+	if player == null:
+		return
+	var dungeon_layer := get_node_or_null("DungeonLayer")
+	if dungeon_layer != null and bool(dungeon_layer.call("is_inside")):
+		var dungeon := get_tree().get_first_node_in_group("dungeon")
+		if dungeon != null and bool(dungeon.call("is_boss_floor")):
+			var boss: Node = dungeon.call("boss")
+			if boss != null and is_instance_valid(boss) and not boss.is_queued_for_deletion():
+				Music.play("boss")
+				return
+		Music.play("castle")
+		return
+	var world := get_node_or_null("map")
+	if world == null:
+		return
+	var player_position: Vector2 = player.get("global_position")
+	var biome := world.call("biome_at_world_x", player_position.x) as Biome
+	if biome != null and biome.display_name == "Cemetery":
+		Music.play("cemetery")
+		return
+	var day_night := get_node_or_null("day_night")
+	if day_night != null and float(day_night.call("night_factor")) >= 0.5:
+		Music.play("world_night")
+	else:
+		Music.play("world_day")
 
 
 ## The editor resaves `game.tscn` (it adds `unique_id`/`node_paths`) and can

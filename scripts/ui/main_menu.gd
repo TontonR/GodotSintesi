@@ -57,6 +57,7 @@ var _pending_seed: int = 0
 
 
 func _ready() -> void:
+	Music.play("title")
 	_new_game_button.pressed.connect(_start_new_game)
 	_continue_button.pressed.connect(_continue_game)
 	_load_button.pressed.connect(_open_load_dialog)
