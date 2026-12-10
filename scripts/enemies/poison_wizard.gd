@@ -41,6 +41,7 @@ var _puddles: Array[Node2D] = []
 
 func _init() -> void:
 	super()
+	music_theme = "boss_poison"
 	blood_color = ROT_BLOOD
 	# Small direct hit; the cloud behind it is the real threat.
 	projectile_damage = 8.0

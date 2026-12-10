@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-10 — día de fondo y una OST por boss (T-0160, T-0162)
+
+- Las cinco pistas de **día** de los biomas se regeneraron como **música de
+  fondo**: colchones sostenidos, drones y texturas, sin melodía protagonista,
+  tempo más lento y dinámica baja. Nombres de archivo intactos; las tomas de
+  noche no se tocan.
+- **Cada boss tiene su tema**: el mago morado mantiene `boss` y *Wizard of the
+  Rot* estrena `boss_poison` (132 BPM, sucio y húmedo). El boss declara
+  `music_theme` y `game.gd` lo lee del nodo; una variante nueva solo necesita su
+  grupo en `Music.GROUPS` y una línea en su `_init`.
+
 ## 2026-12-10 — shatter, sangre azul en fantasma, sin chispas en el slash y toad landing
 
 - **Enemigos**: nueva propiedad `shatters` (incompatible con `has_blood`) para romperse en

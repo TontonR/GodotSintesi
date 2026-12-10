@@ -5,6 +5,15 @@ Instrumental loops generated locally with **ACE-Step 1.5** (`acestep-v15-sft`,
 `C:\Users\Usuario\Documents\programacion\personal\ACE-Step-1.5`
 (`ost_gen.py` submits the prompts, `make_loops.py` cuts the loops).
 
+## Direction
+
+Open-world **day themes are background music**: sustained beds, drones and
+textures, no lead melody and low dynamics, so exploration comes first (T-0160).
+`make_loops.py` also trims them 3 dB below the rest. Night themes keep their
+sparse, melodic character: that contrast is what makes the day/night switch
+read. Boss themes are the one place with a drive, and each wizard variant gets
+its own (T-0162).
+
 ## Files
 
 `assets/audio/music/*.ogg` (48 kHz stereo Vorbis, import with `loop=true`).
@@ -14,13 +23,14 @@ the generator always makes are the two variants the game rotates between.
 | Group | When | BPM |
 |---|---|---|
 | `title` | main menu | 78 |
-| `meadow_day` / `_night` | Meadow | 84 / 70 |
-| `forest_day` / `_night` | Red Forest | 88 / 74 |
-| `cemetery_day` / `_night` | Cemetery | 64 / 60 |
-| `desert_day` / `_night` | Desert | 88 / 72 |
-| `snow_day` / `_night` | Snow | 80 / 66 |
+| `meadow_day` / `_night` | Meadow | 76 / 70 |
+| `forest_day` / `_night` | Red Forest | 76 / 74 |
+| `cemetery_day` / `_night` | Cemetery | 60 / 60 |
+| `desert_day` / `_night` | Desert | 72 / 72 |
+| `snow_day` / `_night` | Snow | 68 / 66 |
 | `castle` | dungeon floors | 72 |
-| `boss` | arena floor while the boss lives | 138 |
+| `boss` | purple Bad Faith Wizard | 138 |
+| `boss_poison` | Wizard of the Rot (meadow castle) | 132 |
 | `shop` | merchant window | 96 |
 
 Each biome gets day and night because the cycle is 5 min day / 3 min night;
@@ -34,9 +44,16 @@ idempotent, so callers may ask every frame. A group with two variants never
 repeats the same one back to back.
 
 Callers: `main_menu.gd::_ready` → `title`; `shop_screen.gd::open` → `shop`
-(0.8 s); `game.gd::_update_music`, every second, → `boss` / `castle` inside the
-dungeon and `<biome>_<day|night>` outside. The shop closing needs no call: the
-next tick restores the world theme.
+(0.8 s); `game.gd::_update_music`, every second, → the live boss's
+`music_theme` (or `castle` when no boss stands) inside the dungeon and
+`<biome>_<day|night>` outside. The shop closing needs no call: the next tick
+restores the world theme.
+
+Boss variants declare their own theme: `bad_faith_wizard.music_theme` is
+`"boss"` and `poison_wizard._init` sets `"boss_poison"`. `game.gd` reads it from
+the boss node, so a new variant only needs its scene, its group in
+`Music.GROUPS` and one line in its `_init`. The storm wizard (T-0161) still has
+no scene; its theme is not generated yet.
 
 ## Volumes
 
@@ -60,4 +77,4 @@ tiring; SFT at 32 steps is 20 s per 90 s track on the 4060. Regenerate with
 
 ## Missing
 
-No SFX, no stingers, no ducking, no per-biome variants beyond the two takes.
+No SFX, no stingers, no ducking. No storm-boss theme until T-0161 has a scene.

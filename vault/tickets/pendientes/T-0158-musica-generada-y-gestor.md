@@ -33,8 +33,8 @@ El juego no tenia ni un solo audio: ni `.ogg`, ni `AudioStreamPlayer`, ni bus
 
 ## Resultado
 
-`assets/audio/music/*.ogg`: **14 temas, 27 bucles** (dos tomas por tema salvo
-`title`), uno por bioma de dia y de noche mas castillo, boss, tienda y menu.
+`assets/audio/music/*.ogg`: **15 temas, 29 bucles** (dos tomas por tema salvo
+`title`), uno por bioma de dia y de noche mas castillo, dos bosses, tienda y menu.
 Generados con ACE-Step 1.5 **SFT a 32 pasos** (el turbo de 8 sonaba aspero) y
 cortados con `make_loops.py`. `scripts/audio/music.gd` (autoload `Music`, dos
 reproductores, crossfade, rotacion de variantes) conectado en

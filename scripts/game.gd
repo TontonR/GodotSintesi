@@ -142,7 +142,8 @@ func _update_music() -> void:
 		if dungeon != null and bool(dungeon.call("is_boss_floor")):
 			var boss = dungeon.call("boss")
 			if boss != null and is_instance_valid(boss) and not boss.is_queued_for_deletion():
-				Music.play("boss")
+				var theme: Variant = boss.get("music_theme")
+				Music.play(String(theme) if theme != null else "boss")
 				return
 		Music.play("castle")
 		return

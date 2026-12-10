@@ -31,6 +31,7 @@ const GROUPS := {
 	"snow_night": ["snow_night", "snow_night_2"],
 	"castle": ["castle", "castle_2"],
 	"boss": ["boss", "boss_2"],
+	"boss_poison": ["boss_poison", "boss_poison_2"],
 	"shop": ["shop", "shop_2"],
 }
 

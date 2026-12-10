@@ -9,6 +9,10 @@ extends EnemyBase
 
 enum Cast { BURST, FIRE, REPEL }
 
+## Music group this boss asks for (see `Music.GROUPS`). Variants point it at
+## their own theme, so every wizard sounds like itself.
+var music_theme := "boss"
+
 @export_group("Summons")
 ## Scene the wizard calls. Only these count for the damage cut: the list is
 ## its own, so nothing ever scans the map for warriors it did not summon.

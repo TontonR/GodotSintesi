@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `revision` |
 | Tipo | `cambio` |
 | Prioridad | `media` |
 | Dueño | `sin asignar` |
@@ -52,4 +52,9 @@ melodía protagonista, tempo moderado, dinámica baja).
 
 ## Resultado
 
-(pendiente)
+Las cinco pistas de día (`meadow_day`, `forest_day`, `cemetery_day`,
+`desert_day`, `snow_day`) se regeneraron en ACE-Step SFT a 32 pasos como
+**underscore de fondo**: colchones sostenidos, drones y texturas, sin melodía
+protagonista, tempo más lento y dinámica baja. Los nombres de archivo no
+cambiaron y las tomas de noche no se tocaron. `docs/audio.md` recoge la nueva
+dirección. Falta el F5 paseando por cada bioma de día.
