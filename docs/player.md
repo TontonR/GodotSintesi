@@ -1,6 +1,6 @@
 # Player — movement, combat, health and stamina
 
-_2026-10-20 · 2026-11-13 · branch `feat/skills-and-complex-passives` · 2026-11-17 · 2026-11-19 · 2026-11-26 · 2026-12-03 · 2026-12-04_
+_2026-10-20 · 2026-11-13 · branch `feat/skills-and-complex-passives` · 2026-11-17 · 2026-11-19 · 2026-11-26 · 2026-12-03 · 2026-12-04 · 2026-12-10_
 
 ## What it does and where it lives
 
@@ -45,6 +45,7 @@ _2026-10-20 · 2026-11-13 · branch `feat/skills-and-complex-passives` · 2026-1
 - Projectiles: `modify_projectile_damage()` runs `trigger_attack_passives()` and then `trigger_projectile_passives()`, so ranged-only hooks like `RangedMasteryPassive.on_projectile_attack()` never fire on a melee hit.
 - **Poison (2026-12-04, T-0145)**: `apply_poison(dps, seconds)` refreshes instead of stacking and ticks once per second straight into `health`, so guard, parry, defence and `apply_invulnerability()` do not stop it; each tick fires `fx.poison_tick()`, a `PoisonAura` hangs from the body and `UILayer/Poison` shows `POISONED Ns` at the bottom centre. `_die()` clears the status. No enemy applies it right now: the slime's bite lost its 1.5 dps / 3 s dose on 2026-12-04, but `EnemyBase.poison_dps` / `poison_seconds` remain for future ones.
 - **Slow (2026-12-04, T-0152)**: `apply_slow(multiplier, seconds)` is the hazard slow of the poison puddle (0.8 = 20 % slower). It only touches movement (`effective_move_speed()` multiplies by `_slow_factor`, and attack-move follows), never stacks — the strongest wins — and renews while the player stays inside, so leaving clears it in `slow_seconds`. The viking chill is separate and multiplies on top.
+- **Consumable buffs (2026-12-10, T-0158)**: `apply_attack_buff()`, `apply_speed_buff()`, `apply_attack_speed_buff()` and `apply_defense_buff()` each store a `_buff_*_factor` / `_buff_*_timer` pair that `_physics_process` ticks down and resets to 1.0; a new use restarts the window instead of stacking, and they never reach the save nor the passive bar (they live on the player, not in `PlayerPassives`). The factors multiply in `effective_move_speed()`, `effective_attack_speed()`, `_deal_damage()` + `modify_projectile_damage()` (before the passives, so both multiply the same base) and `_apply_damage()` (after the passives, before the mucus defence). Only `BuffConsumable` items use them and there is no HUD indicator yet.
 - Health `max_health` 100: `take_damage()`, `heal()`. `_die()` is final (2026-11-13): locks the player, plays `death`, emits `died`; `Game._on_player_died()` erases the run slot and shows `DeathScreen` after 1.4 s. There is no revive, and a dead run is never saved (`SaveGame.save_run()` refuses health ≤ 0, the pause menu skips it and `player.is_dead()` exposes the state).
 - Enemy push: `take_damage_from(amount, attacker_pos, knockback, lock, knockup)` applies damage and, if the guard doesn't block it, `apply_knockback()` / `apply_knockup()`. While `lock` lasts (0.12–0.15 s) horizontal input is ignored.
 - `is_guarding()` for enemy areas that distinguish blocking (demon fire).

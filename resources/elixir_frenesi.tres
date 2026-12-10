@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuffConsumable" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/collectables/BuffConsumable.gd" id="1_buff"]
+[ext_resource type="Texture2D" path="res://assets/potions/potion75.png" id="1_tex"]
+
+[resource]
+script = ExtResource("1_buff")
+duration = 12.0
+id = "elixir_frenesi"
+item_name = "Frenzy Elixir"
+description = "Deals 30 % more damage for 12 s."
+icon = ExtResource("1_tex")
+quality = "Rare"
+value = 60
+attack_factor = 1.3

@@ -21,6 +21,17 @@ const _DEBUG_CONSUMABLES: Array[String] = [
 	"res://resources/bebida_tonificante.tres",
 	"res://resources/elixir_vida.tres",
 	"res://resources/esencia_vital.tres",
+	# Mixed-stat tonics and timed buffs (T-0158)
+	"res://resources/pocion_ligera.tres",
+	"res://resources/pocion_vigor.tres",
+	"res://resources/bebida_guardia.tres",
+	"res://resources/elixir_titan.tres",
+	"res://resources/elixir_frenesi.tres",
+	"res://resources/pocion_viento.tres",
+	"res://resources/pocion_gatillo.tres",
+	"res://resources/pocion_piel_hierro.tres",
+	"res://resources/bebida_adrenalina.tres",
+	"res://resources/pocion_guerrero.tres",
 ]
 const _DEBUG_PASSIVES: Array[String] = [
 	"res://resources/tapoarrabos.tres",

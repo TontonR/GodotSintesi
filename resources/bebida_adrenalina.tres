@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuffConsumable" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/collectables/BuffConsumable.gd" id="1_buff"]
+[ext_resource type="Texture2D" path="res://assets/potions/potion93.png" id="1_tex"]
+
+[resource]
+script = ExtResource("1_buff")
+stamina_amount = 40
+duration = 12.0
+id = "bebida_adrenalina"
+item_name = "Adrenaline Brew"
+description = "Restores 40 stamina and moves 20 % faster for 12 s."
+icon = ExtResource("1_tex")
+quality = "Rare"
+value = 70
+speed_factor = 1.2

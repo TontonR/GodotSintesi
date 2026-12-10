@@ -13,6 +13,16 @@ _Actualizado 2026-12-04 por `buffy`_
 | Ramas | `main` con la fusión. `feat/pickup-vfx` con T-0138, T-0139, T-0142, T-0143 y T-0149 (sin PR). `refactor/world-split` está descartada (T-0114 ya partió el generador): se puede borrar |
 | Bloqueos | Ninguno: lo pendiente depende del F5 |
 
+> **T-0158 en `revision` (`opencode-jorge`)**: diez objetos nuevos para la tienda, cuatro
+> mezclas de vida+stamina (`pocion_ligera`, `pocion_vigor`, `bebida_guardia`, `elixir_titan`)
+> y seis buffs con el script nuevo `BuffConsumable` (daño, velocidad, cadencia, defensa y dos
+> mezclas stat+buff). Los buffs viven como factor+timer en `Player` (`apply_*_buff`), no como
+> pasivas, para no entrar en el guardado ni en la barra. `Merchant.CATALOG` pasa de 12 a 22 y
+> `price_of()` cobra mínimo 20 a los buffs. **Hecho en la worktree `GodotSintesi-shop`
+> (rama `feat/shop-new-items` desde `origin/main` `b0f68f8`)**: el árbol principal estaba en
+> `enemy-changes` con `scripts/player.gd` modificado en caliente por otra sesión y la `main`
+> local iba 38 commits por detrás. Falta el F5.
+>
 > **T-0153 en `revision` (`buffy`)**: `SpriteFusionParry` (`scripts/fx/spritefusion_parry.gd`)
 > porta la receta `impact` (MIT) como choque del parry: estrella de 8 púas, 4 esquirlas,
 > anillo y chispas con estela, todo dibujado en código. `fx.parry()` le pasa su `tint`
@@ -73,6 +83,7 @@ _Actualizado 2026-12-04 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-10 | T-0158 | Diez objetos nuevos para la tienda: cuatro mezclas vida+stamina (Light Tonic, Vigor Tonic, Guard's Brew, Titan's Elixir) y seis buffs raros con el script nuevo `BuffConsumable` (Frenzy, Gust, Quickdraw, Iron Skin, Adrenaline, Warrior's), con cuatro pares factor+timer en `Player` que no entran en el guardado. `Merchant.CATALOG` de 12 a 22, precio mínimo 20 para buffs, 10 iconos de `assets/potions/` sin repetir y docs `items`/`shop`/`player` al día. **En `revision`, sin F5**; rama `feat/shop-new-items` en la worktree `GodotSintesi-shop` |
 | 2026-12-04 | T-0152 | *Wizard of the Rot*, boss de veneno del castillo de pradera: bioma de la puerta en `start()` y en `save_state()`, `BOSS_BY_BIOME`, orbe que estalla en nube, charco telegrafiado con veneno y 20 % de slow, 2 slimes sin fuego oscuro y portal verde. Sin texturas nuevas. Sin F5 |
 | 2026-12-04 | T-0153 | Choque del parry con el VFX `impact` de Sprite Fusion: `SpriteFusionParry` (estrella de 8 púas, esquirlas, anillo y chispas con estela), tinte dorado o cian, `PARRY!` y sacudida intactos. Estrella de 4 frames y anillo de 1 px sobre la receta. Capturas a 1×, cian y 2×. Sin F5 |
 | 2026-12-04 | T-0147 | Luciérnagas de noche en los bosques: `Fireflies` (receta `fireflies`, MIT) con pool fijo de 26 puntos, encendido por `night_factor()` y sólo en `Red Forest`/`Meadow`, reciclaje por rect visible y casilla en Ajustes. Captura de la escena real. Sin F5 |

@@ -1,6 +1,6 @@
 # Shop — merchant stalls
 
-_2026-11-27 · branch `feat/estructuras-detras-castillo-grande` · T-0078 · 2026-12-04_
+_2026-11-27 · branch `feat/estructuras-detras-castillo-grande` · T-0078 · 2026-12-04 · 2026-12-10_
 
 ## What it does and where it lives
 
@@ -18,8 +18,9 @@ _2026-11-27 · branch `feat/estructuras-detras-castillo-grande` · T-0078 · 202
 ## The stall
 
 - `Merchant._ready()` joins the `merchant` group and rolls `STOCK_SIZE` (3) different
-  consumables from `CATALOG` with `hash("merchant:x:y")`: the same stall always sells the
-  same items after a chunk reload, and the chunk RNG is never touched.
+  consumables from `CATALOG` (22 items since T-0158: 16 plain consumables and 6 timed
+  buffs) with `hash("merchant:x:y")`: the same stall always sells the same items after a
+  chunk reload, and the chunk RNG is never touched.
 - Prompt `F: shop` (its own `CanvasLayer` 8 label) when the player is within
   `PROMPT_RADIUS_PX` (56 px); F builds the window and opens it.
 - The window is added to the game scene, not to the merchant, so unloading the chunk with
@@ -32,6 +33,10 @@ _2026-11-27 · branch `feat/estructuras-detras-castillo-grande` · T-0078 · 202
 - `Merchant.price_of()` derives the price from the stats: `max(5, round((heal + stamina) / 4))`
   → 20 points cost 5, 50 cost 13, 100 cost 25; special effects without numbers cost 20.
   Retuning a potion retunes its price, no table to keep in sync.
+- **Timed buffs cost at least 20** (T-0158): a `BuffConsumable` is priced
+  `max(20, points / 4)`, so one that also restores health or stamina (Adrenaline Brew,
+  Warrior's Draught) cannot end up cheaper than a plain healing potion. Everything else
+  follows the formula above.
 - Buying checks, in this order: coins (`Player.current_coins`), a free slot
   (`Inventory.MAX_SLOTS`), charge (`Player.spend_coins()`), `Inventory.add_item()`.
   Failures say `Not enough coins` / `No free slot`; nothing is charged twice.
@@ -53,6 +58,8 @@ _2026-11-27 · branch `feat/estructuras-detras-castillo-grande` · T-0078 · 202
 
 - Stock is the same catalogue for every biome; no rarity tiers, no exclusive items (T-0083,
   T-0084) and no art from Jorge (T-0085). The 64 px stall is still a placeholder sprite.
+  The `Rare` buffs added in T-0158 roll with the same probability as everything else:
+  `quality` is stored but the stock does not weight it.
 - The safe zone and the sold stock are **done** (2026-11-27, T-0104; see the section below).
   They were briefly tracked as T-0101, which is why older notes still mention it: ignore
   those and follow this file.

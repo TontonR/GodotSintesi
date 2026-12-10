@@ -22,10 +22,22 @@ const CATALOG: Array[String] = [
 	"res://resources/pocion_stamina_mayor.tres",
 	"res://resources/bebida_tonificante.tres",
 	"res://resources/esencia_vital.tres",
+	# Mixed-stat tonics (T-0158)
+	"res://resources/pocion_ligera.tres",
+	"res://resources/pocion_vigor.tres",
+	"res://resources/bebida_guardia.tres",
+	"res://resources/elixir_titan.tres",
 	"res://resources/pocion_mocos.tres",
 	"res://resources/capa_inv.tres",
 	"res://resources/teleport.tres",
 	"res://resources/cadena_perpetua.tres",
+	# Timed buffs (T-0158)
+	"res://resources/elixir_frenesi.tres",
+	"res://resources/pocion_viento.tres",
+	"res://resources/pocion_gatillo.tres",
+	"res://resources/pocion_piel_hierro.tres",
+	"res://resources/bebida_adrenalina.tres",
+	"res://resources/pocion_guerrero.tres",
 ]
 ## Different items a stall sells.
 const STOCK_SIZE := 3
@@ -62,12 +74,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Price of one unit, derived from the stats so retuning a potion retunes its
 ## price: 20 points of heal/stamina cost 5, 50 cost 13, 100 cost 25. Items with
-## a special effect (no numbers) cost a flat 20.
+## a special effect (no numbers) cost a flat 20, and a timed buff never costs
+## less than that 20 even when it also restores health or stamina (T-0158).
 func price_of(item: Items) -> int:
 	var consumable := item as Consumable
 	if consumable == null:
 		return 20
 	var power := consumable.heal_amount + consumable.stamina_amount
+	if consumable is BuffConsumable:
+		return maxi(20, roundi(power / 4.0))
 	if power <= 0:
 		return 20
 	return maxi(5, roundi(power / 4.0))

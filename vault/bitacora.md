@@ -2051,3 +2051,20 @@ Formato de entrada:
   entrada de `changelog.md` de este ticket, porque el árbol se estaba compartiendo mientras
   se editaba. El código está correcto, pero el histórico queda mezclado; el resto va en el
   commit de T-0152.
+
+## 2026-12-10 · `opencode-jorge` · Diez objetos nuevos para la tienda (T-0158)
+
+- Reclamado en una **worktree aparte** (`GodotSintesi-shop`, rama `feat/shop-new-items`
+  desde `origin/main` `b0f68f8`): el árbol principal estaba en `enemy-changes` con
+  `scripts/player.gd` y el README del VFX modificados en caliente por otra sesión, y la
+  `main` local iba 38 commits por detrás del remoto. No se toca ese trabajo.
+- Ficheros: `scripts/player.gd`, `scripts/collectables/BuffConsumable.gd` (nuevo),
+  diez `resources/*.tres` nuevos, `scripts/world/merchant.gd`,
+  `docs/items.md`, `docs/shop.md`, `docs/player.md`, `vault/items*`, `vault/estado.md`
+  y `changelog.md` al cerrar.
+- Decisión: los buffs temporales van como factor+timer en `Player` (patrón de
+  `apply_slow`), no como pasivas temporales, para no colarlos en el guardado ni en la
+  barra de pasivas.
+- **Entregado en `revision`** el mismo día: código, 10 `.tres`, 10 fichas de `vault/items/`,
+  docs `items`/`shop`/`player`, `changelog.md` y `estado.md`. Commit en
+  `feat/shop-new-items`; falta el F5.

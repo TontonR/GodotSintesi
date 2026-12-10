@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuffConsumable" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/collectables/BuffConsumable.gd" id="1_buff"]
+[ext_resource type="Texture2D" path="res://assets/potions/potion196.png" id="1_tex"]
+
+[resource]
+script = ExtResource("1_buff")
+duration = 10.0
+id = "pocion_gatillo"
+item_name = "Quickdraw Tonic"
+description = "Attacks 30 % faster for 10 s."
+icon = ExtResource("1_tex")
+quality = "Rare"
+value = 60
+attack_speed_factor = 1.3

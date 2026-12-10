@@ -76,6 +76,18 @@ var _viking_curse_timer: float = 0.0
 # Slow left by a hazard (poison puddle, T-0152): factor and remaining seconds.
 var _slow_factor: float = 1.0
 var _slow_timer: float = 0.0
+# Timed consumable buffs (T-0158): factor and remaining seconds each. A new use
+# restarts the window instead of stacking, and the factor returns to 1.0 when
+# it closes. They live here (not in a passive) so the save and the passive bar
+# never see them.
+var _buff_attack_factor: float = 1.0
+var _buff_attack_timer: float = 0.0
+var _buff_speed_factor: float = 1.0
+var _buff_speed_timer: float = 0.0
+var _buff_attack_speed_factor: float = 1.0
+var _buff_attack_speed_timer: float = 0.0
+var _buff_defense_factor: float = 1.0
+var _buff_defense_timer: float = 0.0
 # Mucus particle emitter; created by passives and the slime potion.
 var _moco_emitter: Node2D
 # Run dust cadence and HUD pulse at low health.
@@ -475,6 +487,18 @@ func _physics_process(delta: float) -> void:
 	_slow_timer = maxf(_slow_timer - delta, 0.0)
 	if _slow_timer <= 0.0:
 		_slow_factor = 1.0
+	_buff_attack_timer = maxf(_buff_attack_timer - delta, 0.0)
+	if _buff_attack_timer <= 0.0:
+		_buff_attack_factor = 1.0
+	_buff_speed_timer = maxf(_buff_speed_timer - delta, 0.0)
+	if _buff_speed_timer <= 0.0:
+		_buff_speed_factor = 1.0
+	_buff_attack_speed_timer = maxf(_buff_attack_speed_timer - delta, 0.0)
+	if _buff_attack_speed_timer <= 0.0:
+		_buff_attack_speed_factor = 1.0
+	_buff_defense_timer = maxf(_buff_defense_timer - delta, 0.0)
+	if _buff_defense_timer <= 0.0:
+		_buff_defense_factor = 1.0
 	_parry_timer = maxf(_parry_timer - delta, 0.0)
 	_parry_cooldown_timer = maxf(_parry_cooldown_timer - delta, 0.0)
 	_invulnerability_timer = maxf(_invulnerability_timer - delta, 0.0)
@@ -735,6 +759,8 @@ func _register_hit(target: Node) -> void:
 ## Lets player projectiles run the same damage passives as melee hits,
 ## plus the ranged-only ones (`trigger_projectile_passives`).
 func modify_projectile_damage(target: Node, damage: float) -> float:
+	# The frenzy buff covers arrows and other player projectiles too.
+	damage *= _buff_attack_factor
 	if passives:
 		var result := passives.trigger_attack_passives(target, damage)
 		return passives.trigger_projectile_passives(target, result)
@@ -742,8 +768,8 @@ func modify_projectile_damage(target: Node, damage: float) -> float:
 
 
 func _deal_damage(target: Node) -> void:
-	# Active passives can modify the hit damage.
-	var damage := float(hitbox_damage)
+	# Frenzy buff first and passives after, so both multiply the same base.
+	var damage := float(hitbox_damage) * _buff_attack_factor
 	if passives:
 		damage = passives.trigger_attack_passives(target, damage)
 	# Player base crit: own roll, separate from crit passives.
@@ -882,6 +908,8 @@ func _apply_damage(amount: int, from_front: bool, attacker: Node = null) -> bool
 	var final_amount := amount
 	if passives:
 		final_amount = maxi(roundi(passives.trigger_take_damage_passives(float(amount), attacker)), 0)
+	# Iron skin buff: cuts what is left after the passives.
+	final_amount = maxi(roundi(float(final_amount) * _buff_defense_factor), 0)
 	# Compact mucus eats flat damage (more particles, more defense).
 	final_amount = maxi(final_amount - moco_defense(), 0)
 	health = maxi(health - final_amount, 0)
@@ -1017,7 +1045,7 @@ func add_attack_speed(amount: float) -> void:
 ## Attack speed as the combo should actually run it: the base stat, cut while
 ## the ice-axe chill (viking) is active.
 func effective_attack_speed() -> float:
-	return attack_speed * (viking_curse_attack_speed if _viking_curse_timer > 0.0 else 1.0)
+	return attack_speed * (viking_curse_attack_speed if _viking_curse_timer > 0.0 else 1.0) * _buff_attack_speed_factor
 
 
 ## Move speed as the body should actually move it: the base stat, cut while the
@@ -1025,7 +1053,7 @@ func effective_attack_speed() -> float:
 ## derived from `move_speed` (including attack-move) follows automatically.
 func effective_move_speed() -> float:
 	var curse := viking_curse_move_speed if _viking_curse_timer > 0.0 else 1.0
-	return move_speed * _slow_factor * curse
+	return move_speed * _slow_factor * curse * _buff_speed_factor
 
 
 ## Ice-axe chill: slows attack and move speed for `viking_curse_duration`.
@@ -1045,6 +1073,31 @@ func apply_slow(multiplier: float, seconds: float) -> void:
 		factor = minf(factor, _slow_factor)
 	_slow_factor = factor
 	_slow_timer = maxf(_slow_timer, seconds)
+
+
+## Damage buff (frenzy elixir): `factor` 1.3 = +30 % damage for `seconds`.
+## Re-using it restarts the window instead of stacking.
+func apply_attack_buff(factor: float, seconds: float) -> void:
+	_buff_attack_factor = clampf(factor, 1.0, 3.0)
+	_buff_attack_timer = maxf(seconds, 0.0)
+
+
+## Move speed buff (gust tonic): `factor` 1.25 = +25 % walk and run speed.
+func apply_speed_buff(factor: float, seconds: float) -> void:
+	_buff_speed_factor = clampf(factor, 1.0, 3.0)
+	_buff_speed_timer = maxf(seconds, 0.0)
+
+
+## Attack speed buff (quickdraw tonic): `factor` 1.3 = +30 % combo speed.
+func apply_attack_speed_buff(factor: float, seconds: float) -> void:
+	_buff_attack_speed_factor = clampf(factor, 1.0, 3.0)
+	_buff_attack_speed_timer = maxf(seconds, 0.0)
+
+
+## Defense buff (iron skin tonic): `factor` 0.7 = 30 % less damage taken.
+func apply_defense_buff(factor: float, seconds: float) -> void:
+	_buff_defense_factor = clampf(factor, 0.05, 1.0)
+	_buff_defense_timer = maxf(seconds, 0.0)
 
 
 ## Extra crit chance (0-1).

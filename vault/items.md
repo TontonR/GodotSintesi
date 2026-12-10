@@ -1,6 +1,6 @@
 # Items — catálogo, drops y estado
 
-_2026-11-13 · actualizado 2026-12-04 · generado desde `resources/*.tres` y los `item_drops` de `scenes/enemies/*.tscn` · **58 objetos** (12 consumibles + 46 pasivas)
+_2026-11-13 · actualizado 2026-12-10 · generado desde `resources/*.tres` y los `item_drops` de `scenes/enemies/*.tscn` · **68 objetos** (22 consumibles + 46 pasivas)
 
 Catálogo vivo de objetos. Cada fila enlaza a su ficha en [`items/`](items/) y cada drop al enemigo que lo suelta en [`enemies/`](enemies/). La verdad técnica está en [`docs/items.md`](../docs/items.md), [`docs/passives.md`](../docs/passives.md) y [`docs/loot.md`](../docs/loot.md); si este catálogo contradice al código, gana el código.
 
@@ -15,7 +15,7 @@ Catálogo vivo de objetos. Cada fila enlaza a su ficha en [`items/`](items/) y c
 | `por revisar` | Terminado, pendiente de F5 o de revisión de otro agente. |
 | `listo` | Verificado en el juego y con textura final. |
 
-> **Los 58 objetos están en `icono asignado`**: todos los `.tres` usan ya su `item###.png` (o pociones del pack) definitivo, aunque el arte todavía puede cambiar. `listo` exige además F5. Los 14 últimos son los de T-0054 (arco, esqueleto, fantasma y demonio), fusionados en `main` el 2026-12-04.
+> **58 de los 68 objetos están en `icono asignado`** (y `colgante_hierro` sigue en `en proceso`): todos los `.tres` usan ya su `item###.png` (o pociones del pack), aunque el arte todavía puede cambiar. Los **10 nuevos de T-0158** están en `por revisar`: lógica, `.tres` e icono hechos, falta el F5. `listo` exige además F5.
 
 Dos tipos y ninguno más: **consumibles** (huecos 1/2/3) y **coleccionables** (una pasiva siempre activa o condicional, fuera del inventario). En las tablas aparecen como `Consumible` y `Pasiva` (nombre del código); el nombre de diseño del segundo es *coleccionable*. **No hay armas ni skills.**
 
@@ -38,6 +38,8 @@ Dos tipos y ninguno más: **consumibles** (huecos 1/2/3) y **coleccionables** (u
 | **Vigor Ring** | Pasiva | `Normal` | — (sin drop) | `items/item892.png` | `icono asignado` | [anillo_vigor](items/anillo_vigor.md) |
 | **Light Armor** | Pasiva | `Normal` | — (sin drop) | `items/item221.png` | `icono asignado` | [armadura_ligera](items/armadura_ligera.md) |
 | **Heavy Armor** | Pasiva | `Normal` | — (sin drop) | `items/item226.png` | `icono asignado` | [armadura_pesada](items/armadura_pesada.md) |
+| **Adrenaline Brew** | Consumible | `Rare` | — (solo tienda) | `potions/potion93.png` | `por revisar` | [bebida_adrenalina](items/bebida_adrenalina.md) |
+| **Guard's Brew** | Consumible | `Normal` | — (solo tienda) | `potions/potion20.png` | `por revisar` | [bebida_guardia](items/bebida_guardia.md) |
 | **Tonic Drink** | Consumible | `Normal` | — (sin drop) | `potions/potion219.png` | `icono asignado` | [bebida_tonificante](items/bebida_tonificante.md) |
 | **Frog Bubble** | Pasiva | `Normal` | [Rana](enemies/rana.md) · 10 % | `items/item804.png` | `icono asignado` | [burbuja_rana](items/burbuja_rana.md) |
 | **Hunter's Faith** | Pasiva | `Normal` | — (sin drop) | `items/item828.png` | `icono asignado` | [cazador](items/cazador.md) |
@@ -46,6 +48,8 @@ Dos tipos y ninguno más: **consumibles** (huecos 1/2/3) y **coleccionables** (u
 | **Wolf Fang** | Pasiva | `Normal` | [Lobo](enemies/lobo.md) · 10 % | `items/iconos/Icon34.png` | `icono asignado` | [colmillo_lobo](items/colmillo_lobo.md) |
 | **Iron Heart** | Pasiva | `Normal` | — (sin drop) | `items/item199.png` | `icono asignado` | [corazon_hierro](items/corazon_hierro.md) |
 | **Mucus Essence** | Pasiva | `Rare` | [Slime](enemies/slime.md) · 2 % | `items/item1122.png` | `icono asignado` | [corazon_mucosil](items/corazon_mucosil.md) |
+| **Frenzy Elixir** | Consumible | `Rare` | — (solo tienda) | `potions/potion75.png` | `por revisar` | [elixir_frenesi](items/elixir_frenesi.md) |
+| **Titan's Elixir** | Consumible | `Normal` | — (solo tienda) | `potions/potion42.png` | `por revisar` | [elixir_titan](items/elixir_titan.md) |
 | **Perfect Healing Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion158.png` | `icono asignado` | [elixir_vida](items/elixir_vida.md) |
 | **Vigorizing Pie** | Consumible | `Normal` | — (sin drop) | `items/item410.png` | `icono asignado` | [esencia_vital](items/esencia_vital.md) |
 | **Thorns** | Pasiva | `Normal` | — (sin drop) | `items/item1018.png` | `icono asignado` | [espinas](items/espinas.md) |
@@ -61,10 +65,16 @@ Dos tipos y ninguno más: **consumibles** (huecos 1/2/3) y **coleccionables** (u
 | **Light Feet** | Pasiva | `Normal` | — (sin drop) | `items/item276.png` | `icono asignado` | [pies_ligeros](items/pies_ligeros.md) |
 | **Healing Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion13.png` | `icono asignado` | [pocion_cura](items/pocion_cura.md) |
 | **Greater Healing Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion129.png` | `icono asignado` | [pocion_cura_menor](items/pocion_cura_menor.md) |
+| **Quickdraw Tonic** | Consumible | `Rare` | — (solo tienda) | `potions/potion196.png` | `por revisar` | [pocion_gatillo](items/pocion_gatillo.md) |
+| **Warrior's Draught** | Consumible | `Rare` | — (solo tienda) | `potions/potion33.png` | `por revisar` | [pocion_guerrero](items/pocion_guerrero.md) |
+| **Light Tonic** | Consumible | `Normal` | — (solo tienda) | `potions/potion88.png` | `por revisar` | [pocion_ligera](items/pocion_ligera.md) |
 | **Greater Stamina Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion137.png` | `icono asignado` | [pocion_mayor](items/pocion_mayor.md) |
 | **Mucus Potion** | Consumible | `Normal` | [Slime](enemies/slime.md) · 10 % | `items/Icon19.png` | `icono asignado` | [pocion_mocos](items/pocion_mocos.md) |
+| **Iron Skin Tonic** | Consumible | `Rare` | — (solo tienda) | `potions/potion145.png` | `por revisar` | [pocion_piel_hierro](items/pocion_piel_hierro.md) |
 | **Stamina Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion108.png` | `icono asignado` | [pocion_stamina](items/pocion_stamina.md) |
 | **Perfect Stamina Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion166.png` | `icono asignado` | [pocion_stamina_mayor](items/pocion_stamina_mayor.md) |
+| **Gust Tonic** | Consumible | `Rare` | — (solo tienda) | `potions/potion56.png` | `por revisar` | [pocion_viento](items/pocion_viento.md) |
+| **Vigor Tonic** | Consumible | `Normal` | — (solo tienda) | `potions/potion110.png` | `por revisar` | [pocion_vigor](items/pocion_vigor.md) |
 | **Third-Hit Projectile** | Pasiva | `Normal` | — (sin drop) | `items/iconos/magicW.png` | `icono asignado` | [proyectil_tercer_golpe](items/proyectil_tercer_golpe.md) |
 | **Sanguine Ruby** | Pasiva | `Normal` | — (sin drop) | `items/sanguine_ruby.png` | `icono asignado` | [pulso_vampirico](items/pulso_vampirico.md) |
 | **Burst** | Pasiva | `Normal` | — (sin drop) | `items/item925.png` | `icono asignado` | [rafaga](items/rafaga.md) |

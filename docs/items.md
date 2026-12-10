@@ -1,6 +1,6 @@
 # Items and inventory — catalog
 
-_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 12 consumables + 46 passives, no skills, no weapons_
+_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 2026-12-10 · 22 consumables + 46 passives, no skills, no weapons_
 
 ## Hierarchy
 
@@ -27,7 +27,7 @@ and it never takes an inventory slot — see [`docs/passives.md`](passives.md).
 
 All items are **implemented in code** and have an assigned sprite. The state column says `assigned icon`; the art can still change, but it is no longer missing. An item without logic would be `not done`.
 
-## Consumables (12)
+## Consumables (22)
 
 They are used up when used with 1/2/3.
 
@@ -41,10 +41,32 @@ They are used up when used with 1/2/3.
 | Perfect Stamina Potion | `pocion_stamina_mayor` | +100 stamina | Restores stamina | assigned icon |
 | Tonic Drink | `bebida_tonificante` | +20 health, +20 stamina | Heals and restores stamina | assigned icon |
 | Vigorizing Pie | `esencia_vital` | +40 health, +40 stamina | Heals and restores stamina | assigned icon |
+| Light Tonic | `pocion_ligera` | +10 health, +10 stamina | Heals and restores stamina | assigned icon |
+| Vigor Tonic | `pocion_vigor` | +30 health, +15 stamina | Heals and restores stamina | assigned icon |
+| Guard's Brew | `bebida_guardia` | +15 health, +45 stamina | Heals and restores stamina | assigned icon |
+| Titan's Elixir | `elixir_titan` | +70 health, +30 stamina | Heals and restores stamina | assigned icon |
 | Mucus Potion | `pocion_mocos` | jump ×1.3 (60 s) | +1 permanent mucus level | assigned icon |
 | Cloak of Invisibility | `capa_inv` | 2 s | The next hit received is ignored | assigned icon |
 | Teleport | `teleport` | 96 px, 0.6 s cast | Moves forward, stops before a wall | assigned icon |
 | Life Sentence | `cadena_perpetua` | 20 s armed | Burns the next enemy that hits; immobilizes it if already burning | assigned icon |
+| Frenzy Elixir | `elixir_frenesi` | attack ×1.3 (12 s), Rare | +30 % damage on melee and projectiles | assigned icon |
+| Gust Tonic | `pocion_viento` | speed ×1.25 (15 s), Rare | +25 % walk and run speed | assigned icon |
+| Quickdraw Tonic | `pocion_gatillo` | attack speed ×1.3 (10 s), Rare | +30 % combo cadence | assigned icon |
+| Iron Skin Tonic | `pocion_piel_hierro` | damage taken ×0.7 (8 s), Rare | 30 % less damage after the passives | assigned icon |
+| Adrenaline Brew | `bebida_adrenalina` | +40 stamina, speed ×1.2 (12 s), Rare | Restores stamina and speeds up | assigned icon |
+| Warrior's Draught | `pocion_guerrero` | +25 health, attack ×1.25 (10 s), Rare | Heals and raises damage | assigned icon |
+
+### Timed buffs (2026-12-10, T-0158)
+
+- The ten new ones are two families: **mixed-stat tonics** (plain `Consumable`, only
+  `heal_amount` / `stamina_amount`, so `Merchant.price_of()` prices them) and **timed
+  buffs** (`BuffConsumable`, quality `Rare`).
+- `BuffConsumable` adds `attack_factor`, `speed_factor`, `attack_speed_factor` and
+  `defense_factor` on top of `duration`; it calls the four `apply_*_buff()` on the player,
+  which own their timers (see `docs/player.md`). A buff never reaches the save nor the
+  passive bar, and re-using it restarts the window instead of stacking.
+- `docs/shop.md` has the stock and the price rule; nothing outside the shop sells them
+  yet (crate `BreakableBlock.CONSUMABLE_PATHS` and enemy `item_drops` are untouched).
 
 ### Consumable icons (2026-11-13 · extended 2026-11-17)
 
@@ -65,6 +87,18 @@ fields changed.
 | `capa_inv` | `assets/items/item241.png` |
 | `teleport` | `assets/items/iconos/swirlW.png` |
 | `cadena_perpetua` | `assets/items/item1197.png` |
+
+### New consumable icons (2026-12-10, T-0158)
+
+Ten unused `assets/potions/` sprites; none repeats an icon already in a `.tres`.
+
+| `.tres` | Sprite | `.tres` | Sprite |
+| --- | --- | --- | --- |
+| `pocion_ligera` | `assets/potions/potion88.png` | `elixir_frenesi` | `assets/potions/potion75.png` |
+| `pocion_vigor` | `assets/potions/potion110.png` | `pocion_viento` | `assets/potions/potion56.png` |
+| `bebida_guardia` | `assets/potions/potion20.png` | `pocion_gatillo` | `assets/potions/potion196.png` |
+| `elixir_titan` | `assets/potions/potion42.png` | `pocion_piel_hierro` | `assets/potions/potion145.png` |
+| `bebida_adrenalina` | `assets/potions/potion93.png` | `pocion_guerrero` | `assets/potions/potion33.png` |
 
 ## Passives dropped by enemies (27)
 

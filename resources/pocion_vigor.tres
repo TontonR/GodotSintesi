@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Consumable" load_steps=3 format=3]
+
+[ext_resource type="Script" uid="uid://b3y6d7mpmp5aj" path="res://scripts/collectables/consumable.gd" id="1_csbl"]
+[ext_resource type="Texture2D" path="res://assets/potions/potion110.png" id="1_tex"]
+
+[resource]
+script = ExtResource("1_csbl")
+heal_amount = 30
+stamina_amount = 15
+id = "pocion_vigor"
+item_name = "Vigor Tonic"
+description = "Restores 30 health and 15 stamina."
+icon = ExtResource("1_tex")
+quality = "Normal"
+value = 12

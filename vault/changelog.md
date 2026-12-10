@@ -2,6 +2,26 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-10 · diez objetos nuevos para la tienda (T-0158)
+
+- Cuatro **mezclas simples** de vida+stamina con el `Consumable` de siempre: Light Tonic
+  (+10/+10, 5), Vigor Tonic (+30/+15, 11), Guard's Brew (+15/+45, 15) y Titan's Elixir
+  (+70/+30, 25): el precio sale de la fórmula, sin tabla nueva.
+- Seis **buffs raros** con el script nuevo `scripts/collectables/BuffConsumable.gd`
+  (`attack_factor`, `speed_factor`, `attack_speed_factor`, `defense_factor` + `duration`):
+  Frenzy Elixir (+30 % daño, 12 s), Gust Tonic (+25 % velocidad, 15 s), Quickdraw Tonic
+  (+30 % cadencia, 10 s), Iron Skin Tonic (−30 % daño recibido, 8 s), Adrenaline Brew
+  (+40 stamina y +20 % velocidad) y Warrior's Draught (+25 vida y +25 % daño).
+- `scripts/player.gd` gana cuatro pares factor+timer (`_buff_*`) con sus
+  `apply_*_buff()`: se multiplican en `effective_move_speed()`, `effective_attack_speed()`,
+  `_deal_damage()`/`modify_projectile_damage()` (antes de las pasivas) y `_apply_damage()`
+  (después). Reinician al volver a usarlos, acaban solos y no entran ni en el guardado ni
+  en la barra de pasivas.
+- `Merchant.CATALOG` pasa de 12 a 22 y `price_of()` cobra como mínimo 20 a cualquier buff
+  temporal, para que uno que además cura no salga más barato que una poción de cura.
+- Diez iconos nuevos de `assets/potions/` sin repetir, lista de debug `KP 1` ampliada y
+  docs `items`, `shop` y `player` al día. Sin F5.
+
 ## 2026-12-06 · arranque en fullscreen y dos errores del log (T-0101)
 
 - El juego arranca en el modo de ventana guardado: `Fullscreen` cae a
