@@ -319,7 +319,9 @@ func _draw_burst(k: float) -> void:
 	var tilt := TILT
 	var ct := cos(tilt)
 	var st := sin(tilt)
-	var spikes := [
+	# Typed on purpose: an untyped literal would hand `dir` to the loop as a
+	# Variant and `length := ...` could not infer its type.
+	var spikes: Array[Vector2] = [
 		Vector2(ct, st), Vector2(-ct, -st), Vector2(-st, ct), Vector2(st, -ct),
 		Vector2(ct - st, st + ct) * 0.7, Vector2(-ct + st, -st - ct) * 0.7,
 		Vector2(ct + st, st - ct) * 0.7, Vector2(-ct - st, -st + ct) * 0.7,
