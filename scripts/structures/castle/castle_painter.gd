@@ -20,8 +20,12 @@ static func paint(
 	row_shift: int = 0,
 	col_shift: int = 0
 ) -> void:
-	# The boss arena is open air: the generator paints the sky behind it.
-	if not layout.get("arena", false):
+	# The boss arena is open air: sky behind the room, stone on the flanks (so
+	# the tower keeps the width of a lower floor) and around both doors.
+	if layout.get("arena", false):
+		_paint_flanks(back, layout, row_shift, col_shift)
+		_paint_door_bricks(back, layout, row_shift, col_shift)
+	else:
 		_paint_backdrop(back, layout, row_shift, col_shift)
 	_paint_solid_grid(walls, layout, row_shift, col_shift)
 	for platform in layout["platforms"]:
@@ -41,6 +45,36 @@ static func _paint_backdrop(
 	for y in range(top + 1, bottom):
 		for x in range(1, width - 1):
 			back.set_cell(Vector2i(x + col_shift, y + row_shift), 0, Tiles.atlas_tile(Tiles.STONE_BODY))
+
+
+## Stone masses on both sides of the arena, outside its frame, up to the width
+## of a normal hall: the room stays open to the sky but does not float.
+static func _paint_flanks(
+		back: TileMapLayer, layout: Dictionary, row_shift: int, col_shift: int
+) -> void:
+	for rect in layout.get("flanks", []):
+		var rect_i: Rect2i = rect
+		for y in range(rect_i.position.y, rect_i.end.y):
+			for x in range(rect_i.position.x, rect_i.end.x):
+				back.set_cell(
+					Vector2i(x + col_shift, y + row_shift), 0,
+					Tiles.atlas_tile(Tiles.STONE_BODY)
+				)
+
+
+## 5x6 patch of brick behind each arena door (entry and exit), sitting on the
+## floor so the black door is not a cutout against the sky.
+static func _paint_door_bricks(
+		back: TileMapLayer, layout: Dictionary, row_shift: int, col_shift: int
+) -> void:
+	for key in ["spawn_cell", "exit_cell"]:
+		var cell: Vector2i = layout[key]
+		for y in range(cell.y - 6, cell.y):
+			for x in range(cell.x - 2, cell.x + 3):
+				back.set_cell(
+					Vector2i(x + col_shift, y + row_shift), 0,
+					Tiles.atlas_tile(Tiles.STONE_BODY)
+				)
 
 
 ## Builds a boolean solid grid (frame + floor blocks) and resolves every tile
