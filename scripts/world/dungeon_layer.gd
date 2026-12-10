@@ -42,6 +42,15 @@ func _ready() -> void:
 	_build_fade()
 	_build_prompt()
 	_build_boss_bar()
+	GameSettings.get_instance().language_changed.connect(_on_language_changed)
+
+
+## A switch while the castle or the door is on screen relabels the prompt and
+## the floor counter in place.
+func _on_language_changed() -> void:
+	if _prompt != null:
+		_prompt.text = GameSettings.get_instance().tr_key("prompt.enter")
+	_update_castle_hud()
 
 func is_inside() -> bool:
 	return _dungeon != null
@@ -235,7 +244,7 @@ func _build_boss_bar() -> void:
 	_boss_bar_label = Label.new()
 	_boss_bar_label.theme = UI_THEME
 	_boss_bar_label.theme_type_variation = &"HudSmall"
-	_boss_bar_label.text = "Boss"
+	_boss_bar_label.text = GameSettings.get_instance().tr_key("dungeon.boss")
 	_boss_bar_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boss_bar_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_boss_bar_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -253,7 +262,7 @@ func _update_castle_hud() -> void:
 		_show_boss_bar()
 	else:
 		_meters.visible = true
-		_meters.text = "Floor %d" % (floor_idx + 1)
+		_meters.text = GameSettings.get_instance().tr_key("dungeon.floor") % (floor_idx + 1)
 		_hide_boss_bar()
 
 func _show_boss_bar() -> void:
@@ -275,7 +284,9 @@ func _update_boss_bar() -> void:
 	_boss_bar.max_value = boss.max_health
 	_boss_bar.value = boss.health
 	if _boss_bar_label != null:
-		_boss_bar_label.text = "Boss  %d / %d" % [int(boss.health), int(boss.max_health)]
+		_boss_bar_label.text = GameSettings.get_instance().tr_key("dungeon.boss_health") % [
+			int(boss.health), int(boss.max_health)
+		]
 
 ## True when the chunk under the player exists, i.e. the player is in the world.
 func _world_loaded() -> bool:
@@ -389,7 +400,7 @@ func _build_prompt() -> void:
 	layer.layer = 8
 	add_child(layer)
 	_prompt = Label.new()
-	_prompt.text = "F: enter"
+	_prompt.text = GameSettings.get_instance().tr_key("prompt.enter")
 	_prompt.visible = false
 	_prompt.size = Vector2(80, 20)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

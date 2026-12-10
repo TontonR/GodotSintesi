@@ -1,6 +1,18 @@
 # Items and inventory — catalog
 
-_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 12 consumables + 46 passives, no skills, no weapons_
+_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 2026-12-11 · 12 consumables + 46 passives, no skills, no weapons_
+
+## Names and descriptions in EN/ES (2026-12-11, T-0166)
+
+- `item_name` and `description` stay in English in the `.tres` (the fallback). The Spanish
+  text lives in `GameSettings.TRANSLATIONS` as `item.<id>.name` / `item.<id>.desc`, keyed by
+  the resource's `id` — note the ids differ from some file names (`elixir_vida` is
+  `pocion_cura_perfecta`, `pocion_mayor` is `pocion_stamina_mayor`, `esencia_vital` is
+  `vigorizing_pie`).
+- Screens must read `Items.localized_name()` / `localized_description()`, never the raw
+  fields: the inventory preview, the pickup tooltip and the shop rows already do, and a
+  missing key falls back to the `.tres` text.
+- A new item needs its two keys in the dictionary or it will only show English.
 
 ## Hierarchy
 

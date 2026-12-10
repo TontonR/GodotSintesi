@@ -2086,3 +2086,16 @@ Formato de entrada:
   para Ruben. T-0150 actualiza su tabla. **No se empiezan** hasta su repaso. Ficheros
   previstos: `scripts/enemies/*wizard*`, `scripts/structures/castle/dungeon_generator.gd`,
   `assets/vfx/spritefusion/`, `docs/enemies.md`, `docs/dungeon.md`, `docs/fx.md`.
+
+## 2026-12-11 · `buffy` · Español en todos los textos (T-0166)
+
+- Ruben pide que poner el juego en español traduzca absolutamente todo, incluidas las
+  descripciones de objetos. Añadidas 116 claves `item.<id>.name`/`.desc` a
+  `GameSettings.TRANSLATIONS` y ayudantes `Items.localized_name()` /
+  `localized_description()` con `tr_key_or()` (reserva al inglés del `.tres`).
+- Inventario (nombre, stats `inv.stat_*`, descripción), tooltip del `ItemPickup`, tienda
+  y `Bought %s`, `POISONED`, `Floor`/`Boss` del castillo y overlay de debug localizados.
+  `InventoryScreen`, `ItemPickup`, `DungeonLayer` y `DebugTools` escuchan
+  `language_changed` para relabelar en caliente.
+- Docs `ui.md` e `items.md` con la nota del 2026-12-11; ticket **T-0166**. Sin abrir Godot:
+  comprobación estática y cruce de los 58 ids contra el diccionario. Falta F5 en español.

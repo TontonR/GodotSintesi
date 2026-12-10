@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-10 por `buffy`_
+_Actualizado 2026-12-11 por `buffy`_
 
 ## Ahora mismo
 
@@ -54,6 +54,15 @@ _Actualizado 2026-12-10 por `buffy`_
 > la derecha (`WorldGenerator.next_castle_door_x()`), saltándose ruinas, tiendas y
 > campamentos; aterriza sobre el suelo al lado de la torre, así que aparece el prompt
 > `F: enter`, pero no entra. Dentro del castillo no hace nada.
+>
+> **T-0166 en `revision` (`buffy`)**: cambiar a español ya cubre **todos** los textos.
+> Los 58 objetos traducen nombre y descripción por `item.<id>.name`/`.desc` en
+> `GameSettings.TRANSLATIONS` y las pantallas leen `Items.localized_name()` /
+> `localized_description()` (inventario, tooltip del suelo, tienda y `Bought %s`); las
+> stats del inventario, `POISONED`, `Floor N`, `Boss` y el overlay de debug también.
+> `InventoryScreen`, `ItemPickup`, `DungeonLayer` y `DebugTools` escuchan
+> `language_changed`, así que nada se queda en el idioma anterior. `tr_key_or()` cae al
+> texto del `.tres` si a un objeto nuevo le falta la clave. Falta el F5 en español.
 >
 > **T-0159 en `revision` (`buffy`)**: romper una caja dentro de un callback de
 > física ya no cae el juego: `breakable_block.gd` añade el pickup y las monedas

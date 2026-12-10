@@ -27,15 +27,13 @@ extends Node
 const TILE_SIZE := 16
 ## Shared UI theme for the debug notice and the loadout button.
 const UI_THEME := preload("res://resources/ui/game_theme.tres")
-const HINT := "speed %s · immortal %s · KP7/KP8/KP9 speed half/reset/double · KP4/KP6 quick travel · KP5 immortal · KP3 next structure/door · KP. next castle · KP0 next biome"
 ## `_run_debug_action()` digit of the castle jump: no numpad digit was left, so
 ## the numpad dot (`KP .`) gets a number of its own.
 const CASTLE_DIGIT := 10
-const IMMORTAL_LABELS: Array[String] = ["no", "yes"]
+const IMMORTAL_KEYS: Array[String] = ["debug.immortal_no", "debug.immortal_yes"]
 ## Floor for KP7: halving never reaches x0, which would freeze the game.
 const MIN_SPEED := 0.001
-const T0054_BUTTON_TEXT := "Apply T-0054 items"
-const T0054_BUTTON_APPLIED_TEXT := "T-0054 applied"
+
 ## Horizontal distance from the player spawn to the training dummy.
 const DUMMY_OFFSET_X := 96.0
 ## Height above the ground where the dummy is dropped; it lands by gravity.
@@ -81,7 +79,17 @@ var _running: bool = false
 func _ready() -> void:
 	var settings := GameSettings.get_instance()
 	settings.debug_tools_changed.connect(_set_active)
+	settings.language_changed.connect(_on_language_changed)
 	_set_active(enabled or settings.debug_tools)
+
+
+## A language switch relabels the notice and the loadout button in place.
+func _on_language_changed() -> void:
+	_update_label()
+	if is_instance_valid(_loadout_button):
+		var settings := GameSettings.get_instance()
+		_loadout_button.text = settings.tr_key("debug.loadout_button")
+		_loadout_button.tooltip_text = settings.tr_key("debug.loadout_tooltip")
 
 
 ## Enables or disables the tools live from the settings panel. Turning them off
@@ -343,8 +351,9 @@ func _build_loadout_button() -> void:
 		return
 	_loadout_button = Button.new()
 	_loadout_button.name = "DebugLoadoutButton"
-	_loadout_button.text = T0054_BUTTON_TEXT
-	_loadout_button.tooltip_text = "Clear inventory/passives and apply the 14 T-0054 items"
+	var settings := GameSettings.get_instance()
+	_loadout_button.text = settings.tr_key("debug.loadout_button")
+	_loadout_button.tooltip_text = settings.tr_key("debug.loadout_tooltip")
 	_loadout_button.anchor_top = 1.0
 	_loadout_button.anchor_bottom = 1.0
 	_loadout_button.offset_left = 8.0
@@ -370,13 +379,13 @@ func _apply_t0054_loadout() -> void:
 	inventory.call("debug_apply_t0054_loadout")
 	if _loadout_button == null:
 		return
-	_loadout_button.text = T0054_BUTTON_APPLIED_TEXT
+	_loadout_button.text = GameSettings.get_instance().tr_key("debug.loadout_applied")
 	get_tree().create_timer(1.2).timeout.connect(_restore_loadout_button_text)
 
 
 func _restore_loadout_button_text() -> void:
 	if is_instance_valid(_loadout_button):
-		_loadout_button.text = T0054_BUTTON_TEXT
+		_loadout_button.text = GameSettings.get_instance().tr_key("debug.loadout_button")
 
 
 ## Safe target near the spawn: immortal, stationary and harmless.
@@ -469,7 +478,11 @@ func _build_label() -> void:
 
 func _update_label() -> void:
 	if _label:
-		_label.text = (HINT % [_speed_label(), IMMORTAL_LABELS[1 if _immortal else 0]]) + "\n" + _info
+		var settings := GameSettings.get_instance()
+		var hint := settings.tr_key("debug.hint") % [
+			_speed_label(), settings.tr_key(IMMORTAL_KEYS[1 if _immortal else 0])
+		]
+		_label.text = hint + "\n" + _info
 
 
 ## Rebuilds the position + seed line and only redraws the label when it changed.
@@ -491,8 +504,9 @@ func _info_text() -> String:
 	var seed_value := 0
 	if _world and _world.has_method("current_seed"):
 		seed_value = int(_world.call("current_seed"))
+	var settings := GameSettings.get_instance()
 	if _player == null:
-		return "pos -, - · tile -, - · chunk - · seed %d" % seed_value
+		return settings.tr_key("debug.info_unknown") % seed_value
 	var pos := _player.global_position
 	var tile := Vector2i(floori(pos.x / TILE_SIZE), floori(pos.y / TILE_SIZE))
 	var chunk := "-"
@@ -508,6 +522,6 @@ func _info_text() -> String:
 		days = cycle.days_elapsed()
 		night = cycle.is_night()
 	var difficulty := EnemyBase.difficulty_for(meters, days, night)
-	return "pos %d, %d · tile %d, %d · chunk %s · seed %d · diff %.2fx" % [
+	return settings.tr_key("debug.info") % [
 		roundi(pos.x), roundi(pos.y), tile.x, tile.y, chunk, seed_value, difficulty
 	]

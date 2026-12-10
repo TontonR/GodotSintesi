@@ -187,7 +187,7 @@ func _build_prompt() -> void:
 	_layer.layer = 8
 	add_child(_layer)
 	_prompt = Label.new()
-	_prompt.text = "F: shop"
+	_prompt.text = GameSettings.get_instance().tr_key("prompt.shop")
 	_prompt.visible = false
 	_prompt.size = Vector2(80, 20)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

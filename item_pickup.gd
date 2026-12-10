@@ -82,6 +82,9 @@ var _magnet: PickupMagnet
 var _player: Node2D
 ## Glints, shadow and pop (Sprite Fusion `pickup` recipe).
 var _glints: PickupSparkles
+## Tooltip labels, kept so a language switch can relabel them in place.
+var _tooltip_name: Label
+var _tooltip_desc: Label
 ## Set when the player has no room: it is not offered again until he walks away.
 var _magnet_disarmed: bool = false
 
@@ -254,12 +257,22 @@ func _on_proximity_body_exited(body: Node2D) -> void:
 func _setup_tooltip() -> void:
 	if _tooltip == null or item == null:
 		return
-	var name_label := _tooltip.get_node_or_null("VBox/NameLabel") as Label
-	var desc_label := _tooltip.get_node_or_null("VBox/DescPanel/DescLabel") as Label
-	if name_label:
-		name_label.text = item.item_name
-	if desc_label:
-		desc_label.text = item.description
+	_tooltip_name = _tooltip.get_node_or_null("VBox/NameLabel") as Label
+	_tooltip_desc = _tooltip.get_node_or_null("VBox/DescPanel/DescLabel") as Label
+	_refresh_tooltip_text()
+	var settings := GameSettings.get_instance()
+	if not settings.language_changed.is_connected(_refresh_tooltip_text):
+		settings.language_changed.connect(_refresh_tooltip_text)
+
+
+## Item text in the current language; a switch rewrites a tooltip on the ground.
+func _refresh_tooltip_text() -> void:
+	if item == null:
+		return
+	if _tooltip_name != null and is_instance_valid(_tooltip_name):
+		_tooltip_name.text = item.localized_name()
+	if _tooltip_desc != null and is_instance_valid(_tooltip_desc):
+		_tooltip_desc.text = item.localized_description()
 
 ## Searches the real ground at spawn time. An item born inside the floor or a
 ## crate is lifted to the surface above it; settling at once when the item is

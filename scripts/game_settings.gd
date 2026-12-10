@@ -147,6 +147,294 @@ const TRANSLATIONS := {
 	"stats.crit_chance": ["Crit. chance", "Prob. crítico"],
 	"stats.speed": ["Speed", "Velocidad"],
 	"stats.luck": ["Luck", "Suerte"],
+	"hud.poisoned": ["POISONED %ds", "ENVENENADO %ds"],
+	"dungeon.floor": ["Floor %d", "Planta %d"],
+	"dungeon.boss": ["Boss", "Jefe"],
+	"dungeon.boss_health": ["Boss  %d / %d", "Jefe  %d / %d"],
+	"debug.hint": [
+		"speed %s · immortal %s · KP7/KP8/KP9 speed half/reset/double · KP4/KP6 quick travel · KP5 immortal · KP3 next structure/door · KP. next castle · KP0 next biome",
+		"velocidad %s · inmortal %s · KP7/KP8/KP9 velocidad mitad/normal/doble · KP4/KP6 viaje rápido · KP5 inmortal · KP3 siguiente estructura/puerta · KP. siguiente castillo · KP0 siguiente bioma",
+	],
+	"debug.immortal_no": ["no", "no"],
+	"debug.immortal_yes": ["yes", "sí"],
+	"debug.info": [
+		"pos %d, %d · tile %d, %d · chunk %s · seed %d · diff %.2fx",
+		"pos %d, %d · casilla %d, %d · chunk %s · semilla %d · dif %.2fx",
+	],
+	"debug.info_unknown": [
+		"pos -, - · tile -, - · chunk - · seed %d",
+		"pos -, - · casilla -, - · chunk - · semilla %d",
+	],
+	"debug.loadout_button": ["Apply T-0054 items", "Aplicar objetos T-0054"],
+	"debug.loadout_applied": ["T-0054 applied", "T-0054 aplicado"],
+	"debug.loadout_tooltip": [
+		"Clear inventory/passives and apply the 14 T-0054 items",
+		"Vacía el inventario y las pasivas y aplica los 14 objetos de T-0054",
+	],
+	# Inventory stat lines.
+	"inv.stat_health": ["+%d health", "+%d salud"],
+	"inv.stat_stamina": ["+%d stamina", "+%d aguante"],
+	"inv.stat_bonus": ["Extra damage per hit: +%g", "Daño extra por golpe: +%g"],
+	"inv.stat_damage": ["Damage: +%d", "Daño: +%d"],
+	"inv.stat_crit_chance": ["Crit. chance: +%d%%", "Prob. crítico: +%d%%"],
+	"inv.stat_crit_damage": ["Crit. damage: x%g", "Daño crítico: x%g"],
+	"inv.stat_speed_pct": ["Speed: +%d%%", "Velocidad: +%d%%"],
+	"inv.stat_speed_px": ["Speed: +%g px/s", "Velocidad: +%g px/s"],
+	"inv.stat_max_health": ["Max health: +%d", "Salud máxima: +%d"],
+	"inv.stat_max_stamina": ["Max stamina: +%g", "Aguante máximo: +%g"],
+	"inv.stat_reduction": ["Damage reduction: %d%%", "Reducción de daño: %d%%"],
+	"inv.stat_ranged_damage": [
+		"Ranged damage: +%d%% outside the enemy's reach",
+		"Daño a distancia: +%d%% fuera del alcance del enemigo",
+	],
+	"inv.stat_damage_pct": ["Damage: +%d%%", "Daño: +%d%%"],
+	"inv.stat_heal_on_hit": ["Heals %d health on hit", "Cura %d de salud al golpear"],
+	"inv.stat_regen": ["Regenerates %d health / %g s", "Regenera %d de salud / %g s"],
+	"inv.stat_burn": ["Burn: %d%% of the hit for %g s", "Quemadura: %d%% del golpe durante %g s"],
+	"inv.stat_arrow": ["Arrow: %g damage every %g s", "Flecha: %g de daño cada %g s"],
+	# Item names and descriptions, keyed by `Items.id` (.tres and shop).
+	"item.adn_hombre_lobo.name": ["Werewolf DNA", "ADN de hombre lobo"],
+	"item.adn_hombre_lobo.desc": [
+		"At night: +15% attack and +15% speed.",
+		"De noche: +15 % de ataque y +15 % de velocidad.",
+	],
+	"item.alma_pena.name": ["Wandering Soul", "Alma en pena"],
+	"item.alma_pena.desc": [
+		"Your hits deal 10% more damage to enemies affected by any damage-over-time.",
+		"Tus golpes hacen un 10 % más de daño a enemigos afectados por daño en el tiempo.",
+	],
+	"item.amuleto_ataque.name": ["Attack Amulet", "Amuleto de ataque"],
+	"item.amuleto_ataque.desc": ["Adds 6 damage to each hit.", "Añade 6 de daño a cada golpe."],
+	"item.amuleto_critico.name": ["Critical Amulet", "Amuleto crítico"],
+	"item.amuleto_critico.desc": [
+		"20% chance of a critical hit (x1.8 damage).",
+		"20 % de probabilidad de golpe crítico (x1,8 de daño).",
+	],
+	"item.amuleto_furia.name": ["Fury Amulet", "Amuleto de furia"],
+	"item.amuleto_furia.desc": ["Adds 12 damage to each hit.", "Añade 12 de daño a cada golpe."],
+	"item.anillo_vigor.name": ["Vigor Ring", "Anillo de vigor"],
+	"item.anillo_vigor.desc": [
+		"Restores 2 stamina per second.",
+		"Restaura 2 de aguante por segundo.",
+	],
+	"item.arco_basico.name": ["Basic Bow", "Arco básico"],
+	"item.arco_basico.desc": [
+		"The first enemy you hit in melee is locked on: the bow fires an arrow at it every 3 seconds until it dies.",
+		"El primer enemigo al que golpeas cuerpo a cuerpo queda fijado: el arco le dispara una flecha cada 3 segundos hasta que muera.",
+	],
+	"item.armadura_ligera.name": ["Light Armor", "Armadura ligera"],
+	"item.armadura_ligera.desc": ["Reduces damage taken by 25%.", "Reduce el daño recibido un 25 %."],
+	"item.armadura_pesada.name": ["Heavy Armor", "Armadura pesada"],
+	"item.armadura_pesada.desc": ["Reduces damage taken by 40%.", "Reduce el daño recibido un 40 %."],
+	"item.bebida_tonificante.name": ["Tonic Drink", "Bebida tónica"],
+	"item.bebida_tonificante.desc": [
+		"Restores 20 health and 20 stamina.",
+		"Restaura 20 de salud y 20 de aguante.",
+	],
+	"item.burbuja_rana.name": ["Frog Bubble", "Burbuja de rana"],
+	"item.burbuja_rana.desc": [
+		"At the end of the combo, launches 3 saliva projectiles in a fan (15% of base damage each) that pierce all enemies.",
+		"Al final del combo, lanza 3 proyectiles de saliva en abanico (15 % del daño base cada uno) que atraviesan a todos los enemigos.",
+	],
+	"item.cadena_perpetua.name": ["Life Sentence", "Cadena perpetua"],
+	"item.cadena_perpetua.desc": [
+		"For 20 seconds, the next enemy that hits you is burned. If it was already burning, it is immobilized for 2 seconds.",
+		"Durante 20 segundos, el siguiente enemigo que te golpee se quema. Si ya estaba ardiendo, queda inmovilizado 2 segundos.",
+	],
+	"item.capa_caza.name": ["Hunter's Cloak", "Capa del cazador"],
+	"item.capa_caza.desc": [
+		"Increases maximum health by 10 and maximum stamina by 5.",
+		"Aumenta la salud máxima en 10 y el aguante máximo en 5.",
+	],
+	"item.capa_inv.name": ["Cloak of Invisibility", "Capa de invisibilidad"],
+	"item.capa_inv.desc": [
+		"For 2 seconds, the next hit you receive is ignored.",
+		"Durante 2 segundos, el siguiente golpe que recibas se ignora.",
+	],
+	"item.cazador.name": ["Hunter's Faith", "Fe del cazador"],
+	"item.cazador.desc": [
+		"Deal 20% more damage to enemies below 30% health.",
+		"Haces un 20 % más de daño a enemigos por debajo del 30 % de salud.",
+	],
+	"item.cenizas_sufrimiento.name": ["Ashes of Suffering", "Cenizas del sufrimiento"],
+	"item.cenizas_sufrimiento.desc": [
+		"Every hit applies a burn for 20% of the hit's damage per second during 5 seconds. It stacks up to 5 times.",
+		"Cada golpe aplica una quemadura del 20 % del daño del golpe por segundo durante 5 segundos. Se acumula hasta 5 veces.",
+	],
+	"item.codice_bromista.name": ["Trickster's Codex", "Códice del embaucador"],
+	"item.codice_bromista.desc": [
+		"Up to 3 jumps charge projectiles for the next attack: each projectile deals 5% of your attack and grants +5% movement speed for 3 seconds (max +15%).",
+		"Hasta 3 saltos cargan proyectiles para el siguiente ataque: cada proyectil hace un 5 % de tu ataque y da +5 % de velocidad durante 3 segundos (máx. +15 %).",
+	],
+	"item.codicia.name": ["Greed", "Codicia"],
+	"item.codicia.desc": [
+		"Gain 1 extra coin each time you kill an enemy.",
+		"Ganas 1 moneda extra cada vez que matas a un enemigo.",
+	],
+	"item.colgante_hierro.name": ["Iron Pendant", "Colgante de hierro"],
+	"item.colgante_hierro.desc": [
+		"Increases max health by 25. Does not heal.",
+		"Aumenta la salud máxima en 25. No cura.",
+	],
+	"item.colmillo_lobo.name": ["Wolf Fang", "Colmillo de lobo"],
+	"item.colmillo_lobo.desc": ["Increases attack by 3.", "Aumenta el ataque en 3."],
+	"item.corazon_hierro.name": ["Iron Heart", "Corazón de hierro"],
+	"item.corazon_hierro.desc": [
+		"Increases your max health by 25 and heals you for the same amount.",
+		"Aumenta tu salud máxima en 25 y te cura esa misma cantidad.",
+	],
+	"item.corazon_mucosil.name": ["Mucus Essence", "Esencia de mucosidad"],
+	"item.corazon_mucosil.desc": [
+		"Doubles the mucus particles you have.",
+		"Duplica las partículas de moco que tienes.",
+	],
+	"item.craneo.name": ["Skull", "Cráneo"],
+	"item.craneo.desc": [
+		"Loses 20 maximum health. Every hit taken reflects 5% of your current health to the attacker.",
+		"Pierdes 20 de salud máxima. Cada golpe recibido refleja al atacante el 5 % de tu salud actual.",
+	],
+	"item.espinas.name": ["Thorns", "Espinas"],
+	"item.espinas.desc": [
+		"Returns 20% of damage taken to the attacker. Maximum 15 damage and 2 second cooldown.",
+		"Devuelve al atacante el 20 % del daño recibido. Máximo 15 de daño y 2 segundos de recarga.",
+	],
+	"item.fuerza_bosque.name": ["Forest's Might", "Fuerza del bosque"],
+	"item.fuerza_bosque.desc": [
+		"Summons an invulnerable rat every 15 seconds. It follows you for 8 seconds, deals 3 damage every 0.5 seconds and blocks enemy projectiles.",
+		"Invoca una rata invulnerable cada 15 segundos. Te sigue durante 8 segundos, hace 3 de daño cada 0,5 segundos y bloquea los proyectiles enemigos.",
+	],
+	"item.garras_lobo.name": ["Wolf Claws", "Garras de lobo"],
+	"item.garras_lobo.desc": [
+		"Below 30% health, attack increases by 20%.",
+		"Por debajo del 30 % de salud, el ataque aumenta un 20 %.",
+	],
+	"item.guantelete.name": ["Gauntlet", "Guantelete"],
+	"item.guantelete.desc": [
+		"Every fifth attack in the rotation, the next hit deals double damage.",
+		"Cada quinto ataque de la rotación, el siguiente golpe hace el doble de daño.",
+	],
+	"item.ira_guardian.name": ["Guardian's Wrath", "Ira del guardián"],
+	"item.ira_guardian.desc": [
+		"When you block an attack, you deal 30% more damage for 10 seconds.",
+		"Cuando bloqueas un ataque, haces un 30 % más de daño durante 10 segundos.",
+	],
+	"item.lengua_rana.name": ["Frog Tongue", "Lengua de rana"],
+	"item.lengua_rana.desc": [
+		"Hitting an enemy slows it down for 3 s.",
+		"Al golpear a un enemigo, lo ralentizas 3 s.",
+	],
+	"item.maestria_distancia.name": ["Ranged Mastery", "Maestría a distancia"],
+	"item.maestria_distancia.desc": [
+		"Projectiles deal 15% more damage when you hit from outside the enemy's reach.",
+		"Los proyectiles hacen un 15 % más de daño cuando aciertas desde fuera del alcance del enemigo.",
+	],
+	"item.mangual.name": ["Flail", "Mangual"],
+	"item.mangual.desc": ["Increases attack damage by 2.", "Aumenta el daño de ataque en 2."],
+	"item.maza.name": ["Mace", "Maza"],
+	"item.maza.desc": ["Increases attack by 2.", "Aumenta el ataque en 2."],
+	"item.moco.name": ["Mucus", "Moco"],
+	"item.moco.desc": [
+		"You permanently emit mucus particles.",
+		"Emites partículas de moco de forma permanente.",
+	],
+	"item.moco_compacto.name": ["Compact Mucus", "Moco compacto"],
+	"item.moco_compacto.desc": [
+		"More mucus particles: each particle gives you defense.",
+		"Más partículas de moco: cada partícula te da defensa.",
+	],
+	"item.pena.name": ["Sorrow", "Pena"],
+	"item.pena.desc": [
+		"When a target has more than 3 normal burns, it receives a special burn 25% stronger that does not count towards the limit.",
+		"Cuando un objetivo tiene más de 3 quemaduras normales, recibe una quemadura especial un 25 % más fuerte que no cuenta para el límite.",
+	],
+	"item.piedra_oro.name": ["Gold Stone", "Piedra de oro"],
+	"item.piedra_oro.desc": [
+		"Increases the chance of an enemy dropping a coin on death by 10%.",
+		"Aumenta un 10 % la probabilidad de que un enemigo suelte una moneda al morir.",
+	],
+	"item.piel_lobo.name": ["Wolf Pelt", "Piel de lobo"],
+	"item.piel_lobo.desc": [
+		"Increases max health by 15 and max stamina by 5. Does not heal.",
+		"Aumenta la salud máxima en 15 y el aguante máximo en 5. No cura.",
+	],
+	"item.pies_ligeros.name": ["Light Feet", "Pies ligeros"],
+	"item.pies_ligeros.desc": [
+		"Increases your movement speed by 10%.",
+		"Aumenta tu velocidad de movimiento un 10 %.",
+	],
+	"item.pocion_cura.name": ["Healing Potion", "Poción curativa"],
+	"item.pocion_cura.desc": ["Restores 20 health.", "Restaura 20 de salud."],
+	"item.pocion_cura_mayor.name": ["Greater Healing Potion", "Poción curativa mayor"],
+	"item.pocion_cura_mayor.desc": ["Restores 50 health.", "Restaura 50 de salud."],
+	"item.pocion_cura_perfecta.name": ["Perfect Healing Potion", "Poción curativa perfecta"],
+	"item.pocion_cura_perfecta.desc": ["Restores 100 health.", "Restaura 100 de salud."],
+	"item.pocion_mocos.name": ["Mucus Potion", "Poción de moco"],
+	"item.pocion_mocos.desc": [
+		"Increases jump for 60 s and leaves the player emitting mucus particles.",
+		"Aumenta el salto durante 60 s y deja al jugador emitiendo partículas de moco.",
+	],
+	"item.pocion_stamina.name": ["Stamina Potion", "Poción de aguante"],
+	"item.pocion_stamina.desc": ["Restores 20 stamina.", "Restaura 20 de aguante."],
+	"item.pocion_stamina_mayor.name": ["Greater Stamina Potion", "Poción de aguante mayor"],
+	"item.pocion_stamina_mayor.desc": ["Restores 50 stamina.", "Restaura 50 de aguante."],
+	"item.pocion_stamina_perfecta.name": ["Perfect Stamina Potion", "Poción de aguante perfecta"],
+	"item.pocion_stamina_perfecta.desc": ["Restores 100 stamina.", "Restaura 100 de aguante."],
+	"item.proyectil_tercer_golpe.name": ["Third-Hit Projectile", "Proyectil del tercer golpe"],
+	"item.proyectil_tercer_golpe.desc": [
+		"Every third attack in the rotation launches a projectile that deals 25% of your damage.",
+		"Cada tercer ataque de la rotación lanza un proyectil que hace un 25 % de tu daño.",
+	],
+	"item.pulso_vampirico.name": ["Sanguine Ruby", "Rubí sanguíneo"],
+	"item.pulso_vampirico.desc": [
+		"Recovers 2 health with each successful hit.",
+		"Recupera 2 de salud con cada golpe acertado.",
+	],
+	"item.rafaga.name": ["Burst", "Ráfaga"],
+	"item.rafaga.desc": [
+		"Every third attack launches three projectiles in a fan. Each one deals 15% of your damage.",
+		"Cada tercer ataque lanza tres proyectiles en abanico. Cada uno hace un 15 % de tu daño.",
+	],
+	"item.saliva_rana.name": ["Frog Saliva", "Saliva de rana"],
+	"item.saliva_rana.desc": [
+		"At the end of the combo, launches a saliva projectile (25% of base damage) that pierces all enemies.",
+		"Al final del combo, lanza un proyectil de saliva (25 % del daño base) que atraviesa a todos los enemigos.",
+	],
+	"item.segundo_aliento.name": ["Second Wind", "Segundo aliento"],
+	"item.segundo_aliento.desc": [
+		"If you drop below 30% health, you recover 2 health per second.",
+		"Si bajas del 30 % de salud, recuperas 2 de salud por segundo.",
+	],
+	"item.talisman_regen.name": ["Regeneration Talisman", "Talismán de regeneración"],
+	"item.talisman_regen.desc": ["Recovers 1 health per second.", "Recupera 1 de salud por segundo."],
+	"item.tapoarrabos.name": ["Root Grabbers", "Atrapa raíces"],
+	"item.tapoarrabos.desc": ["Increases max stamina by 10.", "Aumenta el aguante máximo en 10."],
+	"item.teleport.name": ["Teleport", "Teletransporte"],
+	"item.teleport.desc": [
+		"After a 0.6-second cast, moves you 96 px forward, stopping before a wall.",
+		"Tras 0,6 segundos de canalización, te desplaza 96 px hacia delante y se detiene ante una pared.",
+	],
+	"item.tuberculos_cutaneos.name": ["Skin Tubercles", "Tubérculos cutáneos"],
+	"item.tuberculos_cutaneos.desc": [
+		"When you take damage, you release a poison cloud on the ground that damages enemies.",
+		"Cuando recibes daño, liberas una nube de veneno en el suelo que daña a los enemigos.",
+	],
+	"item.una_ogro.name": ["Ogre Nail", "Uña de ogro"],
+	"item.una_ogro.desc": ["Increases speed by 5.", "Aumenta la velocidad en 5."],
+	"item.vampirismo.name": ["Vampirism", "Vampirismo"],
+	"item.vampirismo.desc": [
+		"You recover 2 health each time you kill an enemy.",
+		"Recuperas 2 de salud cada vez que matas a un enemigo.",
+	],
+	"item.venganza.name": ["Vengeance", "Venganza"],
+	"item.venganza.desc": [
+		"Reaching 0 stamina opens a 20-second window with 20% critical chance. It closes when stamina returns above 75%.",
+		"Al llegar a 0 de aguante se abre una ventana de 20 segundos con un 20 % de probabilidad de crítico. Se cierra cuando el aguante vuelve por encima del 75 %.",
+	],
+	"item.vigorizing_pie.name": ["Vigorizing Pie", "Pastel vigorizante"],
+	"item.vigorizing_pie.desc": [
+		"Restores 40 health and 40 stamina.",
+		"Restaura 40 de salud y 40 de aguante.",
+	],
 }
 
 ## Lazily created node, shared by every screen.
@@ -313,9 +601,15 @@ func set_language(value: String) -> void:
 
 ## Translated text for `key` in the current language.
 func tr_key(key: String) -> String:
+	return tr_key_or(key, key)
+
+
+## Translated text for `key`, or `fallback` when the dictionary has no entry:
+## items and screens built at runtime use it so a missing key never leaks.
+func tr_key_or(key: String, fallback: String) -> String:
 	var entry: Array = TRANSLATIONS.get(key, [])
 	if entry.is_empty():
-		return key
+		return fallback
 	return String(entry[1] if language == "es" else entry[0])
 
 

@@ -185,7 +185,7 @@ func _refresh() -> void:
 		# Explicitly typed: `_merchant` is untyped, so `:=` cannot infer a bool.
 		var sold: bool = _merchant != null and bool(_merchant.call("is_sold", item))
 		var price_text := settings.tr_key("shop.sold") if sold else "%d" % int(row["price"])
-		button.text = "  %s — %s" % [item.item_name, price_text]
+		button.text = "  %s — %s" % [item.localized_name(), price_text]
 		button.disabled = sold
 		button.modulate = Color(0.55, 0.55, 0.6, 1) if sold else Color.WHITE
 		button.theme_type_variation = &"ShopRowButton" if sold else (
@@ -227,7 +227,7 @@ func _buy(index: int) -> void:
 	inventory.add_item(item)
 	_merchant.mark_sold(item)
 	_selected = index
-	_message_label.text = GameSettings.get_instance().tr_key("shop.bought") % item.item_name
+	_message_label.text = GameSettings.get_instance().tr_key("shop.bought") % item.localized_name()
 	_refresh()
 
 

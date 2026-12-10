@@ -2,6 +2,20 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-11 — el español cubre todos los textos del juego (T-0166)
+
+- **Objetos**: los 58 `.tres` siguen con `item_name`/`description` en inglés como reserva,
+  pero el español vive en `GameSettings.TRANSLATIONS` (`item.<id>.name` / `.desc`) y las
+  pantallas leen `Items.localized_name()` / `localized_description()`. Inventario, tooltip
+  del suelo, filas de la tienda y el aviso `Bought %s` cambian de idioma.
+- **HUD y castillo**: `POISONED`, `Floor N`, `Boss` y la barra `Boss N / N` tienen clave
+  propia; `DungeonLayer` se relabela en `language_changed`.
+- **Inventario**: la línea de stats (`+20 salud`, `Prob. crítico: +10%`, …) se construye
+  con `inv.stat_*`; el preview abierto se refresca al cambiar de idioma.
+- **Debug**: hint, inmortal, línea de posición y botón T-0054 traducidos.
+- `tr_key_or()` cae al texto del `.tres` si a un objeto nuevo le falta la clave, así que
+  nunca aparece una clave cruda en pantalla.
+
 ## 2026-12-10 — salto al siguiente castillo en el numpad y tres fichas de boss
 
 - **Debug**: `KP .` (y `Ctrl+.`) lleva al jugador a la siguiente **puerta de castillo**

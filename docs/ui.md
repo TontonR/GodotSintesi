@@ -1,6 +1,6 @@
 # UI — HUD, passive grid and inventory screen
 
-_2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-03 · 2026-12-04_
+_2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-03 · 2026-12-04 · 2026-12-11_
 
 ## One theme for every screen (2026-12-04, T-0143)
 
@@ -160,6 +160,14 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
   scenes and `localize_tree()` re-applies them on any switch; texts built in code (slot
   rows, shop, prompts, stats panel, page counters) either set the same metadata or rebuild
   on `language_changed`. Nothing restarts.
+- **Coverage (2026-12-11, T-0166)**: a switch now also covers the **58 items**
+  (`item.<id>.name` / `.desc`, resolved by `Items.localized_name()` /
+  `localized_description()` with `tr_key_or()` falling back to the English text), the
+  inventory stat lines (`inv.stat_*`), `POISONED`, the castle's `Floor` / `Boss` bar and
+  the debug overlay and its T-0054 button. `InventoryScreen`, `ItemPickup`,
+  `DungeonLayer` and `DebugTools` listen to `language_changed`, so an open preview, a
+  tooltip lying on the ground or the boss bar relabel without reopening anything. A new
+  item with no entries keeps showing its `.tres` text instead of a raw key.
 - **Controls**: the remappable actions are `movement` (right, then left), `interact`,
   `inventory` (Tab, then I) and `use_slot_1..3`. The defaults are captured from
   `project.godot` before any override is applied; a remap replaces one key event and removes

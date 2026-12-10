@@ -40,6 +40,7 @@ var _collect_page: int = 0
 func _ready() -> void:
 	visible = false
 	GameSettings.get_instance().localize_tree(self)
+	GameSettings.get_instance().language_changed.connect(_on_language_changed)
 	_prev_page_button.pressed.connect(_change_page.bind(-1))
 	_next_page_button.pressed.connect(_change_page.bind(1))
 	_portrait_box.resized.connect(_layout_portrait)
@@ -175,9 +176,9 @@ func _select(index: int) -> void:
 		slot.set_selected(i == _selected)
 	var item: Items = _entries[_selected].item
 	_item_icon.texture = item.icon
-	_item_name.text = item.item_name
+	_item_name.text = item.localized_name()
 	_item_stats.text = _stats_text(item)
-	_item_description.text = item.description
+	_item_description.text = item.localized_description()
 
 func _move_selection(step: int) -> void:
 	if _entries.is_empty():
@@ -224,6 +225,16 @@ func _change_page(step: int) -> void:
 	_refresh()
 	_select(_collect_start)
 
+## A language switch relabels the preview in place, without closing the screen.
+func _on_language_changed() -> void:
+	if not visible:
+		return
+	if _entries.is_empty() or _selected < 0:
+		_clear_detail()
+	else:
+		_select(_selected)
+
+
 ## Empty state: explains that the screen fills up as items are picked up,
 ## instead of leaving the preview column blank.
 func _clear_detail() -> void:
@@ -243,55 +254,68 @@ func _update_collectibles_header() -> void:
 ## Item stats line (empty if it exposes no values)
 func _stats_text(item: Items) -> String:
 	var lines := PackedStringArray()
+	var settings := GameSettings.get_instance()
 	if item is Consumable:
 		var consumable := item as Consumable
 		if consumable.heal_amount > 0:
-			lines.append("+%d health" % consumable.heal_amount)
+			lines.append(settings.tr_key("inv.stat_health") % consumable.heal_amount)
 		if consumable.stamina_amount > 0:
-			lines.append("+%d stamina" % consumable.stamina_amount)
+			lines.append(settings.tr_key("inv.stat_stamina") % consumable.stamina_amount)
 	elif item is PassiveItems:
 		# Subclass properties: dynamic access so every passive shows its increase.
 		if "bonus" in item:
-			lines.append("Extra damage per hit: +%g" % float(item.get("bonus")))
+			lines.append(settings.tr_key("inv.stat_bonus") % float(item.get("bonus")))
 		if "bonus_attack" in item:
-			lines.append("Damage: +%d" % int(item.get("bonus_attack")))
+			lines.append(settings.tr_key("inv.stat_damage") % int(item.get("bonus_attack")))
 		if "crit_chance" in item:
-			lines.append("Crit. chance: +%d%%" % roundi(float(item.get("crit_chance")) * 100.0))
+			lines.append(settings.tr_key("inv.stat_crit_chance") % roundi(
+				float(item.get("crit_chance")) * 100.0
+			))
 		if "crit_multiplier" in item:
-			lines.append("Crit. damage: x%g" % float(item.get("crit_multiplier")))
+			lines.append(
+				settings.tr_key("inv.stat_crit_damage") % float(item.get("crit_multiplier"))
+			)
 		if "speed_multiplier" in item:
-			lines.append("Speed: +%d%%" % roundi((float(item.get("speed_multiplier")) - 1.0) * 100.0))
+			lines.append(settings.tr_key("inv.stat_speed_pct") % roundi(
+				(float(item.get("speed_multiplier")) - 1.0) * 100.0
+			))
 		if "bonus_speed" in item:
-			lines.append("Speed: +%g px/s" % float(item.get("bonus_speed")))
+			lines.append(settings.tr_key("inv.stat_speed_px") % float(item.get("bonus_speed")))
 		if "bonus_max_health" in item:
-			lines.append("Max health: +%d" % int(item.get("bonus_max_health")))
+			lines.append(settings.tr_key("inv.stat_max_health") % int(item.get("bonus_max_health")))
 		if "max_health_bonus" in item:
-			lines.append("Max health: +%d" % int(item.get("max_health_bonus")))
+			lines.append(settings.tr_key("inv.stat_max_health") % int(item.get("max_health_bonus")))
 		if "bonus_max_stamina" in item:
-			lines.append("Max stamina: +%g" % float(item.get("bonus_max_stamina")))
+			lines.append(
+				settings.tr_key("inv.stat_max_stamina") % float(item.get("bonus_max_stamina"))
+			)
 		if "reduction" in item:
-			lines.append("Damage reduction: %d%%" % roundi(float(item.get("reduction")) * 100))
+			lines.append(
+				settings.tr_key("inv.stat_reduction") % roundi(float(item.get("reduction")) * 100)
+			)
 		if "damage_bonus" in item:
 			if item is RangedMasteryPassive:
-				lines.append("Ranged damage: +%d%% outside the enemy's reach" % [
-					roundi(float(item.get("damage_bonus")) * 100.0),
-				])
+				lines.append(settings.tr_key("inv.stat_ranged_damage") % roundi(
+					float(item.get("damage_bonus")) * 100.0
+				))
 			else:
-				lines.append("Damage: +%d%%" % roundi(float(item.get("damage_bonus")) * 100.0))
+				lines.append(settings.tr_key("inv.stat_damage_pct") % roundi(
+					float(item.get("damage_bonus")) * 100.0
+				))
 		if "heal_per_hit" in item:
-			lines.append("Heals %d health on hit" % int(item.get("heal_per_hit")))
+			lines.append(settings.tr_key("inv.stat_heal_on_hit") % int(item.get("heal_per_hit")))
 		if "heal_per_tick" in item:
-			lines.append("Regenerates %d health / %g s" % [
+			lines.append(settings.tr_key("inv.stat_regen") % [
 				int(item.get("heal_per_tick")),
 				float(item.get("interval")),
 			])
 		if "burn_ratio" in item:
-			lines.append("Burn: %d%% of the hit for %g s" % [
+			lines.append(settings.tr_key("inv.stat_burn") % [
 				roundi(float(item.get("burn_ratio")) * 100.0),
 				float(item.get("burn_seconds")),
 			])
 		if "base_damage" in item and "fire_interval" in item:
-			lines.append("Arrow: %g damage every %g s" % [
+			lines.append(settings.tr_key("inv.stat_arrow") % [
 				float(item.get("base_damage")),
 				float(item.get("fire_interval")),
 			])

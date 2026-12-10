@@ -1525,7 +1525,9 @@ func _update_poison_ui() -> void:
 		return
 	_poison_label.visible = has_poison()
 	if _poison_label.visible:
-		_poison_label.text = "POISONED %ds" % ceili(_poison_timer)
+		_poison_label.text = (
+			GameSettings.get_instance().tr_key("hud.poisoned") % ceili(_poison_timer)
+		)
 
 
 func _ensure_poison_ui() -> void:
