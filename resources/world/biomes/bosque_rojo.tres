@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://ds3uuejorgxyv" path="res://scripts/world/biome.gd" id="1_biome"]
 [ext_resource type="PackedScene" uid="uid://bbwk7g6kxmhbj" path="res://scenes/enemies/werewolf.tscn" id="2_lobo"]
 [ext_resource type="PackedScene" uid="uid://r5htf5w2ha3y" path="res://scenes/enemies/mutant_toad.tscn" id="3_sapo"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/viking.tscn" id="4_viking"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/bad_faith_wizard.tscn" id="4_wizard"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/no_honour_warrior.tscn" id="4_warrior"]
 
 [resource]
 script = ExtResource("1_biome")
