@@ -78,13 +78,6 @@ func is_destructible() -> bool:
 	return destructible
 
 
-## Read by the player's hits before they register: an indestructible shot is
-## not a target at all, so it neither wastes an arrow nor steals the bow
-## lock-on.
-func is_destructible() -> bool:
-	return destructible
-
-
 func _on_lifetime_timeout() -> void:
 	if is_instance_valid(self):
 		queue_free()
