@@ -12,6 +12,10 @@ extends Node2D
 
 const DUNGEON_SCENE := preload("res://scenes/structures/dungeon.tscn")
 
+## Floor index that always means "the top one": `DungeonGenerator.start`
+## clamps whatever it is given, so a number past the end lands on the arena.
+const TOP_FLOOR := 1000000
+
 ## Seconds the fade-in from black takes after each swap (0 = instant).
 @export var fade_seconds: float = 0.25
 ## Radius (px) where a door shows its prompt and accepts F. The tower sprite is
@@ -76,6 +80,34 @@ func enter(entrance: DungeonEntrance) -> void:
 		return
 	_teleport(_dungeon.spawn_point.global_position)
 	_fade_in()
+
+
+## Debug shortcut (`Ctrl+2` in `DebugTools`): opens the tower straight on its
+## top floor — the arena, where the boss wizard really spawns — and drops the
+## player at that floor's door. Same unload and fade path `enter()` uses, so
+## the world still comes back from `_world_position` when the player leaves.
+## Safe to call from inside the dungeon: it rebuilds the tower in place
+## instead of stacking a second copy over this one.
+func debug_enter_top_floor(layout_seed: int) -> bool:
+	if _player == null:
+		return false
+	if _dungeon == null:
+		_world_position = _player.global_position
+		# Black on this same frame, so the world never leaks into the dungeon.
+		_set_fade(1.0)
+		if not _open_dungeon(layout_seed, TOP_FLOOR):
+			_fade_in()
+			return false
+	else:
+		# Already inside: `start` replaces the tower, so the trip still lands
+		# on the arena without opening a second dungeon.
+		_dungeon.start(layout_seed, TOP_FLOOR)
+	if _dungeon == null or _dungeon.spawn_point == null:
+		_fade_in()
+		return false
+	_teleport(_dungeon.spawn_point.global_position)
+	_fade_in()
+	return true
 
 
 ## Frees the world and raises the dungeon for `layout_seed`/`floor`. False when

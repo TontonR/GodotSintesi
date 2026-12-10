@@ -50,6 +50,15 @@ var fall_speed_cap: float = 0.0
 var spawn_run_animation: bool = false
 ## Debug immortality (KP5): while active, takes no damage.
 var immortal: bool = false
+## Horizontal pull from an external source as a fraction of the move speed
+## (-1..1): folded into the movement direction so the keys can still resist it
+## and it can never outrun the player's own top speed. The wizard's black hole
+## writes it every frame it is alive and clears it on the way out.
+var pull_x: float = 0.0
+## Vertical pull in px/s², added like gravity: the black hole drags you down
+## when it sits below you, and it stacks with gravity instead of fighting the
+## movement code.
+var pull_y: float = 0.0
 # Seconds of control lock after a knockup (wolf).
 var _control_lock_timer: float = 0.0
 # Temporary jump multiplier (mucus potion).
@@ -490,6 +499,11 @@ func _physics_process(delta: float) -> void:
 		if (_facing_right and raw_direction < 0.0) or (not _facing_right and raw_direction > 0.0):
 			direction = 0.0
 
+	# External pull (the wizard's black hole): folded into the direction as a
+	# fraction of the move speed, so the player fights it with the keys instead
+	# of being teleported, and it is capped by `effective_speed` like any walk.
+	direction = clampf(direction + pull_x, -1.0, 1.0)
+
 	# Auto step-up of 1-tile steps (before applying velocity)
 	if is_on_floor() and direction != 0.0:
 		_try_step_up(direction)
@@ -557,6 +571,10 @@ func _physics_process(delta: float) -> void:
 			velocity.y *= 0.45
 			
 		_jump_was_pressed = jump_pressed
+
+	# External vertical pull (the wizard's black hole), integrated like gravity
+	# so it stacks over the frames instead of fighting `move_toward`.
+	velocity.y += pull_y * delta
 
 	var landing_speed := velocity.y
 	# Debug x16-x64 / frame spikes: the frame is split into sub-steps of 16 px,

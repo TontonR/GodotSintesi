@@ -12,6 +12,7 @@ effect that uses them (`dark_fire_column.gd` for the energy orb,
 | Snow | https://www.spritefusion.com/pixel-art-vfx/snow | https://www.spritefusion.com/downloads/pixel-art-vfx/snow.zip |
 | Blood | https://www.spritefusion.com/pixel-art-vfx/blood | https://www.spritefusion.com/downloads/pixel-art-vfx/blood.zip |
 | Energy | https://www.spritefusion.com/pixel-art-vfx/energy | https://www.spritefusion.com/downloads/pixel-art-vfx/energy.zip |
+| Black Hole | https://www.spritefusion.com/pixel-art-vfx/black-hole | https://www.spritefusion.com/downloads/pixel-art-vfx/black-hole.zip |
 
 License: MIT, free for commercial use (see `LICENSE`). The MCP/API channel was
 not used: the ZIPs are public downloads and the library endpoints need an

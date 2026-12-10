@@ -12,8 +12,9 @@ extends Node
 # Every one of those also answers to Ctrl + the same digit on the top row
 # (Ctrl+7 = KP7, and so on), so a keyboard without a numeric pad loses
 # nothing; the plain digits stay with the consumable slots. Ctrl+1 respawns
-# the training dummy and Ctrl+2 drops `bad_faith_wizard` next to the player,
-# which is how the boss gets tested without climbing to the castle's top floor.
+# the training dummy and Ctrl+2 takes the player to the castle's top floor,
+# which is where the boss wizard really lives, so the whole fight (arena,
+# knights, black hole) can be tested instead of summoned into the open world.
 # Test items (KP1/KP2) remain in `scenes/inventory/inventory.gd`, which
 # belongs to the inventory; the bottom-left button applies the full T-0054
 # loadout and a harmless training dummy spawns near the start.
@@ -24,7 +25,7 @@ extends Node
 # menu's seed dialog.
 
 const TILE_SIZE := 16
-const HINT := "speed %s · immortal %s · numpad or Ctrl+0-9 · Ctrl+1 respawn dummy · Ctrl+2 spawn boss"
+const HINT := "speed %s · immortal %s · numpad or Ctrl+0-9 · Ctrl+1 respawn dummy · Ctrl+2 boss arena"
 const IMMORTAL_LABELS: Array[String] = ["no", "yes"]
 ## Floor for KP7: halving never reaches x0, which would freeze the game.
 const MIN_SPEED := 0.001
@@ -35,14 +36,6 @@ const DUMMY_OFFSET_X := 96.0
 ## Height above the ground where the dummy is dropped; it lands by gravity.
 const DUMMY_DROP_HEIGHT := 64.0
 const TRAINING_DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training_dummy.tscn")
-## Boss wizard used by Ctrl+2. Same scene the arena's top floor instantiates.
-const BOSS_SCENE: PackedScene = preload("res://scenes/enemies/bad_faith_wizard.tscn")
-## Name the test boss is given, so Ctrl+2 never stacks two of them.
-const BOSS_NAME := "DebugBossWizard"
-## Horizontal distance from the player where the test boss drops.
-const BOSS_OFFSET_X := 128.0
-## Height above the ground the boss falls from; it lands by gravity.
-const BOSS_DROP_HEIGHT := 96.0
 
 ## Kept as an inspector override for a scene run from the editor. In a normal
 ## run the switch is the `Debug tools` checkbox of the settings panel, saved in
@@ -140,7 +133,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Ctrl + a digit on the top row: every tool of the numpad without needing a
-## numeric pad, plus Ctrl+1 (respawn the dummy) and Ctrl+2 (spawn the boss).
+## numeric pad, plus Ctrl+1 (respawn the dummy) and Ctrl+2 (boss arena).
 ## Read in `_input` on purpose: the inventory matches
 ## `event.is_action_pressed("use_slot_N")` without exact modifiers, so Ctrl+1
 ## would otherwise drink a consumable. Taking the event here keeps it out of
@@ -176,7 +169,7 @@ func _run_debug_action(digit: int) -> void:
 		1:
 			_respawn_training_dummy()
 		2:
-			_spawn_boss_wizard()
+			_go_to_boss_arena()
 		3:
 			_teleport_to_structure()
 		4:
@@ -372,19 +365,39 @@ func _respawn_training_dummy() -> void:
 	_spawn_training_dummy()
 
 
-## Ctrl+2: drops the boss wizard beside the player, so its bolt fan, damage
-## zone, push, summons and phase break can be tested without climbing to the
-## castle's top floor. A live test boss is left alone: kill it and press again.
-func _spawn_boss_wizard() -> void:
-	var game := get_parent()
-	if game == null or game.get_node_or_null(BOSS_NAME) != null:
+## Ctrl+2: takes the player to the castle's top floor, which is where the boss
+## wizard really spawns, so the fight can be tested end to end instead of
+## summoned into the open world. The dungeon layer owns the trip, so the world
+## unloads and comes back exactly as it does when walking through a door.
+func _go_to_boss_arena() -> void:
+	var layer := get_tree().get_first_node_in_group("dungeon_layer")
+	if layer == null or not layer.has_method("debug_enter_top_floor"):
 		return
-	var boss := BOSS_SCENE.instantiate() as Node2D
-	if boss == null:
-		return
-	boss.name = BOSS_NAME
-	game.add_child(boss)
-	boss.global_position = _drop_point(BOSS_OFFSET_X, BOSS_DROP_HEIGHT)
+	layer.call("debug_enter_top_floor", _arena_seed())
+
+
+## Seed of the tower Ctrl+2 opens: the nearest door's own seed, so the trip
+## lands in a castle that really exists in this run, or a fresh one when the
+## world has no door left. Reads the clock instead of the global RNG, so a
+## debug press can never shift the world's own generation.
+func _arena_seed() -> int:
+	var player := _player_node()
+	var best_seed := -1
+	var best_distance := INF
+	for door in get_tree().get_nodes_in_group("dungeon_entrance"):
+		var entrance := door as DungeonEntrance
+		if entrance == null:
+			continue
+		var distance := INF
+		if player != null:
+			distance = player.global_position.distance_squared_to(entrance.global_position)
+		if distance >= best_distance:
+			continue
+		best_distance = distance
+		best_seed = entrance.dungeon_seed
+	if best_seed >= 0:
+		return best_seed
+	return int(Time.get_ticks_msec()) & 0x7FFFFFFF
 
 
 ## Point `offset_x` to the right of the player, `drop_height` above the floor,

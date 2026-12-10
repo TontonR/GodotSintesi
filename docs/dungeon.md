@@ -129,6 +129,17 @@ _2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · branch `feat/estructura
 - `CastlePainter.paint()` skips `_paint_backdrop()` on the arena and `DungeonGenerator._update_arena_sky()` lays `ArenaSky` (`z_index = -5`) over `DungeonVoid` above the arena floor, reading `RenderingServer.get_default_clear_color()` (falling back to daytime blue in standalone test scenes).
 - `_spawn_floor_boss()` places `bad_faith_wizard.tscn` in the middle of the arena on load (`_is_arena_floor()` skips archers, crates and coins). `DungeonGenerator.clamp_x_to_hall()` keeps boss summons inside the arena walls.
 - The arena exit pad (`_portal_pad`, `PORTAL_COLOR`) starts hidden and locked in `_nearest_pad()`; `_on_boss_died()` reveals and unlocks it to exit back to the world.
+- **Debug entry (2026-12-05)**: `DungeonLayer.debug_enter_top_floor(layout_seed)` opens the
+  tower straight on its last floor and drops the player at that floor's `spawn_point`, using
+  the same unload + fade path as `enter()` — `_world_position` is written first, so the world
+  still comes back from the right spot on exit. It is what **Ctrl+2** calls
+  (`DebugTools._go_to_boss_arena()`), replacing the old open-world summon: the boss is now
+  tested where it actually lives. `TOP_FLOOR` is a huge index because
+  `DungeonGenerator.start()` clamps it (`_floor_index = clampi(floor, 0, floor_count() - 1)`),
+  so it needs no floor count before the tower is built. Called from inside a dungeon it
+  rebuilds the tower in place rather than stacking a second copy. The seed is the nearest
+  `dungeon_entrance.dungeon_seed` (so the trip lands in a castle that really exists in this
+  run) or, with no door left, `Time.get_ticks_msec()` — never the global RNG.
 - **Not persisted yet (open gap, T-0137)**: `save_state()` still returns only `{seed, floor}`
   and `_generate()` resets `_boss_spawned` / `_boss_defeated` / `_portal_pad`, so saving
   inside the arena and loading brings the wizard back and re-locks the portal. The

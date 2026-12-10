@@ -7,7 +7,7 @@ extends EnemyBase
 ## stands it takes only `damage_taken_multiplier` of every hit, and when it
 ## dies they die with it.
 
-enum Cast { BURST, FIRE, REPEL }
+enum Cast { BURST, FIRE, REPEL, BLACKHOLE }
 
 @export_group("Summons")
 ## Scene the wizard calls. Only these count for the damage cut: the list is
@@ -25,8 +25,10 @@ enum Cast { BURST, FIRE, REPEL }
 @export var summon_offset: float = 72.0
 ## Root tint that keeps the summoned knights darker than the wild ones.
 @export var summon_tint: Color = Color(0.5, 0.4, 0.68)
-## Size of the summons relative to a wild knight (0.7 = 30 % smaller).
-@export var summon_scale: float = 0.7
+## Size of the summons relative to a wild knight. 0.8 lands them at ~92 % of
+## the player's height instead of ~80 %, so they read as minions of the same
+## build rather than as small enemies.
+@export var summon_scale: float = 0.8
 ## Damage of a summoned knight's swing (a wild one lands 13.75).
 @export var summon_base_attack: float = 8.0
 ## Seconds between two swings — slower than a wild knight's 2.0.
@@ -65,6 +67,11 @@ enum Cast { BURST, FIRE, REPEL }
 ## Seconds the nova must recharge. Gates *both* the roll and the forced
 ## trigger, so it can never chain while the player stays in melee.
 @export var repel_cooldown: float = 6.0
+## Ceiling on how far the shove aims, world px. It used to read
+## `detection_area` directly, which is fine while that radius is the arena's
+## reach — once the wizard can see further, growing it would turn the nova
+## into a cross-arena launch. 400 keeps the shove exactly where it was.
+@export var repel_max_distance: float = 400.0
 ## Damage of the nova. 0 = the shove is the whole attack.
 @export var repel_damage: float = 0.0
 
@@ -73,6 +80,18 @@ enum Cast { BURST, FIRE, REPEL }
 @export var phase_invuln_time: float = 0.5
 ## Seconds of golden beat between the health crossing and the nova.
 @export var phase_telegraph: float = 0.35
+
+@export_group("Black hole")
+## Scene of the third cast: the hole that hunts the player and drags them in.
+@export var black_hole_scene: PackedScene
+## Chance a cast picks the hole once `black_hole_cooldown` is over.
+@export var black_hole_chance: float = 0.3
+## Seconds between two holes.
+@export var black_hole_cooldown: float = 14.0
+## While the hole lives the wizard leaves the screen and cannot be hurt, and
+## comes back when it explodes. Off keeps him on the field, where the rotation
+## is then locked to the shove alone.
+@export var black_hole_vanish: bool = true
 
 ## Golden beat the player reads before a nova lands.
 const REPEL_TELL := Color(1.0, 0.82, 0.32)
@@ -91,6 +110,13 @@ var _tell_tween: Tween
 var _summons: Array[Node2D] = []
 ## Set once the second wave has been pulled, so it never fires twice.
 var _second_wave_done: bool = false
+## The live hole, while there is one. Its `finished` is what brings the wizard
+## back, so the two lifetimes can never drift apart.
+var _black_hole: black_hole
+## Remaining seconds before the hole may come out again.
+var _black_hole_cd_left: float = 0.0
+## True from the cast until the hole explodes: off screen, immune and frozen.
+var _vanished: bool = false
 
 
 func _init() -> void:
@@ -132,6 +158,11 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_repel_cd_left = maxf(_repel_cd_left - delta, 0.0)
 	_phase_invuln = maxf(_phase_invuln - delta, 0.0)
+	_black_hole_cd_left = maxf(_black_hole_cd_left - delta, 0.0)
+	# Safety net: if the hole is ever freed without exploding (a scene change,
+	# a debug free), the wizard still comes back instead of staying gone.
+	if _vanished and not is_instance_valid(_black_hole):
+		_return_from_black_hole()
 	super(delta)
 
 
@@ -256,7 +287,7 @@ func _ground_y_at(world_x: float) -> float:
 ## `damage_taken_multiplier` before defence. The phase break is checked once
 ## the damage has landed, so a killing blow never triggers it.
 func take_damage(amount: float, critical: bool = false) -> void:
-	if _is_dead or _phase_invuln > 0.0:
+	if _is_dead or _phase_invuln > 0.0 or _vanished:
 		return
 	if _living_summons() > 0:
 		amount *= damage_taken_multiplier
@@ -301,12 +332,25 @@ func _start_attack() -> void:
 
 
 func _pick_cast() -> void:
+	# While the hole is up the rotation collapses to the shove: no fan, no
+	# zone. With the wizard off screen nothing comes out of it, but the lock is
+	# what keeps the hole phase from ever being overloaded.
+	if _black_hole != null:
+		_pending_cast = Cast.REPEL
+		attack_animation = &"attack2"
+		_start_repel_tell()
+		return
 	# The nova is rare: `repel_chance` of the rolls, plus a forced one while
 	# the player hugs the wizard, both gated by `repel_cooldown`.
 	if _repel_cd_left <= 0.0 and (_player_is_close() or randf() < repel_chance):
 		_pending_cast = Cast.REPEL
 		attack_animation = &"attack2"
 		_start_repel_tell()
+		return
+	# The hole fills whatever is left of the roll while it is recharging.
+	if _black_hole_cd_left <= 0.0 and randf() < black_hole_chance:
+		_pending_cast = Cast.BLACKHOLE
+		attack_animation = &"attack"
 		return
 	_pending_cast = Cast.BURST if randf() < 0.5 else Cast.FIRE
 	attack_animation = &"attack"
@@ -318,6 +362,8 @@ func _perform_attack() -> void:
 			_repel_player()
 		Cast.FIRE:
 			_spawn_fire_column()
+		Cast.BLACKHOLE:
+			_cast_black_hole()
 		_:
 			_shoot_burst()
 
@@ -412,7 +458,7 @@ func _repel_player() -> void:
 	var away := signf(dx)
 	if is_zero_approx(away):
 		away = -1.0 if _player.is_facing_right() else 1.0
-	var gap := maxf(_vision_range() - absf(dx), 0.0)
+	var gap := maxf(minf(_vision_range(), repel_max_distance) - absf(dx), 0.0)
 	var friction := 1000.0
 	if "friction" in _player:
 		friction = maxf(float(_player.friction), 1.0)
@@ -435,6 +481,79 @@ func _vision_range() -> float:
 			if shape_node and shape_node.shape is CircleShape2D:
 				return (shape_node.shape as CircleShape2D).radius * detection_area.global_scale.x
 	return VISION_FALLBACK
+
+
+# ---------------------------------------------------------------------------
+# Black hole
+# ---------------------------------------------------------------------------
+
+## Third cast: the hole is dropped at the wizard's feet and starts hunting the
+## player. Connecting to its `finished` is what schedules the return, so the
+## wizard is never gone for longer than the hole lives.
+func _cast_black_hole() -> void:
+	_black_hole_cd_left = black_hole_cooldown
+	if not black_hole_scene:
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	var hole := black_hole_scene.instantiate() as black_hole
+	if hole == null:
+		return
+	parent.add_child(hole)
+	# Ground level, right where the wizard stands: it hunts from the cast
+	# instead of popping out of the projectile socket in mid-air.
+	hole.global_position = global_position
+	hole.finished.connect(_return_from_black_hole)
+	_black_hole = hole
+	if not black_hole_vanish:
+		return
+	_vanished = true
+	visible = false
+	# Frozen rather than idle: `_update_behavior` would otherwise walk an
+	# invisible body across the arena chasing the player.
+	apply_immobilize(float(black_hole.LIFE))
+	var shape := get_node_or_null("body_hitbox") as CollisionShape2D
+	if shape:
+		# Invisible and solid is a wall you cannot see, so the body steps aside
+		# too. `take_damage` is already refusing hits while `_vanished`.
+		shape.set_deferred("disabled", true)
+
+
+## Back on the far side of the player, grounded and hittable again. Runs either
+## from the hole's explosion or from the safety net in `_physics_process`.
+func _return_from_black_hole() -> void:
+	_black_hole = null
+	if not _vanished:
+		return
+	_vanished = false
+	_immobilize_timer = 0.0
+	if is_instance_valid(_player):
+		var mirrored := _mirror_x(_player.global_position.x)
+		global_position.x = mirrored
+		global_position.y = _ground_y_at(mirrored)
+	visible = true
+	var shape := get_node_or_null("body_hitbox") as CollisionShape2D
+	if shape:
+		shape.set_deferred("disabled", false)
+	_refresh_area_flags()
+
+
+## The opposite side of where the player stands: if the wizard was left of
+## them it comes back right of them, so the fight forces a turn instead of a
+## wait. Clamped into the hall so it cannot land inside an arena wall.
+func _mirror_x(player_x: float) -> float:
+	var dx := global_position.x - player_x
+	if absf(dx) < 16.0:
+		dx = 96.0
+	var mirrored := player_x - dx
+	var tree := get_tree()
+	if tree == null:
+		return mirrored
+	var dungeon := tree.get_first_node_in_group("dungeon")
+	if dungeon != null and dungeon.has_method("clamp_x_to_hall"):
+		mirrored = float(dungeon.call("clamp_x_to_hall", mirrored, 24.0))
+	return mirrored
 
 
 # ---------------------------------------------------------------------------

@@ -6,15 +6,16 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/dark_fire_column.tscn" id="4_fire"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/no_honour_warrior.tscn" id="5_knight"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/summon_portal.tscn" id="6_portal"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/black_hole.tscn" id="7_hole"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
-size = Vector2(120, 48)
+size = Vector2(240, 96)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_detection"]
-radius = 200.0
+radius = 320.0
 
 [node name="BadFaithWizard" type="CharacterBody2D"]
 collision_layer = 4
@@ -30,6 +31,7 @@ projectile_spawn = NodePath("Pivot/projectile_spawn")
 summon_scene = ExtResource("5_knight")
 summon_portal_scene = ExtResource("6_portal")
 fire_column_scene = ExtResource("4_fire")
+black_hole_scene = ExtResource("7_hole")
 
 [node name="body_hitbox" type="CollisionShape2D" parent="."]
 position = Vector2(0, -12)
@@ -47,7 +49,7 @@ animation = &"idle"
 position = Vector2(13.5, -43)
 
 [node name="attack_range" type="Area2D" parent="Pivot"]
-position = Vector2(60, -12)
+position = Vector2(120, -12)
 collision_layer = 16
 collision_mask = 2
 

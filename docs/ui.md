@@ -88,7 +88,7 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 ## Debug overlay (2026-11-10, T-0048)
 
 - `scripts/debug_tools.gd` (`debug_tools` node in `game.tscn`) creates `UILayer/DebugHint`, an 11 px label anchored to the **bottom left** (alpha 0.75 + shadow) with two lines:
-  - `speed x1 · immortal no · numpad or Ctrl+0-9 · Ctrl+1 respawn dummy · Ctrl+2 spawn boss` (the keys), and
+  - `speed x1 · immortal no · numpad or Ctrl+0-9 · Ctrl+1 respawn dummy · Ctrl+2 boss arena` (the keys), and
   - `pos 808, 773 · tile 50, 48 · chunk 2,0 · seed 12345 · diff 1.00x`: the player position in pixels (rounded), the same in tiles (`floori(px / 16)`), the chunk, the seed of the run (`WorldGenerator.current_seed()`, random when the menu field was left empty) and the current enemy spawn difficulty (T-0128).
 - The second line is rebuilt in `_process` and only written to the label when it changes, so standing still costs nothing and the seed is readable without stopping.
 - **T-0054 button (2026-11-19)**: `DebugTools` also creates `UILayer/DebugLoadoutButton` above the hint, bottom-left. `Apply T-0054 items` calls `Inventory.debug_apply_t0054_loadout()`: it clears inventory/passives and equips the 11 passives + 3 consumables of T-0054. The button text changes to `T-0054 applied` for 1.2 s.

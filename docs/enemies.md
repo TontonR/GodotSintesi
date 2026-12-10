@@ -71,7 +71,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Ghost | `ghost.tscn` / `ghost.gd` | 40 (54) | 5 (6.25) | 85 | 2.0 | Flying, flee, ranged, teleport; **cemetery** |
 | Demon | `demon.tscn` / `demon.gd` | 180 (243) | 5 (6.25) | fly 70 | — | Fire jet, guard stuns it; **cemetery** |
 | Viking | `viking.tscn` / `viking.gd` | 45 (60.75) | 12 (15) | 55 | 2.0 | Ice-axe overhead (impact 0.15 s, 0.4 s total); **chills** attack + move speed for 3 s |
-| Bad Faith Wizard | `bad_faith_wizard.tscn` / `bad_faith_wizard.gd` | **750 (1012.5)** | 15 (18.75) | 45 | 2.0 | **Boss**: 3 cast types (golden `attack2` push), pulls 2 small knights, takes 75 % damage while they stand, 50 % invuln phase break |
+| Bad Faith Wizard | `bad_faith_wizard.tscn` / `bad_faith_wizard.gd` | **750 (1012.5)** | 15 (18.75) | 45 | 2.0 | **Boss**: 4 cast types (golden `attack2` push, black hole), pulls 2 knights, takes 75 % damage while they stand, 50 % invuln phase break |
 | No-honour Warrior | `no_honour_warrior.tscn` / `no_honour_warrior.gd` | 55 (74.25) | 11 (13.75) | 50 | 2.0 | Swing (0.15 / 0.4 s); **parry = roll** to the player's back, ice-cyan FX |
 
 Ghost and demon were unreachable until T-0119 (2026-12-03): the **cemetery** lists both
@@ -138,8 +138,10 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   `_living_summons()` prunes invalid / queued / `_is_dead` entries, so the map is never
   scanned.
 - **Summoned knights are deliberately weaker** (set **after** `add_child`, so
-  `attack_multiplier` ×1.25 cannot touch `summon_base_attack`): `summon_scale` **0.7**
-  (collider, sprite and violet flame all scale together), `summon_base_attack` **8**
+  `attack_multiplier` ×1.25 cannot touch `summon_base_attack`): `summon_scale` **0.8**
+  (2026-12-05, was 0.7: at the wild knight's 1.3 root scale that is 1.04, i.e. ~92 % of
+  the player's 27.2 px collider instead of ~80 % — bigger, but still the smallest body on
+  the field), `summon_base_attack` **8**
   (a wild one lands 13.75: 11 × `attack_multiplier` 1.25), `summon_attack_cooldown` **2.6**
   (wild 2.0) and
   `summon_attack_impact` **0.3** (wild 0.15) — slower to swing, not just softer.
@@ -171,10 +173,12 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   tweened onto the root modulate by `_set_tell()` during the wind-up and released by
   `_end_repel_tell()`, plus the **`attack2`** animation (`Attack2.png`, 8 f, 10 fps).
   `attack2` **is** the push — it is also what the phase break plays.
-- **Repel physics**: `gap = _vision_range() - distance`, `_vision_range()` reads the
-  `CircleShape2D` radius × `global_scale.x` (400 world px), and
-  `shove = sqrt(2 * friction * gap)` — fitted from `player.friction` (1000) so the slide
-  lands *on* the radius instead of overshooting. The hit goes through
+- **Repel physics**: `gap = minf(_vision_range(), repel_max_distance) - distance`,
+  `_vision_range()` reads the `CircleShape2D` radius × `global_scale.x` (640 world px since
+  2026-12-05, see below) and `shove = sqrt(2 * friction * gap)` — fitted from
+  `player.friction` (1000) so the slide lands *on* the radius instead of overshooting.
+  `repel_max_distance` (400) is the ceiling: without it, growing `detection_area` would turn
+  the nova into a cross-arena launch. The hit goes through
   `take_damage_from(0, pos, 0.0, repel_lock, 0.0, self)` (0 damage, but the control lock
   still applies), then `velocity.x` is set **afterwards** so a guarded hit still displaces.
   Note: 400 px ≈ one full screen, so the nova reads as a real get-away. Caveat: guard
@@ -217,9 +221,51 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   every 0.067 s, and **every ground zap is one damage tick** — `_zap()` fires on
   the `tick_interval` cadence (0.5 s) with a `CPUParticles2D` star burst, so art
   and damage cannot drift apart. Ends with a 0.4 s shrink instead of a fade.
+  Once it erupts it **slides sideways** at `drift_speed` (60 px/s), the direction
+  rolled 50/50 in `_ready()`; the telegraph does not move, so the warning still
+  marks where the zone starts. Everything inside is a child, so the zaps, the
+  warning ellipse and the sparks follow for free.
   Drawing is `_draw()` on the Area2D through `_px/_disc/_ring/_stroke`, plus
   `_bolt()` ported from the recipe's midpoint displacement + forks. `setup()`
   still takes 6 args (erupt, tick, caster, telegraph, burn, interval).
+
+
+## Wizard boss: black hole, range, minions (2026-12-05)
+
+- **Fourth cast `Cast.BLACKHOLE`** → `scenes/enemies/black_hole.tscn` +
+  `scripts/enemies/black_hole.gd` (`extends Area2D`). Visual is Sprite Fusion's
+  **Black Hole** pack (`assets/vfx/spritefusion/black-hole.ts`, row in its README),
+  recoloured from the pack's nine oranges onto `RAMPS.pink` (eight purples, dark → light)
+  so it reads as one of the wizard's own projectiles. Kept from the recipe: the black core
+  with its event horizon, the disk squashed to 0.2 and tilted, the `tex()` streaks and the
+  Bayer-dithered ramp; dropped: the Doppler shift and the jets.
+- **Behaviour**: hunts the player at `HOLE_SPEED` 90 (turning at `HOMING_RATE` 3/s),
+  `LIFE` 3.8 s = `FORM` 0.4 + sustain + `COLLAPSE` 0.42, and emits `finished` on the
+  implosion. Pull radius `PULL_RADIUS` 150: `Player.pull_x` is a fraction of the move speed
+  (clamped ±0.7, folded into `direction` so the keys fight it) and `Player.pull_y` is
+  integrated like gravity. **80 damage once** (`CORE_DAMAGE`, discharged on the first entry
+  into the 20 px core) — one hit per hole, not a tick. Both pulls are released when the
+  player leaves the radius **and** from `_exit_tree()`, so a freed hole can never leave the
+  player stuck mid-drag.
+- **Vanish and return**: `black_hole_vanish` (default **true**) makes `_cast_black_hole()`
+  set `_vanished`, hide the root, `apply_immobilize(LIFE)` (otherwise `_update_behavior`
+  would walk an invisible body across the arena) and disable `body_hitbox`. `take_damage()`
+  refuses while `_vanished`. `finished` → `_return_from_black_hole()`, which mirrors the
+  wizard around the **player's X** (`_mirror_x`, +96 px fallback when nearly aligned),
+  clamps with `dungeon.clamp_x_to_hall(x, 24)`, grounds with `_ground_y_at()` and calls
+  `_refresh_area_flags()`. A safety net in `_physics_process` brings it back if the hole is
+  ever freed without exploding.
+- **Rotation lock**: while `_black_hole != null`, `_pick_cast()` can only return
+  `Cast.REPEL` — no fan, no zone. With the wizard off screen nothing actually comes out of
+  it; with `black_hole_vanish = false` it is the visible behaviour. Cooldown
+  `black_hole_cooldown` 14 s, roll `black_hole_chance` 0.3.
+- **Range (so it stops having to walk)**: `attack_range` rect (120,48) → **(240,96)** at
+  `position.x` 60 → **120**; with the root scale of 2 that is a 480 × 192 world px box
+  starting at the wizard's centre, and `flip_pivot` keeps it pointed at the player — the
+  arena is ~448 px wide, so the box covers it from anywhere.
+  `detection_area` radius 200 → **320** (400 → **640** world px), which is what stops
+  `_player = null` (and the idle that follows) at the far end. Both answers were needed:
+  attack range alone would leave the boss standing still *and* silent over there.
 
 ## Debug training dummy (2026-11-19)
 
