@@ -201,9 +201,16 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   `phase_telegraph` (0.35 s), then plays `attack2`, fires the free push and pulls the
   second wave — invulnerable, golden and shoving at the same time.
 - **Death**: `_on_death()` calls `_die()` on every living summon before `super._on_death()`.
-- `wizard_projectile.tscn` **reuses `archer_projectile.gd`** (contract
-  `setup(dir, speed, damage, shooter)`); orb region `Rect2(96,0,16,16)` of
-  `All_Fire_Bullet_Pixel_16x16_02.png`, tinted `Color(0.62,0.35,1)`, circle r=5.
+- `wizard_projectile.tscn` **runs `wizard_bolt.gd`** (2026-12-04), which
+  `extends archer_projectile` and keeps its contract `setup(dir, speed, damage,
+  shooter)`; circle r=5, **no sprite and no tint left**. The bolt is drawn by the
+  script with Sprite Fusion's **Energy** recipe `bolt`
+  (`assets/vfx/spritefusion/energy.ts`, pink ramp): four-disc core with four
+  spinning spikes, a tapering glow trail (7 samples, 34 px max) and a 0.35 s
+  impact flash (disc pop + cross + expanding ring) before it frees itself. Every
+  length goes through `FIT = 0.6` so the head sits on the 5-world-px hitbox.
+  The parent gained an `_impact()` hook: the arrow calls it to disappear at once,
+  the bolt overrides it to flash first.
   **Not destructible (2026-12-02)**: the scene sets `destructible = false`, so
   `archer_projectile.take_damage()` is a no-op — guard and parry still stop the orb on
   contact (unchanged), but no player hit destroys it. The three attack paths read
@@ -211,10 +218,18 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   damage, no `_hit_targets` slot, no bow lock-on) and `player_projectile._hit_body()` /
   `_on_area_entered()` (arrows fly through instead of spending themselves). The archer's
   own arrow keeps `destructible = true`.
-- `dark_fire_column.gd/.tscn`: `TELEGRAPH` (pulsing `Polygon2D` rune + `Line2D` ring,
-  0.75 s) → `BURN` (tapered tongue + violet `CPUParticles2D`, 1.6 s, first tick after
-  0.5 s, `fx.shake(2.0, 0.18)`), then `set_deferred("monitoring", false)` and `queue_free()`.
-  `setup()` takes 6 args (erupt, tick, caster, telegraph, burn, interval).
+- `dark_fire_column.gd/.tscn` (2026-12-04): the visuals are Sprite Fusion's
+  **Energy** plasma orb (`energy.ts`, kind `orb`, pink ramp) instead of dark fire.
+  `TELEGRAPH` (0.75 s) keeps the pulsing `Polygon2D` ellipse + `Line2D` ring in
+  magenta while the orb grows in over the same window → `BURN` (1.6 s): a
+  Bayer-dithered ball (`orb_radius` 20) hovers `orb_hover` (56) above the ground
+  line (`_base_y`, read from the collision box), six jagged filaments regenerate
+  every 0.067 s, and **every ground zap is one damage tick** — `_zap()` fires on
+  the `tick_interval` cadence (0.5 s) with a `CPUParticles2D` star burst, so art
+  and damage cannot drift apart. Ends with a 0.4 s shrink instead of a fade.
+  Drawing is `_draw()` on the Area2D through `_px/_disc/_ring/_stroke`, plus
+  `_bolt()` ported from the recipe's midpoint displacement + forks. `setup()`
+  still takes 6 args (erupt, tick, caster, telegraph, burn, interval).
 
 ## Wizard of the Rot (meadow variant, 2026-12-04, T-0152)
 

@@ -1,8 +1,10 @@
 # Sprite Fusion VFX sources
 
 Free, open source (MIT) pixel-art effects from Sprite Fusion's VFX library.
-The `.ts` files are the original recipes; `scripts/world/spritefusion_ambient.gd`
-ports them to Godot.
+The `.ts` files are the original recipes; Godot ports them: ambient weather
+goes through `scripts/world/spritefusion_ambient.gd`, combat VFX through the
+effect that uses them (`dark_fire_column.gd` for the energy orb,
+`wizard_bolt.gd` for the energy bolt).
 
 | Effect | Page | ZIP |
 |---|---|---|

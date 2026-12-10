@@ -14,3 +14,8 @@ assets/downloads/
 # Python (editor del vault)
 __pycache__/
 *.pyc
+
+# npm leftovers from a local AI CLI install: nothing in the game runs node
+node_modules/
+package.json
+package-lock.json
