@@ -30,7 +30,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   `base_attack`) / `projectile_spawn`; `flee_enemy` + `flee_area`.
 - Attack: `attack_impact_delay` 0.5 and `attack_duration` 1.0 (the enemy stands still while
   attacking; the hit lands on impact and the animation finishes before releasing it).
-- FX: `has_blood` (default `true`; `false` on skeleton/ghost) + `blood_color` (default `0.82, 0.11, 0.1`; green on slime/toad, dark purple on demon, arcane violet on wizard) feed both `fx.enemy_hit()` and `fx.enemy_death()`.
+- FX: `has_blood` (default `true`; `false` on skeleton) + `blood_color` (default `0.82, 0.11, 0.1`; green on slime/toad, dark purple on demon, arcane violet on wizard, blue on ghost) feed both `fx.enemy_hit()` and `fx.enemy_death()`. New alternative: `shatters` (default `false`, incompatible with `has_blood`) makes the enemy break into many pixels (`SpriteFusionShatter`) instead of bleeding; the skeleton uses it (`shatter_color` bone tone). Ghost now bleeds blue instead of shattering.
 - Loot: `coin_drop_chance` 0.45, `coin_drop_amount` 1, `item_drops`
   (`Array[LootEntry]`), `loot_drop_spread` 15, `loot_drop_y` 15. Full rules in
   [`docs/loot.md`](loot.md).
@@ -438,7 +438,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   stacks a second hit on top of its hitbox.
 - **Mutant toad**: its own IDLE/JUMP/ATTACK loop; hops with `jump_force` −420 and
   `hop_speed` 150, waits 0.8–1.4 s between jumps and every 3rd landing fires a 3-projectile
-  fan (`toad_projectile`, one hit destroys each).
+  fan (`toad_projectile`, one hit destroys each). Fix 2026-12-10: added a takeoff grace window
+  in `_process_jump` so the toad no longer gets stuck on its landing frame when it barely
+  leaves the ground.
 - **Ghost** (cemetery, T-0119): teleports to an elliptical ring between its flee and attack ranges,
   never above the player (`offset.y = minf(offset.y, 0)`), `tp_cooldown` 8 s,
   `tp_min_travel` 80, 12 attempts, invulnerable while teleporting; `charge_time` 0.4.

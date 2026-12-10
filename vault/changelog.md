@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-10 — shatter, sangre azul en fantasma, sin chispas en el slash y toad landing
+
+- **Enemigos**: nueva propiedad `shatters` (incompatible con `has_blood`) para romperse en
+  muchos pixeles (`SpriteFusionShatter`) en lugar de sangre; el esqueleto la usa. El fantasma
+  ahora sangra azul en vez de no tener sangre. `fx.enemy_hit`/`enemy_death` aceptan `shatter`
+  y `shatter_color`.
+- **Slash**: se eliminan las chispas (sparks) del burst; quedan las virutas (shavings).
+- **Toad**: ventana de gracia en el despegue para no quedarse congelado en el frame de
+  aterrizaje.
+- Docs `enemies` y `fx` al día. Sin F5.
+
 ## 2026-12-10 — una música por bioma, de día y de noche, y volumen de audio
 
 - La OST pasa a **14 temas con dos variantes cada uno** (27 bucles): cada bioma
