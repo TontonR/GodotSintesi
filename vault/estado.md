@@ -28,8 +28,10 @@ _Actualizado 2026-12-10 por `buffy`_
 > como underscore de fondo (colchones, drones, sin melodía protagonista, tempo
 > más lento); las de noche no se tocan. Mismos nombres de archivo.
 >
-> **T-0162 en `revision` (`buffy`)**: cada boss tiene su tema. El mago morado
-> mantiene `boss`; *Wizard of the Rot* estrena `boss_poison`. El boss declara
+> **T-0162 en `revision` (`buffy`)**: cada boss tiene su tema y su **groove**:
+> `boss` a 112 BPM (D menor) y `boss_poison` a 108 BPM (G menor), con percusión
+> sincopada y silencios, motivo corto y arreglo con entrada, breakdown y
+> vuelta; dos tomas por boss rotando entre peleas. El boss declara
 > `music_theme` y `game.gd` lo lee. El de tormenta (T-0161) espera escena.
 >
 > **T-0159 en `revision` (`buffy`)**: romper una caja dentro de un callback de

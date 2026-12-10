@@ -1,7 +1,7 @@
 # Audio / music — 2026-12-10
 
-Instrumental loops generated locally with **ACE-Step 1.5** (`acestep-v15-sft`,
-32 steps, RTX 4060, no LM). The generator lives **outside the repo**:
+Instrumental loops generated locally with **ACE-Step 1.5** (`acestep-v15-sft`;
+32 steps for the first pass, 64 for the boss themes; RTX 4060, no LM). The generator lives **outside the repo**:
 `C:\Users\Usuario\Documents\programacion\personal\ACE-Step-1.5`
 (`ost_gen.py` submits the prompts, `make_loops.py` cuts the loops).
 
@@ -12,7 +12,11 @@ textures, no lead melody and low dynamics, so exploration comes first (T-0160).
 `make_loops.py` also trims them 3 dB below the rest. Night themes keep their
 sparse, melodic character: that contrast is what makes the day/night switch
 read. Boss themes are the one place with a drive, and each wizard variant gets
-its own (T-0162).
+its own (T-0162). A fight lasts minutes, so the boss brief is groove over
+wall: mid-tempo (108-112 BPM) syncopated taiko/tom patterns with rests, a
+short string motif instead of a lead, and an arrangement that enters from a
+single pulse, breaks down to a drone mid-track and returns heavier. That is
+what keeps the pulse without flattening into one energy level.
 
 ## Files
 
@@ -29,12 +33,13 @@ the generator always makes are the two variants the game rotates between.
 | `desert_day` / `_night` | Desert | 72 / 72 |
 | `snow_day` / `_night` | Snow | 68 / 66 |
 | `castle` | dungeon floors | 72 |
-| `boss` | purple Bad Faith Wizard | 138 |
-| `boss_poison` | Wizard of the Rot (meadow castle) | 132 |
+| `boss` | purple Bad Faith Wizard | 112 |
+| `boss_poison` | Wizard of the Rot (meadow castle) | 108 |
 | `shop` | merchant window | 96 |
 
 Each biome gets day and night because the cycle is 5 min day / 3 min night;
-one theme per biome changed too rarely to feel intentional.
+one theme per biome changed too rarely to feel intentional. The two boss
+groups keep their two takes as well, rotated across fights.
 
 ## Music manager
 
@@ -64,16 +69,18 @@ There are still no SFX, so the `SFX` slider is a placeholder.
 
 ## Loops
 
-`make_loops.py` cuts at a whole number of bars, blends the 2 s after the cut
-into the head (equal weight) so the wrap is continuous, peaks at -1 dBFS and
-encodes with ffmpeg (`libvorbis q5`). `libsndfile`'s Vorbis writer crashes on
-multi-minute buffers on Windows, hence ffmpeg. Chain: `highpass=f=30,
-treble=g=-1.5:f=6000, lowpass=f=13000` — gentle on purpose.
+`make_loops.py` cuts at a whole number of bars, blends the 3 s after the cut
+into the head (equal weight) so the wrap is continuous, normalises the peak
+(~0.84), encodes with ffmpeg (`libvorbis q6`) and runs
+`highpass=f=25,loudnorm=I=-16:TP=-1.5:LRA=11` — gentle on purpose.
+`libsndfile`'s Vorbis writer crashes on multi-minute buffers on Windows, hence
+ffmpeg.
 
 Why SFT and not turbo: turbo (8 steps) was the one that sounded harsh and
-tiring; SFT at 32 steps is 20 s per 90 s track on the 4060. Regenerate with
-`uv run acestep-api` (with `ACESTEP_CONFIG_PATH=acestep-v15-sft`), then
-`uv run python ost_gen.py --takes 2` and `make_loops.py <group>=1 <group>=2`.
+tiring; SFT at 64 steps takes ~70 s per 180 s take on the 4060, and the boss
+loops come out ~2:56 long, so a fight does not hear the same phrase twice.
+Regenerate with `uv run acestep-api` (with `ACESTEP_CONFIG_PATH=acestep-v15-sft`),
+then `uv run python ost_gen.py --takes 2` and `make_loops.py <group>=1 <group>=2`.
 
 ## Missing
 

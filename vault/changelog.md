@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-10 — los boss con groove y aire (T-0162)
+
+- Los dos temas de boss se regeneraron como **groove**: `boss` a 112 BPM (D
+  menor) y `boss_poison` a 108 BPM (G menor), con taiko/tom sincopado y
+  silencios, motivo corto de cuerdas en vez de melodía y un arreglo que entra
+  desde un pulso, rompe a drone y vuelve más pesado.
+- Antes iban a 138/132 BPM con percusión continua y la energía no se movía en
+  todo el bucle; ahora p10-p90 sube a ~13-20 dB y cada bucle dura ~2:56.
+- Cada boss tiene **dos tomas** en `Music.GROUPS` que rotan entre peleas. Los
+  cuatro `.ogg` cargan con `loop=true`.
+
 ## 2026-12-10 — día de fondo y una OST por boss (T-0160, T-0162)
 
 - Las cinco pistas de **día** de los biomas se regeneraron como **música de
