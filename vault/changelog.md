@@ -2,6 +2,22 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-10 — OST entera rehecha, sin flautas y con instrumentos fantásticos (T-0158, T-0160)
+
+- **15 temas nuevos** (2 tomas de 240 s cada uno). Fuera los bancos genéricos:
+  **huesos** en el desierto (marimba de costillas y mazas huecas sobre arena),
+  **almas** en el cementerio (coro sin palabras que tararea un motivo de cuatro
+  notas, cálido y pegadizo), **hielo y carámbanos** en la nieve, órgano y metal
+  en el castillo, fiddle en el bosque rojo.
+- **Ni una flauta**: eliminados todos los vientos de las captions (lista negra:
+  flute, woodwind, clarinet, oboe, recorder, pipe, whistle). Los leads pasan a
+  fiddle, cello, cristal, hueso, órgano y coro.
+- Producción **hi-fi** pedida en la caption (wide stereo, transients nítidos, sin
+  lo-fi ni retro): el pixelart no obliga a sonar retro.
+- Cortados con la cadena limpia: bucles de ~3:55, -16 LUFS (día -3 dB).
+- Captions exactas archivadas en `docs/ost-prompts.md` para poder reconstruir
+  cualquier tema.
+
 ## 2026-12-10 — pradera contenida y OST sin ruido de radio (T-0158, T-0160)
 
 - **Pradera rehecha**: fuera el colchón pastoral en Sol mayor con arpa, flauta y

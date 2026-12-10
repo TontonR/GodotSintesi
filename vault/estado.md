@@ -30,7 +30,9 @@ _Actualizado 2026-12-10 por `buffy`_
 > underscore de fondo (colchones, drones, sin melodía protagonista, tempo más
 > lento); la **pradera** se rehizo el 2026-12-10 en D menor a 88 BPM (noche en
 > A menor a 72) por demasiado alegre, y toda la OST se re-cortó con denoise y
-> ganancia estática para quitar el ruido de fondo tipo radio. **El bosque rojo es la excepción**: se descartó su colchón y ahora es
+> ganancia estática para quitar el ruido de fondo tipo radio; después se
+> rehicieron los 15 temas sin ningún viento y con instrumentación fantástica
+> (huesos, almas, hielo, órgano), captions archivadas en `docs/ost-prompts.md`. **El bosque rojo es la excepción**: se descartó su colchón y ahora es
 > *ember folk* con un motivo de cinco notas de flauta sobre mandolina en 6/8 —
 > 88 BPM en D dórico de día y el mismo motivo lento (66 BPM, D menor) de noche.
 > Mismos nombres de archivo en las 15 pistas.

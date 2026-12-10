@@ -61,3 +61,13 @@ highpass 30 Hz, -1,2 dB en 320 Hz y una **ganancia estática** medida a -16 LUFS
 re-cortaron desde los WAV sin regenerar la música: el ruido de fondo en las
 pausas cae ~15 dB en la pradera y ~5 dB en el resto (medido, no escuchado). El
 prompt de producción ya no pide "analog warm" sino mezcla limpia y seca.
+
+**Tercera pasada del 2026-12-10 (sin flautas, hi-fi).** Ruben pidió rehacer todos
+los temas: gustó `meadow_day_2` como referencia, no quiere ni una flauta y quiere
+instrumentación más fantástica sin sonar retro. Los 15 temas se regeneraron (2
+tomas cada uno, 240 s, SFT 64 pasos) con producción hi-fi explicita y sin
+vientos en ninguna caption; el cementerio son **almas** (coro sin palabras con
+motivo de cuatro notas), el desierto **huesos** (marimba de costillas, mazas
+huecas), la nieve **hielo/carámbanos** y el castillo órgano y metal. Captions
+exactas en `docs/ost-prompts.md`. Cortados con la cadena limpia: 29 bucles de
+~3:55, -16 LUFS (día -3 dB).

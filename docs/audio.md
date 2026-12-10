@@ -18,8 +18,17 @@ short string motif instead of a lead, and an arrangement that enters from a
 single pulse, breaks down to a drone mid-track and returns heavier. That is
 what keeps the pulse without flattening into one energy level.
 
+**The whole OST was re-cut on 2026-12-10 for timbre, not only length.** No wind
+instruments anywhere: the old leads became fiddle, cello, glass, bone, organ and
+choir. The captions ask for high-fidelity production (wide stereo, crisp
+transients, no lo-fi, no retro chiptune), because pixel art does not imply a
+retro soundtrack. Each biome has a fantasy source instead of a generic pad:
+cemetery **souls** humming a four-note motif, desert **bones** turned into dry
+tuned percussion, snow **ice** and icicle chimes, castle organ and brass. The
+exact captions live in `docs/ost-prompts.md`.
+
 **The meadow is not pastoral any more (2026-12-10).** The old brief (warm
-strings, harp arpeggios, a flute fleck, G major) came out too cheerful and too
+strings, harp arpeggios, a wind lead, G major) came out too cheerful and too
 attention-seeking for an action roguelike. It is now a restrained **D minor** bed
 at 88 BPM: low string pad, a soft muted pulse on the beat and sparse dark plucks
 far back, no melody and no bright timbres; the night is a deeper A minor at 72
@@ -27,16 +36,15 @@ with felt-piano fragments and a slow heartbeat.
 
 **Red Forest is the exception to the day rule.** Its old ambient bed was
 scrapped: day and night now share one **ember-folk** identity — a five-note
-wooden-flute motif over plucked mandolin/charango in 6/8, a limping frame drum
-and a low bowed drone (88 BPM, D dorian by day; 66 BPM, D minor at night with
-the motif low and slow). The biome has a melody to recognise instead of
+motif on a muted **fiddle** over plucked mandolin/charango in 6/8, a limping
+frame drum and a low bowed drone (88 BPM, D dorian by day; 66 BPM, D minor at
+night with the motif low and slow). The biome has a melody to recognise instead of
 another texture, and the two versions are the same tune heard two ways.
 
 Every theme was regenerated on 2026-12-10 for **length**: takes are 240 s and
 the loops land at ~3:55, so a biome visit or a shop stop does not hear the same
 phrase twice. On the same day the whole set was re-cut through the cleaned
-chain below (denoise plus static gain) without regenerating it: the music is
-the same, the hiss and the pumping are not. Each caption describes the arc of those four minutes (intro,
+chain below (denoise plus static gain): the hiss and the pumping are gone. Each caption describes the arc of those four minutes (intro,
 development, a thinner middle, return) instead of a single mood, which is what
 stops a long loop from flattening.
 

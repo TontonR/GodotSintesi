@@ -71,3 +71,9 @@ siendo demasiado alegre y protagonista. Se rehízo en **D menor a 88 BPM** (noch
 A menor a 72): pad de cuerdas grave, pulso grave apagado, notas pulsadas oscuras
 al fondo, sin melodía, sin flauta ni arpa ni campanas. Sigue siendo día de fondo,
 pero contenido y algo tenso, a juego con un roguelike de acción.
+
+**Tercera pasada del 2026-12-10:** las camas de día mantienen la regla (sin
+melodía protagonista, dinámica baja) pero ahora cada bioma tiene una fuente
+fantástica concreta — huesos en el desierto, almas en el cementerio, hielo en la
+nieve — en vez de un pad genérico. Nada de vientos: el bosque rojo lleva el
+motivo en un fiddle apagado. Captions en `docs/ost-prompts.md`.
