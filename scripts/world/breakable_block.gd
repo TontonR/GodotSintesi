@@ -94,13 +94,15 @@ func _drop_coins() -> void:
 		var coin := coin_scene.instantiate() as Node2D
 		if coin == null:
 			continue
-		parent.add_child(coin)
-		# Above the 16 px crate: drops were born inside its collider and ended
-		# up resting on top of the crate that had already been freed.
-		coin.global_position = global_position + Vector2(
+		var drop_position := global_position + Vector2(
 			8.0 + randf_range(-drop_spread, drop_spread),
 			-24.0
 		)
+		# Above the 16 px crate: drops were born inside its collider and ended
+		# up resting on top of the crate that had already been freed. Deferred
+		# because the crate breaks inside a physics callback.
+		parent.add_child.call_deferred(coin)
+		coin.set_deferred("global_position", drop_position)
 
 
 ## One roll for a consumable, independent from the coins (like the enemies).
@@ -149,11 +151,14 @@ func _spawn_item(item: Items) -> void:
 	if pickup == null:
 		return
 	pickup.set("item", item)
-	parent.add_child(pickup)
-	pickup.global_position = global_position + Vector2(
+	# Deferred, like `EnemyBase`: adding an Area2D during a physics callback
+	# crashes the physics server ("cannot change this state while flushing").
+	var drop_position := global_position + Vector2(
 		8.0 + randf_range(-drop_spread, drop_spread),
 		-24.0
 	)
+	parent.add_child.call_deferred(pickup)
+	pickup.set_deferred("global_position", drop_position)
 
 
 ## Loads `CONSUMABLE_PATHS` only when the scene does not define a pool.

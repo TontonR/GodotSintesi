@@ -7,13 +7,36 @@ extends Node
 # music survives scene changes (menu -> run), so the transition never cuts.
 # Tracks are bar-aligned loops baked by the OST generator; the import keeps
 # `loop` on, so Godot restarts them seamlessly.
+#
+# Each theme is a group with one or more variants (`_2` suffix on disk): the
+# group is what the game asks for, so adding a third take only touches this
+# table. A group never repeats its previous variant back to back.
 
 const MUSIC_DIR := "res://assets/audio/music/"
 const SILENT_DB := -40.0
 const MUSIC_BUS := "Music"
 
+## Variant files per theme, without extension.
+const GROUPS := {
+	"title": ["title"],
+	"meadow_day": ["meadow_day", "meadow_day_2"],
+	"meadow_night": ["meadow_night", "meadow_night_2"],
+	"forest_day": ["forest_day", "forest_day_2"],
+	"forest_night": ["forest_night", "forest_night_2"],
+	"cemetery_day": ["cemetery_day", "cemetery_day_2"],
+	"cemetery_night": ["cemetery_night", "cemetery_night_2"],
+	"desert_day": ["desert_day", "desert_day_2"],
+	"desert_night": ["desert_night", "desert_night_2"],
+	"snow_day": ["snow_day", "snow_day_2"],
+	"snow_night": ["snow_night", "snow_night_2"],
+	"castle": ["castle", "castle_2"],
+	"boss": ["boss", "boss_2"],
+	"shop": ["shop", "shop_2"],
+}
+
 var _players: Array[AudioStreamPlayer] = []
 var _streams: Dictionary = {}
+var _last_variant: Dictionary = {}
 var _current := ""
 var _fade_seconds := 1.5
 var _fade_left := 0.0
@@ -23,7 +46,10 @@ var _in := 1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_ensure_bus()
+	# The settings singleton owns the `Music`/`SFX` buses and their saved
+	# volumes; creating it here guarantees the bus exists before the players
+	# ask for it.
+	GameSettings.get_instance().apply_audio()
 	for i in 2:
 		var player := AudioStreamPlayer.new()
 		player.bus = MUSIC_BUS
@@ -32,15 +58,15 @@ func _ready() -> void:
 		_players.append(player)
 
 
-## Crossfades to `track`; a repeat of the current track is ignored, so callers
+## Crossfades to `group`; a repeat of the current theme is ignored, so callers
 ## can ask every frame without restarting the loop.
-func play(track: String, fade_seconds := 1.5) -> void:
-	if track == _current:
+func play(group: String, fade_seconds := 1.5) -> void:
+	if group == _current:
 		return
-	var stream := _stream(track)
+	var stream := _stream(group)
 	if stream == null:
 		return
-	_current = track
+	_current = group
 	_out = _in
 	_in = 1 - _in
 	var old := _players[_out]
@@ -67,10 +93,20 @@ func _process(delta: float) -> void:
 			old.stop()
 
 
-func _stream(track: String) -> AudioStream:
-	if _streams.has(track):
-		return _streams[track]
-	var path := MUSIC_DIR + track + ".ogg"
+## Random variant of `group`, never the same one twice in a row.
+func _stream(group: String) -> AudioStream:
+	if not GROUPS.has(group):
+		push_warning("Music: unknown theme " + group)
+		return null
+	var variants: Array = GROUPS[group]
+	var index := randi_range(0, variants.size() - 1)
+	if variants.size() > 1 and index == int(_last_variant.get(group, -1)):
+		index = (index + 1) % variants.size()
+	_last_variant[group] = index
+	var file_name := String(variants[index])
+	if _streams.has(file_name):
+		return _streams[file_name]
+	var path := MUSIC_DIR + file_name + ".ogg"
 	if not ResourceLoader.exists(path):
 		push_warning("Music: missing " + path)
 		return null
@@ -79,16 +115,5 @@ func _stream(track: String) -> AudioStream:
 		push_warning("Music: " + path + " is not an OGG stream")
 		return null
 	stream.loop = true
-	_streams[track] = stream
+	_streams[file_name] = stream
 	return stream
-
-
-## Creates the Music bus once so the tracks can be balanced against SFX later.
-func _ensure_bus() -> void:
-	if AudioServer.get_bus_index(MUSIC_BUS) != -1:
-		return
-	AudioServer.add_bus()
-	var index := AudioServer.bus_count - 1
-	AudioServer.set_bus_name(index, MUSIC_BUS)
-	AudioServer.set_bus_send(index, "Master")
-	AudioServer.set_bus_volume_db(index, -6.0)

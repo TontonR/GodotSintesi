@@ -33,10 +33,13 @@ El juego no tenia ni un solo audio: ni `.ogg`, ni `AudioStreamPlayer`, ni bus
 
 ## Resultado
 
-`assets/audio/music/*.ogg` (siete pistas, import con `loop=true`) generadas con
-ACE-Step 1.5 y cortadas con `make_loops.py`. `scripts/audio/music.gd` (autoload
-`Music`, dos reproductores, crossfade, bus `Music`) conectado en
+`assets/audio/music/*.ogg`: **14 temas, 27 bucles** (dos tomas por tema salvo
+`title`), uno por bioma de dia y de noche mas castillo, boss, tienda y menu.
+Generados con ACE-Step 1.5 **SFT a 32 pasos** (el turbo de 8 sonaba aspero) y
+cortados con `make_loops.py`. `scripts/audio/music.gd` (autoload `Music`, dos
+reproductores, crossfade, rotacion de variantes) conectado en
 `scripts/ui/main_menu.gd`, `scripts/ui/shop_screen.gd` y
-`scripts/game.gd::_update_music` (boss/castillo dentro, cementerio por bioma,
-noche/dia fuera). Probado headless sin errores; falta el F5. Fuera: SFX,
-stingers y sliders de volumen.
+`scripts/game.gd::_update_music` (boss/castillo dentro, `<bioma>_<dia|noche>`
+fuera). Volumen de musica y SFX en Ajustes, en los buses `Music`/`SFX` que crea
+`GameSettings` y guarda en `[audio]`. Probado headless (27/27 cargan con loop);
+falta el F5. Fuera: SFX, stingers y ducking.

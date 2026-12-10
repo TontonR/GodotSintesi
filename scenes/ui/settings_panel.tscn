@@ -198,6 +198,54 @@ metadata/locale_key = "settings.language"
 layout_mode = 2
 custom_minimum_size = Vector2(130, 0)
 
+[node name="MusicRow" type="HBoxContainer" parent="Margin/Content/Columns/Gameplay"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MusicLabel" type="Label" parent="Margin/Content/Columns/Gameplay/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Music volume"
+metadata/locale_key = "settings.music"
+
+[node name="MusicSlider" type="HSlider" parent="Margin/Content/Columns/Gameplay/MusicRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 0)
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.7
+
+[node name="MusicValue" type="Label" parent="Margin/Content/Columns/Gameplay/MusicRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(40, 0)
+text = "70%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="Margin/Content/Columns/Gameplay"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SfxLabel" type="Label" parent="Margin/Content/Columns/Gameplay/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SFX volume"
+metadata/locale_key = "settings.sfx"
+
+[node name="SfxSlider" type="HSlider" parent="Margin/Content/Columns/Gameplay/SfxRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 0)
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="SfxValue" type="Label" parent="Margin/Content/Columns/Gameplay/SfxRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(40, 0)
+text = "80%"
+horizontal_alignment = 2
+
 [node name="ControlsLabel" type="Label" parent="Margin/Content/Columns/Gameplay"]
 layout_mode = 2
 theme_type_variation = &"SettingsHint"

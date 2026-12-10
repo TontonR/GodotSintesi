@@ -2,6 +2,28 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-10 — una música por bioma, de día y de noche, y volumen de audio
+
+- La OST pasa a **14 temas con dos variantes cada uno** (27 bucles): cada bioma
+  tiene día y noche (`meadow`, `forest`, `cemetery`, `desert`, `snow`), más
+  castillo, boss, tienda y menú. `Music` rota entre las dos tomas sin repetir la
+  anterior.
+- Modelo **`acestep-v15-sft` a 32 pasos** en vez del turbo de 8: el turbo era lo
+  que sonaba áspero y cansaba; el SFT tarda ~20 s por tema de 90 s. Cadena de
+  `make_loops.py` suave: corte de graves por debajo de 30 Hz y un pelín menos de
+  agudos.
+- **Volumen de música y de efectos en Ajustes** (columna Gameplay): dos sliders
+  que escriben en los buses `Music` y `SFX` al momento y se guardan en
+  `user://settings.cfg` (`[audio] music / sfx`). `GameSettings` crea los buses; el
+  de SFX queda de momento sin sonidos que lo usen.
+
+## 2026-12-10 — romper una caja en mitad de un golpe ya no cae el juego (T-0159)
+
+- `breakable_block.gd` añadía el pickup y las monedas con `add_child()` desde
+  `take_damage()`, dentro del callback de física: `Can't change this state while
+  flushing queries`. Ahora el nodo entra y se coloca en diferido, como ya hacía
+  `EnemyBase`.
+
 ## 2026-12-10 — música de la OST y gestor de audio (T-0158)
 
 - Siete temas instrumentales generados en local con **ACE-Step 1.5** (RTX 4060,

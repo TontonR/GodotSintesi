@@ -69,6 +69,8 @@ const TRANSLATIONS := {
 	"settings.quality_low": ["Low", "Baja"],
 	"settings.quality_high": ["High", "Alta"],
 	"settings.language": ["Language", "Idioma"],
+	"settings.music": ["Music volume", "Volumen de música"],
+	"settings.sfx": ["SFX volume", "Volumen de efectos"],
 	"settings.leaves": ["Leaf particles", "Partículas de hojas"],
 	"settings.physics": ["Enhanced VFX physics", "Físicas VFX mejoradas"],
 	"settings.poison": ["Poison effects", "Efectos de veneno"],
@@ -160,6 +162,9 @@ var language: String = "en"
 ## Numpad debug tools and their notice. Off in a normal run: the settings panel
 ## is the switch (T-0107).
 var debug_tools: bool = false
+## Bus volumes, 0..1 (linear). Defaults leave room for the world SFX.
+var music_volume: float = 0.7
+var sfx_volume: float = 0.8
 
 ## Key codes from `project.godot`, captured before any override is applied.
 var _defaults: Dictionary = {}
@@ -243,9 +248,43 @@ func particle_scale() -> float:
 	return 0.5 if quality == Quality.LOW else 1.0
 
 
+# ==============================================================================
+# AUDIO
+# ==============================================================================
+## The buses are created here on first use, so the rest of the game only needs
+## `bus = "Music"` / `"SFX"` and the sliders work before any sound plays.
+func apply_audio() -> void:
+	_apply_bus("Music", music_volume)
+	_apply_bus("SFX", sfx_volume)
+
+
+func set_music_volume(value: float) -> void:
+	music_volume = clampf(value, 0.0, 1.0)
+	apply_audio()
+	_save_settings()
+
+
+func set_sfx_volume(value: float) -> void:
+	sfx_volume = clampf(value, 0.0, 1.0)
+	apply_audio()
+	_save_settings()
+
+
+func _apply_bus(bus_name: String, linear: float) -> void:
+	var index := AudioServer.get_bus_index(bus_name)
+	if index == -1:
+		AudioServer.add_bus()
+		index = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(index, bus_name)
+		AudioServer.set_bus_send(index, "Master")
+	# 0 would be -inf dB, which the server reports as mute; -60 is silence enough.
+	AudioServer.set_bus_volume_db(index, linear_to_db(maxf(linear, 0.001)))
+
+
 func _apply_video() -> void:
 	_apply_vsync()
 	Engine.max_fps = fps_limit
+	apply_audio()
 
 
 func _apply_vsync() -> void:
@@ -396,6 +435,8 @@ func _load_settings() -> void:
 	var stored_language := str(config.get_value("language", "locale", language))
 	language = "es" if stored_language == "es" else "en"
 	debug_tools = bool(config.get_value("debug", "tools", debug_tools))
+	music_volume = clampf(float(config.get_value("audio", "music", music_volume)), 0.0, 1.0)
+	sfx_volume = clampf(float(config.get_value("audio", "sfx", sfx_volume)), 0.0, 1.0)
 	var bindings: Dictionary = config.get_value("input", "bindings", {})
 	_overrides = bindings
 
@@ -410,4 +451,6 @@ func _save_settings() -> void:
 	config.set_value("language", "locale", language)
 	config.set_value("input", "bindings", _overrides)
 	config.set_value("debug", "tools", debug_tools)
+	config.set_value("audio", "music", music_volume)
+	config.set_value("audio", "sfx", sfx_volume)
 	config.save(SETTINGS_PATH)

@@ -70,6 +70,10 @@ enum WindowMode {
 @onready var _fps_option: OptionButton = $Margin/Content/Columns/Video/FpsRow/Fps
 @onready var _quality_option: OptionButton = $Margin/Content/Columns/Video/QualityRow/Quality
 @onready var _language_option: OptionButton = $Margin/Content/Columns/Gameplay/LanguageRow/Language
+@onready var _music_slider: HSlider = $Margin/Content/Columns/Gameplay/MusicRow/MusicSlider
+@onready var _music_value: Label = $Margin/Content/Columns/Gameplay/MusicRow/MusicValue
+@onready var _sfx_slider: HSlider = $Margin/Content/Columns/Gameplay/SfxRow/SfxSlider
+@onready var _sfx_value: Label = $Margin/Content/Columns/Gameplay/SfxRow/SfxValue
 @onready var _leaves_check: CheckButton = $Margin/Content/Columns/Video/LeavesRow/Leaves
 @onready var _physics_check: CheckButton = $Margin/Content/Columns/Video/PhysicsRow/Physics
 @onready var _poison_check: CheckButton = $Margin/Content/Columns/Video/PoisonRow/Poison
@@ -102,6 +106,8 @@ func _ready() -> void:
 	_fps_option.item_selected.connect(_on_fps_selected)
 	_quality_option.item_selected.connect(_on_quality_selected)
 	_language_option.item_selected.connect(_on_language_selected)
+	_music_slider.value_changed.connect(_on_music_changed)
+	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	_leaves_check.toggled.connect(_on_leaves_toggled)
 	_physics_check.toggled.connect(_on_physics_toggled)
 	_poison_check.toggled.connect(_on_poison_toggled)
@@ -217,6 +223,11 @@ func _build_options() -> void:
 	_language_option.add_item("Español", 1)
 	_language_option.select(1 if settings.language == "es" else 0)
 
+	_music_slider.value = settings.music_volume
+	_music_value.text = "%d%%" % roundi(_music_slider.value * 100.0)
+	_sfx_slider.value = settings.sfx_volume
+	_sfx_value.text = "%d%%" % roundi(_sfx_slider.value * 100.0)
+
 	# Set the state before connecting, so opening the panel never writes.
 	var vfx := _get_vfx_settings()
 	if vfx != null:
@@ -297,6 +308,17 @@ func _on_quality_selected(index: int) -> void:
 
 func _on_language_selected(index: int) -> void:
 	_get_settings().set_language("es" if index == 1 else "en")
+
+
+## The bus is applied immediately, so the track in the menu ducks live.
+func _on_music_changed(value: float) -> void:
+	_music_value.text = "%d%%" % roundi(value * 100.0)
+	_get_settings().set_music_volume(value)
+
+
+func _on_sfx_changed(value: float) -> void:
+	_sfx_value.text = "%d%%" % roundi(value * 100.0)
+	_get_settings().set_sfx_volume(value)
 
 
 func _on_leaves_toggled(pressed: bool) -> void:

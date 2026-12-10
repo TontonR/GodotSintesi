@@ -18,6 +18,16 @@ const DEATH_SCREEN_SCENE := "res://scenes/ui/death_screen.tscn"
 ## Seconds between music context checks (biome, night, castle, boss).
 const MUSIC_CHECK_SECONDS := 1.0
 
+## Biome display name -> theme prefix. A biome without an entry keeps the
+## meadow theme.
+const BIOME_MUSIC := {
+	"Meadow": "meadow",
+	"Red Forest": "forest",
+	"Cemetery": "cemetery",
+	"Desert": "desert",
+	"Snow": "snow",
+}
+
 var _music_timer := 0.0
 
 
@@ -140,15 +150,15 @@ func _update_music() -> void:
 	if world == null:
 		return
 	var player_position: Vector2 = player.get("global_position")
-	var biome := world.call("biome_at_world_x", player_position.x) as Biome
-	if biome != null and biome.display_name == "Cemetery":
-		Music.play("cemetery")
-		return
+	var night := false
 	var day_night := get_node_or_null("day_night")
-	if day_night != null and float(day_night.call("night_factor")) >= 0.5:
-		Music.play("world_night")
-	else:
-		Music.play("world_day")
+	if day_night != null:
+		night = float(day_night.call("night_factor")) >= 0.5
+	var prefix := "meadow"
+	var biome := world.call("biome_at_world_x", player_position.x) as Biome
+	if biome != null:
+		prefix = String(BIOME_MUSIC.get(biome.display_name, prefix))
+	Music.play(prefix + ("_night" if night else "_day"))
 
 
 ## The editor resaves `game.tscn` (it adds `unique_id`/`node_paths`) and can
