@@ -1769,3 +1769,17 @@ Formato de entrada:
 - Docs: `docs/passives.md`, `docs/items.md`, `vault/items/fuerza_bosque.md`,
   `vault/items/pocion_mocos.md`, `vault/items.md`, `vault/pasivas/arquero.md`,
   `vault/ideas.md`, `vault/roadmap.md`. Rama `enemy-changes`, sin F5.
+
+## 2026-12-11 · `opencode-jorge` · Iconos de pickup al mismo tamaño en el mundo (T-0139)
+
+- Petición del usuario: el **collar de huesos** (pickup de *Wolf Fang*,
+  `resources/colmillo_lobo.tres` → `assets/items/iconos/Icon34.png`) se ve demasiado
+  grande en el mundo; debe verse como el resto de objetos soltados.
+- Causa: `item_pickup.tscn` tiene `Sprite2D.scale = (2, 2)` para dibujar a 32 px los
+  iconos de 16×16; los cuatro iconos de 32×32 (`Icon12`, `Icon34`, `slime potion.png`,
+  `sanguine_ruby` — los mismos de `docs/ui.md`) salían a 64 px. En el HUD/inventario ya
+  estaba resuelto con `expand_icon` (T-0072).
+- `item_pickup.gd`: const `WORLD_ICON_SIZE` (32) y `_fit_icon_to_world_size()`, llamado
+  en `_ready()` al pintar el icono (`sprite.scale = 32 / max(textura)`). Los de 16×16
+  siguen a ×2, sin cambio visual; alto del pickup, tooltip y colisión intactos.
+- Docs: `docs/loot.md` (bullet en *Pickup physics*). Rama `enemy-changes`, sin F5.

@@ -2,6 +2,12 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-11 · `opencode-jorge` · Los pickups del mundo miden todos 32 px (T-0139)
+
+- **Collar de huesos arreglado**: el pickup de *Wolf Fang* (`Icon34.png`, 32×32) salía en el mundo a 64 px, el doble que el resto. `item_pickup.tscn` escala el `Sprite2D` ×2 pensando en los iconos de 16×16; ahora `ItemPickup._fit_icon_to_world_size()` fija `sprite.scale = 32 / max(textura)`, así **todo drop mide 32 px** sea cual sea su textura.
+- Afecta también a los otros tres iconos de 32×32 (`Icon12` Wolf Claws, `slime potion.png` Mucus Potion, `sanguine_ruby` Sanguine Ruby), la misma lista que `docs/ui.md` ya había resuelto en los slots con `expand_icon` (T-0072). Los iconos de 16×16 siguen a ×2: sin cambio visual.
+- Ficheros: `item_pickup.gd`, `docs/loot.md`, T-0139. Rama `enemy-changes`, sin F5.
+
 ## 2026-12-11 · `opencode-jorge` · Icono de Mucus Potion y ratas de Forest's Might (T-0138)
 
 - **Mucus Potion** por fin con su arte: `resources/pocion_mocos.tres` pasa de `assets/items/Icon19.png` a `assets/items/slime potion.png` (32×32, aportada por el usuario).

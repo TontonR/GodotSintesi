@@ -33,7 +33,7 @@ _Actualizado 2026-12-04 por `buffy`_
 | Agente | Trabajando en | Ficheros que toca |
 |---|---|---|
 | `humano-ruben` | F5 de la fusión y del castillo; decisiones de diseño y merge | — |
-| `opencode-jorge` | T-0135 y T-0136 (F5 pendiente) + T-0138 (icono de Mucus Potion y ratas de Forest's Might); su base sigue 113 commits por detrás | `scripts/enemies/`, `scripts/collectables/`, `scenes/inventory/` |
+| `opencode-jorge` | T-0135 y T-0136 (F5 pendiente) + T-0138 (icono de Mucus Potion y ratas de Forest's Might) + T-0139 (tamaño de los pickups en el mundo); su base sigue 113 commits por detrás | `scripts/enemies/`, `scripts/collectables/`, `scenes/inventory/`, `item_pickup.gd` |
 | `buffy` | Auditoría de documentación y fusión a `main` (2026-12-04). Siguiente: T-0137 | `docs/*`, `vault/*`, `scripts/structures/castle/dungeon_generator.gd` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
@@ -43,6 +43,7 @@ _Actualizado 2026-12-04 por `buffy`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-11 | T-0139 | Los pickups del mundo miden todos 32 px: `_fit_icon_to_world_size()` en `item_pickup.gd` baja los iconos de 32×32 (collar de huesos de *Wolf Fang*, Wolf Claws, Mucus Potion, Sanguine Ruby) que salían al doble de grande. Docs y vault al día. Rama `enemy-changes`, sin F5 |
 | 2026-12-11 | T-0138 | Icono final de Mucus Potion (`slime potion.png`) y *Forest's Might* reescrito: la rata corre al enemigo con los sprites de *force of nature*, un mordisco por enemigo, daño 5 % del ATK + 3 y rata blanca con 1 % de soltar una moneda. Docs y vault al día. Rama `enemy-changes`, sin F5 |
 | 2026-12-04 | — (fusión) | Docs al día tras la fusión: `fx` (granos de arena nuevos y sangre por enemigo), `world`/`biomes` (viking, spawns por estructura, castillos al 4 %), `player` (panel de stats apagado), `ui` (paleta pizarra y theme), `dungeon` (arena y huecos), `enemies` (fantasma/demon ya no están «disabled»), `passives` (catálogo real de 46), `items`, `loot`, `shop`, `historial`. Vault: tickets T-0074/75 → T-0135/136, T-0103…T-0106 y T-0130 a `resueltos/`, T-0137 abierto. Sin F5 |
 | 2026-12-04 | — (fusión) | `fusion-ruben-forge` a `main` por squash: la cadena de Ruben (63 commits, T-0110…T-0134) y el trabajo de Jorge (boss, viking, guerrero, loadout T-0054), más arena del boss, spawns exclusivos, sangre por tipo, granos de arena y paleta de UI |

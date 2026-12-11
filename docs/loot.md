@@ -75,6 +75,12 @@ The items themselves (stats, effects, quality) are catalogued in
   **once** by raycast on the first physics tick (1024 px down). Auto pickup on
   `body_entered` with the player; the item's `on_pickup()` decides slot/passive and returns
   false if the inventory is full (the pickup stays).
+- **Same size for every drop (2026-12-11, T-0139)**: the sprite draws the icon at
+  `WORLD_ICON_SIZE` (32 px) through `_fit_icon_to_world_size()` (`scale = 32 / max(texture)`).
+  The scene's fixed ×2 is right for the 16×16 icons, but `Icon12`, `Icon34`, `slime potion`
+  and `sanguine_ruby` are 32×32 and used to land on the ground at 64 px, twice as big as the
+  rest (the same four `docs/ui.md` lists for the slots). The pickup height, tooltip and
+  collision are unchanged: the rendered box stays 32 px tall.
 - Lifetime: 60 s since spawn, but the 30 s "seen" clock only runs while the pickup is
   inside the camera; it blinks for the last 5 s (`BLINK_START` 25, `SEEN_LIFETIME` 30).
   A tooltip with name and description appears when the player is near.

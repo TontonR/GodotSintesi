@@ -37,6 +37,7 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0135](tickets/pendientes/T-0135-debug-loadout-y-dummy.md) | debug | Botón de loadout T-0054 y muñeco inmortal para probar los objetos (Jorge) | `revision` |
 | [T-0137](tickets/pendientes/T-0137-boss-derrotado-no-se-guarda.md) | mundo/guardado | La arena del boss no guarda que el mago esté muerto: al cargar revive y el portal se bloquea | `revision` |
 | [T-0138](tickets/pendientes/T-0138-icono-slime-potion-y-ratas-fuerza-bosque.md) | inventory | Icono final de Mucus Potion y Forest's Might reescrito: ratas que corren al enemigo (5 % ATK + 3, rata blanca con 1 % de oro) | `revision` |
+| [T-0139](tickets/pendientes/T-0139-pickup-icono-tamano-mundo.md) | inventory | Los iconos de pickup del mundo miden todos 32 px (el collar de huesos salía al doble) | `revision` |
 | `T-0077` | mundo | Enemigos exclusivos y loot table por estructura simple (previsto) | `abierto` |
 | `T-0081` | enemigos | Boss, arena y loot exclusivo (previsto) | `abierto` |
 | `T-0082` | docs | F5 en bloque y documentación (previsto) | `abierto` |

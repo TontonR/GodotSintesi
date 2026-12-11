@@ -3,6 +3,10 @@ extends Area2D
 
 ## Half the sprite height (px): the item rests with its base on the ground
 const HALF_HEIGHT: float = 16.0
+## Rendered size (px) of every icon in the world: the scene scales the sprite ×2,
+## which is right for the usual 16×16 icons but would draw the few 32×32 ones
+## (`Icon12`, `Icon34`, `slime potion`, `sanguine_ruby`) twice as big as the rest.
+const WORLD_ICON_SIZE: float = 32.0
 ## Maximum distance (px) searched downwards for the ground when spawning
 const GROUND_SEARCH_DISTANCE: float = 1024.0
 ## Distance above the pickup searched when it was born inside a solid (an enemy
@@ -70,6 +74,7 @@ func _ready() -> void:
 	z_index = 1
 	if item and item.icon and sprite:
 		sprite.texture = item.icon
+		_fit_icon_to_world_size()
 	_setup_tooltip()
 	if _proximity_area:
 		_proximity_area.body_entered.connect(_on_proximity_body_entered)
@@ -185,6 +190,17 @@ func _on_proximity_body_entered(body: Node2D) -> void:
 func _on_proximity_body_exited(body: Node2D) -> void:
 	if body.is_in_group("player") and _tooltip:
 		_tooltip.visible = false
+
+## Draws every icon at the same size on the ground, whatever its texture is:
+## the scene's fixed ×2 fits a 16×16 icon (32 px), so a 32×32 one would show up
+## twice as big as the rest of the drops.
+func _fit_icon_to_world_size() -> void:
+	var texture_size: Vector2 = item.icon.get_size()
+	if texture_size.x <= 0.0 or texture_size.y <= 0.0:
+		return
+	var factor := WORLD_ICON_SIZE / maxf(texture_size.x, texture_size.y)
+	sprite.scale = Vector2(factor, factor)
+
 
 ## Fills the tooltip with the item name and description
 func _setup_tooltip() -> void:
