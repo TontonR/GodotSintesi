@@ -114,7 +114,7 @@ Each enemy has its own `item_drops` table; see “Drops”.
 | Basic Bow | `arco_basico` | 5 damage, one arrow every 3 s | First melee hit locks a target; the bow fires at it automatically | assigned icon |
 | Hunter's Cloak | `capa_caza` | +10 max health, +5 max stamina | Flat bonus | assigned icon |
 | Ranged Mastery | `maestria_distancia` | Projectile hits while outside the enemy's `attack_range`: +15 % | Distance bonus | assigned icon |
-| Forest's Might | `fuerza_bosque` | rat every 15 s, 8 s, 5 % attack + 3 per bite | Runs to the nearest enemy and bites it once per enemy; white rat drops a coin 1 % of the time | assigned icon |
+| Forest's Might | `fuerza_bosque` | rat every 7 s, 8 s, 5 % attack + 3 per bite | Runs along the floor to the nearest enemy and bites it once per enemy; white rat drops a coin 1 % of the time | assigned icon |
 
 ### Skeleton (3)
 

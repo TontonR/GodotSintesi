@@ -113,7 +113,7 @@ subtracted in `player._apply_damage()`.
 | Basic Bow | 5 damage, one arrow every 3 s at the locked target | Normal |
 | Hunter's Cloak | +10 max health, +5 max stamina | Normal |
 | Ranged Mastery | +15 % projectile damage while outside the enemy's `attack_range` | Normal |
-| Forest's Might | A rat every 15 s for 8 s: runs to the nearest enemy, bites once for 5 % of attack + 3 and goes for the next; white rat has 1 % chance to drop a coin | Normal |
+| Forest's Might | A rat every 7 s for 8 s: runs along the floor to the nearest enemy, bites once for 5 % of attack + 3 and goes for the next; white rat has 1 % chance to drop a coin | Normal |
 
 ### Skeleton (3)
 

@@ -72,13 +72,30 @@ Hecho el 2026-12-11 en la rama `enemy-changes` (commit de T-0138):
   `hitbox_damage * 0.05 + 3` leído en cada golpe. Al crear la rata blanca, `gold_chance` 1 %
   de instanciar `scenes/collectables/coin.tscn` a su lado. Fuera `_draw()` y el bloqueo de
   proyectiles.
-- **`ForestForcePassive.gd`**: mismos `interval`/`lifetime`/`speed`; nuevos `attack_ratio`
-  (0.05), `base_damage` (3.0) y `gold_chance` (0.01); quitados `damage_per_tick`,
-  `tick_seconds` y `block_projectiles`. La rata se configura por `setup()` antes de entrar
-  en el árbol (la moneda y el pelaje salen con la posición ya puesta).
+- **`ForestForcePassive.gd`**: mismos `lifetime`/`speed`; nuevos `attack_ratio` (0.05),
+  `base_damage` (3.0) y `gold_chance` (0.01); quitados `damage_per_tick`, `tick_seconds` y
+  `block_projectiles`. La rata se configura por `setup()` antes de entrar en el árbol (la
+  moneda y el pelaje salen con la posición ya puesta).
 - **`resources/fuerza_bosque.tres`**: descripción y campos nuevos.
 - **Docs**: `docs/passives.md`, `docs/items.md` (efecto e icono), `vault/items/fuerza_bosque.md`,
   `vault/items/pocion_mocos.md`, `vault/items.md`, `vault/pasivas/arquero.md`, `vault/ideas.md`.
-- **Comprobado**: estático (referencias a los campos viejos: 0 en código). **Sin F5**: falta
-  ver la rata correr, el mordisco único, la moneda de la blanca y el icono en el HUD. Los PNG
-  de `force of nature/` aún no tienen `.import`; los genera el editor al escanear la carpeta.
+
+### F5 #1 (2026-12-11) — tres correcciones
+
+1. **Las patas caían bajo el suelo**: la hoja ocupa las filas 19-31 de un frame de 32 px y
+   el sprite estaba a `-8 px`, así que las patas quedaban 23 px por debajo del origen (= el
+   suelo del enemigo). Nuevo `FEET_OFFSET = 31` y `SPAWN_OFFSET` a la altura del suelo
+   (`-18, 2`; los pies del jugador están a +2,5).
+2. **Animación**: el ciclo pasa a avanzarse a mano desde `_physics_process` (`_advance_walk`,
+   8 fps, solo mientras corre), con el mismo tick que mueve la rata: no puede quedarse
+   congelado mientras el cuerpo se desliza. Además `_hug_floor()` con
+   `GroundProbe.rest_surface()` (±20 px) mantiene al ratón sobre la superficie real.
+3. **Cadencia**: `interval` pasa a **7 s** y el temporizador corre sin esperar a que muera la
+   rata, así que sale una nueva cada 7 s aunque la anterior siga viva (antes el ciclo real era
+   `interval + lifetime` = 23 s). `_rats` guarda las vivas para limpiarlas en `on_unequip`.
+4. **Oro de la rata blanca**: la lógica está bien (tirada al crearla, `gold_chance` 0.01); a
+   1 % y con 1 de cada 6 ratas blancas harían falta ~600 ratas para ver una moneda. El
+   usuario ha decidido **mantener el 1 %**.
+
+- **Comprobado**: estático (referencias a los campos viejos: 0 en código). **F5 #2 pendiente**:
+  ver la rata sobre el suelo, la animación de correr, ratas cada 7 s y el mordisco único.

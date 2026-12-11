@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-11 · `opencode-jorge` · F5 de las ratas: suelo, animación y cadencia de 7 s (T-0138)
+
+- **Suelo**: en la hoja las patas del ratón tocan la fila 31 de un frame de 32 px y el sprite estaba a `-8 px`, así que caminaba 23 px por debajo del suelo. Ahora `FEET_OFFSET = 31` (patas sobre el origen del nodo, que es el suelo), `SPAWN_OFFSET = (-18, 2)` a la altura del suelo del jugador y `_hug_floor()` con `GroundProbe.rest_surface()` (±20 px) para que abrace la pendiente en vez de cortar una colina; más lejos de 20 px sigue la línea recta al enemigo.
+- **Animación**: el ciclo de 4 frames a 8 fps se avanza a mano desde `_physics_process` (`_advance_walk`), con el mismo tick que mueve la rata y solo mientras corre, así no puede quedarse congelado mientras el cuerpo se desliza.
+- **Cadencia**: `interval` pasa de 15 s a **7 s** y el temporizador corre sin esperar a que muera la rata: sale una nueva cada 7 s aunque la anterior siga viva (antes el ciclo real era `interval + lifetime` = 23 s). `_rats` guarda las vivas para limpiarlas en `on_unequip`.
+- **Rata blanca**: la lógica de la moneda está bien; a 1 % con 1 de cada 6 ratas blancas harían falta ~600 ratas. El usuario decide **mantener el 1 %**.
+- Ficheros: `scripts/collectables/{forest_rat,ForestForcePassive}.gd`, `resources/fuerza_bosque.tres`, `docs/{passives,items}.md`, `vault/items/fuerza_bosque.md`, `vault/pasivas/arquero.md`, `vault/ideas.md`, T-0138. Rama `enemy-changes`, **F5 #2 pendiente**.
+
 ## 2026-12-11 · `opencode-jorge` · Los pickups del mundo miden todos 32 px (T-0139)
 
 - **Collar de huesos arreglado**: el pickup de *Wolf Fang* (`Icon34.png`, 32×32) salía en el mundo a 64 px, el doble que el resto. `item_pickup.tscn` escala el `Sprite2D` ×2 pensando en los iconos de 16×16; ahora `ItemPickup._fit_icon_to_world_size()` fija `sprite.scale = 32 / max(textura)`, así **todo drop mide 32 px** sea cual sea su textura.

@@ -1,15 +1,16 @@
 class_name ForestForcePassive
 extends PassiveItems
-## Forest force: periodically releases a rat that runs to the nearest enemy,
-## bites it once and moves on to the next one. White rats may leave a coin.
+## Forest force: releases a rat every few seconds; each one runs along the floor
+## to the nearest enemy, bites it once and moves on to the next one. White rats
+## may leave a coin.
 
 const RAT_SCRIPT := preload("res://scripts/collectables/forest_rat.gd")
-## Spawn offset from the player: a step to the left and slightly below.
-const SPAWN_OFFSET := Vector2(-18.0, 10.0)
+## Spawn offset from the player: a step to the left, level with the floor.
+const SPAWN_OFFSET := Vector2(-18.0, 2.0)
 
 @export_group("Forest force")
 ## Seconds between rats.
-@export var interval: float = 15.0
+@export var interval: float = 7.0
 ## Seconds each rat stays alive.
 @export var lifetime: float = 8.0
 ## Fraction of the player's attack added to each bite (0.05 = 5 %).
@@ -23,7 +24,8 @@ const SPAWN_OFFSET := Vector2(-18.0, 10.0)
 
 var _player: Node = null
 var _timer: float = 0.0
-var _rat: Node2D = null
+## Rats still alive, kept only so unequipping the passive clears them.
+var _rats: Array[Node2D] = []
 
 
 func on_equip(player: Node) -> void:
@@ -33,20 +35,19 @@ func on_equip(player: Node) -> void:
 
 
 func on_unequip(_player: Node) -> void:
-	if _rat != null and is_instance_valid(_rat):
-		_rat.queue_free()
-	_rat = null
+	for rat in _rats:
+		if rat != null and is_instance_valid(rat):
+			rat.queue_free()
+	_rats.clear()
 	_player = null
 
 
+## The cadence runs on its own, so the next rat comes out every `interval`
+## seconds even while the previous one is still alive.
 func on_update(player: Node, delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	_player = player
-	if _rat != null and not is_instance_valid(_rat):
-		_rat = null
-	if _rat != null:
-		return
 	_timer = maxf(_timer - delta, 0.0)
 	if _timer > 0.0:
 		return
@@ -61,6 +62,7 @@ func _spawn_rat() -> void:
 	var parent := _player.get_parent()
 	if player_2d == null or parent == null:
 		return
+	_prune_rats()
 	var rat := RAT_SCRIPT.new() as Area2D
 	if rat == null:
 		return
@@ -75,4 +77,11 @@ func _spawn_rat() -> void:
 		gold_chance
 	)
 	parent.add_child(rat)
-	_rat = rat
+	_rats.append(rat)
+
+
+## Drops the rats that already expired from the cleanup list.
+func _prune_rats() -> void:
+	for i in range(_rats.size() - 1, -1, -1):
+		if _rats[i] == null or not is_instance_valid(_rats[i]):
+			_rats.remove_at(i)

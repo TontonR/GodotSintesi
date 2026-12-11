@@ -1,8 +1,8 @@
 class_name ForestRat
 extends Area2D
-## Summoned forest rat: runs to the nearest enemy, hits it once and moves on to
-## the next one until its lifetime runs out. It cannot be hurt. Every coat
-## behaves the same; only the white one has a chance to leave a coin behind.
+## Summoned forest rat: runs along the floor to the nearest enemy, bites it once
+## and moves on to the next one until its lifetime runs out. It cannot be hurt.
+## Every coat behaves the same; only the white one has a chance to leave a coin.
 
 ## Walk sheets (128×32 = 4 frames of 32 px), one per coat, in scene order.
 const COAT_PATHS: Array[String] = [
@@ -18,6 +18,11 @@ const WHITE_COAT := 5
 const FRAME_SIZE := 32.0
 const FRAME_COUNT := 4
 const WALK_FPS := 8.0
+## The sheet is 32 px tall and the rat's feet sit on its last row, so the sprite
+## is raised by this much: the feet land on the node's origin, which is the floor.
+const FEET_OFFSET := 31.0
+## Max distance (px) between the rat and the floor where it still snaps onto it.
+const FLOOR_SNAP := 20.0
 const COIN_SCENE: PackedScene = preload("res://scenes/collectables/coin.tscn")
 
 @export_group("Rat")
@@ -36,6 +41,8 @@ var _player: Node2D = null
 var _spawn_position := Vector2.ZERO
 var _sprite: AnimatedSprite2D = null
 var _age: float = 0.0
+var _frame_index: int = 0
+var _frame_timer: float = 1.0 / WALK_FPS
 var _target: Node2D = null
 ## Instance ids of the enemies already bitten: one hit per enemy.
 var _bitten: Dictionary = {}
@@ -52,10 +59,10 @@ func _ready() -> void:
 	shape.shape = circle
 	add_child(shape)
 	_sprite = AnimatedSprite2D.new()
-	_sprite.position = Vector2(0.0, -8.0)
+	_sprite.position = Vector2(0.0, -FEET_OFFSET)
 	_sprite.sprite_frames = _build_frames(_pick_coat())
 	add_child(_sprite)
-	_sprite.play("walk")
+	_sprite.frame = 0
 
 
 ## All the tuning comes from the passive before the rat enters the tree, so the
@@ -89,11 +96,15 @@ func _physics_process(delta: float) -> void:
 	_bite_overlapping_enemies()
 	_refresh_target()
 	if _target == null:
+		global_position.y = _hug_floor(global_position.y)
 		return
 	var toward := _target.global_position - global_position
 	if absf(toward.x) > 0.5:
 		_sprite.flip_h = toward.x < 0.0
-	global_position = global_position.move_toward(_target.global_position, speed * delta)
+	var next := global_position.move_toward(_target.global_position, speed * delta)
+	next.y = _hug_floor(next.y)
+	global_position = next
+	_advance_walk(delta)
 
 
 ## Damage of a single bite: 5 % of the player's attack + 3, read on every hit so
@@ -142,6 +153,31 @@ func _is_bitable(enemy: Node) -> bool:
 	if not enemy.has_method("take_damage") or enemy.is_queued_for_deletion():
 		return false
 	return not ("health" in enemy) or float(enemy.health) > 0.0
+
+
+## Walk cycle stepped with the physics tick that moves the rat, so the legs can
+## never freeze while the body slides (`WALK_FPS` frames per second).
+func _advance_walk(delta: float) -> void:
+	_frame_timer = maxf(_frame_timer - delta, 0.0)
+	if _frame_timer > 0.0:
+		return
+	_frame_timer = 1.0 / WALK_FPS
+	_frame_index = (_frame_index + 1) % FRAME_COUNT
+	_sprite.frame = _frame_index
+
+
+## Keeps the rat on the floor: the real surface within ±`FLOOR_SNAP` px wins, so
+## it hugs the slope instead of cutting through a hill or sinking into it. Any
+## further than that (ledges, stairs, an enemy above) and it keeps the straight
+## line to the target.
+func _hug_floor(y: float) -> float:
+	var space := get_world_2d().direct_space_state
+	var surface := GroundProbe.rest_surface(
+		space, Vector2(global_position.x, y), FLOOR_SNAP, FLOOR_SNAP
+	)
+	if is_nan(surface) or absf(surface - y) > FLOOR_SNAP:
+		return y
+	return surface
 
 
 ## Random coat; the white one rolls the coin chance.

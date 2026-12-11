@@ -1783,3 +1783,19 @@ Formato de entrada:
   en `_ready()` al pintar el icono (`sprite.scale = 32 / max(textura)`). Los de 16×16
   siguen a ×2, sin cambio visual; alto del pickup, tooltip y colisión intactos.
 - Docs: `docs/loot.md` (bullet en *Pickup physics*). Rama `enemy-changes`, sin F5.
+
+## 2026-12-11 · `opencode-jorge` · F5 #1 de las ratas de Forest's Might (T-0138)
+
+- Petición del usuario tras probar: las ratas deben **ir por el suelo**, **hacer su animación
+  de correr** y **spamear cada 7 s**; además duda de que la rata blanca suelte oro.
+- Causas encontradas: las patas caían 23 px bajo el suelo (`offset -8` frente a la fila 31 de
+  la hoja) y la cadencia real era `interval + lifetime` = 23 s porque el temporizador no corría
+  mientras la rata vivía.
+- `forest_rat.gd`: `FEET_OFFSET = 31`, `_hug_floor()` con `GroundProbe.rest_surface()` (±20 px),
+  ciclo de animación avanzado a mano desde `_physics_process` (`_advance_walk`, 8 fps, solo
+  mientras corre). `ForestForcePassive.gd`: `interval = 7`, temporizador siempre corriendo,
+  `_rats` para limpiar en `on_unequip` y `SPAWN_OFFSET` a la altura del suelo.
+- **Acuerdo**: el 1 % de oro de la rata blanca **se mantiene** (con 1 de cada 6 ratas blancas
+  serían ~600 ratas para ver una moneda; el usuario prefiere dejarlo así).
+- Docs: `docs/{passives,items}.md`, `vault/items/fuerza_bosque.md`, `vault/pasivas/arquero.md`,
+  `vault/ideas.md`, changelog, T-0138. Rama `enemy-changes`, **F5 #2 pendiente**.
