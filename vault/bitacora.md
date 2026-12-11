@@ -1751,3 +1751,21 @@ Formato de entrada:
 - `fusion-ruben-forge` fusionada en `main` por squash tras el commit de docs; sin F5.
 - Ficheros: `docs/*`, `vault/{estado,changelog,bitacora,roadmap,items,enemies,documentacion,planning-estructuras}.md`,
   `vault/items/*.md`, `vault/tickets/**`.
+
+## 2026-12-11 · `opencode-jorge` · Icono de Mucus Potion y ratas de Forest's Might (T-0138)
+
+- Petición del usuario: icono nuevo para "slime potion" (el arte ya estaba en
+  `assets/items/slime potion.png`) y efecto nuevo para *Fuerza de la naturaleza*
+  (`Forest's Might` / `fuerza_bosque`).
+- `resources/pocion_mocos.tres`: `icon` → `res://assets/items/slime potion.png`.
+- `forest_rat.gd` reescrito: `AnimatedSprite2D` + `SpriteFrames` desde la hoja de
+  `assets/items/iconos/force of nature/PixelRats_Free_Carysaurus/` (6 pelajes, 4 frames de
+  32 px), pelaje al azar, corre al enemigo vivo más cercano, **un mordisco por enemigo**
+  (`_bitten`) y `hit_damage() = hitbox_damage * 0.05 + 3` leído en cada golpe. La rata
+  blanca tiene 1 % de soltar una moneda; el resto de pelajes no tiene ningún efecto propio.
+- `ForestForcePassive.gd` + `resources/fuerza_bosque.tres`: fuera `damage_per_tick`,
+  `tick_seconds` y `block_projectiles`; entran `attack_ratio`, `base_damage` y
+  `gold_chance`. Cadencia intacta (15 s, 8 s de vida, 180 px/s).
+- Docs: `docs/passives.md`, `docs/items.md`, `vault/items/fuerza_bosque.md`,
+  `vault/items/pocion_mocos.md`, `vault/items.md`, `vault/pasivas/arquero.md`,
+  `vault/ideas.md`, `vault/roadmap.md`. Rama `enemy-changes`, sin F5.

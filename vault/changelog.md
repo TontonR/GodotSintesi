@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-11 · `opencode-jorge` · Icono de Mucus Potion y ratas de Forest's Might (T-0138)
+
+- **Mucus Potion** por fin con su arte: `resources/pocion_mocos.tres` pasa de `assets/items/Icon19.png` a `assets/items/slime potion.png` (32×32, aportada por el usuario).
+- **Forest's Might** reescrito: la rata ya no sigue al jugador ni bloquea proyectiles. Sale cada 15 s, corre al enemigo vivo más cercano (`group enemies`), le pega **una vez** y sigue con el siguiente hasta agotar sus 8 s. Daño = `hitbox_damage * 0.05 + 3`, leído en cada mordisco para que los buffos de atque cuenten.
+- Sprites nuevos de `assets/items/iconos/force of nature/PixelRats_Free_Carysaurus/` (6 pelajes, hoja 128×32 = 4 frames): `forest_rat.gd` monta el `SpriteFrames` con un `AtlasTexture` por frame, elige pelaje al azar y voltea el sprite al cambiar de sentido. **Todos los pelajes son iguales**; la única diferencia es la **rata blanca**, con 1 % de soltar una moneda (`coin.tscn`) al salir.
+- Ficheros: `scripts/collectables/{ForestForcePassive,forest_rat}.gd`, `resources/{fuerza_bosque,pocion_mocos}.tres`, `docs/{passives,items}.md`, `vault/items/{fuerza_bosque,pocion_mocos}.md`, `vault/items.md`, `vault/pasivas/arquero.md`, `vault/ideas.md`, `vault/roadmap.md`, T-0138.
+- Sin F5: los PNG de `force of nature/` aún no tienen `.import` (los genera el editor al escanear) y falta ver la rata correr, el mordisco único y el icono en el HUD.
+
 ## 2026-12-04 · `buffy` · Documentación completa al día tras la fusión
 
 - **12 docs corregidos** contra el código de `fusion-ruben-forge`: `fx` (granos de arena acotados a la destrucción de columna, vida 18/8 s y sangre por enemigo con `has_blood`/`blood_color`), `world` (nieve con viking, enemigos de estructura, arena con granos), `biomes` (nieve 2 viking, castillos al 4 %, `bosque_rojo` con `[1, 1]`), `player` (panel de stats apagado por defecto), `ui` (paleta pizarra + `game_theme.tres`), `dungeon` (arena y sus dos huecos), `enemies` (fantasma/demon ya no están «disabled», trío sin loot), `passives` (**catálogo real de 46**, antes 35), `items` (12 consumibles + 46 pasivas, «27 con drop»), `loot` (tablas vacías del boss y los nuevos), `shop` (zona segura y stock ya hechos, panel sin duplicar) e `historial` (6 lecciones nuevas de 2026-12).

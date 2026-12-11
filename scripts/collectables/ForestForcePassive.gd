@@ -1,23 +1,25 @@
 class_name ForestForcePassive
 extends PassiveItems
-## Forest force: periodically summons an invulnerable rat that follows the player,
-## damages enemies and blocks enemy projectiles.
+## Forest force: periodically releases a rat that runs to the nearest enemy,
+## bites it once and moves on to the next one. White rats may leave a coin.
 
 const RAT_SCRIPT := preload("res://scripts/collectables/forest_rat.gd")
+## Spawn offset from the player: a step to the left and slightly below.
+const SPAWN_OFFSET := Vector2(-18.0, 10.0)
 
 @export_group("Forest force")
-## Seconds between summons.
+## Seconds between rats.
 @export var interval: float = 15.0
-## Seconds the rat stays alive.
+## Seconds each rat stays alive.
 @export var lifetime: float = 8.0
-## Damage per tick to enemies it touches.
-@export var damage_per_tick: float = 3.0
-## Seconds between damage ticks.
-@export var tick_seconds: float = 0.5
-## Follow speed in px/s.
+## Fraction of the player's attack added to each bite (0.05 = 5 %).
+@export var attack_ratio: float = 0.05
+## Flat damage added on top of the attack scaling.
+@export var base_damage: float = 3.0
+## Run speed in px/s.
 @export var speed: float = 180.0
-## Blocks enemy projectiles that enter its area.
-@export var block_projectiles: bool = true
+## Chance that a white rat leaves a coin on the ground when it is summoned.
+@export var gold_chance: float = 0.01
 
 var _player: Node = null
 var _timer: float = 0.0
@@ -55,21 +57,22 @@ func on_update(player: Node, delta: float) -> void:
 func _spawn_rat() -> void:
 	if not is_instance_valid(_player):
 		return
+	var player_2d := _player as Node2D
 	var parent := _player.get_parent()
-	if parent == null:
+	if player_2d == null or parent == null:
 		return
 	var rat := RAT_SCRIPT.new() as Area2D
 	if rat == null:
 		return
-	parent.add_child(rat)
-	rat.global_position = _player.global_position + Vector2(-18.0, 10.0)
 	rat.call(
 		"setup",
 		_player,
-		damage_per_tick,
-		tick_seconds,
+		player_2d.global_position + SPAWN_OFFSET,
+		attack_ratio,
+		base_damage,
 		lifetime,
 		speed,
-		block_projectiles
+		gold_chance
 	)
+	parent.add_child(rat)
 	_rat = rat

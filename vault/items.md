@@ -62,7 +62,7 @@ Dos tipos y ninguno más: **consumibles** (huecos 1/2/3) y **coleccionables** (u
 | **Healing Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion13.png` | `icono asignado` | [pocion_cura](items/pocion_cura.md) |
 | **Greater Healing Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion129.png` | `icono asignado` | [pocion_cura_menor](items/pocion_cura_menor.md) |
 | **Greater Stamina Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion137.png` | `icono asignado` | [pocion_mayor](items/pocion_mayor.md) |
-| **Mucus Potion** | Consumible | `Normal` | [Slime](enemies/slime.md) · 10 % | `items/Icon19.png` | `icono asignado` | [pocion_mocos](items/pocion_mocos.md) |
+| **Mucus Potion** | Consumible | `Normal` | [Slime](enemies/slime.md) · 10 % | `items/slime potion.png` | `icono asignado` | [pocion_mocos](items/pocion_mocos.md) |
 | **Stamina Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion108.png` | `icono asignado` | [pocion_stamina](items/pocion_stamina.md) |
 | **Perfect Stamina Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion166.png` | `icono asignado` | [pocion_stamina_mayor](items/pocion_stamina_mayor.md) |
 | **Third-Hit Projectile** | Pasiva | `Normal` | — (sin drop) | `items/iconos/magicW.png` | `icono asignado` | [proyectil_tercer_golpe](items/proyectil_tercer_golpe.md) |

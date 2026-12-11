@@ -166,7 +166,7 @@ en `Items`.
 | Arco básico | El primer enemigo que golpeas en melee queda fijado; el arco le dispara una flecha de 5 de daño cada 3 s hasta que muera. Golpear a otro enemigo cambia el objetivo | — | `hecho`; `arco_basico`, `player_arrow.tscn`. |
 | Capa de caza | +10 de vida y +5 de estamina máxima | — | `hecho`; `capa_caza`, confirmado máximo, no regeneración. |
 | Maestría a distancia | +15 % de daño con proyectiles al impactar fuera del alcance (`attack_range`) del enemigo | — | `hecho`; `maestria_distancia`. |
-| Fuerza del bosque | Cada 15 s invocas una rata invulnerable de 8 s que hace 3 de daño cada 0.5 s y bloquea proyectiles | — | `hecho`; `fuerza_bosque`. |
+| Fuerza del bosque | Cada 15 s sueltas una rata de 8 s que corre al enemigo más cercano y le pega una vez (5 % del ATK + 3) antes de ir a por el siguiente; todos los pelajes valen igual y la rata blanca tiene 1 % de soltar oro | — | `hecho` (reescrito 2026-12-11); `fuerza_bosque`. |
 
 **Esqueleto** — implementada:
 
