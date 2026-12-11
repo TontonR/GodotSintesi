@@ -71,7 +71,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Ghost | `ghost.tscn` / `ghost.gd` | 40 (54) | 5 (6.25) | 85 | 2.0 | Flying, flee, ranged, teleport; **cemetery** |
 | Demon | `demon.tscn` / `demon.gd` | 180 (243) | 5 (6.25) | fly 70 | — | Fire jet, guard stuns it; **cemetery** |
 | Viking | `viking.tscn` / `viking.gd` | 45 (60.75) | 12 (15) | 55 | 2.0 | Ice-axe overhead (impact 0.15 s, 0.4 s total); **chills** attack + move speed for 3 s |
-| Bad Faith Wizard | `bad_faith_wizard.tscn` / `bad_faith_wizard.gd` | **750 (1012.5)** | 15 (18.75) | 45 | 2.0 | **Boss**: 4 cast types (golden `attack2` push, black hole), pulls 2 knights, takes 75 % damage while they stand, 50 % invuln phase break |
+| Bad Faith Wizard | `bad_faith_wizard.tscn` / `bad_faith_wizard.gd` | **750 (1012.5)** | 15 (18.75) | 45 | 2.0 | **Boss**: 4 cast types (golden `attack2` push, black hole), pulls 2 knights, takes 75 % damage while they stand, 50 % invuln phase break, shuttles between the arena's two doors (never walks) |
 | No-honour Warrior | `no_honour_warrior.tscn` / `no_honour_warrior.gd` | 55 (74.25) | 11 (13.75) | 50 | 2.0 | Swing (0.15 / 0.4 s); **parry = roll** to the player's back, ice-cyan FX |
 
 Ghost and demon were unreachable until T-0119 (2026-12-03): the **cemetery** lists both
@@ -292,6 +292,41 @@ Playtest pass over the 2026-12-05 hole. Three changes:
   **Known trade-off: the disk's `tex()` swirl is frozen** at the start of the
   lifetime — it is the only part no transform can fake, and baking frames for it
   would cost more than the frame drop it replaces.
+
+## Wizard boss: the two doors (2026-12-11)
+
+The arena is fixed (`build_arena`, 28 × 32 px tiles = 896 px, flat floor at row
+17) and has exactly two doors: the **entry** (tile 4, left, where Ctrl+2 drops
+you) and the **violet portal** (tile 23, right, opens on the boss's death). They
+are now the boss's only two positions.
+
+- **He starts on the portal.** `DungeonGenerator._spawn_floor_boss()` places him
+  on `exit_cell.x` instead of the midpoint between the doors.
+- **He never walks.** `bad_faith_wizard._update_behavior()` overrides the base:
+  same shape, with `_chase()` swapped for `_stop()`, so leaving the attack box
+  idles him instead of walking him off his post. `speed_movement` is therefore
+  dead on this boss.
+- **The shuttle is his only movement** (`shuttle_cooldown` 10 s,
+  `shuttle_enabled`): `_shuttle()` blinks him to whichever door he is *not* on.
+  The target is measured from the two door positions every time, never tracked
+  in a flag, so a failed lookup or the black hole's return cannot desynchronise
+  the alternation. Only X moves — the arena floor is one flat block.
+  `_refresh_area_flags()` runs after the jump, since the attack box keeps stale
+  overlaps across it. Unlike the ghost's trigger, this is a cooldown, so the
+  fight keeps a readable beat.
+- **New API** `DungeonGenerator.door_position(role)` → `"entry"` / `"exit"`
+  world position for the current floor, `Vector2.INF` when there is no such
+  door (floor 0 has no entry) or the doors are not built. The wizard reaches it
+  through the `"dungeon"` group, so it degrades to "stay put" out in the world.
+- **The black hole returns him to the entry door** — the far post from the
+  portal he started on, a spot the player can always find — replacing the mirror
+  around the player's X (`_mirror_x` is gone). It also resets the shuttle cd, so
+  he holds that door for a full beat instead of blinking straight off it.
+- **The return is now capped in time as well as in signals**:
+  `black_hole_return_grace` (1 s) past `black_hole.LIFE`. `finished` is still
+  the normal path; the cap only exists so a hole that never explodes cannot
+  lose the boss for the rest of the fight. The check runs before `super()` in
+  `_physics_process`, so the base can never be what stops it.
 
 ## Debug training dummy (2026-11-19)
 

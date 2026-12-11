@@ -217,6 +217,21 @@ func clamp_x_to_hall(world_x: float, margin_px: float = 24.0) -> float:
 	return clampf(world_x, min_x, max_x)
 
 
+## World position of this floor's door by role: `"entry"` is where the player
+## arrives on floors 1+, `"exit"` is the staircase — or the violet portal on
+## the arena floor, which is one of the two posts of the boss wizard's shuttle.
+## `Vector2.INF` while the doors are not built, or when the role is not on this
+## floor (floor 0 has no entry door, for instance).
+func door_position(role: String) -> Vector2:
+	if _doors == null or _floor_index < 0:
+		return Vector2.INF
+	var prefix := "Entry" if role == "entry" else "Exit"
+	var door := _doors.get_node_or_null("%s%d" % [prefix, _floor_index]) as Node2D
+	if door == null:
+		return Vector2.INF
+	return door.global_position
+
+
 ## Pure save data: the layout is rebuilt from seed + floor, not stored tile by tile.
 func save_state() -> Dictionary:
 	return {"seed": _dungeon_seed, "floor": _floor_index}
@@ -578,9 +593,10 @@ func _spawn_floor_boss(floor_index: int) -> void:
 	var layout: Dictionary = _layouts[floor_index]
 	var shift := -floor_index * FLOOR_ROWS
 	var col := _floor_col_shift(floor_index)
-	var spawn: Vector2i = layout["spawn_cell"]
 	var exit_cell: Vector2i = layout["exit_cell"]
-	var tile_x := (spawn.x + exit_cell.x) / 2
+	# The boss starts on the violet portal's tile instead of the middle: the
+	# two doors are the only two posts he ever holds (see the wizard's shuttle).
+	var tile_x := exit_cell.x
 	_boss = BOSS_SCENE.instantiate() as EnemyBase
 	if _boss == null:
 		return

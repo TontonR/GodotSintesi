@@ -95,6 +95,19 @@ enum Cast { BURST, FIRE, REPEL, BLACKHOLE }
 ## comes back when it explodes. Off keeps him on the field, where the rotation
 ## is then locked to the shove alone.
 @export var black_hole_vanish: bool = true
+## Seconds past the hole's own life before the safety net brings the wizard
+## back anyway. `finished` is the normal path; this only exists so a hole that
+## never explodes cannot lose the boss for the rest of the fight.
+@export var black_hole_return_grace: float = 1.0
+
+@export_group("Door shuttle")
+## Seconds between two teleports. The ghost teleports on a trigger and can do
+## it again almost at once; this is a cooldown instead, so the fight keeps a
+## readable beat.
+@export var shuttle_cooldown: float = 10.0
+## The boss never walks: the entry door and the violet portal are the only two
+## posts he holds, and the shuttle is the only way he moves between them.
+@export var shuttle_enabled: bool = true
 
 ## Golden beat the player reads before a nova lands.
 const REPEL_TELL := Color(1.0, 0.82, 0.32)
@@ -120,6 +133,11 @@ var _black_hole: black_hole
 var _black_hole_cd_left: float = 0.0
 ## True from the cast until the hole explodes: off screen, immune and frozen.
 var _vanished: bool = false
+## Remaining seconds until the next shuttle teleport.
+var _shuttle_cd_left: float = 0.0
+## Seconds left before the safety net returns the wizard even if the hole never
+## finishes. Loaded with `black_hole.LIFE` + the grace on every cast.
+var _vanished_left: float = 0.0
 
 
 func _init() -> void:
@@ -157,15 +175,24 @@ func _ready() -> void:
 	# The pull: two dark knights answer as soon as the fight starts.
 	_summon_wave()
 
+	# The first shuttle waits a full beat, so the fight opens on the portal
+	# instead of on an instant blink.
+	_shuttle_cd_left = shuttle_cooldown
+
 
 func _physics_process(delta: float) -> void:
 	_repel_cd_left = maxf(_repel_cd_left - delta, 0.0)
 	_phase_invuln = maxf(_phase_invuln - delta, 0.0)
 	_black_hole_cd_left = maxf(_black_hole_cd_left - delta, 0.0)
-	# Safety net: if the hole is ever freed without exploding (a scene change,
-	# a debug free), the wizard still comes back instead of staying gone.
-	if _vanished and not is_instance_valid(_black_hole):
+	_shuttle_cd_left = maxf(_shuttle_cd_left - delta, 0.0)
+	_vanished_left = maxf(_vanished_left - delta, 0.0)
+	# Safety net, and it runs *before* `super()` so the base can never be what
+	# stops it: the hole being gone without exploding, or simply outliving its
+	# own life plus the grace, both bring the wizard back.
+	if _vanished and (not is_instance_valid(_black_hole) or _vanished_left <= 0.0):
 		_return_from_black_hole()
+	if shuttle_enabled and not _vanished and _shuttle_cd_left <= 0.0:
+		_shuttle()
 	super(delta)
 
 
@@ -380,6 +407,68 @@ func _perform_attack() -> void:
 			_shoot_burst()
 
 
+# ---------------------------------------------------------------------------
+# The two doors
+# ---------------------------------------------------------------------------
+
+## The boss does not walk: the entry door and the violet portal are the only
+## two places he stands, and `_shuttle()` is the only way he moves. Same shape
+## as the base behaviour with `_chase()` swapped for `_stop()`, because the
+## chase would walk him off his post the moment the player left the box.
+func _update_behavior(_delta: float) -> void:
+	if _immobilize_timer > 0.0:
+		_stop()
+		_play_animation(idle_animation)
+		return
+	if not is_instance_valid(_player):
+		_decelerate()
+		_play_animation(idle_animation)
+		return
+	var to_player := _player.global_position - global_position
+	if absf(to_player.x) > 5.0:
+		_set_facing_direction(to_player.x < 0.0)
+	_stop()
+	if _player_in_attack_range and _can_attack:
+		_start_attack()
+	else:
+		_play_animation(idle_animation)
+
+
+## The only movement: blink to whichever of the two doors he is not standing
+## on. The target is *measured*, not tracked in a flag, so a failed lookup or
+## the black hole's own return can never leave the alternation pointing the
+## wrong way. The arena floor is one flat block, so only X moves.
+func _shuttle() -> void:
+	_shuttle_cd_left = shuttle_cooldown
+	if _is_dead or _vanished:
+		return
+	var entry := _door_position("entry")
+	var exit := _door_position("exit")
+	if is_inf(entry.x) or is_inf(exit.x):
+		return
+	var target := exit
+	if absf(global_position.x - exit.x) >= absf(global_position.x - entry.x):
+		target = entry
+	global_position.x = target.x
+	# The attack and flee areas keep stale overlaps across a jump like this.
+	_refresh_area_flags()
+
+
+## World position of a dungeon door, or `Vector2.INF` when there is no dungeon
+## (out in the open world) or this floor has no door with that role.
+func _door_position(role: String) -> Vector2:
+	var tree := get_tree()
+	if tree == null:
+		return Vector2.INF
+	var dungeon := tree.get_first_node_in_group("dungeon")
+	if dungeon == null or not dungeon.has_method("door_position"):
+		return Vector2.INF
+	var found: Variant = dungeon.call("door_position", role)
+	if found is Vector2:
+		return found
+	return Vector2.INF
+
+
 ## True when the player has closed inside the forced-repel radius.
 func _player_is_close() -> bool:
 	if not is_instance_valid(_player):
@@ -520,10 +609,11 @@ func _cast_black_hole() -> void:
 	_black_hole = hole
 	if not black_hole_vanish:
 		return
+	_vanished_left = float(black_hole.LIFE) + black_hole_return_grace
 	_vanished = true
 	visible = false
-	# Frozen rather than idle: `_update_behavior` would otherwise walk an
-	# invisible body across the arena chasing the player.
+	# Frozen rather than idle: without it the base would keep playing the walk
+	# animation on a body that is not there.
 	apply_immobilize(float(black_hole.LIFE))
 	var shape := get_node_or_null("body_hitbox") as CollisionShape2D
 	if shape:
@@ -532,8 +622,8 @@ func _cast_black_hole() -> void:
 		shape.set_deferred("disabled", true)
 
 
-## Back on the far side of the player, grounded and hittable again. Runs either
-## from the hole's explosion or from the safety net in `_physics_process`.
+## Back on screen at the entry door, hittable again. Runs either from the
+## hole's explosion or from the safety net in `_physics_process`.
 func _return_from_black_hole() -> void:
 	_black_hole = null
 	if not _vanished:
@@ -541,43 +631,22 @@ func _return_from_black_hole() -> void:
 	_vanished = false
 	_immobilize_timer = 0.0
 	# Show first: coming back is the promise, the new spot is only a nicety.
-	# If the grounding below ever misbehaves, a wizard where he vanished beats
-	# one nobody can find.
+	# A wizard where he vanished beats one nobody can find.
 	visible = true
 	var shape := get_node_or_null("body_hitbox") as CollisionShape2D
 	if shape:
 		shape.set_deferred("disabled", false)
 	_refresh_area_flags()
-	if not is_instance_valid(_player):
-		return
-	# The Y he vanished at: still valid, and the fallback for everything below.
-	var safe_y := global_position.y
-	var mirrored := _mirror_x(_player.global_position.x)
-	var grounded := _ground_y_at(mirrored)
-	global_position.x = mirrored
-	# `ground_y_at` answers NAN while no hall is painted, and its overworld
-	# fallback can hand back a height from the unloaded world. Neither may
-	# reach the body: NaN strands the wizard forever, a stale height parks him
-	# off screen. Both are far more than one floor away from where he stood.
-	if not is_nan(grounded) and absf(grounded - safe_y) < 400.0:
-		global_position.y = grounded
-
-
-## The opposite side of where the player stands: if the wizard was left of
-## them it comes back right of them, so the fight forces a turn instead of a
-## wait. Clamped into the hall so it cannot land inside an arena wall.
-func _mirror_x(player_x: float) -> float:
-	var dx := global_position.x - player_x
-	if absf(dx) < 16.0:
-		dx = 96.0
-	var mirrored := player_x - dx
-	var tree := get_tree()
-	if tree == null:
-		return mirrored
-	var dungeon := tree.get_first_node_in_group("dungeon")
-	if dungeon != null and dungeon.has_method("clamp_x_to_hall"):
-		mirrored = float(dungeon.call("clamp_x_to_hall", mirrored, 24.0))
-	return mirrored
+	# Hold the entry door for a full beat: the shuttle must not blink him away
+	# from the spot the black hole just put him on.
+	_shuttle_cd_left = shuttle_cooldown
+	# The entry door: the far post from the violet portal he started on, and a
+	# spot the player can always find instead of wherever the mirror around
+	# them happened to land. The arena floor is one flat block, so only X has
+	# to move — Y stays at the ground he vanished from.
+	var door := _door_position("entry")
+	if not is_inf(door.x):
+		global_position.x = door.x
 
 
 # ---------------------------------------------------------------------------
