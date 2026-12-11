@@ -1,6 +1,6 @@
 # Dungeon — explorable structure MVP (type 3)
 
-_2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · branch `feat/estructuras-detras-castillo-grande` · `fusion-ruben-forge` · T-0079, T-0087, T-0088, T-0093, T-0095, T-0080, T-0100, T-0116, T-0117, T-0134_
+_2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · 2026-12-11 · branch `feat/estructuras-detras-castillo-grande` · `fusion-ruben-forge` · T-0079, T-0087, T-0088, T-0093, T-0095, T-0080, T-0100, T-0116, T-0117, T-0134, T-0168_
 
 ## What it does and where it lives
 
@@ -126,7 +126,8 @@ _2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · branch `feat/estructura
 ## Boss arena on the top floor (2026-12-04)
 
 - The last floor (`f == count - 1`) calls `CastleLayout.build_arena()` (28×22, flat floor at `MAX_BLOCK_TOP = 17`, no platforms, windows or banners, `arena = true`).
-- `CastlePainter.paint()` skips `_paint_backdrop()` on the arena and `DungeonGenerator._update_arena_sky()` lays `ArenaSky` (`z_index = -5`) over `DungeonVoid` above the arena floor, reading `RenderingServer.get_default_clear_color()` (falling back to daytime blue in standalone test scenes). Since 2026-12-06 the layout also returns `flanks`: stone masses at both sides, outside the room, up to the 64 tiles of a normal hall, so the arena does not float in the sky. `_paint_flanks()` fills them with `STONE_BODY`, and `_paint_door_bricks()` adds a 5×6 brick patch sitting on the floor behind both doors.
+- `CastlePainter.paint()` skips `_paint_backdrop()` on the arena and `DungeonGenerator._update_arena_sky()` lays `ArenaSky` (`z_index = -5`) over `DungeonVoid` above the arena floor, reading `RenderingServer.get_default_clear_color()` (falling back to daytime blue in standalone test scenes). The layout also returns `flanks`: stone masses at both sides, outside the room, up to the 64 tiles of a normal hall, so the arena does not float in the sky.
+- **Arena silhouette (2026-12-11, T-0168)**: the arena has no ceiling row (`_paint_solid_grid()` only frames the top row on normal floors), so the sky stays open above the side columns. `_paint_flanks()` keeps `STONE_BODY` down to the floor surface and switches to `SOLID_FILL` (25) below it, so the dark base of the floor runs on to both sides instead of brick continuing under the surface. `_paint_door_bricks()` now runs from each door to its nearest side wall (entry to column 0, exit to `width - 1`), not a floating patch. `build_plain()` registers `SOLID_FILL` for the `Back` layer.
 - `_spawn_floor_boss()` places `bad_faith_wizard.tscn` in the middle of the arena on load (`_is_arena_floor()` skips archers, crates and coins). `DungeonGenerator.clamp_x_to_hall()` keeps boss summons inside the arena walls.
 - The arena exit pad (`_portal_pad`) is a normal black door, starts hidden and locked in `_nearest_pad()`; `_on_boss_died()` reveals and unlocks it to exit back to the world.
 - **Not persisted yet (open gap, T-0137)**: `save_state()` returns `{seed, floor, biome}`

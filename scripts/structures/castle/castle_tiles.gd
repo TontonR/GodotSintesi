@@ -83,12 +83,12 @@ static func build_platforms() -> TileSet:
 
 
 ## Physics-free copy for the stone backdrop and the decorative window/banner
-## pieces.
+## pieces, plus the dark floor-block fill used at the base of the arena flanks.
 static func build_plain() -> TileSet:
 	var tile_set := TileSet.new()
 	tile_set.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
 	var source := _new_source(tile_set)
-	var indices: Array = [STONE_BODY]
+	var indices: Array = [STONE_BODY, SOLID_FILL]
 	indices.append_array(WINDOW_VARIANTS[0])
 	indices.append_array(WINDOW_VARIANTS[1])
 	indices.append_array(BANNER_TILES)

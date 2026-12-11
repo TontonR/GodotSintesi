@@ -51,6 +51,13 @@ _Actualizado 2026-12-11 por `buffy`_
 > vuelta; dos tomas por boss rotando entre peleas. El boss declara
 > `music_theme` y `game.gd` lo lee. El de tormenta (T-0161) espera escena.
 >
+> **T-0168 en `revision` (`opencode-jorge`)**: la arena del último piso ya no tiene tejado
+> (la fila de marco del techo solo se pinta en los pisos normales), los laterales cambian a
+> `SOLID_FILL` por debajo de la línea del suelo para continuar la base oscura y los bloques de
+> fondo de las dos puertas llegan hasta su pared lateral. Capturas del probe en
+> `/tmp/arena_center.png`, `/tmp/arena_bottom_left.png` y `/tmp/arena_bottom_right.png`; falta
+> el F5 de Ruben.
+>
 > **T-0163 · T-0164 · T-0165 en `abierto`**: los tres bosses que faltaban de T-0150 ya
 > tienen ficha con una propuesta cerrada: **fuego** en desierto (*Wizard of the Embers*),
 > **hielo** en nieve (*Wizard of the Frost*) y **agujeros negros y explosiones** en

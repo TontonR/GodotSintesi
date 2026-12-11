@@ -2,6 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-11 — la arena del castillo pierde el tejado y gana base oscura en los laterales (T-0168)
+
+- **Sin tejado**: `CastlePainter._paint_solid_grid()` ya no añade la fila `top_row` del marco
+  cuando `layout["arena"]`; el cielo sigue por encima de las dos columnas laterales.
+- **Laterales con la base oscura del suelo**: `_paint_flanks()` mantiene `STONE_BODY` hasta la
+  fila del suelo y pinta `SOLID_FILL` (25) por debajo, así que el ladrillo no sigue bajando por
+  fuera de la línea del suelo. `build_plain()` registra ese tile para la capa `Back`.
+- **Muros de puerta hasta el borde**: el parche de fondo de la puerta izquierda llega a la
+  columna 0 y el de la derecha a `width - 1`, ya no son bloques flotantes de 5×6.
+- Comprobado con capturas del probe de la arena (seed `4006017012`) desde los dos laterales y
+  el centro; falta el F5 de Ruben.
+
 ## 2026-12-11 — fuera el checkout de ACE-Step 1.5: 29 GB recuperados (T-0167)
 
 - El generador de la OST vivía fuera del repo (`~/Documents/programacion/personal/ACE-Step-1.5`,

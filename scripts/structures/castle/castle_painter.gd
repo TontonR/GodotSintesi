@@ -48,29 +48,36 @@ static func _paint_backdrop(
 
 
 ## Stone masses on both sides of the arena, outside its frame, up to the width
-## of a normal hall: the room stays open to the sky but does not float.
+## of a normal hall: the room stays open to the sky but does not float. Below
+## the floor surface they switch to the floor-block fill, so the dark base of
+## the arena runs on to both flanks instead of stopping at the frame.
 static func _paint_flanks(
 		back: TileMapLayer, layout: Dictionary, row_shift: int, col_shift: int
 ) -> void:
+	var floor_top: int = layout["blocks"][0]["rect"].position.y
 	for rect in layout.get("flanks", []):
 		var rect_i: Rect2i = rect
 		for y in range(rect_i.position.y, rect_i.end.y):
+			var tile := Tiles.STONE_BODY if y <= floor_top else Tiles.SOLID_FILL
 			for x in range(rect_i.position.x, rect_i.end.x):
 				back.set_cell(
 					Vector2i(x + col_shift, y + row_shift), 0,
-					Tiles.atlas_tile(Tiles.STONE_BODY)
+					Tiles.atlas_tile(tile)
 				)
 
 
-## 5x6 patch of brick behind each arena door (entry and exit), sitting on the
-## floor so the black door is not a cutout against the sky.
+## Brick behind each arena door (entry and exit), from the door to its nearest
+## side wall, sitting on the floor so the black door is not a cutout in the sky.
 static func _paint_door_bricks(
 		back: TileMapLayer, layout: Dictionary, row_shift: int, col_shift: int
 ) -> void:
+	var width: int = layout["width"]
 	for key in ["spawn_cell", "exit_cell"]:
 		var cell: Vector2i = layout[key]
+		var left := 0 if key == "spawn_cell" else cell.x - 2
+		var right := width if key == "exit_cell" else cell.x + 3
 		for y in range(cell.y - 6, cell.y):
-			for x in range(cell.x - 2, cell.x + 3):
+			for x in range(left, right):
 				back.set_cell(
 					Vector2i(x + col_shift, y + row_shift), 0,
 					Tiles.atlas_tile(Tiles.STONE_BODY)
@@ -87,9 +94,12 @@ static func _paint_solid_grid(
 	var bottom_row: int = layout["bottom_row"]
 
 	var solid := {}
-	# Outer frame (ceiling, floor base, left & right walls)
+	# Outer frame (ceiling, floor base, left & right walls). The arena is open
+	# to the sky, so it has no ceiling: only the floor base and the walls.
+	var has_ceiling: bool = not layout.get("arena", false)
 	for x in width:
-		solid[Vector2i(x, top_row)] = true
+		if has_ceiling:
+			solid[Vector2i(x, top_row)] = true
 		solid[Vector2i(x, bottom_row)] = true
 	for y in range(top_row, bottom_row + 1):
 		solid[Vector2i(0, y)] = true
