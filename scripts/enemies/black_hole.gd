@@ -47,6 +47,11 @@ func setup(
 	telegraph_time = maxf(warning, 0.05)
 
 
+func _ready() -> void:
+	# Above the floor decor, below the player and the enemies.
+	z_index = 4
+
+
 func _physics_process(delta: float) -> void:
 	_age += delta
 	if _imploded:

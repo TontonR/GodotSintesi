@@ -36,6 +36,11 @@ func setup(caster: Node2D, spots: PackedVector2Array, spike_damage: int, telegra
 	telegraph_time = maxf(telegraph, 0.05)
 
 
+func _ready() -> void:
+	# Above the floor decor, below the player and the enemies.
+	z_index = 4
+
+
 func _physics_process(delta: float) -> void:
 	_time += delta
 	if not _raised:

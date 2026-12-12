@@ -35,6 +35,8 @@ func setup(caster: Node2D, damage: int) -> void:
 
 
 func _ready() -> void:
+	# Above the floor decor, below the player and the enemies.
+	z_index = 4
 	collision_layer = 0
 	collision_mask = 2
 	monitoring = true
