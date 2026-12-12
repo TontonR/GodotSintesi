@@ -30,17 +30,25 @@ extends Area2D
 @export var pixel_size: float = 2.0
 ## Width of the ground warning ellipse (world px).
 @export var column_width: float = 44.0
+## Light-orange palette (fire wizard, T-0163) instead of the dark magenta one.
+@export var fire_mode: bool = false
 
 ## Pink ramp from `RAMPS.pink` in energy.ts, light → dark. Pink is the pack's
 ## own orb palette and its dark end is purple, so it still reads as the wizard.
-const C0 := Color("#ffffff")
-const C1 := Color("#ffd8f5")
-const C2 := Color("#ff9ee4")
-const C3 := Color("#ff5fd0")
-const C4 := Color("#d43cc4")
-const C5 := Color("#8a2bb0")
-const C6 := Color("#4b1a7a")
-const C7 := Color("#250d42")
+## `fire_mode` swaps this ramp for `FIRE` in `_ready()`.
+var C0 := Color("#ffffff")
+var C1 := Color("#ffd8f5")
+var C2 := Color("#ff9ee4")
+var C3 := Color("#ff5fd0")
+var C4 := Color("#d43cc4")
+var C5 := Color("#8a2bb0")
+var C6 := Color("#4b1a7a")
+var C7 := Color("#250d42")
+## Ember ramp: white-hot to charcoal, the fire variant of the same orb.
+const FIRE: Array[Color] = [
+	Color("#fffdf0"), Color("#fff3c4"), Color("#ffd166"), Color("#ff9f45"),
+	Color("#e8541f"), Color("#b83a12"), Color("#7a2410"), Color("#3a1108")
+]
 ## Same 4×4 Bayer matrix the recipe dithers with.
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 ## Seconds between two filament redraws (the recipe refreshes every 2 frames
@@ -100,6 +108,15 @@ func setup(
 
 
 func _ready() -> void:
+	if fire_mode:
+		C0 = FIRE[0]
+		C1 = FIRE[1]
+		C2 = FIRE[2]
+		C3 = FIRE[3]
+		C4 = FIRE[4]
+		C5 = FIRE[5]
+		C6 = FIRE[6]
+		C7 = FIRE[7]
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	_connect_player_parry()

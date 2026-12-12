@@ -1,0 +1,131 @@
+class_name ice_wizard
+extends bad_faith_wizard
+## Frost variant of the Bad Faith Wizard, *Wizard of the Frost* (T-0164): the
+## boss of a snow castle. Same body, phase break, teleport and arena portal as
+## the base wizard; what changes is the kit:
+##
+##   * a pale cyan robe through `storm_robe.gdshader` with the hue window moved
+##     to cyan, and pale blood,
+##   * four floor marks (five in the second phase) that warn and then raise an
+##     ice spike: damage plus the shared `apply_slow()`,
+##   * a slow frost wave as filler that chills without much damage,
+##   * the repel nova, kept as it is but read in pale cyan,
+##   * no summons at all: no knights, no second wave and no 75 % damage cut.
+##
+## Every attack is telegraphed and dodgeable: nothing here hurts on its own.
+## There is no freeze: the slow is the whole crowd control.
+
+## Cast that raises the spikes. The base enum only has BURST/FIRE/REPEL.
+const CAST_SPIKES := 7
+## Preloaded so the boss never depends on the global class cache.
+const SPIKES_SCRIPT := preload("res://scripts/enemies/ice_spikes.gd")
+
+## Shader that rewrites the violet band of the sprite into pale cyan.
+const FROST_SHADER := preload("res://resources/shaders/storm_robe.gdshader")
+## Pale cyan blood and hit sparks of the variant.
+const FROST_BLOOD := Color(0.8, 0.95, 1.0)
+## Pale cyan of the repel tell, so the nova reads apart from the golden one.
+const FROST_TELL := Color(0.7, 0.92, 1.0)
+
+@export_group("Spikes")
+## Marks raised in the first phase.
+@export var spike_count: int = 4
+## Marks raised in the second phase.
+@export var spike_count_phase_two: int = 5
+## Seconds the marks warn before the spikes come out.
+@export var spike_telegraph: float = 0.75
+## Shorter warning in the second phase.
+@export var spike_telegraph_phase_two: float = 0.65
+## Damage of a spike the player is standing on.
+@export var spike_damage: int = 9
+## px between two marks.
+@export var spike_spacing: float = 74.0
+
+
+func _init() -> void:
+	super()
+	music_theme = "boss"
+	blood_color = FROST_BLOOD
+	projectile_damage = 4.0
+	projectile_speed = 140.0
+	burst_count = 1
+	burst_spread_deg = 0.0
+	attack_cooldown = 2.3
+
+
+func _ready() -> void:
+	super()
+	_apply_frost_robe()
+
+
+func _apply_frost_robe() -> void:
+	if sprite == null:
+		return
+	var material := ShaderMaterial.new()
+	material.shader = FROST_SHADER
+	# Move the yellow destination window onto pale cyan.
+	material.set_shader_parameter("robe_hue_low", 0.48)
+	material.set_shader_parameter("robe_hue_high", 0.55)
+	material.set_shader_parameter("robe_saturation", 1.0)
+	sprite.material = material
+
+
+# ---------------------------------------------------------------------------
+# Casts
+# ---------------------------------------------------------------------------
+
+## Pale tell before the nova, the only change to the shared repel.
+func _start_repel_tell() -> void:
+	_set_tell(FROST_TELL, 0.12)
+
+
+## Second phase: one more mark and a shorter warning, nothing else changes.
+func _is_phase_two() -> bool:
+	return health <= max_health * summon_below_health_ratio
+
+
+func _pick_cast() -> void:
+	if _repel_cd_left <= 0.0 and (_player_is_close() or randf() < repel_chance):
+		_pending_cast = Cast.REPEL
+		attack_animation = &"attack2"
+		_start_repel_tell()
+		return
+	_pending_cast = CAST_SPIKES if randf() < 0.5 else Cast.BURST
+	attack_animation = &"attack"
+
+
+func _perform_attack() -> void:
+	match _pending_cast:
+		Cast.REPEL:
+			_repel_player()
+		CAST_SPIKES:
+			_spawn_spikes()
+		_:
+			_shoot_burst()
+
+
+## One mark under the player and the rest to its sides, all grounded and clamped
+## inside the hall. `IceSpikes` owns the warning, the damage and the slow.
+func _spawn_spikes() -> void:
+	if not is_instance_valid(_player):
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	var count := spike_count_phase_two if _is_phase_two() else spike_count
+	var warning := spike_telegraph_phase_two if _is_phase_two() else spike_telegraph
+	var center := _player.global_position.x
+	var spots := PackedVector2Array()
+	for i in count:
+		var offset := (float(i) - float(count - 1) * 0.5) * spike_spacing
+		var x := _clamp_hall_x(center + offset)
+		var ground := Vector2(x, _ground_y_at(x))
+		if not spots.is_empty() and spots[spots.size() - 1].distance_to(ground) < 12.0:
+			continue
+		spots.append(ground)
+	if spots.is_empty():
+		return
+	var spikes: Node2D = SPIKES_SCRIPT.new()
+	spikes.call("setup", self, spots, spike_damage, warning)
+	parent.add_child(spikes)
+	spikes.global_position = Vector2.ZERO

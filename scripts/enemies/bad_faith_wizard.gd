@@ -43,6 +43,8 @@ var music_theme := "boss"
 @export var burst_count: int = 3
 ## Total angle of the fan in degrees (0 = a single line).
 @export var burst_spread_deg: float = 46.0
+## Multiply tint of each bolt, so a variant recolours the shared projectile.
+@export var projectile_tint: Color = Color.WHITE
 
 @export_group("Dark fire")
 ## Column of dark fire dropped on the player's position.
@@ -455,6 +457,7 @@ func _shoot_burst() -> void:
 			continue
 		# Add to the tree first, then position it, so global_position is reliable.
 		parent.add_child(bolt)
+		bolt.modulate = projectile_tint
 		bolt.global_position = spawn
 		var dir := aim.rotated(deg_to_rad(t * burst_spread_deg))
 		if bolt.has_method("setup"):

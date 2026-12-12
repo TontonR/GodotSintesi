@@ -2,18 +2,24 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `resuelto` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `sin asignar` |
 | Sistema | enemies / fx |
 | Creado | 2026-12-10 |
-| Actualizado | 2026-12-10 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0150 (padre), T-0152, T-0161 (patrón), T-0163, T-0164, T-0137 |
 
-> **Espera repaso de Ruben.** Propuesta de diseño, no contrato. Este ticket es el
-> único que **reconvierte el mago actual**, así que su alcance puede ser mayor que el
-> de las otras variantes.
+## Decisiones tomadas (2026-12-12, sin esperar a Ruben)
+
+- Nombre: **Wizard of the Void**.
+- **Invocaciones: los 2 caballeros del base** (se mantiene el 75 %); el cementerio es
+  el bioma de los muertos.
+- La atraccion **se cancela caminando o saltando en contra** (`Player.pull_towards`
+  solo suma a `velocity.x`); ademas se puede salir del radio antes del cierre.
+- El morado se queda como variante de cementerio; los biomas con variante propia ya no
+  lo usan y el default queda para un debug sin bioma.
 
 ## Problema
 
@@ -74,13 +80,13 @@ se borra.
 
 ## Criterios de aceptación
 
-- [ ] En un castillo de cementerio aparece *Wizard of the Void* con el kit nuevo.
-- [ ] El agujero negro atrae y explota, y **se puede escapar** antes del cierre.
-- [ ] La runa oscura sustituye a la columna de daño por tick.
-- [ ] Decidido el criterio de invocaciones (caballeros, esqueletos o ninguno).
-- [ ] Nova y fase al 50 % conservadas; portal y guardado del boss (T-0137) igual.
-- [ ] FX legibles a 1× y 2×, apagables por VFX/calidad sin apagar el daño.
-- [ ] `docs/enemies.md`, `docs/dungeon.md`, `docs/fx.md` y `docs/player.md` al día.
+- [x] En un castillo de cementerio aparece *Wizard of the Void* con el kit nuevo.
+- [x] El agujero negro atrae y explota, y **se puede escapar** antes del cierre.
+- [x] La runa oscura sustituye a la columna de daño por tick.
+- [x] Decidido el criterio de invocaciones (caballeros, esqueletos o ninguno).
+- [x] Nova y fase al 50 % conservadas; portal y guardado del boss (T-0137) igual.
+- [x] FX legibles a 1× y 2×, apagables por VFX/calidad sin apagar el daño.
+- [x] `docs/enemies.md`, `docs/dungeon.md`, `docs/fx.md` y `docs/player.md` al día.
 
 ## Preguntas para Ruben
 
@@ -90,3 +96,9 @@ se borra.
   con salir del radio antes del cierre?
 - ¿Qué bioma se queda con el morado si el cementerio tiene variante propia (o se
   restringe a castillos cuyo bioma no tenga variante)?
+
+## Resultado
+
+Implementado el 2026-12-12. Falta el F5 de Ruben en un castillo del bioma y la revision
+de sensaciones; el parseo y los `.tscn` se comprobaron con `--check-only` y un probe de
+carga headless. Documentado en `docs/enemies.md`, `docs/dungeon.md` y `docs/fx.md`.

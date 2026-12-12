@@ -2,6 +2,29 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-12 — bosses de fuego, hielo y vacío por bioma (T-0163 · T-0164 · T-0165)
+
+- **Fire wizard / *Wizard of the Embers*** (`fire_wizard.gd/.tscn`, desierto): ropa naranja
+  con `storm_robe.gdshader` (ventana 0.02–0.09), sin invocaciones. El `Cast.FIRE`
+  usa `dark_fire_column` con `fire_mode` (rampa `FIRE`), 16 de erupción + 2 por tic, y en
+  fase 2 una segunda columna a 90 px; el proyectil es `ember_orb.gd/.tscn`, 8 de daño, que
+  deja un `ember_puddle.gd` (runa 0.6 s, brasas 2.2 s, 1 por tic de 0.45 s).
+- **Ice wizard / *Wizard of the Frost*** (`ice_wizard.gd/.tscn`, nieve): ropa cian hielo
+  (ventana 0.48–0.55), sin invocaciones ni congelación. `ice_spikes.gd` pone 4 marcas (5 en
+  fase 2), 0.75 s de aviso, 9 de daño y `apply_slow(0.55, 1.2)`; `frost_wave.gd/.tscn` es la
+  medialuna lenta, 4 de daño + slow.
+- **Void wizard / *Wizard of the Void*** (`void_wizard.gd/.tscn`, cementerio): conserva los
+  2 caballeros y el 75 %. `black_hole.gd` avisa 0.8 s mientras `Player.pull_towards` empuja,
+  implosiona 12 en radio 42 px y en fase 2 repite a 0.9 s; `Cast.FIRE` es la misma runa con
+  atracción 0, 14 de daño y una sola detonación. Abanico de 2 proyectiles.
+- `DungeonGenerator._boss_scene_for()`: casos `Desert`, `Snow` y `Cemetery`; los cinco
+  biomas tienen ya su variante.
+- **Nuevo ajuste**: Ajustes → vídeo → **Elemental boss effects** (`VfxSettings.elemental_enabled`,
+  `[vfx] elemental`) apaga el dibujo de los tres kits sin apagar daño, atracción ni tiempos.
+- Docs `enemies`/`dungeon`/`fx`/`player` al día. Parseo y `.tscn` comprobados headless; falta
+  el F5 de Ruben en un castillo de cada bioma.
+- Los tres tickets quedan en `resuelto`.
+
 ## 2026-12-12 — F5 en bloque: 86 tickets cerrados (T-0082)
 
 - **54 tickets que seguían en `revision`** pasan a `cerrado` y a `tickets/resueltos/`: interfaz

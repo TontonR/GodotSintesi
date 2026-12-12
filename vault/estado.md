@@ -7,18 +7,17 @@ _Actualizado 2026-12-12 por `opencode-jorge`_
 | Campo | Valor |
 |---|---|
 | Rama | `feat/tickets-abiertos`, creada desde `main` `91c215f` |
-| Árbol | limpio. **F5 en bloque cerrado**: 86 tickets que sólo esperaban verificación pasan a `cerrado` (T-0082) |
-| Fase | Implementando los tres bosses por bioma que faltaban |
-| Siguiente paso | T-0163 (*Wizard of the Embers*, desierto), T-0164 (*Wizard of the Frost*, nieve) y T-0165 (*Wizard of the Void*, cementerio); después F5 de Ruben en un castillo de cada bioma |
+| Árbol | limpio. Los tres bosses nuevos están implementados y en `resuelto`, esperando F5 |
+| Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
+| Siguiente paso | F5 de Ruben en un castillo de desierto, nieve y cementerio; si las sensaciones cuadran, `cerrado` |
 | Ramas | `main` al día; `feat/tickets-abiertos` para los bosses. Borradas `feat/audio-ost`, `fusion-ruben-forge`, `feat/arena-ultimo-piso`, `feat/boss-veneno-y-teleport` y `feat/pickup-vfx` (todas fusionadas). `enemy-changes` y `feat/shop-new-items` siguen en el remoto porque tienen commits propios sin fusionar |
 | Bloqueos | Ninguno |
 
-> **T-0163 · T-0164 · T-0165 en curso (`opencode-jorge`)**: las tres fichas siguen la
-> propuesta de diseño de 2026-12-10. Decisiones tomadas para no bloquear: sin invocaciones
-> (daño completo, como la tormenta), **con quemadura en el jugador** en fuego (opción A),
-> hielo sólo con `apply_slow` (sin congelación) y vacío con atracción cancelable. Los FX se
-> dibujan en código y se pueden apagar desde Ajustes → vídeo. Al cerrar cada uno: Resultado,
-> `docs/enemies.md`, `docs/dungeon.md`, `docs/fx.md` y `docs/player.md`.
+> **T-0163 · T-0164 · T-0165 implementados (`opencode-jorge`, 2026-12-12)**: fuego sin
+> invocaciones y sin estado de quemadura (columna clara + charco de brasas, opción B); hielo
+> sin invocaciones, sólo `apply_slow` y sin congelación; vacío con los 2 caballeros del base
+> (75 %). El único ajuste nuevo es **Ajustes → vídeo → Elemental boss effects**, que apaga el
+> dibujo de los tres kits sin apagar el daño. Falta F5.
 >
 > **T-0137 abierto (`buffy`)**: la arena del boss no guarda `boss_defeated`; cargar dentro
 > revive al mago y rebloquea el portal. Documentado como hueco en `docs/dungeon.md`.
@@ -34,7 +33,7 @@ _Actualizado 2026-12-12 por `opencode-jorge`_
 | Agente | Trabajando en | Ficheros que toca |
 |---|---|---|
 | `humano-ruben` | F5 de los bosses nuevos y decisiones de diseño | — |
-| `opencode-jorge` | T-0163, T-0164 y T-0165 | `scripts/enemies/`, `scenes/enemies/`, `scenes/structures/castle/`, `scripts/fx/`, `docs/*`, `vault/*` |
+| `opencode-jorge` | Libre; T-0163/64/65 en `resuelto` esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `docs/*`, `vault/*` |
 | `buffy` | T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/structures/castle/`, `assets/map/`, `docs/dungeon.md` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
@@ -43,10 +42,10 @@ _Actualizado 2026-12-12 por `opencode-jorge`_
 ## Últimos cierres
 
 | Fecha | Ticket | Qué |
-| 2026-12-10 | — | Shatter para enemigos sin sangre (`SpriteFusionShatter`), sangre azul en el fantasma, chispas eliminadas del slash y fix de aterrizaje del toad. Docs `enemies`/`fx` al día |
 |---|---|---|
-| 2026-12-12 | T-0082 | F5 en bloque: 54 tickets en `revision` y 32 en `resuelto` pasan a
-`cerrado`; roadmap, changelog y estado sincronizados |
+| 2026-12-12 | T-0163 · T-0164 · T-0165 | *Wizard of the Embers/Frost/Void*: boss de desierto, nieve y cementerio, con sus kits de columna/charco, pinchos/onda y agujero negro/runa; toggle elemental en Ajustes |
+| 2026-12-12 | T-0082 | F5 en bloque: 54 tickets en `revision` y 32 en `resuelto` pasan a `cerrado`; roadmap, changelog y estado sincronizados |
+| 2026-12-10 | — | Shatter para enemigos sin sangre (`SpriteFusionShatter`), sangre azul en el fantasma, chispas eliminadas del slash y fix de aterrizaje del toad. Docs `enemies`/`fx` al día |
 | 2026-12-04 | T-0152 | *Wizard of the Rot*, boss de veneno del castillo de pradera: bioma de la puerta en `start()` y en `save_state()`, `BOSS_BY_BIOME`, orbe que estalla en nube, charco telegrafiado con veneno y 20 % de slow, 2 slimes sin fuego oscuro y portal verde. Sin texturas nuevas. Sin F5 |
 | 2026-12-04 | T-0153 | Choque del parry con el VFX `impact` de Sprite Fusion: `SpriteFusionParry` (estrella de 8 púas, esquirlas, anillo y chispas con estela), tinte dorado o cian, `PARRY!` y sacudida intactos. Estrella de 4 frames y anillo de 1 px sobre la receta. Capturas a 1×, cian y 2×. Sin F5 |
 | 2026-12-04 | T-0147 | Luciérnagas de noche en los bosques: `Fireflies` (receta `fireflies`, MIT) con pool fijo de 26 puntos, encendido por `night_factor()` y sólo en `Red Forest`/`Meadow`, reciclaje por rect visible y casilla en Ajustes. Captura de la escena real. Sin F5 |
@@ -79,9 +78,7 @@ _Actualizado 2026-12-12 por `opencode-jorge`_
 | 2026-12-01 | T-0110 · T-0112 · T-0114 · T-0115 | Superficie real, `world_generator` en módulos, filtro de pantalla y sangre del castillo |
 | 2026-11-27 | T-0078 · T-0100 · T-0101 · T-0102 · T-0104 · T-0107 · T-0108 · T-0109 | Tienda, puertas, ajustes, vuelta del castillo, debug, hojas del arbusto |
 | 2026-11-25 | T-0080 · T-0093 · T-0094 | Guardado por piso, VFX ambientales y sangre de Sprite Fusion |
-
 ## Riesgos vivos
-
 - **Toda la interfaz lee `resources/ui/game_theme.tres`**: un color o margen nuevo se toca
   ahí, no en la escena. Las variaciones no pueden llamarse como una clase nativa de Godot
   (`MenuButton` ya obligó a renombrar `MenuAction`). Si se añade una pantalla, se le asigna

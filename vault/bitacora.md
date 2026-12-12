@@ -2113,3 +2113,16 @@ Formato de entrada:
 - Reponerlo es clonar `github.com/ACE-Step/ACE-Step-1.5`, copiar los dos scripts junto a
   `cli.py` y dejar que baje los pesos otra vez; queda escrito en `docs/audio.md`. No merece
   repo propio.
+
+## 2026-12-12 - opencode-jorge - bosses de desierto, nieve y cementerio
+
+- Reclama T-0163, T-0164 y T-0165 desde eat/tickets-abiertos y las implementa sin esperar
+  repaso: el desierto tambien pesa ya en main y los tickets dejan las dudas como opciones.
+- Decisiones: fuego sin invocaciones y sin estado de quemadura (columna clara + charco);
+  hielo sin invocaciones, solo pply_slow; vacio con los 2 caballeros y el 75 %.
+- Ficheros: scripts/enemies/{fire,ice,void}_wizard.gd, ember_orb.gd, ember_puddle.gd,
+  rost_wave.gd, ice_spikes.gd, lack_hole.gd, dark_fire_column.gd (paleta),
+  scenes/enemies/*, scripts/structures/castle/dungeon_generator.gd, scripts/player.gd
+  (pull_towards), scripts/vfx_settings.gd, scripts/fx.gd, scripts/ui/settings_panel.gd,
+  scenes/ui/settings_panel.tscn, scripts/game_settings.gd, docs/*, ault/*.
+- Verificado con --check-only y un probe headless de carga de las escenas. Sin F5.

@@ -76,6 +76,7 @@ const TRANSLATIONS := {
 	"settings.poison": ["Poison effects", "Efectos de veneno"],
 	"settings.fireflies": ["Fireflies at night", "Luciérnagas de noche"],
 	"settings.lightning": ["Lightning effects", "Efectos eléctricos"],
+	"settings.elemental": ["Elemental boss effects", "Efectos de jefes elementales"],
 	"settings.debug_tools": ["Debug tools", "Herramientas de desarrollo"],
 	"settings.controls": ["Controls", "Controles"],
 	"settings.reset_keys": ["Reset keys", "Restaurar teclas"],

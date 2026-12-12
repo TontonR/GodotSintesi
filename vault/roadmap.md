@@ -22,9 +22,9 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0092](tickets/pendientes/T-0092-investigar-sprite-fusion.md) | docs | Investigar Sprite Fusion: export a Godot, MCP/API de pixel art, coste y claves | `abierto` |
 | [T-0137](tickets/pendientes/T-0137-boss-derrotado-no-se-guarda.md) | mundo/guardado | La arena del boss no guarda que el mago esté muerto: al cargar revive y el portal se bloquea | `revision` |
 | [T-0141](tickets/resueltos/T-0141-spawn-invisible-y-fundido.md) | world / player | El spawn cae invisible y aparece con el fundido tras aterrizar (descartado: lo sustituye T-0142) | `cerrado` |
-| [T-0163](tickets/pendientes/T-0163-boss-fuego-desierto.md) | enemies / fx | *Wizard of the Embers*: boss de fuego del castillo de desierto (propuesta, espera repaso de Ruben) | `abierto` |
-| [T-0164](tickets/pendientes/T-0164-boss-hielo-nieve.md) | enemies / fx | *Wizard of the Frost*: boss de hielo del castillo de nieve (propuesta, espera repaso de Ruben) | `abierto` |
-| [T-0165](tickets/pendientes/T-0165-boss-vacio-cementerio.md) | enemies / fx | *Wizard of the Void*: boss de agujeros negros del castillo de cementerio (propuesta, espera repaso de Ruben) | `abierto` |
+| [T-0163](tickets/resueltos/T-0163-boss-fuego-desierto.md) | enemies / fx | *Wizard of the Embers*: boss de fuego del castillo de desierto (implementado, falta F5) | `resuelto` |
+| [T-0164](tickets/resueltos/T-0164-boss-hielo-nieve.md) | enemies / fx | *Wizard of the Frost*: boss de hielo del castillo de nieve (implementado, falta F5) | `resuelto` |
+| [T-0165](tickets/resueltos/T-0165-boss-vacio-cementerio.md) | enemies / fx | *Wizard of the Void*: boss de agujeros negros del castillo de cementerio (implementado, falta F5) | `resuelto` |
 | `T-0077` | mundo | Enemigos exclusivos y loot table por estructura simple (previsto) | `abierto` |
 | `T-0081` | enemigos | Boss, arena y loot exclusivo (previsto) | `abierto` |
 | `T-0082` | docs | F5 en bloque y documentación (hecho el 2026-12-12) | `cerrado` |

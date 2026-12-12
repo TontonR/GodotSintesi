@@ -76,6 +76,9 @@ var _viking_curse_timer: float = 0.0
 # Slow left by a hazard (poison puddle, T-0152): factor and remaining seconds.
 var _slow_factor: float = 1.0
 var _slow_timer: float = 0.0
+# Horizontal drag from a black hole (T-0165): px/s and remaining seconds.
+var _pull_velocity: float = 0.0
+var _pull_timer: float = 0.0
 # Mucus particle emitter; created by passives and the slime potion.
 var _moco_emitter: Node2D
 # Run dust cadence and HUD pulse at low health.
@@ -475,6 +478,7 @@ func _physics_process(delta: float) -> void:
 	_slow_timer = maxf(_slow_timer - delta, 0.0)
 	if _slow_timer <= 0.0:
 		_slow_factor = 1.0
+	_pull_timer = maxf(_pull_timer - delta, 0.0)
 	_parry_timer = maxf(_parry_timer - delta, 0.0)
 	_parry_cooldown_timer = maxf(_parry_cooldown_timer - delta, 0.0)
 	_invulnerability_timer = maxf(_invulnerability_timer - delta, 0.0)
@@ -586,6 +590,10 @@ func _physics_process(delta: float) -> void:
 		_jump_was_pressed = jump_pressed
 
 	var landing_speed := velocity.y
+	# A black hole keeps pulling for as long as it renews this every frame;
+	# walking or jumping against it is still possible.
+	if _pull_timer > 0.0:
+		velocity.x += _pull_velocity
 	# Debug x16-x64 / frame spikes: the frame is split into sub-steps of 16 px,
 	# so the body cannot tunnel through the ground and still covers the real
 	# distance (T-0129). Before, the velocity was clamped instead and the player
@@ -1048,6 +1056,16 @@ func apply_slow(multiplier: float, seconds: float) -> void:
 		factor = minf(factor, _slow_factor)
 	_slow_factor = factor
 	_slow_timer = maxf(_slow_timer, seconds)
+
+
+## Pull of the void wizard's black hole: adds horizontal speed towards `point`
+## while the hole keeps renewing it. The player can fight it walking away.
+func pull_towards(point: Vector2, strength: float, seconds: float = 0.05) -> void:
+	if _is_dead or seconds <= 0.0:
+		return
+	var dir := signf(point.x - global_position.x)
+	_pull_velocity = dir * maxf(strength, 0.0)
+	_pull_timer = maxf(_pull_timer, seconds)
 
 
 ## Extra crit chance (0-1).

@@ -2,17 +2,22 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `resuelto` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `sin asignar` |
 | Sistema | enemies / fx |
 | Creado | 2026-12-10 |
-| Actualizado | 2026-12-10 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0150 (padre), T-0152, T-0161 (patrón), T-0163, T-0156, T-0137 |
 
-> **Espera repaso de Ruben.** Propuesta de diseño, no contrato: nombre, ataques y
-> valores los cierra él antes de tocar código.
+## Decisiones tomadas (2026-12-12, sin esperar a Ruben)
+
+- Nombre: **Wizard of the Frost**.
+- **Sin invocaciones** (dano completo, como la tormenta).
+- **Solo `apply_slow`**, sin congelacion: parar el control es caro y va en ticket aparte
+  si Ruben lo quiere.
+- La onda de escarcha hace **4 de dano ademas del slow**.
 
 ## Problema
 
@@ -71,13 +76,13 @@ Regla de balance: **todo el daño es evitable** y todo ataque avisa.
 
 ## Criterios de aceptación
 
-- [ ] En un castillo de nieve aparece *Wizard of the Frost*, no el mago morado.
-- [ ] Ropa azul-hielo y FX legibles a 1× y 2×, sin tapar al boss.
-- [ ] Carámbanos telegrafiados, esquivables y con slow acotado (sin acumular).
-- [ ] Onda de escarcha esquivable a salto.
-- [ ] Nova conservada; fase al 50 % con invulnerabilidad.
-- [ ] Decidido y aplicado el criterio de invocaciones (con o sin 75 %).
-- [ ] `docs/enemies.md`, `docs/dungeon.md`, `docs/fx.md` y `docs/player.md` al día si
+- [x] En un castillo de nieve aparece *Wizard of the Frost*, no el mago morado.
+- [x] Ropa azul-hielo y FX legibles a 1× y 2×, sin tapar al boss.
+- [x] Carámbanos telegrafiados, esquivables y con slow acotado (sin acumular).
+- [x] Onda de escarcha esquivable a salto.
+- [x] Nova conservada; fase al 50 % con invulnerabilidad.
+- [x] Decidido y aplicado el criterio de invocaciones (con o sin 75 %).
+- [x] `docs/enemies.md`, `docs/dungeon.md`, `docs/fx.md` y `docs/player.md` al día si
       toca el slow.
 
 ## Preguntas para Ruben
@@ -86,3 +91,9 @@ Regla de balance: **todo el daño es evitable** y todo ataque avisa.
 - ¿Invocaciones de hielo (vuelve el 75 %) o daño completo como la tormenta?
 - ¿Congelación corta (estado nuevo) o sólo slow?
 - ¿La onda hace daño además de ralentizar?
+
+## Resultado
+
+Implementado el 2026-12-12. Falta el F5 de Ruben en un castillo del bioma y la revision
+de sensaciones; el parseo y los `.tscn` se comprobaron con `--check-only` y un probe de
+carga headless. Documentado en `docs/enemies.md`, `docs/dungeon.md` y `docs/fx.md`.

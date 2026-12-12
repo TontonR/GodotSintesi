@@ -30,6 +30,12 @@ const BOSS_SCENE := preload("res://scenes/enemies/bad_faith_wizard.tscn")
 const POISON_BOSS_SCENE := preload("res://scenes/enemies/poison_wizard.tscn")
 ## Boss of a red-forest castle: the storm variant (T-0161).
 const ELECTRIC_BOSS_SCENE := preload("res://scenes/enemies/electric_wizard.tscn")
+## Boss of a desert castle: the fire variant (T-0163).
+const FIRE_BOSS_SCENE := preload("res://scenes/enemies/fire_wizard.tscn")
+## Boss of a snow castle: the frost variant (T-0164).
+const ICE_BOSS_SCENE := preload("res://scenes/enemies/ice_wizard.tscn")
+## Boss of a cemetery castle: the void variant (T-0165).
+const VOID_BOSS_SCENE := preload("res://scenes/enemies/void_wizard.tscn")
 const TILE_SIZE := 32
 ## Violet of the portal that opens on the arena after the boss dies.
 const PORTAL_COLOR := Color(0.62, 0.24, 1.0, 1.0)
@@ -605,6 +611,12 @@ func _boss_scene_for(biome_name: String) -> PackedScene:
 			return POISON_BOSS_SCENE
 		"Red Forest":
 			return ELECTRIC_BOSS_SCENE
+		"Desert":
+			return FIRE_BOSS_SCENE
+		"Snow":
+			return ICE_BOSS_SCENE
+		"Cemetery":
+			return VOID_BOSS_SCENE
 		_:
 			return BOSS_SCENE
 

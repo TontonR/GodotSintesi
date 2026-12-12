@@ -408,3 +408,16 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   only the drawing and the flash go.
 - **Not verified in-engine**: closed without running Godot (repo rule). Parse, shader
   compile and feel are for the F5 inside a red-forest castle.
+
+## Elemental boss kits (2026-12-12, T-0163 / T-0164 / T-0165)
+
+- **All drawn in code, no new textures**: the fire column reuses the shared orb port
+  (dark_fire_column.gd, ire_mode swaps the magenta ramp for the ember one), the ember
+  orb and coals (ember_orb.gd, ember_puddle.gd), the ice marks and spikes
+  (ice_spikes.gd), the frost crescent (rost_wave.gd) and the void hole/rune
+  (lack_hole.gd). Each node checks x.elemental_vfx_enabled() in _draw() only, so the
+  damage, the pull and the timings keep working with the effects off.
+- **Robe hue**: the fire and frost wizards reuse storm_robe.gdshader with the destination
+  window moved to orange ( .02-0.09) and pale cyan ( .48-0.55); no new shader.
+- **Toggle**: Settings -> video **Elemental boss effects** (VfxSettings.elemental_enabled,
+  [vfx] elemental, EN/ES). One switch covers fire, frost and void.

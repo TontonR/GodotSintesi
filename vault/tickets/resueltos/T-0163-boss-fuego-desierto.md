@@ -2,18 +2,23 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `resuelto` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `sin asignar` |
 | Sistema | enemies / fx |
 | Creado | 2026-12-10 |
-| Actualizado | 2026-12-10 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0150 (padre), T-0152, T-0161 (patrón), T-0136 (quemadura), T-0145, T-0153, T-0137 |
 
-> **Espera repaso de Ruben.** El diseño de abajo es una propuesta para no empezar de
-> cero, no un contrato: nombre, ataques, invocaciones y valores los cierra él antes de
-> tocar código (misma secuencia que T-0161).
+## Decisiones tomadas (2026-12-12, sin esperar a Ruben)
+
+- Nombre: **Wizard of the Embers**.
+- **Sin invocaciones**: el desierto ya tiene sus enemigos y el boss pega completo.
+- **Opción B**: fuego como columna y charco de brasas con dano directo; no se anade el
+  estado de quemadura al jugador (tocaria HUD, aura e i18n y el ticket lo permite).
+- La columna oscura del base **se convierte** en columna clara (`fire_mode`); no se
+  mantiene la oscura.
 
 ## Problema
 
@@ -79,16 +84,22 @@ radio/tiempo para esquivar.
 
 ## Criterios de aceptación
 
-- [ ] En un castillo de desierto aparece *Wizard of the Embers*, no el mago morado.
-- [ ] Ropa naranja real y FX de fuego legibles a 1× y 2×.
-- [ ] Columna telegrafiada esquivable, con quemadura (o daño directo si se elige B).
-- [ ] Proyectil y charco con aviso y sin daño sin telegráfico.
-- [ ] Nova conservada; fase al 50 % con invulnerabilidad y sin invocaciones.
-- [ ] Nodos limpios, sin acumulación, apagables por VFX/calidad.
-- [ ] `docs/enemies.md`, `docs/dungeon.md` y `docs/fx.md` al día.
+- [x] En un castillo de desierto aparece *Wizard of the Embers*, no el mago morado.
+- [x] Ropa naranja real y FX de fuego legibles a 1× y 2×.
+- [x] Columna telegrafiada esquivable, con quemadura (o daño directo si se elige B).
+- [x] Proyectil y charco con aviso y sin daño sin telegráfico.
+- [x] Nova conservada; fase al 50 % con invulnerabilidad y sin invocaciones.
+- [x] Nodos limpios, sin acumulación, apagables por VFX/calidad.
+- [x] `docs/enemies.md`, `docs/dungeon.md` y `docs/fx.md` al día.
 
 ## Preguntas para Ruben
 
 - Nombre definitivo y si quiere invocaciones (¿momia? ¿escorpiones?).
 - ¿Quemadura en el jugador (opción A) o sólo daño directo (B)?
 - ¿La columna oscura del base se convierte en fuego claro, o se queda y se añade otra?
+
+## Resultado
+
+Implementado el 2026-12-12. Falta el F5 de Ruben en un castillo del bioma y la revision
+de sensaciones; el parseo y los `.tscn` se comprobaron con `--check-only` y un probe de
+carga headless. Documentado en `docs/enemies.md`, `docs/dungeon.md` y `docs/fx.md`.

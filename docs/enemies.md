@@ -312,6 +312,62 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   `[vfx] lightning`). With it off every attack keeps its damage and timing; the drawing
   and the screen flash go with it.
 
+## Wizard of the Embers (desert variant, 2026-12-12, T-0163)
+
+- **Who**: `scenes/enemies/fire_wizard.tscn` / `scripts/enemies/fire_wizard.gd`
+  (`fire_wizard`), inheriting `bad_faith_wizard`. A **Desert** castle picks it in
+  `DungeonGenerator._boss_scene_for()`.
+- **Inherited untouched**: HP 750, the 50 % phase break (0.5 s invulnerability, portal and
+  save, T-0137) and the 15 s teleport. The repel nova stays (0 damage, orange tell).
+- **No summons**: `summon_scene`/`summon_portal_scene` null, so no pull, no second wave and
+  **no 75 % damage cut**.
+- **Orange robe**: `storm_robe.gdshader` with the destination window moved to `0.02–0.09`.
+  Blood (0.95, 0.45, 0.2).
+- **Fire column**: the shared `dark_fire_column.tscn` with `fire_mode = true`
+  (`dark_fire_column.gd` swaps its magenta ramp for `FIRE`). Warning 0.8 s, **16** eruption
+  plus **2** per tick; in phase 2 the warning drops to 0.65 s and a **second column** lands
+  `90 px` to the player's right. `Cast.FIRE` is this cast, never the dark one.
+- **Ember orb** (`ember_orb.gd/.tscn`, `Cast.BURST`): 160 px/s, **8** direct damage, and
+  where it lands leaves an `ember_puddle.gd` patch (0.6 s rune, 2.2 s of coals, **1** per
+  0.45 s tick). Guard, parry and player hits destroy the orb with no coals.
+- **Damage is direct; there is no burn status on the player** (design option B in the
+  ticket): fire is the column and the coals, not a DoT state.
+- **Toggle**: Settings → video **Elemental boss effects** (`VfxSettings.elemental_enabled`)
+  skips the drawing, never the damage.
+
+## Wizard of the Frost (snow variant, 2026-12-12, T-0164)
+
+- **Who**: `scenes/enemies/ice_wizard.tscn` / `scripts/enemies/ice_wizard.gd`
+  (`ice_wizard`), inheriting `bad_faith_wizard`. A **Snow** castle picks it.
+- **Inherited untouched**: HP 750, phase break, teleport, portal/save, the cyan repel nova.
+- **No summons**: no knights, no 75 % cut, `Cast.FIRE` cannot come out.
+- **Pale cyan robe**: `storm_robe.gdshader` with the destination window at `0.48–0.55`.
+  Blood (0.8, 0.95, 1.0).
+- **Ice spikes (main attack)** (`ice_spikes.gd`): 4 floor marks (5 in phase 2), one under
+  the player and the rest to the sides, clamped to the hall. 0.75 s warning (0.65 in phase
+  2), then a 0.3 s spike: **9 damage** plus the shared `Player.apply_slow(0.55, 1.2)` if the
+  player's feet are on a mark. Walking out is the dodge.
+- **Frost wave** (`frost_wave.gd/.tscn`): slow crescent, 140 px/s, **4 damage** + slow,
+  jumped over.
+- **No freeze**: the slow is the whole control; nothing new touches input or HUD.
+- **Toggle**: the shared **Elemental boss effects** switch.
+
+## Wizard of the Void (cemetery variant, 2026-12-12, T-0165)
+
+- **Who**: `scenes/enemies/void_wizard.tscn` / `scripts/enemies/void_wizard.gd`
+  (`void_wizard`), inheriting `bad_faith_wizard`. A **Cemetery** castle picks it; it is the
+  canonical purple kit (robe untouched, violet blood).
+- **Summons kept**: the two dark knights and the **75 % damage cut** while they stand, as in
+  the base wizard; the cemetery is the biome of the dead.
+- **Black hole** (`black_hole.gd`, `Cast.HOLE`): warns 0.8 s (0.7 in phase 2) while
+  `Player.pull_towards(90 px/s)` nudges the body; implodes for **12 damage** in a 42 px
+  radius plus a short knockback. Walking/jumping against the pull works. In phase 2 a second
+  hole opens 0.9 s after the warning.
+- **Dark rune**: `Cast.FIRE` is now the same `black_hole.gd` with `pull_strength = 0`: 0.7 s
+  warning, **14 damage**, one detonation instead of damage per tick.
+- **Bolt fan**: 2 bolts over 30° instead of 3, paying for the hole. Repel nova kept.
+- **Toggle**: the shared **Elemental boss effects** switch.
+
 ## Debug training dummy (2026-11-19)
 
 - `scenes/enemies/training_dummy.tscn` + `scripts/enemies/training_dummy.gd` (`EnemyBase`):
