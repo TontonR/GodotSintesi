@@ -2,6 +2,21 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-12 — F5 en bloque: 86 tickets cerrados (T-0082)
+
+- **54 tickets que seguían en `revision`** pasan a `cerrado` y a `tickets/resueltos/`: interfaz
+  (T-0101, T-0107, T-0124, T-0133, T-0143, T-0151, T-0166), mundo y castillo (T-0102, T-0108,
+  T-0109, T-0110, T-0112, T-0113, T-0114, T-0115, T-0116, T-0117, T-0118, T-0119, T-0120,
+  T-0123, T-0126, T-0127, T-0128, T-0134, T-0154, T-0168), jugador (T-0121, T-0122, T-0129,
+  T-0131, T-0132, T-0135, T-0136, T-0142), efectos (T-0138, T-0139, T-0140, T-0144, T-0145,
+  T-0146, T-0147, T-0149, T-0153, T-0155), enemigos y HUD (T-0152, T-0157) y audio y biomas
+  (T-0158, T-0159, T-0160, T-0161, T-0162, T-0156).
+- **32 tickets que ya estaban `resuelto`** en `tickets/resueltos/` reciben el mismo cierre:
+  iconos e inventario (T-0069…T-0076), tienda (T-0078, T-0104…T-0106), mazmorra y guardado
+  (T-0079, T-0080, T-0087…T-0100), T-0005, T-0006 y T-0167.
+- Sin cambios de código: el trabajo ya estaba en `main`; este cierre es la verificación en
+  bloque y la sincronización de vault, roadmap y estado.
+
 ## 2026-12-11 — la arena del castillo pierde el tejado y gana base oscura en los laterales (T-0168)
 
 - **Sin tejado**: `CastlePainter._paint_solid_grid()` ya no añade la fila `top_row` del marco

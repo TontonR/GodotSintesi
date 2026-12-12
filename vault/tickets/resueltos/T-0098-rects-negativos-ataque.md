@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `fix` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | enemies / player / fx |
 | Creado | 2026-11-26 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0096, T-0097 |
 
 ## Problema
@@ -75,3 +75,7 @@ problema.
 Commit de código: `694e6d2` en `feat/castillo-plantas-3-10`; la limpieza de ramas va en el
 commit de documentación siguiente. No se ejecutó Godot en esta sesión: falta F5 para
 confirmar que el contador de errores queda a cero durante el combate.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

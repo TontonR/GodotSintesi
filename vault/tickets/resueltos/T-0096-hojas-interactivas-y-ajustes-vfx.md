@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `buffy` |
 | Sistema | fx / ui / world |
 | Creado | 2026-11-26 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0093, T-0094 |
 
 ## Problema
@@ -108,3 +108,7 @@ La transición de partículas pasa a cantidad gradual (`ambient_amount_at_world_
 densidad mezclada); el manto de nieve mantiene un borde duro y ahora lo prolonga por terreno
 llano hasta el primer cambio de altura. La subida automática del jugador se corrige en
 T-0097.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

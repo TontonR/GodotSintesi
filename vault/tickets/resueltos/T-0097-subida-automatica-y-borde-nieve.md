@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `fix` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | player / world |
 | Creado | 2026-11-26 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0093, T-0096 |
 
 ## Problema
@@ -97,3 +97,7 @@ Verificación headless (Godot 4.7.2, arneses temporales retirados):
 - `game.tscn` real, semilla 12345, inmortal y D mantenida: avance de 898 px a 1×, 2.739 px
   a 16×, 3.328 px a 32× y 3.579 px a 64×, sin errores de física en el log.
 - F5 visual pendiente; el caso 64× es una prueba de estrés, no la velocidad de juego.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

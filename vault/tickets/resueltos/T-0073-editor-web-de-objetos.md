@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `opencode-jorge` |
 | Sistema | docs / vault |
 | Creado | 2026-11-17 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0065, T-0072 |
 
 ## Problema
@@ -65,3 +65,7 @@ ver los 44 de un vistazo ni de saber qué está pendiente de pasar al juego.
   etiqueta de solo lectura y es el servidor el que fuerza `en proceso` al guardar. Los
   valores del recurso pasan a un desplegable de opciones avanzadas: el editor no lee el
   `.tres`, solo la tabla copiada en la ficha.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `chore` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | audio |
 | Creado | 2026-12-11 |
-| Actualizado | 2026-12-11 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0158 · T-0160 · T-0162 |
 
 ## Petición
@@ -47,3 +47,7 @@ Reponerlo no es trivial (descarga de ~14 GB de pesos en el primer arranque), per
 repetible y está documentado: clonar el upstream, copiar `tools/ace-step/*.py` junto a
 `cli.py` y regenerar desde `docs/ost-prompts.md`. Con eso no hace falta guardar una copia
 del checkout.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

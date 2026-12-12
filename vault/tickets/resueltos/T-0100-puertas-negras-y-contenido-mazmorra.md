@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-11-27 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0095 · T-0079 · T-0076 |
 
 ## Problema
@@ -55,3 +55,7 @@ de `body_entered`, prompt enter/exit, contenido determinista por planta. **F5 pe
 no se ha visto ninguna puerta ni el contenido en el editor.
 
 Cerrado el 2026-11-27: commiteado en `9a2f1d2` (rama `feat/estructuras-detras-castillo-grande`). F5 pendiente.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

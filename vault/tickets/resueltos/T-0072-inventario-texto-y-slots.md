@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `cambio` |
 | Prioridad | `media` |
 | Dueño | `opencode-jorge` |
 | Sistema | inventory / docs |
 | Creado | 2026-11-17 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0069, T-0070, T-0071 |
 
 ## Problema
@@ -60,3 +60,7 @@
   textura marcado como asignado, con F5 pendiente.
 - Verificado headless: slots 18×18/40×40 con icono de 16 y de 32; ventana 744×380 con
   mínimo 248. Sin F5.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

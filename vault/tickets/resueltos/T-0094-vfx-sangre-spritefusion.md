@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `buffy` |
 | Sistema | fx |
 | Creado | 2026-11-26 |
-| Actualizado | 2026-11-26 (chorro al golpe) |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0092, T-0093, T-0029, T-0043 |
 
 ## Problema
@@ -60,3 +60,7 @@ F5 todavía.
 `fx.enemy_hit()` ya no deja solo chispas: crea un `SpriteFusionBlood` más pequeño
 (`amount` 0,55, `size` 0,8) y lo lanza hacia el lado contrario al jugador, con el
 `blood_color` del enemigo. La muerte conserva el estallido radial. F5 pendiente.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

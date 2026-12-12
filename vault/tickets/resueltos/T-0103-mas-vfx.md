@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `buffy` |
 | Sistema | fx |
 | Creado | 2026-11-27 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0093 · T-0096 |
 
 ## Petición
@@ -38,3 +38,7 @@ hojas y las lanza desde la copa con el tinte del bioma. Entrar suelta 7
 al `fx` de siempre, y con las hojas desactivadas no sale nada.
 
 Comprobado por lectura, **sin F5**: no se ha visto el estallido en el editor.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

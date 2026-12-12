@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `bug` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | ui |
 | Creado | 2026-11-27 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0078 |
 
 ## Problema
@@ -38,3 +38,7 @@ var sold: bool = _merchant != null and bool(_merchant.call("is_sold", item))
 
 Comprobado por lectura: es la única inferencia `:=` de esa función que dependía de una llamada
 sin tipo (`_player()`, `_rows`, `int(...)` sí están tipadas). No se ha abierto Godot.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

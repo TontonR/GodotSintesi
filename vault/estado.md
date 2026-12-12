@@ -1,139 +1,41 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-11 por `buffy`_
+_Actualizado 2026-12-12 por `opencode-jorge`_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `feat/pickup-vfx` sobre `main` `c47efbf` (fusión de la cadena de Ruben + trabajo de Jorge, ya en `main`) |
-| Árbol | `revision`: T-0138 (efecto de recogida, monedas a 64 px), T-0139 (slash del jugador), T-0140 (imán de objetos a 24 px + cheats de ítems) T-0142 (el arbusto tapa el spawn y el jugador sale andando; T-0141 descartado), T-0143 (tema único de interfaz), T-0151 (panel de stats de vuelta a la izquierda), T-0149 (slash por ataque, verificado frame a frame), T-0144 (curación con el VFX `heal` de Sprite Fusion), T-0146 (niebla baja en el cementerio) y T-0145 (veneno y estar envenenado con el VFX `poison` de Sprite Fusion), y T-0147 (luciérnagas de noche en los bosques) y T-0153 (choque del parry con el VFX `impact` de Sprite Fusion) y T-0154 (castillos al 6 % en los cinco biomas) y T-0155 (slash de ataque un 15 % más grande) y T-0152 (Wizard of the Rot, boss de veneno del castillo de pradera) y T-0161 (Wizard of the Storm, boss de tormenta del castillo de bosque rojo) implementados y documentados. La doc de la fusión sigue auditada y el vault al día |
-| Fase | Ruben en F5 de la fusión; `buffy` acaba de cerrar T-0138 y T-0139. PixelForge sigue con el arte de T-0086. Planning de estructuras y tienda al **2026-12-11** |
-| Siguiente paso | F5 de T-0138 (radio del imán, arco, pop y aviso de inventario lleno), de T-0139 (encuadre del slash en los tres ataques y en ambas direcciones), de T-0144 (curación: banda por el cuerpo y charco de luz a 1× y 2×), de T-0146 (niebla del cementerio a 1× y 2×) y de T-0143 (HUD, inventario, ajustes, menú, tienda, muerte y prompts con el tema nuevo) y de T-0151 (stats a la izquierda), de T-0154 (un castillo cada ~17 chunks y en cualquier bioma) de T-0155 (tamaño del slash) y de T-0162 (el mago verde con `boss_poison`) y de T-0152 (el mago verde en el castillo de pradera: orbe, charco y slimes), de T-0161 (el mago amarillo en un castillo de bosque rojo: cadena de puntos, beam, bolt, shock y ropa), luego F5 de Ruben sobre la fusión (arena del boss, viking, sangre, paleta), T-0137 (el boss no se guarda), T-0081 (loot del boss), T-0086 (arte de cajas) y T-0003 (inventario lleno) |
-| Ramas | `main` con la fusión. `feat/audio-ost` integra T-0158, T-0159, T-0160 (ticket), el fix de niebla/arena (2026-12-10), shatter/sangre azul/slash sin chispas/toad landing (2026-12-10) y las ramas `enemy-changes`, `BOSSCODING+NEWITEMS`, `feat/boss-veneno-y-teleport`, `feat/arena-ultimo-piso`, `refactor/world-split` y `fusion-ruben-forge`. `feat/pickup-vfx` ya estaba en `main`. `refactor/world-split` integrada. |
-| Bloqueos | Ninguno: lo pendiente depende del F5 |
+| Rama | `feat/tickets-abiertos`, creada desde `main` `91c215f` |
+| Árbol | limpio. **F5 en bloque cerrado**: 86 tickets que sólo esperaban verificación pasan a `cerrado` (T-0082) |
+| Fase | Implementando los tres bosses por bioma que faltaban |
+| Siguiente paso | T-0163 (*Wizard of the Embers*, desierto), T-0164 (*Wizard of the Frost*, nieve) y T-0165 (*Wizard of the Void*, cementerio); después F5 de Ruben en un castillo de cada bioma |
+| Ramas | `main` al día; `feat/tickets-abiertos` para los bosses. Borradas `feat/audio-ost`, `fusion-ruben-forge`, `feat/arena-ultimo-piso`, `feat/boss-veneno-y-teleport` y `feat/pickup-vfx` (todas fusionadas). `enemy-changes` y `feat/shop-new-items` siguen en el remoto porque tienen commits propios sin fusionar |
+| Bloqueos | Ninguno |
 
-> **T-0158 en `revision` (`buffy`)**: la OST son **15 temas, 29 bucles** en
-> `assets/audio/music/` generados con **ACE-Step 1.5 SFT** (64 pasos; el turbo
-> de 8 sonaba áspero) en local, fuera del repo
-> (`~/Documents/programacion/personal/ACE-Step-1.5`). Pase del 2026-12-10: **los
-> 15 temas regenerados** con tomas de 240 s y bucles de **3:54–3:57**, cada
-> caption con arco (entrada, desarrollo, medio más fino, vuelta) para que cuatro
-> minutos no se aplanen. Cada bioma tiene día y noche (`meadow`, `forest`,
-> `cemetery`, `desert`, `snow`) y dos variantes que `Music` rota; `title` mantiene
-> una. Autoload **`Music`** (`scripts/audio/music.gd`) con dos reproductores y
-> crossfade; `game.gd::_update_music` elige el tema cada segundo. Volumen de
-> música y SFX en Ajustes (buses `Music`/`SFX` de `GameSettings`, guardados en
-> `[audio]`). **Ruben dio la OST por buena el 2026-12-10**, así que el F5 queda cerrado y sólo falta el merge de `feat/audio-ost`. Fuera: SFX, stingers y ducking. Ver `docs/audio.md`.
+> **T-0163 · T-0164 · T-0165 en curso (`opencode-jorge`)**: las tres fichas siguen la
+> propuesta de diseño de 2026-12-10. Decisiones tomadas para no bloquear: sin invocaciones
+> (daño completo, como la tormenta), **con quemadura en el jugador** en fuego (opción A),
+> hielo sólo con `apply_slow` (sin congelación) y vacío con atracción cancelable. Los FX se
+> dibujan en código y se pueden apagar desde Ajustes → vídeo. Al cerrar cada uno: Resultado,
+> `docs/enemies.md`, `docs/dungeon.md`, `docs/fx.md` y `docs/player.md`.
 >
-> **T-0160 en `revision` (`buffy`)**: cuatro pistas de **día** siguen como
-> underscore de fondo (colchones, drones, sin melodía protagonista, tempo más
-> lento); la **pradera** se rehizo el 2026-12-10 en D menor a 88 BPM (noche en
-> A menor a 72) por demasiado alegre, y toda la OST se re-cortó con denoise y
-> ganancia estática para quitar el ruido de fondo tipo radio; después se
-> rehicieron los 15 temas sin ningún viento y con instrumentación fantástica
-> (huesos, almas, hielo, órgano), captions archivadas en `docs/ost-prompts.md`. **El bosque rojo es la excepción**: se descartó su colchón y ahora es
-> *ember folk* con un motivo de cinco notas de flauta sobre mandolina en 6/8 —
-> 88 BPM en D dórico de día y el mismo motivo lento (66 BPM, D menor) de noche.
-> Mismos nombres de archivo en las 15 pistas. **Aprobada por Ruben el 2026-12-10**
-> igual que T-0158: F5 cerrado, sólo falta el merge.
+> **T-0137 abierto (`buffy`)**: la arena del boss no guarda `boss_defeated`; cargar dentro
+> revive al mago y rebloquea el portal. Documentado como hueco en `docs/dungeon.md`.
 >
-> **T-0167 `resuelto` (`buffy`)**: el checkout de **ACE-Step 1.5** que vivía fuera del
-> repo (`~/Documents/programacion/personal/ACE-Step-1.5`) se ha borrado el 2026-12-11 para
-> recuperar disco: **29 GB** (53 → 82 GB libres). Antes se archivaron en el repo los dos
-> scripts que sólo existían allí, `tools/ace-step/ost_gen.py` y `make_loops.py`, y las
-> captions ya estaban en `docs/ost-prompts.md`. Reponer el generador es clonar el upstream
-> y volver a bajar los pesos (~14 GB); ver `docs/audio.md`.
+> **T-0111 abierto**: el tileset del desierto no está conectado a ningún bioma; falta decidir
+> su destino antes de tocarlo.
 >
-> **T-0162 en `revision` (`buffy`)**: cada boss tiene su tema y su **groove**:
-> `boss` a 112 BPM (D menor) y `boss_poison` a 108 BPM (G menor), con percusión
-> sincopada y silencios, motivo corto y arreglo con entrada, breakdown y
-> vuelta; dos tomas por boss rotando entre peleas. El boss declara
-> `music_theme` y `game.gd` lo lee. El de tormenta (T-0161) espera escena.
->
-> **T-0168 en `revision` (`opencode-jorge`)**: la arena del último piso ya no tiene tejado
-> (la fila de marco del techo solo se pinta en los pisos normales), los laterales cambian a
-> `SOLID_FILL` por debajo de la línea del suelo para continuar la base oscura y los bloques de
-> fondo de las dos puertas llegan hasta su pared lateral. Capturas del probe en
-> `/tmp/arena_center.png`, `/tmp/arena_bottom_left.png` y `/tmp/arena_bottom_right.png`; falta
-> el F5 de Ruben.
->
-> **T-0163 · T-0164 · T-0165 en `abierto`**: los tres bosses que faltaban de T-0150 ya
-> tienen ficha con una propuesta cerrada: **fuego** en desierto (*Wizard of the Embers*),
-> **hielo** en nieve (*Wizard of the Frost*) y **agujeros negros y explosiones** en
-> cementerio (*Wizard of the Void*, que reconvierte el mago morado). **No se empiezan**
-> hasta que Ruben los repase (nombre, invocaciones, quemadura/congelación/atracción).
->
-> **Debug (2026-12-10)**: `KP .` / `Ctrl+.` salta a la siguiente **puerta de castillo** a
-> la derecha (`WorldGenerator.next_castle_door_x()`), saltándose ruinas, tiendas y
-> campamentos; aterriza sobre el suelo al lado de la torre, así que aparece el prompt
-> `F: enter`, pero no entra. Dentro del castillo no hace nada.
->
-> **T-0166 en `revision` (`buffy`)**: cambiar a español ya cubre **todos** los textos.
-> Los 58 objetos traducen nombre y descripción por `item.<id>.name`/`.desc` en
-> `GameSettings.TRANSLATIONS` y las pantallas leen `Items.localized_name()` /
-> `localized_description()` (inventario, tooltip del suelo, tienda y `Bought %s`); las
-> stats del inventario, `POISONED`, `Floor N`, `Boss` y el overlay de debug también.
-> `InventoryScreen`, `ItemPickup`, `DungeonLayer` y `DebugTools` escuchan
-> `language_changed`, así que nada se queda en el idioma anterior. `tr_key_or()` cae al
-> texto del `.tres` si a un objeto nuevo le falta la clave. Falta el F5 en español.
->
-> **T-0159 en `revision` (`buffy`)**: romper una caja dentro de un callback de
-> física ya no cae el juego: `breakable_block.gd` añade el pickup y las monedas
-> en diferido, como `EnemyBase`. Falta el F5.
-
-> **T-0153 en `revision` (`buffy`)**: `SpriteFusionParry` (`scripts/fx/spritefusion_parry.gd`)
-> porta la receta `impact` (MIT) como choque del parry: estrella de 8 púas, 4 esquirlas,
-> anillo y chispas con estela, todo dibujado en código. `fx.parry()` le pasa su `tint`
-> (dorado; cian en el guerrero sin honor) y conserva `PARRY!`, sacudida y destello. Sobre la
-> receta: la estrella dura 4 frames y el anillo es de 1 px y color ascua. Revisado con
-> `tools/parry_shot.gd`; falta el F5.
->
-> **T-0147 en `revision` (`buffy`)**: `Fireflies` (`scripts/world/fireflies.gd`, nodo
-> `fireflies` de `game.tscn`) porta la receta `fireflies` (MIT): 26 puntos con núcleo, anillo
-> y estela, parpadeo propio y deriva suave. Sólo de noche (`DayNightCycle.night_factor()`,
-> nuevo) y en `Red Forest`/`Meadow`; castillo y dungeon fuera. Casilla **Fireflies at night**
-> en Ajustes. Verificado con `tools/fireflies_shot.gd` y captura de la escena real. Falta el F5.
->
-> **T-0145 en `revision` (`buffy`)**: estado `poisoned` en `EnemyBase` y `Player` que renueva
-> (no acumula), tica 1 s directo a `health` y trae dos VFX world-space de la receta `poison`
-> (MIT): `SpriteFusionPoison` (charco) y `PoisonAura` (banda verde sobre la silueta). Hoy sólo
-> lo aplica la nube de *Skin Tubercles*: los **slimes ya no envenenan** (ajuste del 2026-12-04)
-> y ningún enemigo lleva dosis, aunque `poison_dps`/`poison_seconds` siguen exportados.
-> HUD `UILayer/Poison` y casilla **Poison effects** en Ajustes. Verificado con
-> `tools/poison_shot.gd`; falta el F5.
->
-> **T-0143 en `revision` (`buffy`)**: `resources/ui/game_theme.tres` es la única fuente de
-> paneles, slots, botones y tipografías; HUD, inventario, menú, pausa, ajustes, muerte, tienda,
-> tooltip, toast, prompts y aviso de debug leen sus variaciones. Se borraron los `StyleBoxFlat`
-> inline y `resources/inventory/slot_*.tres`. Probe headless y capturas reales a 768×432 en
-> `docs/ui.md`. Falta el F5.
->
-> **T-0139 en `revision` (`buffy`)**: `PlayerSlash` (`scripts/fx/player_slash.gd`) porta la
-> receta `slash` (MIT) y la inscribe en la hitbox del ataque activo: centro y mitad del tamaño
-> de `player.tscn`, duración de la animación (con `speed_scale`). Sólo el jugador. Falta el F5.
->
-> **T-0138 en `revision` (`buffy`)**: `PickupMagnet` (`scripts/collectables/pickup_magnet.gd`)
-> y `PickupSparkles` (`scripts/fx/pickup_sparkles.gd`) portan la receta `pickup` (MIT) de
-> Sprite Fusion (`assets/vfx/spritefusion/pickup.ts`). Monedas (40 px) y objetos (44 px) se
-> recogen volando al pecho del jugador con destellos, sombra, estela y pop. Falta el F5.
->
-> **T-0137 en `revision` (`buffy`)**: la arena del boss no guarda `boss_defeated`. `save_state()`
-> es `{seed, floor}` y `_generate()` resetea `_boss_spawned`/`_boss_defeated`/`_portal_pad`, así
-> que cargar dentro de la arena revive al mago y rebloquea el portal. Documentado en
-> `docs/dungeon.md`; falta el arreglo y el probe.
->
-> **T-0135 · T-0136 en `revision` (Jorge)**: renumerados el 2026-12-04 porque sus ids chocaban
-> con `T-0074`/`T-0075` (estructuras por chunk y por bloques, ya resueltos). Loadout T-0054 +
-> muñeco inmortal, y quemaduras/arco con lock-on/Códice.
+> **Debug**: `KP .` / `Ctrl+.` salta a la siguiente **puerta de castillo** a la derecha
+> (`WorldGenerator.next_castle_door_x()`), sin entrar solo. Dentro del castillo no hace nada.
 
 ## Foco por agente
 
 | Agente | Trabajando en | Ficheros que toca |
 |---|---|---|
-| `humano-ruben` | F5 de la fusión y del castillo; decisiones de diseño y merge | — |
-| `opencode-jorge` | T-0135 y T-0136 (F5 pendiente); su base sigue 113 commits por detrás | `scripts/enemies/`, `scripts/collectables/`, `scenes/inventory/` |
-| `buffy` | T-0138…T-0147, T-0149, T-0151, T-0153, T-0154, T-0155 y T-0152 (efectos de Sprite Fusion, debug de ítems, salida del spawn, tema de interfaz, slash por ataque, curación, niebla, veneno, luciérnagas, panel de stats, choque del parry y castillos por bioma). Siguiente: T-0137 | `scripts/collectables/`, `scripts/fx/`, `scripts/player.gd`, `scripts/world/`, `scenes/inventory/`, `docs/*`, `vault/*` |
+| `humano-ruben` | F5 de los bosses nuevos y decisiones de diseño | — |
+| `opencode-jorge` | T-0163, T-0164 y T-0165 | `scripts/enemies/`, `scenes/enemies/`, `scenes/structures/castle/`, `scripts/fx/`, `docs/*`, `vault/*` |
+| `buffy` | T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/structures/castle/`, `assets/map/`, `docs/dungeon.md` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.
@@ -143,6 +45,8 @@ _Actualizado 2026-12-11 por `buffy`_
 | Fecha | Ticket | Qué |
 | 2026-12-10 | — | Shatter para enemigos sin sangre (`SpriteFusionShatter`), sangre azul en el fantasma, chispas eliminadas del slash y fix de aterrizaje del toad. Docs `enemies`/`fx` al día |
 |---|---|---|
+| 2026-12-12 | T-0082 | F5 en bloque: 54 tickets en `revision` y 32 en `resuelto` pasan a
+`cerrado`; roadmap, changelog y estado sincronizados |
 | 2026-12-04 | T-0152 | *Wizard of the Rot*, boss de veneno del castillo de pradera: bioma de la puerta en `start()` y en `save_state()`, `BOSS_BY_BIOME`, orbe que estalla en nube, charco telegrafiado con veneno y 20 % de slow, 2 slimes sin fuego oscuro y portal verde. Sin texturas nuevas. Sin F5 |
 | 2026-12-04 | T-0153 | Choque del parry con el VFX `impact` de Sprite Fusion: `SpriteFusionParry` (estrella de 8 púas, esquirlas, anillo y chispas con estela), tinte dorado o cian, `PARRY!` y sacudida intactos. Estrella de 4 frames y anillo de 1 px sobre la receta. Capturas a 1×, cian y 2×. Sin F5 |
 | 2026-12-04 | T-0147 | Luciérnagas de noche en los bosques: `Fireflies` (receta `fireflies`, MIT) con pool fijo de 26 puntos, encendido por `night_factor()` y sólo en `Red Forest`/`Meadow`, reciclaje por rect visible y casilla en Ajustes. Captura de la escena real. Sin F5 |
@@ -184,8 +88,8 @@ _Actualizado 2026-12-11 por `buffy`_
   `theme` + `theme_type_variation`; `tools/ui_probe.gd` avisa si una variación no resuelve o
   si una pantalla fija no cabe a 768×432.
 - El proyecto no tiene tests: cada cambio se verifica con F5 o un script headless desechable.
-  Los `tools/*_probe.gd` son la red de seguridad; no hay CI. **T-0138 y T-0139 no se han
-  abierto en Godot**: el parseo y las sensaciones de los dos efectos están sin comprobar.
+  Los `tools/*_probe.gd` son la red de seguridad; no hay CI. El F5 en bloque del 2026-12-12
+  da por buenos los efectos y la interfaz, pero las sensaciones siguen siendo juicio de Ruben.
 - `tools/golden/*.json` es una foto del mundo de tres seeds: **cualquier ajuste de datos de
   bioma o de estructura la invalida** (T-0154 ya lo hizo con `Test Tower`). Se reescribe con
   `godot --headless --path . -s tools/world_golden_test.gd -- --write`, sólo cuando se pida

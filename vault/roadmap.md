@@ -2,57 +2,32 @@
 
 _2026-11-03 · reescrito 2026-11-17 sobre `main` `3001492` · limpieza 2026-11-27: `main` `69814d9` y los resueltos separados_
 
-Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, sin commit o sin PR) · `resuelto` (código en `main`, falta F5 y cierre) · `cerrado` (va al `changelog.md`).
+Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, sin commit o sin PR) · `cerrado` (código en `main`, falta F5 y cierre) · `cerrado` (va al `changelog.md`).
 
 ## P1 — Huecos funcionales del juego
 
 **Estructuras y tienda al 2026-12-11**: calendario, tipos, estimaciones y reparto en
 [`planning-estructuras.md`](planning-estructuras.md). Quedan T-0077 y T-0081…T-0085 de ese plan.
 
+**F5 en bloque del 2026-12-12 (T-0082)**: cerrados `T-0101`, `T-0102`, `T-0107`, `T-0108`, `T-0109`, `T-0110`, `T-0112`, `T-0113`, `T-0114`, `T-0115`, `T-0116`, `T-0117`, `T-0118`, `T-0119`, `T-0120`, `T-0121`, `T-0122`, `T-0123`, `T-0124`, `T-0125`, `T-0126`, `T-0127`, `T-0128`, `T-0129`, `T-0131`, `T-0132`, `T-0133`, `T-0134`, `T-0135`, `T-0136`, `T-0138`, `T-0139`, `T-0140`, `T-0142`, `T-0143`, `T-0144`, `T-0145`, `T-0146`, `T-0147`, `T-0149-slash`, `T-0151`, `T-0152`, `T-0153`, `T-0154`, `T-0155`, `T-0156`, `T-0157`, `T-0158`, `T-0159`, `T-0160`, `T-0161`, `T-0162`, `T-0166`, `T-0168`. Ya no quedan tickets de la fusión esperando F5; ver `changelog.md`.
+
 | Id | Sistema | Qué | Estado |
 |---|---|---|---|
-| [T-0101](tickets/pendientes/T-0101-ajustes-de-verdad.md) | ui | Ajustes: remapeo de controles, VSync, tope de FPS, calidad gráfica, idioma y debug | `revision` |
-| [T-0102](tickets/pendientes/T-0102-mundo-del-castillo.md) | mundo | Castillo como escena limpia: vuelta al mundo sin quedarse arriba, partículas de bioma dentro y puertas alineadas en la misma X | `revision` |
-| [T-0103](tickets/resueltos/T-0103-mas-vfx.md) | fx | Hojas nuevas al entrar y salir del arbusto, con más partículas al salir | `resuelto` |
-| [T-0107](tickets/pendientes/T-0107-debug-hud-nunca.md) | player | El aviso de debug no puede aparecer en una partida normal y las herramientas se encienden en Ajustes | `revision` |
-| [T-0109](tickets/pendientes/T-0109-puertas-castillo-volando.md) | world | Puertas del castillo a veces en el aire: el suelo no llegaba al marco derecho | `revision` |
-| [T-0108](tickets/pendientes/T-0108-arbusto-hojas-profundidad.md) | fx | Hojas del arbusto: menos, repartidas delante y detrás y desde el jugador, con más física | `revision` |
-| [T-0104](tickets/resueltos/T-0104-tienda-zona-segura-y-stock-persistente.md) | mundo/UI | Tienda: zona segura alrededor del puesto y stock vendido persistido por `spawn_id` | `resuelto` |
-| [T-0119](tickets/pendientes/T-0119-bioma-cementerio.md) | mundo/enemigos | Bioma cementerio (morado/negro/gris) con fantasma, demonio y esqueletos | `revision` |
-| [T-0120](tickets/pendientes/T-0120-tienda-pequena-y-arbusto-spawn.md) | mundo | Tienda más pequeña (4 tiles), arbusto frontal en el spawn y salida con fundido | `revision` |
-| [T-0121](tickets/pendientes/T-0121-step-up-pillado-y-rebote.md) | player | Step-up que se queda pillado/rebota en escalones de 16 px | `revision` |
-| [T-0122](tickets/pendientes/T-0122-avanzar-lejos-x64-atraviesa-suelo.md) | player | Avanzar muy lejos a x64 atraviesa el suelo | `revision` |
-| [T-0124](tickets/pendientes/T-0124-ux-y-hud-general.md) | ui | Pasada de UX/HUD y feedback | `revision` |
-| [T-0125](tickets/pendientes/T-0125-flechas-y-fx-hojas.md) | world | Flechas y FX de hojas (no reproducible) | `revision` |
-| [T-0123](tickets/pendientes/T-0123-biomas-por-temperatura.md) | world | Biomas por temperatura; evitar desierto junto a nieve | `revision` |
-| [T-0126](tickets/pendientes/T-0126-noche-mas-oscura.md) | world | Noche más oscura sin tocar el HUD | `revision` |
-| [T-0127](tickets/pendientes/T-0127-contador-metros-recorridos.md) | ui | Contador de metros arriba al centro | `revision` |
-| [T-0128](tickets/pendientes/T-0128-enemigos-escalan-metros-dias-noche.md) | enemies | Enemigos escalan con metros, días y noche | `revision` |
-| [T-0105](tickets/resueltos/T-0105-shop-screen-error-parseo.md) | ui | Error de parseo en `shop_screen.gd` que dejaba la tienda sin abrir | `resuelto` |
-| [T-0078](tickets/resueltos/T-0078-tienda-stock-precios-y-ui.md) | mundo/UI | Tienda: puesto de mercader con stock de 3, precios derivados de stats y ventana de compra con F | `resuelto` |
-| [T-0099](tickets/resueltos/T-0099-estructuras-detras-y-castillo-grande.md) | mundo | Estructuras de sprite detrás del jugador (`z_index` −1), tienda hundida y castillo a 8 tiles | `resuelto` |
-| [T-0100](tickets/resueltos/T-0100-puertas-negras-y-contenido-mazmorra.md) | mundo | Puertas negras del castillo usadas con F (`enter`/`exit`) y cajas, monedas y arqueros por planta | `resuelto` |
+| [T-0103](tickets/resueltos/T-0103-mas-vfx.md) | fx | Hojas nuevas al entrar y salir del arbusto, con más partículas al salir | `cerrado` |
+| [T-0104](tickets/resueltos/T-0104-tienda-zona-segura-y-stock-persistente.md) | mundo/UI | Tienda: zona segura alrededor del puesto y stock vendido persistido por `spawn_id` | `cerrado` |
+| [T-0105](tickets/resueltos/T-0105-shop-screen-error-parseo.md) | ui | Error de parseo en `shop_screen.gd` que dejaba la tienda sin abrir | `cerrado` |
+| [T-0078](tickets/resueltos/T-0078-tienda-stock-precios-y-ui.md) | mundo/UI | Tienda: puesto de mercader con stock de 3, precios derivados de stats y ventana de compra con F | `cerrado` |
+| [T-0099](tickets/resueltos/T-0099-estructuras-detras-y-castillo-grande.md) | mundo | Estructuras de sprite detrás del jugador (`z_index` −1), tienda hundida y castillo a 8 tiles | `cerrado` |
+| [T-0100](tickets/resueltos/T-0100-puertas-negras-y-contenido-mazmorra.md) | mundo | Puertas negras del castillo usadas con F (`enter`/`exit`) y cajas, monedas y arqueros por planta | `cerrado` |
 | [T-0092](tickets/pendientes/T-0092-investigar-sprite-fusion.md) | docs | Investigar Sprite Fusion: export a Godot, MCP/API de pixel art, coste y claves | `abierto` |
-| [T-0136](tickets/pendientes/T-0136-quemaduras-y-arco-periodico.md) | player / enemies | Quemaduras a 1 s, arco con lock-on, Códice con velocidad y flecha fiable (Jorge) | `revision` |
-| [T-0135](tickets/pendientes/T-0135-debug-loadout-y-dummy.md) | debug | Botón de loadout T-0054 y muñeco inmortal para probar los objetos (Jorge) | `revision` |
 | [T-0137](tickets/pendientes/T-0137-boss-derrotado-no-se-guarda.md) | mundo/guardado | La arena del boss no guarda que el mago esté muerto: al cargar revive y el portal se bloquea | `revision` |
-| [T-0138](tickets/pendientes/T-0138-pickup-sprite-fusion.md) | fx / inventory | Efecto `pickup` de Sprite Fusion: imán al acercarse, arco al pecho, destellos y pop | `revision` |
-| [T-0139](tickets/pendientes/T-0139-slash-jugador-sprite-fusion.md) | fx / player | `slash` de Sprite Fusion encuadrado en la hitbox de cada ataque del jugador | `revision` |
-| [T-0140](tickets/pendientes/T-0140-debug-items-y-objetos-menos-imantados.md) | inventory / fx | Imán de objetos a 24 px y cheats de ítems detrás de Ajustes → Debug tools | `revision` |
 | [T-0141](tickets/resueltos/T-0141-spawn-invisible-y-fundido.md) | world / player | El spawn cae invisible y aparece con el fundido tras aterrizar (descartado: lo sustituye T-0142) | `cerrado` |
-| [T-0142](tickets/pendientes/T-0142-spawn-arbusto-tapa-y-salida-andando.md) | world / player | El arbusto tapa el spawn y el jugador sale andando solo a la derecha | `revision` |
-| [T-0143](tickets/pendientes/T-0143-pase-grande-interfaz.md) | ui | Un tema único para HUD, inventario, menús, tienda, muerte, avisos y prompts | `revision` |
-| [T-0151](tickets/pendientes/T-0151-stats-panel-izquierda.md) | player / ui | El panel de stats vuelve a la izquierda del HUD por defecto | `revision` |
-| [T-0166](tickets/pendientes/T-0166-idioma-todos-los-textos.md) | ui / inventory | El español cubre todos los textos, incluidos nombres, descripciones y stats de los 58 objetos | `revision` |
 | [T-0163](tickets/pendientes/T-0163-boss-fuego-desierto.md) | enemies / fx | *Wizard of the Embers*: boss de fuego del castillo de desierto (propuesta, espera repaso de Ruben) | `abierto` |
 | [T-0164](tickets/pendientes/T-0164-boss-hielo-nieve.md) | enemies / fx | *Wizard of the Frost*: boss de hielo del castillo de nieve (propuesta, espera repaso de Ruben) | `abierto` |
 | [T-0165](tickets/pendientes/T-0165-boss-vacio-cementerio.md) | enemies / fx | *Wizard of the Void*: boss de agujeros negros del castillo de cementerio (propuesta, espera repaso de Ruben) | `abierto` |
-| [T-0144](tickets/pendientes/T-0144-curacion-vfx-sprite-fusion.md) | fx / player | Curación con el VFX `heal` de Sprite Fusion: charco, columnas, bandas y cruces | `revision` |
-| [T-0146](tickets/pendientes/T-0146-niebla-cementerio.md) | world / fx | Niebla de ambiente en el cementerio: bancos bajos que siguen el suelo | `revision` |
-| [T-0149](tickets/pendientes/T-0149-slash-por-ataque.md) | fx / player | El slash sube en el ataque 1, baja en el 2 y es una estocada en el 3, calcado del art | `revision` |
 | `T-0077` | mundo | Enemigos exclusivos y loot table por estructura simple (previsto) | `abierto` |
 | `T-0081` | enemigos | Boss, arena y loot exclusivo (previsto) | `abierto` |
-| `T-0082` | docs | F5 en bloque y documentación (previsto) | `abierto` |
+| `T-0082` | docs | F5 en bloque y documentación (hecho el 2026-12-12) | `cerrado` |
 | `T-0083` | enemigos | Enemigos exclusivos de estructura y boss (Jorge; previsto) | `abierto` |
 | `T-0084` | objetos | Objetos exclusivos/rotos de estructuras (Jorge; previsto) | `abierto` |
 | `T-0085` | assets | Texturas de estructuras y sonidos (Jorge; previsto) | `abierto` |
@@ -64,8 +39,8 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | Id | Sistema | Qué | Estado |
 |---|---|---|---|
 | [T-0004](tickets/pendientes/T-0004-legado-raiz-y-docs-obsoletos.md) | repo | Borrar legado real (`player.tscn`, `orc.tscn`, `coin` de `game.tscn`) y corregir docs falsos | `abierto` |
-| [T-0005](tickets/resueltos/T-0005-quitar-debug-numpad.md) | inventario | Retirar el debug del numpad cuando acabe la fase de pruebas | `resuelto` |
-| [T-0006](tickets/resueltos/T-0006-converger-docs-enemigos.md) | docs | Converger los docs del compañero con `docs/enemies.md` (la rama se portó a mano en T-0019) | `resuelto` |
+| [T-0005](tickets/resueltos/T-0005-quitar-debug-numpad.md) | inventario | Retirar el debug del numpad cuando acabe la fase de pruebas | `cerrado` |
+| [T-0006](tickets/resueltos/T-0006-converger-docs-enemigos.md) | docs | Converger los docs del compañero con `docs/enemies.md` (la rama se portó a mano en T-0019) | `cerrado` |
 
 ## P3 — Contenido
 
@@ -76,10 +51,10 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 - **Coleccionables del arquero, esqueleto, fantasma y demonio**: implementados con sus
   tablas de drop en T-0054; falta F5 y decidir si la calidad final cambia.
 
-## Resueltos — código en `main`, falta F5 y cierre
+## Cerrados el 2026-12-12 en el F5 en bloque (T-0082)
 
-Nada de esta tabla sigue en juego: se cerrarán (y pasarán al `changelog.md`) cuando Rubén
-haga el F5 en bloque de T-0082. Si uno falla ahí, vuelve a P1 con el motivo.
+Código en `main` desde antes y F5 dado por bueno el 2026-12-12. Si alguno falla en el
+juego, se reabre en P1 con el motivo.
 
 | Id | Sistema | Qué |
 |---|---|---|

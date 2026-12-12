@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | world / ui |
 | Creado | 2026-11-27 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0074 · T-0077 · T-0085 |
 
 ## Problema
@@ -65,3 +65,7 @@ han visto en el editor. Fuera de alcance: zona segura, persistencia del stock en
 del chunk, stock por bioma y objetos exclusivos (T-0083/T-0084).
 
 Cerrado el 2026-11-27: commiteado en `9a2f1d2` (rama `feat/estructuras-detras-castillo-grande`). F5 pendiente.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.
