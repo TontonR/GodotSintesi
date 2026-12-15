@@ -22,6 +22,9 @@ const HOLE_SCRIPT := preload("res://scripts/enemies/black_hole.gd")
 
 ## Violet of the repel tell, the base wizard's own colour.
 const VOID_TELL := Color(0.72, 0.5, 1.0)
+## Arcane highlight and deep void tail of the vortex/implosion bursts.
+const VOID_BRIGHT := Color(0.78, 0.42, 1.0)
+const VOID_DARK := Color(0.22, 0.04, 0.42)
 
 @export_group("Black hole")
 ## Damage of the implosion in the first phase.
@@ -40,6 +43,9 @@ const VOID_TELL := Color(0.72, 0.5, 1.0)
 @export var rune_damage: int = 14
 ## Seconds the rune warns before it detonates.
 @export var rune_telegraph: float = 0.7
+
+## Cached 2x2 white pixel for nearest-filtered void particles.
+var _pixel_texture: ImageTexture
 
 
 func _init() -> void:
@@ -88,6 +94,11 @@ func _perform_attack() -> void:
 			_shoot_burst()
 
 
+func _shoot_burst() -> void:
+	super()
+	_spawn_void_burst(_get_projectile_spawn_position(), 12, 80.0, 0.42, 0.9, 6.0, false)
+
+
 ## Plain dark rune on the player: the shared black hole with no pull.
 func _spawn_rune() -> void:
 	if not is_instance_valid(_player):
@@ -125,3 +136,94 @@ func _spawn_hole_at(at: Vector2, warning: float, pull: float, hit_damage: int) -
 	hole.call("setup", self, pull, hit_damage, warning)
 	parent.add_child(hole)
 	hole.global_position = at
+	_spawn_void_burst(_get_projectile_spawn_position(), 16, 95.0, 0.48, 1.0, 8.0, false)
+
+
+# ---------------------------------------------------------------------------
+# Phase break, death and FX
+# ---------------------------------------------------------------------------
+
+## Void implosion burst and camera punch when crossing into phase two.
+func _phase_break() -> void:
+	_spawn_void_burst(_body_center(), 28, 36.0, 0.5, 1.3, 24.0, true)
+	_shake(2.2, 0.16)
+	super()
+
+
+## Void implosion burst before the death animation plays.
+func _on_death() -> void:
+	_spawn_void_burst(_body_center(), 32, 42.0, 0.55, 1.4, 28.0, true)
+	_shake(2.2, 0.16)
+	super()
+
+
+func _spawn_void_burst(
+	at: Vector2,
+	amount: int,
+	speed: float,
+	lifetime: float,
+	scale_max: float,
+	radius: float,
+	implosion: bool
+) -> void:
+	if not _elemental_vfx_enabled():
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	var particles := CPUParticles2D.new()
+	particles.z_index = 5
+	particles.texture = _get_pixel_texture()
+	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	particles.one_shot = true
+	particles.emitting = false
+	particles.amount = maxi(roundi(amount * GameSettings.get_instance().particle_scale()), 1)
+	particles.lifetime = lifetime
+	particles.explosiveness = 1.0
+	particles.direction = Vector2.UP
+	particles.spread = 180.0
+	particles.gravity = Vector2.ZERO
+	particles.initial_velocity_min = speed * 0.4
+	particles.initial_velocity_max = speed
+	particles.orbit_velocity_min = 0.5 if implosion else 0.35
+	particles.orbit_velocity_max = 1.2 if implosion else 0.85
+	if implosion:
+		particles.radial_accel_min = -220.0
+		particles.radial_accel_max = -140.0
+	particles.scale_amount_min = scale_max * 0.5
+	particles.scale_amount_max = scale_max
+	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	particles.emission_sphere_radius = radius
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.65, 1.0])
+	ramp.colors = PackedColorArray([VOID_BRIGHT, VOID_DARK, Color(VOID_DARK, 0.0)])
+	particles.color_ramp = ramp
+	parent.add_child(particles)
+	particles.global_position = at
+	particles.emitting = true
+	get_tree().create_timer(lifetime + 0.3).timeout.connect(particles.queue_free)
+
+
+func _get_pixel_texture() -> ImageTexture:
+	if _pixel_texture == null:
+		var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+		image.fill(Color.WHITE)
+		_pixel_texture = ImageTexture.create_from_image(image)
+	return _pixel_texture
+
+
+func _body_center() -> Vector2:
+	return global_position + Vector2(0.0, -20.0)
+
+
+func _elemental_vfx_enabled() -> bool:
+	var fx := _fx()
+	if fx == null or not fx.has_method("elemental_vfx_enabled"):
+		return true
+	return bool(fx.call("elemental_vfx_enabled"))
+
+
+func _shake(strength: float, duration: float) -> void:
+	var fx := _fx()
+	if fx != null and fx.has_method("shake"):
+		fx.call("shake", strength, duration)

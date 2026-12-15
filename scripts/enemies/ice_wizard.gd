@@ -26,6 +26,9 @@ const FROST_SHADER := preload("res://resources/shaders/storm_robe.gdshader")
 const FROST_BLOOD := Color(0.8, 0.95, 1.0)
 ## Pale cyan of the repel tell, so the nova reads apart from the golden one.
 const FROST_TELL := Color(0.7, 0.92, 1.0)
+## Bright crystal core and deep ice tail of the frost bursts.
+const ICE_BRIGHT := Color(0.85, 0.96, 1.0)
+const ICE_DEEP := Color(0.25, 0.65, 0.95)
 
 @export_group("Spikes")
 ## Marks raised in the first phase.
@@ -40,6 +43,9 @@ const FROST_TELL := Color(0.7, 0.92, 1.0)
 @export var spike_damage: int = 9
 ## px between two marks.
 @export var spike_spacing: float = 74.0
+
+## Cached 2x2 white pixel for nearest-filtered frost particles.
+var _pixel_texture: ImageTexture
 
 
 func _init() -> void:
@@ -104,6 +110,11 @@ func _perform_attack() -> void:
 			_shoot_burst()
 
 
+func _shoot_burst() -> void:
+	super()
+	_spawn_frost_burst(_get_projectile_spawn_position(), 12, 85.0, 0.4, 0.9, 90.0, 5.0)
+
+
 ## One mark under the player and the rest to its sides, all grounded and clamped
 ## inside the hall. `IceSpikes` owns the warning, the damage and the slow.
 func _spawn_spikes() -> void:
@@ -129,3 +140,89 @@ func _spawn_spikes() -> void:
 	spikes.call("setup", self, spots, spike_damage, warning)
 	parent.add_child(spikes)
 	spikes.global_position = Vector2.ZERO
+	_spawn_frost_burst(_get_projectile_spawn_position(), 16, 105.0, 0.45, 1.0, 110.0, 7.0)
+
+
+# ---------------------------------------------------------------------------
+# Phase break, death and FX
+# ---------------------------------------------------------------------------
+
+## Frost shatter burst and camera punch when crossing into phase two.
+func _phase_break() -> void:
+	_spawn_frost_burst(_body_center(), 26, 145.0, 0.55, 1.25, 140.0, 8.0)
+	_shake(1.8, 0.14)
+	super()
+
+
+## Frost shatter burst before the death animation plays.
+func _on_death() -> void:
+	_spawn_frost_burst(_body_center(), 30, 165.0, 0.6, 1.35, 160.0, 10.0)
+	_shake(1.8, 0.14)
+	super()
+
+
+func _spawn_frost_burst(
+	at: Vector2,
+	amount: int,
+	speed: float,
+	lifetime: float,
+	scale_max: float,
+	gravity_y: float,
+	radius: float
+) -> void:
+	if not _elemental_vfx_enabled():
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	var particles := CPUParticles2D.new()
+	particles.z_index = 5
+	particles.texture = _get_pixel_texture()
+	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	particles.one_shot = true
+	particles.emitting = false
+	particles.amount = maxi(roundi(amount * GameSettings.get_instance().particle_scale()), 1)
+	particles.lifetime = lifetime
+	particles.explosiveness = 1.0
+	particles.direction = Vector2.UP
+	particles.spread = 180.0
+	particles.gravity = Vector2(0.0, gravity_y)
+	particles.initial_velocity_min = speed * 0.45
+	particles.initial_velocity_max = speed
+	particles.scale_amount_min = scale_max * 0.5
+	particles.scale_amount_max = scale_max
+	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	particles.emission_sphere_radius = radius
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.65, 1.0])
+	ramp.colors = PackedColorArray([ICE_BRIGHT, ICE_DEEP, Color(ICE_DEEP, 0.0)])
+	particles.color_ramp = ramp
+	parent.add_child(particles)
+	particles.global_position = at
+	particles.emitting = true
+	get_tree().create_timer(lifetime + 0.3).timeout.connect(particles.queue_free)
+
+
+func _get_pixel_texture() -> ImageTexture:
+	if _pixel_texture == null:
+		var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+		image.fill(Color.WHITE)
+		_pixel_texture = ImageTexture.create_from_image(image)
+	return _pixel_texture
+
+
+func _body_center() -> Vector2:
+	return global_position + Vector2(0.0, -20.0)
+
+
+func _elemental_vfx_enabled() -> bool:
+	var fx := _fx()
+	if fx == null or not fx.has_method("elemental_vfx_enabled"):
+		return true
+	return bool(fx.call("elemental_vfx_enabled"))
+
+
+func _shake(strength: float, duration: float) -> void:
+	var fx := _fx()
+	if fx != null and fx.has_method("shake"):
+		fx.call("shake", strength, duration)
