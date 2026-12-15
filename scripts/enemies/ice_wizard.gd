@@ -145,20 +145,8 @@ func _spawn_spikes() -> void:
 	if parent == null:
 		return
 	var count := spike_count_phase_two if _is_phase_two() else spike_count
-	var warning := spike_telegraph_phase_two if _is_phase_two() else spike_telegraph
-	var center := _player.global_position.x
-	var spots := PackedVector2Array()
-	for i in count:
-		var offset := (float(i) - float(count - 1) * 0.5) * spike_spacing
-		var x := _clamp_hall_x(center + offset)
-		var ground := Vector2(x, _ground_y_at(x))
-		if not spots.is_empty() and spots[spots.size() - 1].distance_to(ground) < 12.0:
-			continue
-		spots.append(ground)
-	if spots.is_empty():
-		return
 	var spikes: Node2D = SPIKES_SCRIPT.new()
-	spikes.call("setup", self, spots, spike_damage, warning)
+	spikes.call("setup", self, global_position.x, 1.0 if (_player.global_position.x >= global_position.x) else -1.0, count, spike_damage)
 	parent.add_child(spikes)
 	spikes.global_position = Vector2.ZERO
 	_spawn_frost_burst(_get_projectile_spawn_position(), 16, 105.0, 0.45, 1.0, 110.0, 7.0)
