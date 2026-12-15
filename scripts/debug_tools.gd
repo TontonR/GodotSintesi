@@ -507,15 +507,16 @@ func _refresh_info() -> void:
 	_update_label()
 
 
-## `pos px,py · tile tx,ty · chunk c · seed N`; the seed is the one the generator
-## is using (random when the run was started with an empty seed).
+## `pos px,py · tile tx,ty · chunk c · seed N · fps N`; the seed is the one the
+## generator is using (random when the run was started with an empty seed).
 func _info_text() -> String:
 	var seed_value := 0
 	if _world and _world.has_method("current_seed"):
 		seed_value = int(_world.call("current_seed"))
+	var fps := roundi(Engine.get_frames_per_second())
 	var settings := GameSettings.get_instance()
 	if _player == null:
-		return settings.tr_key("debug.info_unknown") % seed_value
+		return settings.tr_key("debug.info_unknown") % [seed_value, fps]
 	var pos := _player.global_position
 	var tile := Vector2i(floori(pos.x / TILE_SIZE), floori(pos.y / TILE_SIZE))
 	var chunk := "-"
@@ -532,5 +533,5 @@ func _info_text() -> String:
 		night = cycle.is_night()
 	var difficulty := EnemyBase.difficulty_for(meters, days, night)
 	return settings.tr_key("debug.info") % [
-		roundi(pos.x), roundi(pos.y), tile.x, tile.y, chunk, seed_value, difficulty
+		roundi(pos.x), roundi(pos.y), tile.x, tile.y, chunk, seed_value, difficulty, fps
 	]

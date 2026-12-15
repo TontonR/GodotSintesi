@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-15 — Contador de FPS con las debug tools activas (T-0170)
+
+- `DebugTools._info_text()` añade `N fps` (`Engine.get_frames_per_second()`) a la segunda línea
+  del aviso `DebugHint`, que se refresca cada frame; `debug.info` y `debug.info_unknown` (EN/ES)
+  llevan el nuevo campo. Con las tools apagadas no se dibuja nada.
+- Docs `player.md` y `README.md` al día; falta F5.
+
 ## 2026-12-15 — `KP .` dentro del castillo salta a la puerta de escaleras (T-0169)
 
 - `DungeonGenerator.next_door_x()` devuelve la X de la puerta `exit` del piso actual (NAN sin pads).

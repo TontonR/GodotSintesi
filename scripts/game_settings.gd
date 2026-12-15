@@ -159,12 +159,12 @@ const TRANSLATIONS := {
 	"debug.immortal_no": ["no", "no"],
 	"debug.immortal_yes": ["yes", "sí"],
 	"debug.info": [
-		"pos %d, %d · tile %d, %d · chunk %s · seed %d · diff %.2fx",
-		"pos %d, %d · casilla %d, %d · chunk %s · semilla %d · dif %.2fx",
+		"pos %d, %d · tile %d, %d · chunk %s · seed %d · diff %.2fx · %d fps",
+		"pos %d, %d · casilla %d, %d · chunk %s · semilla %d · dif %.2fx · %d fps",
 	],
 	"debug.info_unknown": [
-		"pos -, - · tile -, - · chunk - · seed %d",
-		"pos -, - · casilla -, - · chunk - · semilla %d",
+		"pos -, - · tile -, - · chunk - · seed %d · %d fps",
+		"pos -, - · casilla -, - · chunk - · semilla %d · %d fps",
 	],
 	"debug.loadout_button": ["Apply T-0054 items", "Aplicar objetos T-0054"],
 	"debug.loadout_applied": ["T-0054 applied", "T-0054 aplicado"],

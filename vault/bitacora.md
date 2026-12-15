@@ -2134,3 +2134,11 @@ Formato de entrada:
 - Ficheros: `scripts/structures/castle/dungeon_generator.gd`, `scripts/debug_tools.gd`,
   `docs/player.md`, `README.md`, `vault/*`.
 - Verificado con `--check-only`. Sin F5.
+
+## 2026-12-15 - opencode-jorge - contador de FPS en debug
+
+- T-0170: `DebugTools._info_text()` añade `N fps` con `Engine.get_frames_per_second()` y las
+  claves `debug.info` / `debug.info_unknown` de `game_settings.gd` llevan el nuevo campo.
+- Ficheros: `scripts/debug_tools.gd`, `scripts/game_settings.gd`, `docs/player.md`, `README.md`,
+  `vault/*`.
+- Verificado con `--check-only`. Sin F5.
