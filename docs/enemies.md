@@ -354,7 +354,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Ice spikes (main attack)** (`ice_spikes.gd`): 4 floor marks (5 in phase 2), one under
   the player and the rest to the sides, clamped to the hall. 0.75 s warning (0.65 in phase
   2), then a 0.3 s spike: **9 damage** plus the shared `Player.apply_slow(0.55, 1.2)` if the
-  player's feet are on a mark. Walking out is the dodge.
+  player's feet are on a mark. Walking out is the dodge. The spike is now drawn as a
+  faceted Sprite Fusion ice crystal (ICE0 palette) with a frost-crust telegraph and a
+  burst of shards on eruption; the toggle is the shared **Elemental boss effects** switch.
 - **Frost wave** (`frost_wave.gd/.tscn`): slow crescent, 140 px/s, **4 damage** + slow,
   jumped over.
 - **No freeze**: the slow is the whole control; nothing new touches input or HUD.
