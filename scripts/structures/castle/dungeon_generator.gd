@@ -236,6 +236,15 @@ func ground_y_at(world_x: float) -> float:
 	return float((row - _floor_index * FLOOR_ROWS) * TILE_SIZE)
 
 
+## X (px) of the stairs/exit door of the current floor, for the debug quick
+## travel (`KP .`). NAN while the tower has no pads.
+func next_door_x() -> float:
+	var pad := _floor_pad("exit")
+	if pad == null or not is_instance_valid(pad):
+		return NAN
+	return pad.global_position.x
+
+
 ## Clamps a world X coordinate inside the current hall's interior walls.
 func clamp_x_to_hall(world_x: float, margin_px: float = 24.0) -> float:
 	if _layout.is_empty():

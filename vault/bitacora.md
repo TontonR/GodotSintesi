@@ -2126,3 +2126,11 @@ Formato de entrada:
   (pull_towards), scripts/vfx_settings.gd, scripts/fx.gd, scripts/ui/settings_panel.gd,
   scenes/ui/settings_panel.tscn, scripts/game_settings.gd, docs/*, ault/*.
 - Verificado con --check-only y un probe headless de carga de las escenas. Sin F5.
+
+## 2026-12-15 - opencode-jorge - KP . dentro del castillo
+
+- T-0169: `DungeonGenerator.next_door_x()` devuelve la X de la puerta de salida/escaleras
+  del piso actual; `DebugTools._teleport_to_castle()` la usa cuando hay castillo abierto.
+- Ficheros: `scripts/structures/castle/dungeon_generator.gd`, `scripts/debug_tools.gd`,
+  `docs/player.md`, `README.md`, `vault/*`.
+- Verificado con `--check-only`. Sin F5.

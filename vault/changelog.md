@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-15 — `KP .` dentro del castillo salta a la puerta de escaleras (T-0169)
+
+- `DungeonGenerator.next_door_x()` devuelve la X de la puerta `exit` del piso actual (NAN sin pads).
+- `DebugTools._teleport_to_castle()`: si hay castillo abierto (grupo `dungeon`) viaja a esa X con
+  `_travel_to_x()`, que ya toma la altura de `ground_y_at()`; no entra ni sube sola. En el mundo
+  sigue saltando a la siguiente puerta de castillo derecha.
+- Docs `player.md` y `README.md` al día; falta F5.
+
 ## 2026-12-12 — bosses de fuego, hielo y vacío por bioma (T-0163 · T-0164 · T-0165)
 
 - **Fire wizard / *Wizard of the Embers*** (`fire_wizard.gd/.tscn`, desierto): ropa naranja

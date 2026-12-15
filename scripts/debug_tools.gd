@@ -9,7 +9,8 @@ extends Node
 # trip left/right + a bit upward, to avoid getting stuck
 # inside a mountain while testing, 5 toggles player immortality, 3 jumps to the
 # next structure or dungeon door on the right, 0 to the next biome start and `.`
-# (numpad dot) to the next castle door, skipping ruins, tents and stalls.
+# (numpad dot) to the next castle door, skipping ruins, tents and stalls; inside a
+# castle it jumps to the stairs door of the current floor.
 # Every one of those also answers to Ctrl + the same digit on the top row
 # (Ctrl+7 = KP7, and so on), so a keyboard without a numeric pad loses
 # nothing; the plain digits stay with the consumable slots. Ctrl+1 respawns
@@ -264,14 +265,22 @@ func _teleport_to_structure() -> void:
 		_travel_to_x(target_x)
 
 
-## `KP .` / Ctrl+`.`: jumps to the next castle door right of the player, whatever
-## other structures are in between, and leaves the body above its ground so the
-## "F: enter" prompt shows up. It does not enter: the door keeps its own rule
-## (T-0134) and entering would need the door node, which is a chunk child.
+## `KP .` / Ctrl+`.`: in the world, jumps to the next castle door right of the
+## player, whatever other structures are in between. Inside a castle, jumps to
+## the exit/stairs door of the current floor. Either way it leaves the body above
+## the ground so the "F: enter" prompt shows up and does not enter: the door
+## keeps its own rule (T-0134).
 func _teleport_to_castle() -> void:
 	var player := _player_node()
-	if player == null or _dungeon_node() != null:
-		# Same reason as KP3: inside the castle the world is unloaded.
+	if player == null:
+		return
+	var dungeon := _dungeon_node()
+	if dungeon != null:
+		if not dungeon.has_method("next_door_x"):
+			return
+		var door_x := float(dungeon.call("next_door_x"))
+		if not is_nan(door_x):
+			_travel_to_x(door_x)
 		return
 	var world := _world_node()
 	if world == null or not world.has_method("next_castle_door_x"):

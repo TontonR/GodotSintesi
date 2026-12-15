@@ -26,7 +26,8 @@ _Actualizado 2026-12-12 por `opencode-jorge`_
 > su destino antes de tocarlo.
 >
 > **Debug**: `KP .` / `Ctrl+.` salta a la siguiente **puerta de castillo** a la derecha
-> (`WorldGenerator.next_castle_door_x()`), sin entrar solo. Dentro del castillo no hace nada.
+> (`WorldGenerator.next_castle_door_x()`), sin entrar solo. Dentro del castillo salta a la
+> puerta de salida/escaleras del piso actual (`DungeonGenerator.next_door_x()`).
 
 ## Foco por agente
 
