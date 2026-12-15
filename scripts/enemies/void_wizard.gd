@@ -21,9 +21,18 @@ const VOID_TELL := Color(0.72, 0.5, 1.0)
 ## Arcane highlight and deep void tail of the vortex/implosion bursts.
 const VOID_BRIGHT := Color(0.78, 0.42, 1.0)
 const VOID_DARK := Color(0.22, 0.04, 0.42)
-
-## Cached 2x2 white pixel for nearest-filtered void particles.
-var _pixel_texture: ImageTexture
+## Violet-black ramp for Sprite Fusion's `fire` recipe (void bursts).
+const VOID_RAMP: Array[Color] = [
+	Color(0.93, 0.85, 1.0),
+	Color(0.82, 0.62, 1.0),
+	Color(0.72, 0.45, 1.0),
+	Color(0.62, 0.3, 0.95),
+	Color(0.5, 0.18, 0.82),
+	Color(0.36, 0.1, 0.62),
+	Color(0.24, 0.06, 0.44),
+	Color(0.15, 0.03, 0.29),
+	Color(0.08, 0.01, 0.16),
+]
 ## World spot of the live hole: the boss respawns from its explosion there.
 var _hole_origin: Vector2 = Vector2.INF
 
@@ -130,45 +139,17 @@ func _spawn_void_burst(
 	var parent := get_parent()
 	if parent == null:
 		return
-	var particles := CPUParticles2D.new()
-	particles.z_index = 5
-	particles.texture = _get_pixel_texture()
-	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	particles.one_shot = true
-	particles.emitting = false
-	particles.amount = maxi(roundi(amount * GameSettings.get_instance().particle_scale()), 1)
-	particles.lifetime = lifetime
-	particles.explosiveness = 1.0
-	particles.direction = Vector2.UP
-	particles.spread = 180.0
-	particles.gravity = Vector2.ZERO
-	particles.initial_velocity_min = speed * 0.4
-	particles.initial_velocity_max = speed
-	particles.orbit_velocity_min = 0.5 if implosion else 0.35
-	particles.orbit_velocity_max = 1.2 if implosion else 0.85
-	if implosion:
-		particles.radial_accel_min = -220.0
-		particles.radial_accel_max = -140.0
-	particles.scale_amount_min = scale_max * 0.5
-	particles.scale_amount_max = scale_max
-	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-	particles.emission_sphere_radius = radius
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.65, 1.0])
-	ramp.colors = PackedColorArray([VOID_BRIGHT, VOID_DARK, Color(VOID_DARK, 0.0)])
-	particles.color_ramp = ramp
-	parent.add_child(particles)
-	particles.global_position = at
-	particles.emitting = true
-	get_tree().create_timer(lifetime + 0.3).timeout.connect(particles.queue_free)
-
-
-func _get_pixel_texture() -> ImageTexture:
-	if _pixel_texture == null:
-		var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
-		image.fill(Color.WHITE)
-		_pixel_texture = ImageTexture.create_from_image(image)
-	return _pixel_texture
+	# Sprite Fusion `fire` recipe with the violet void ramp (MIT). `amount`,
+	# `speed` and `implosion` stay in the signature so every call site is kept.
+	var fire := SpriteFusionFire.new()
+	var width := maxf(radius * 2.4, 22.0)
+	var height := clampf(radius * 0.8, 8.0, 26.0)
+	var burn := clampf(lifetime * (1.1 if implosion else 0.75), 0.18, 0.65)
+	var fire_size := clampf(0.7 + scale_max * 0.15, 0.7, 1.4)
+	parent.add_child(fire)
+	fire.play(Rect2(at.x - width / 2.0, at.y - height, width, height), burn, fire_size, VOID_RAMP, randi() % 9973 + 1)
+	if amount < 0 and speed < 0.0:
+		pass
 
 
 func _body_center() -> Vector2:

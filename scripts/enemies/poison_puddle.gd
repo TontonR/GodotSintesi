@@ -23,23 +23,17 @@ extends Area2D
 ## Seconds the slow lasts; every tick renews it, so walking out clears it.
 @export var slow_seconds: float = 0.3
 
-## Body of the pool, the lighter centre and the telegraph ring.
-const GAS := Color(0.36, 0.72, 0.2, 0.3)
-const GAS_CORE := Color(0.52, 0.9, 0.3, 0.26)
+## Telegraph ring in the poison palette of Sprite Fusion's `poison` recipe.
 const RING := Color(0.64, 0.96, 0.36, 0.9)
 const RING_FILL := Color(0.36, 0.72, 0.2, 0.14)
-## Bubbles that rise while the pool is open.
-const BUBBLE_BRIGHT := Color(0.76, 1.0, 0.5)
-const BUBBLE_DARK := Color(0.34, 0.68, 0.16)
 
 var _caster: Node2D = null
 var _time: float = 0.0
 var _tick: float = 0.0
 var _opened := false
 var _closing := false
-## Irregular outline, built once so the pool never "boils" into a circle.
-var _outline: PackedVector2Array
-var _bubbles: CPUParticles2D
+## Sprite Fusion poison `puddle` recipe (world space) once the pool opens.
+var _pool: SpriteFusionPoison = null
 
 
 ## The wizard only tells it who cast it (for the parry notice and the direction
@@ -57,8 +51,6 @@ func _ready() -> void:
 	circle.radius = radius
 	shape.shape = circle
 	add_child(shape)
-	_outline = _blob(radius)
-	_build_bubbles()
 	_connect_player_parry()
 
 
@@ -87,11 +79,24 @@ func _process(_delta: float) -> void:
 func _open() -> void:
 	_opened = true
 	_tick = tick_seconds
-	_bubbles.emitting = _vfx_enabled()
+	_open_pool()
 	var fx := _fx()
 	if fx != null and fx.has_method("poison_tick"):
 		fx.call("poison_tick", global_position, 0.0)
 	queue_redraw()
+
+
+## Opens the recipe pool (Sprite Fusion `poison`, kind `puddle`, MIT) on this
+## spot for the whole lifetime. Raw size 14 px half-width at 1.0.
+func _open_pool() -> void:
+	if not _vfx_enabled():
+		return
+	var host := get_parent()
+	if host == null:
+		return
+	_pool = SpriteFusionPoison.new()
+	host.add_child(_pool)
+	_pool.play(global_position, lifetime, maxf(radius / 14.0, 0.4))
 
 
 ## Stops the damage, lets the last bubbles drift and frees the node. Also called
@@ -103,10 +108,10 @@ func close_early() -> void:
 	set_physics_process(false)
 	# `monitoring` cannot change inside a physics callback.
 	set_deferred("monitoring", false)
-	_bubbles.emitting = false
+	if _pool != null and is_instance_valid(_pool):
+		_pool.stop()
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 0.22)
-	tween.tween_interval(_bubbles.lifetime * 0.6)
 	tween.tween_callback(queue_free)
 
 
@@ -147,66 +152,15 @@ func _on_player_parried(attacker: Node) -> void:
 # ---------------------------------------------------------------------------
 
 func _draw() -> void:
-	if not _vfx_enabled():
+	if not _vfx_enabled() or _opened:
 		return
-	if not _opened:
-		# Telegraph: ellipse rune whose ring thickens as the pool is about to open.
-		var u := clampf(_time / maxf(telegraph_time, 0.01), 0.0, 1.0)
-		var pulse := 1.0 + 0.08 * sin(_time * 12.0)
-		draw_colored_polygon(_ellipse(radius * 0.9 * pulse, 8.0), Color(RING_FILL, RING_FILL.a + 0.12 * u))
-		var ring := _ellipse(radius * 0.95 * pulse, 8.5)
-		ring.append(ring[0])
-		draw_polyline(ring, Color(RING, 0.5 + 0.5 * u), 1.0 + 2.0 * u)
-		return
-	# Open pool: irregular body, lighter centre and a bright rim.
-	draw_colored_polygon(_outline, GAS)
-	draw_colored_polygon(_blob(radius * 0.58), GAS_CORE)
-	var rim := _outline.duplicate()
-	rim.append(rim[0])
-	draw_polyline(rim, Color(RING, 0.35), 1.0)
-
-
-func _build_bubbles() -> void:
-	_bubbles = CPUParticles2D.new()
-	_bubbles.texture = _dot_texture()
-	_bubbles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_bubbles.emitting = false
-	_bubbles.amount = 14
-	_bubbles.lifetime = 0.9
-	_bubbles.position = Vector2(0.0, 2.0)
-	_bubbles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_bubbles.emission_rect_extents = Vector2(radius * 0.7, 2.0)
-	_bubbles.direction = Vector2.UP
-	_bubbles.spread = 60.0
-	_bubbles.gravity = Vector2(0.0, -40.0)
-	_bubbles.initial_velocity_min = 8.0
-	_bubbles.initial_velocity_max = 24.0
-	_bubbles.scale_amount_min = 0.4
-	_bubbles.scale_amount_max = 1.0
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 1.0])
-	ramp.colors = PackedColorArray([BUBBLE_BRIGHT, BUBBLE_DARK])
-	_bubbles.color_ramp = ramp
-	add_child(_bubbles)
-
-
-## Same white pixel the other FX keep for themselves: a 2×2 square.
-func _dot_texture() -> ImageTexture:
-	var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
-	image.fill(Color.WHITE)
-	return ImageTexture.create_from_image(image)
-
-
-## Irregular closed-ish outline: a circle pushed in and out by a fixed sine of
-## the angle, so the pool has a readable organic edge without a texture.
-func _blob(radius_px: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	var count := 24
-	for i in count:
-		var angle := TAU * float(i) / float(count)
-		var wobble := 1.0 + 0.11 * sin(angle * 3.0 + 0.7) + 0.06 * sin(angle * 5.0 - 1.3)
-		points.append(Vector2(cos(angle) * radius_px * wobble, sin(angle) * radius_px * 0.42 * wobble))
-	return points
+	# Telegraph: ellipse rune whose ring thickens as the pool is about to open.
+	var u := clampf(_time / maxf(telegraph_time, 0.01), 0.0, 1.0)
+	var pulse := 1.0 + 0.08 * sin(_time * 12.0)
+	draw_colored_polygon(_ellipse(radius * 0.9 * pulse, 8.0), Color(RING_FILL, RING_FILL.a + 0.12 * u))
+	var ring := _ellipse(radius * 0.95 * pulse, 8.5)
+	ring.append(ring[0])
+	draw_polyline(ring, Color(RING, 0.5 + 0.5 * u), 1.0 + 2.0 * u)
 
 
 func _ellipse(radius_x: float, radius_y: float, points: int = 24) -> PackedVector2Array:

@@ -295,32 +295,17 @@ func _living_summons() -> int:
 	return alive
 
 
-## A slow violet flame licking each knight. `fx` keeps its white pixel
-## private, so the summon carries a small copy of the same trick. The knight
-## root is scaled, so the flame scales with it for free.
+## A slow violet flame licking each knight, from Sprite Fusion's `fire` recipe
+## with its violet-black ramp (MIT, assets/vfx/spritefusion/fire.ts). The node
+## lives in world space under the knight's parent and follows it, so the
+## knight's ×2 root scale never doubles the pixels.
 func _dress_in_dark_fire(knight: Node2D) -> void:
-	var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
-	image.fill(Color.WHITE)
-	var fire := CPUParticles2D.new()
-	fire.texture = ImageTexture.create_from_image(image)
-	fire.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	fire.amount = 14
-	fire.lifetime = 0.8
-	# Knights are scaled ×2 at the root: every value below is halved so the
-	# flame ends up at its intended size in world px.
-	fire.position = Vector2(0.0, -9.0)
-	fire.direction = Vector2.UP
-	fire.spread = 26.0
-	fire.gravity = Vector2(0.0, -20.0)
-	fire.initial_velocity_min = 12.0
-	fire.initial_velocity_max = 26.0
-	fire.scale_amount_min = 0.3
-	fire.scale_amount_max = 0.7
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 1.0])
-	ramp.colors = PackedColorArray([Color(0.75, 0.3, 1.0), Color(0.3, 0.08, 0.55)])
-	fire.color_ramp = ramp
-	knight.add_child(fire)
+	var host := knight.get_parent()
+	if host == null:
+		return
+	var fire := SpriteFusionFire.new()
+	host.add_child(fire)
+	fire.play(Rect2(-11.0, -42.0, 22.0, 38.0), 9999.0, 0.55, SpriteFusionFire.DARK_FIRE_RAMP, randi() % 9973 + 1, knight)
 
 
 ## Ground Y under `world_x`, or this wizard's own Y if the generator is gone.

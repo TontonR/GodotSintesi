@@ -37,6 +37,8 @@ const SPORE := Color(0.55, 0.95, 0.35)
 
 ## Puddles this wizard still owns, oldest first.
 var _puddles: Array[Node2D] = []
+## Sprite Fusion poison `aura` hanging over the body (world space, follows).
+var _spores: PoisonAura = null
 
 
 func _init() -> void:
@@ -54,6 +56,12 @@ func _ready() -> void:
 	if sprite != null:
 		sprite.modulate = ROBE_TINT
 	_build_spores()
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if _spores != null and is_instance_valid(_spores):
+		_spores.global_position = global_position
 
 
 ## Green while it is not poisoned (the purple one goes back to white), so the
@@ -176,35 +184,21 @@ func _spore_burst(at: Vector2) -> void:
 # Spores around the body
 # ---------------------------------------------------------------------------
 
-## Slow green spores around the wizard, the same trick as the base's dark fire:
-## a 2×2 white pixel as particle texture. The root is scaled ×2, so every value
-## is halved to keep the cloud at its intended size in world pixels.
+## Green spores around the wizard, from Sprite Fusion's `poison` recipe,
+## `aura` kind (`PoisonAura`, MIT, assets/vfx/spritefusion/poison.ts): damp
+## stain at the feet, green band sweeping up the body, drops, bubbles and gas.
+## It lives in world space under the arena and follows the wizard.
 func _build_spores() -> void:
 	if spore_amount <= 0:
 		return
-	var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
-	image.fill(Color.WHITE)
-	var spores := CPUParticles2D.new()
-	spores.name = "Spores"
-	spores.texture = ImageTexture.create_from_image(image)
-	spores.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	spores.amount = spore_amount
-	spores.lifetime = 1.5
-	spores.position = Vector2(0.0, -10.0)
-	spores.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	spores.emission_rect_extents = Vector2(7.0, 6.0)
-	spores.direction = Vector2.UP
-	spores.spread = 45.0
-	spores.gravity = Vector2(0.0, -18.0)
-	spores.initial_velocity_min = 6.0
-	spores.initial_velocity_max = 16.0
-	spores.scale_amount_min = 0.3
-	spores.scale_amount_max = 0.8
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 1.0])
-	ramp.colors = PackedColorArray([SPORE, Color(ROT_BLOOD, 0.0)])
-	spores.color_ramp = ramp
-	add_child(spores)
+	var host := get_parent()
+	if host == null:
+		return
+	_spores = PoisonAura.new()
+	_spores.name = "Spores"
+	host.add_child(_spores)
+	_spores.global_position = global_position
+	_spores.play(null)
 
 
 # ---------------------------------------------------------------------------
@@ -214,6 +208,8 @@ func _build_spores() -> void:
 ## A last green burst before the corpse plays, so the kill reads as rot.
 func _on_death() -> void:
 	_spore_burst(global_position)
+	if _spores != null and is_instance_valid(_spores):
+		_spores.stop()
 	for puddle in _puddles:
 		if is_instance_valid(puddle) and puddle.has_method("close_early"):
 			puddle.call("close_early")

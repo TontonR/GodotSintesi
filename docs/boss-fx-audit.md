@@ -1,41 +1,68 @@
 # Boss FX audit (2026-12-15)
 
-Scope: bosses only (`basic_wizard` variants + their hazards). For each effect:
-whether it is a port of a Sprite Fusion recipe (`assets/vfx/spritefusion/*.ts`)
-or custom code, and what rework would be needed.
+Scope: bosses only (`basic_wizard` + fire/ice/void/poison/electric variants and
+their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
+(`assets/vfx/spritefusion/*.ts`) or custom code, and what changed on rework.
 
-## Already Sprite Fusion
+## Added recipes (MIT, in `assets/vfx/spritefusion/`)
+
+- `ice.ts` — `SpriteFusionIce` (`scripts/fx/spritefusion_ice.gd`): `spikes`,
+  `nova`, `crystals`, `freeze`.
+- `fire.ts` — `SpriteFusionFire` (`scripts/fx/spritefusion_fire.gd`): burning
+  box with tongues, licks, flames, embers and smoke; accepts a 9-tone ramp
+  (`FIRE_RAMP`, `DARK_FIRE_RAMP`).
+- `embers.ts` — `SpriteFusionEmbers` (`scripts/fx/spritefusion_embers.gd`):
+  heat strip, sparks and cinders over an area, optional follow target.
+- `fog.ts` — archived source only; no boss effect uses it.
+
+## Now faithful Sprite Fusion ports
+
+- Ice spikes (`ice_spikes.gd`) — `ice.ts` `spikes` (frost trail, staggered
+  eruption, shard/mist break). Damage and `apply_freeze` untouched.
+- Ice nova (`ice_nova.gd`) — `ice.ts` `nova` (core charge, release flare, ring
+  bands, hoarfrost crust, dim back crystals). Unblockable hit untouched.
+- Frost bursts on attack/phase break/death (`ice_wizard.gd`) — `ice.ts`
+  `crystals` with `shatter` end.
+- Player freeze (`player_freeze.gd`) — `ice.ts` `freeze` (faceted shell, spires,
+  cracks per jump, burst on third hit).
+- Ember aura (`fire_wizard.gd`) — `embers.ts` following the wizard.
+- Ember bursts (attack/phase break/death, `fire_wizard.gd`) — `fire.ts` on a
+  small box.
+- Ember puddle (`ember_puddle.gd`) — `fire.ts` burning ground patch; telegraph
+  rune kept in the same palette.
+- Knights dark fire (`basic_wizard.gd`) — `fire.ts` with `DARK_FIRE_RAMP`,
+  following each summon.
+- Void bursts (`void_wizard.gd`) — `fire.ts` with a violet ramp.
+- Poison pool (`poison_puddle.gd`) — `poison.ts` `puddle` (`SpriteFusionPoison`).
+- Poison spores (`poison_wizard.gd`) — `poison.ts` `aura` (`PoisonAura`).
+
+## Already Sprite Fusion (unchanged)
 
 - `dark_fire_column.gd` — Energy orb (`energy.ts`) + telegraph rune.
 - `wizard_bolt.gd` — Energy bolt + impact (`energy.ts`/`lightning.ts`).
 - `wizard_black_hole.gd` — Black Hole (`black-hole.ts`).
-- `electric_beam.gd` — Energy beam (`energy.ts`).
-- `electric_bolt.gd` — Energy charge + lightning impact.
-- `chain_nodes.gd` (impacts/chain) — `SpriteFusionLightning`.
-- `electric_wizard` crackle aura — `SpriteFusionLightning.play_crackle`.
-- `storm burst` (death) — `SpriteFusionLightning`.
+- `electric_beam.gd`, `electric_bolt.gd`, `chain_nodes.gd`, `electric_wizard`
+  crackle and storm burst — `energy.ts` / `lightning.ts`.
 
-## Custom (NOT Sprite Fusion) — candidates for rework
+## Still NOT a Sprite Fusion recipe (reported)
 
-- `basic_wizard` summon portal (`summon_portal.tscn`/`.gd`) — custom tear + particles.
-- Summoned knights dark fire — `CPUParticles2D` white-pixel trick.
-- `fire_wizard` ember aura + ember burst — `CPUParticles2D`.
-- `ember_orb.gd` / `ember_puddle.gd` — custom drawn orb + coals.
-- `ice_wizard` frost burst — `CPUParticles2D`.
-- `ice_spikes.gd` — custom facet crystals (ice.ts `spikes` exists).
-- `frost_wave.gd` — custom crescent.
-- `ice_nova.gd` — custom ring + crystals (ice.ts `nova` exists).
-- `player_freeze.gd` — custom shell (ice.ts `freeze` exists).
-- `void_wizard` void burst — `CPUParticles2D`.
-- `poison_wizard` spores — `CPUParticles2D`.
-- `poison_orb.gd` / `poison_puddle.gd` / `poison_cloud.gd` — custom
-  (poison.ts provides `puddle`/`aura` recipes).
+- `summon_portal.gd` — custom tear/rim/sparks; no recipe covers a gateway.
+- `frost_wave.gd` — custom crescent projectile; the ice recipe has no flying
+  wave.
+- `ember_orb.gd` — custom pixel orb (palette now from `fire.ts`); `fire.ts`
+  has no projectile.
+- `poison_orb.gd` — custom pixel orb (poison palette); `poison.ts` has no
+  projectile.
+- `poison_cloud.gd` — custom gas lobes; `poison.ts` `cloud` kind is a thrown
+  flask, not a lingering area.
 
 ## Notes
 
-- The original recipes for ice (`/tmp/ice.ts`: spikes/nova/crystals/shatter/freeze)
-  and fog (`/tmp/fog.ts`) are available but not yet ported. Ice FX were already
-  reworked once (facet crystals, nova ring) but are not faithful to the recipe.
-- Rehacer means porting each custom effect to a code-drawn node matching the
-  recipe (palette, timing, layers), keeping damage/timings intact and toggles.
-- Recommended order: ice (recipes available) → fire → poison → void → portal.
+- All reworked kits keep their gameplay contracts: damage, timings, parry,
+  `elemental_vfx_enabled` / `poison_vfx_enabled` toggles and saves untouched.
+- FX nodes live in world space (parent of the wizard) so the root ×2 scale
+  never doubles pixels; the recipe light buffer is skipped like in the poison
+  and blood ports.
+- Verified with `--check-only` on every touched script and a headless smoke
+  probe that instantiated and stepped all four ice kinds, fire (normal, dark
+  follow) and embers. No F5 yet.

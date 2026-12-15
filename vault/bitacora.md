@@ -2205,3 +2205,7 @@ Formato de entrada:
 - Conflictos resueltos a mano en `bad_faith_wizard.gd` (agujero negro + shuttle + teletransporte), `wizard_black_hole.gd/.tscn` (renombrado para no chocar con el `black_hole.gd` del mago de vacío), `dungeon_generator.gd`, `dungeon_layer.gd`, `debug_tools.gd`, `dark_fire_column.gd`, docs y vault.
 - Ficheros: `scripts/enemies/`, `scenes/enemies/`, `scripts/structures/castle/dungeon_generator.gd`, `scripts/world/dungeon_layer.gd`, `scripts/debug_tools.gd`, `scripts/player.gd`, `scripts/collectables/`, `resources/`, `assets/items/`, `assets/vfx/spritefusion/`, `docs/*`, `vault/*`.
 - Verificado con `--check-only`; sin F5 (el `.png` nuevo de Mucus Potion se importa al abrir el editor).
+
+
+## 2026-12-15 — `buffy` — T-0172 FX de bosses con Sprite Fusion
+Toca `scripts/fx/spritefusion_{ice,fire,embers}.gd`, `scripts/enemies/{ice_spikes,ice_nova,ice_wizard,fire_wizard,ember_puddle,ember_orb,basic_wizard,poison_wizard,poison_puddle,void_wizard}.gd`, `scripts/player_freeze.gd`, `assets/vfx/spritefusion/*.ts`, `docs/{fx,boss-fx-audit}.md` y vault. Commit en `fix/boss-vacio-agujero-jorge`.

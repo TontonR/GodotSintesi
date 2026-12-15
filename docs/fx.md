@@ -422,3 +422,24 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   window moved to orange ( .02-0.09) and pale cyan ( .48-0.55); no new shader.
 - **Toggle**: Settings -> video **Elemental boss effects** (VfxSettings.elemental_enabled,
   [vfx] elemental, EN/ES). One switch covers fire, frost and void.
+
+
+## Boss FX — recetas de Sprite Fusion (2026-12-15, T-0172)
+
+- **Hielo** (`ice.ts`, MIT -> `SpriteFusionIce`): `ice_spikes.gd` usa `spikes`;
+  `ice_nova.gd` usa `nova` (carga, anillo, escarcha y cristales); las ráfagas de
+  `ice_wizard.gd` usan `crystals` con final `shatter`; `player_freeze.gd` usa
+  `freeze` (caparazón facetado, pinchos, grietas por salto y estallido al tercero).
+- **Fuego** (`fire.ts`, `embers.ts`, MIT -> `SpriteFusionFire`, `SpriteFusionEmbers`):
+  aura del mago con `embers` siguiéndolo; ráfagas, charco de brasas
+  (`ember_puddle.gd`) y fuego oscuro de los caballeros (`basic_wizard.gd`) con
+  `fire` (rampa `FIRE_RAMP` o `DARK_FIRE_RAMP`); `ember_orb.gd` toma la paleta.
+- **Vacío** (`fire.ts` con rampa violeta en `void_wizard.gd`).
+- **Veneno** (`poison.ts`, ya en el proyecto): `poison_puddle.gd` usa
+  `SpriteFusionPoison` (`puddle`) y `poison_wizard.gd` usa `PoisonAura` (`aura`).
+- Los nodos de FX viven en espacio de mundo (padre del mago) para que la escala
+  ×2 de la raíz no duplique píxeles; se omite el buffer de luz como en los ports
+  de veneno y sangre. Todos los daños, tiempos, parry y toggles quedan igual.
+- Sin receta de Sprite Fusion (documentados en `docs/boss-fx-audit.md`):
+  `summon_portal.gd`, `frost_wave.gd`, `ember_orb.gd`, `poison_orb.gd` y
+  `poison_cloud.gd`. `--check-only` limpio y probe headless OK; sin F5.

@@ -6,8 +6,8 @@ _Actualizado 2026-12-15 por `opencode-jorge`_
 
 | Campo | Valor |
 |---|---|
-| Rama | `feat/tickets-abiertos`, que integra `origin/enemy-changes` y se fusiona en `main` (2026-12-15) |
-| Árbol | limpio. `enemy-changes` integrado; bosses nuevos en `resuelto` esperando F5 |
+| Rama | `fix/boss-vacio-agujero-jorge` (T-0165 y T-0172; sin fusionar a `main`) |
+| Árbol | limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172) esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
 | Siguiente paso | F5 de Ruben en un castillo de desierto, nieve y cementerio; si las sensaciones cuadran, `cerrado` |
 | Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` sigue en el remoto sin fusionar |
