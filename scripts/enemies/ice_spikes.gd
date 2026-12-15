@@ -113,7 +113,9 @@ func _hit_player() -> void:
 			break
 	if not hit:
 		return
-	if player.has_method("apply_slow"):
+	if player.has_method("apply_freeze"):
+		player.call("apply_freeze", slow_seconds, 3)
+	elif player.has_method("apply_slow"):
 		player.call("apply_slow", slow_multiplier, slow_seconds)
 	if player.has_method("take_damage_from"):
 		var origin := global_position

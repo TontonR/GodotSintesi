@@ -85,6 +85,14 @@ var _viking_curse_timer: float = 0.0
 # Slow left by a hazard (poison puddle, T-0152): factor and remaining seconds.
 var _slow_factor: float = 1.0
 var _slow_timer: float = 0.0
+# Ice freeze (Sprite Fusion freeze): while frozen, horizontal movement is
+# locked and jumps crack the ice. Each jump reduces `_freeze_hits`; at 0 the
+# player thaws. Attacks deal +40 % while frozen.
+var _frozen: bool = false
+var _freeze_hits: int = 0
+var _freeze_hits_max: int = 0
+var _freeze_timer: float = 0.0
+var _freeze_vfx: Node2D
 # Horizontal drag from a black hole (T-0165): px/s and remaining seconds.
 var _pull_velocity: float = 0.0
 var _pull_timer: float = 0.0
@@ -490,6 +498,9 @@ func _physics_process(delta: float) -> void:
 	_slow_timer = maxf(_slow_timer - delta, 0.0)
 	if _slow_timer <= 0.0:
 		_slow_factor = 1.0
+	_freeze_timer = maxf(_freeze_timer - delta, 0.0)
+	if _frozen and _freeze_timer <= 0.0:
+		_thaw()
 	_pull_timer = maxf(_pull_timer - delta, 0.0)
 	_parry_timer = maxf(_parry_timer - delta, 0.0)
 	_parry_cooldown_timer = maxf(_parry_cooldown_timer - delta, 0.0)
@@ -532,6 +543,8 @@ func _physics_process(delta: float) -> void:
 	elif _is_attacking:
 		if (_facing_right and raw_direction < 0.0) or (not _facing_right and raw_direction > 0.0):
 			direction = 0.0
+	elif _frozen:
+		direction = 0.0
 
 	# External pull (the wizard's black hole): folded into the direction as a
 	# fraction of the move speed, so the player fights it with the keys instead
@@ -600,6 +613,7 @@ func _physics_process(delta: float) -> void:
 			_coyote_timer = 0.0
 			_dust_at(_feet_offset(), 4, 0.7)
 			jumped.emit()
+			_crack_freeze()
 
 		if not jump_pressed and _jump_was_pressed and velocity.y < 0.0:
 			velocity.y *= 0.45
@@ -917,8 +931,12 @@ func _apply_damage(amount: int, from_front: bool, attacker: Node = null, unblock
 	if _invulnerability_timer > 0.0:
 		_invulnerability_timer = 0.0
 		return false
+	# Frozen targets take 40 % more damage.
+	var amount2 := amount
+	if _frozen:
+		amount2 = roundi(float(amount) * 1.4)
 	# Active passives can reduce (or increase) incoming damage
-	var final_amount := amount
+	var final_amount := amount2
 	if passives:
 		final_amount = maxi(roundi(passives.trigger_take_damage_passives(float(amount), attacker)), 0)
 	# Compact mucus eats flat damage (more particles, more defense).
@@ -1085,6 +1103,61 @@ func apply_slow(multiplier: float, seconds: float) -> void:
 	_slow_factor = factor
 	_slow_timer = maxf(_slow_timer, seconds)
 
+
+## Ice freeze (Sprite Fusion freeze): locks horizontal movement; the player
+## must jump `hits` times to crack the ice and thaw. While frozen, incoming
+## damage is increased by 40 %.
+func apply_freeze(seconds: float, hits: int = 3) -> void:
+	if seconds <= 0.0:
+		return
+	hits = maxi(hits, 1)
+	if _frozen:
+		_freeze_timer = maxf(_freeze_timer, seconds)
+		_freeze_hits = maxi(_freeze_hits, hits)
+		if _freeze_vfx and is_instance_valid(_freeze_vfx) and _freeze_vfx.has_method("setup"):
+			_freeze_vfx.call("setup", _freeze_hits)
+		return
+	_frozen = true
+	_freeze_timer = seconds
+	_freeze_hits = hits
+	_freeze_hits_max = hits
+	_spawn_freeze_vfx()
+
+
+func _spawn_freeze_vfx() -> void:
+	if _freeze_vfx and is_instance_valid(_freeze_vfx):
+		return
+	var vfx: Node2D = load("res://scripts/player_freeze.gd").new()
+	if vfx == null:
+		return
+	vfx.position = Vector2(0.0, -26.0)
+	if vfx.has_method("setup"):
+		vfx.call("setup", _freeze_hits)
+	add_child(vfx)
+	_freeze_vfx = vfx
+
+
+func _remove_freeze_vfx() -> void:
+	if _freeze_vfx and is_instance_valid(_freeze_vfx):
+		_freeze_vfx.queue_free()
+	_freeze_vfx = null
+
+
+func _crack_freeze() -> void:
+	if not _frozen:
+		return
+	_freeze_hits = maxi(_freeze_hits - 1, 0)
+	if _freeze_vfx and is_instance_valid(_freeze_vfx) and _freeze_vfx.has_method("crack"):
+		_freeze_vfx.call("crack")
+	if _freeze_hits <= 0:
+		_thaw()
+
+
+func _thaw() -> void:
+	_frozen = false
+	_freeze_hits = 0
+	_freeze_timer = 0.0
+	_remove_freeze_vfx()
 
 ## Pull of the void wizard's black hole: adds horizontal speed towards `point`
 ## while the hole keeps renewing it. The player can fight it walking away.

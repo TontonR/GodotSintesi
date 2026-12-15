@@ -59,7 +59,9 @@ func _on_body_entered(body: Node2D) -> void:
 	if _spent or body == _shooter or not body.is_in_group("player"):
 		return
 	_spent = true
-	if body.has_method("apply_slow"):
+	if body.has_method("apply_freeze"):
+		body.call("apply_freeze", slow_seconds, 3)
+	elif body.has_method("apply_slow"):
 		body.call("apply_slow", slow_multiplier, slow_seconds)
 	if body.has_method("take_damage_from"):
 		body.call("take_damage_from", damage, global_position, 0.0, 0.0, 0.0, self)
