@@ -379,8 +379,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   The wizard **vanishes** while it lives and **returns to the entry door** on
   its implosion (or on the safety net). It only opens **below 50 % health** and once every
   14 s (`black_hole_chance` 0.3 per roll) — the base `_pick_cast()` does all the gating.
-- **Dark rune**: `Cast.FIRE` overrides the base's fire column with the stationary
-  `black_hole.gd` (`pull_strength = 0`): 0.7 s warning, **14 damage**, one detonation.
+- **Old fire-column slot** (`Cast.FIRE`): also casts the same hole below half health; above
+  it, or while the hole cooldown runs, the roll falls back to the bolt fan. The static rune
+  (`black_hole.gd`) is gone.
 - **Bolt fan**: 2 bolts over 30° instead of 3, paying for the hole. Repel nova kept.
 - **Toggle**: the shared **Elemental boss effects** switch.
 

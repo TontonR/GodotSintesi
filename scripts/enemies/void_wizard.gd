@@ -8,29 +8,18 @@ extends bad_faith_wizard
 ##   * the base wizard's black hole, recovered from Jorge's work: it hunts the
 ##     player from the cast, the wizard vanishes while it lives and returns on
 ##     its implosion. It only opens below 50 % health (`black_hole_below_health_ratio`),
-##   * the dark fire column becomes a plain dark rune that detonates once, with
-##     a short shove instead of damage per tick,
+##     and it now fills both the black hole and the old fire-column slot,
 ##   * a smaller bolt fan (two bolts) to pay for the hole,
 ##   * the repel nova, kept as it is and read in violet.
 ##
 ## The two summoned knights stay: the cemetery is the biome with the most dead,
 ## and they carry the 75 % damage cut as in the base wizard.
 
-## Preloaded so the boss never depends on the global class cache. This is the
-## plain, stationary hole, used only by the dark rune (`pull_strength = 0`).
-const RUNE_SCRIPT := preload("res://scripts/enemies/black_hole.gd")
-
 ## Violet of the repel tell, the base wizard's own colour.
 const VOID_TELL := Color(0.72, 0.5, 1.0)
 ## Arcane highlight and deep void tail of the vortex/implosion bursts.
 const VOID_BRIGHT := Color(0.78, 0.42, 1.0)
 const VOID_DARK := Color(0.22, 0.04, 0.42)
-
-@export_group("Dark rune")
-## Damage of the rune detonation (the replaced dark column).
-@export var rune_damage: int = 14
-## Seconds the rune warns before it detonates.
-@export var rune_telegraph: float = 0.7
 
 ## Cached 2x2 white pixel for nearest-filtered void particles.
 var _pixel_texture: ImageTexture
@@ -64,27 +53,14 @@ func _shoot_burst() -> void:
 	_spawn_void_burst(_get_projectile_spawn_position(), 12, 80.0, 0.42, 0.9, 6.0, false)
 
 
-## Overrides the base's fire column: plain dark rune with no pull.
+## Jorge's hole replaces the old dark rune. Above half health (or on cooldown)
+## the roll falls back to the bolt fan, so the hole keeps its 50 % gate and the
+## arena never has two holes at once.
 func _spawn_fire_column() -> void:
-	if not is_instance_valid(_player):
+	if health > max_health * black_hole_below_health_ratio or _black_hole_cd_left > 0.0:
+		_shoot_burst()
 		return
-	_spawn_rune_at(_player_position())
-
-
-func _player_position() -> Vector2:
-	var x := _player.global_position.x
-	return Vector2(x, _ground_y_at(x))
-
-
-func _spawn_rune_at(at: Vector2) -> void:
-	var parent := get_parent()
-	if parent == null:
-		return
-	var rune: Node2D = RUNE_SCRIPT.new()
-	rune.call("setup", self, 0.0, rune_damage, rune_telegraph)
-	parent.add_child(rune)
-	rune.global_position = at
-	_spawn_void_burst(_get_projectile_spawn_position(), 16, 95.0, 0.48, 1.0, 8.0, false)
+	_cast_black_hole()
 
 
 # ---------------------------------------------------------------------------

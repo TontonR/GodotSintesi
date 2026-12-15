@@ -19,9 +19,10 @@ _Actualizado 2026-12-15 por `opencode-jorge`_
 > (75 %). El único ajuste nuevo es **Ajustes → vídeo → Elemental boss effects**, que apaga el
 > dibujo de los tres kits sin apagar el daño. Falta F5.
 >
-> **T-0165 recuperado (`opencode`, 2026-12-15)**: el boss de vacío vuelve a usar el agujero
-> negro de Jorge (`wizard_black_hole.gd`: persigue, mago desaparece y vuelve, solo bajo el
-> 50 %). La runa oscura conserva el agujero estático sin atracción. Sin F5.
+> **T-0165 recuperado (`opencode`, 2026-12-15)**: el boss de vacío usa solo el agujero negro
+> de Jorge (`wizard_black_hole.gd`: persigue, mago desaparece y vuelve, solo bajo el 50 %).
+> Borrado el agujero estático de Ruben (`black_hole.gd`); el hueco de `Cast.FIRE` también
+> lanza el de Jorge. Sin F5.
 >
 > **T-0137 abierto (`buffy`)**: la arena del boss no guarda `boss_defeated`; cargar dentro
 > revive al mago y rebloquea el portal. Documentado como hueco en `docs/dungeon.md`.
