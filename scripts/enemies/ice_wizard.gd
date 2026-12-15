@@ -17,6 +17,10 @@ extends bad_faith_wizard
 
 ## Cast that raises the spikes. The base enum only has BURST/FIRE/REPEL.
 const CAST_SPIKES := 7
+## Cast that releases the frost nova (unblockable).
+const CAST_NOVA := 8
+## Preloaded so the boss never depends on the global class cache.
+const NOVA_SCRIPT := preload("res://scripts/enemies/ice_nova.gd")
 ## Preloaded so the boss never depends on the global class cache.
 const SPIKES_SCRIPT := preload("res://scripts/enemies/ice_spikes.gd")
 
@@ -29,6 +33,14 @@ const FROST_TELL := Color(0.7, 0.92, 1.0)
 ## Bright crystal core and deep ice tail of the frost bursts.
 const ICE_BRIGHT := Color(0.85, 0.96, 1.0)
 const ICE_DEEP := Color(0.25, 0.65, 0.95)
+
+@export_group("Nova")
+## Damage of the nova ring.
+@export var nova_damage: int = 18
+## Radius of the nova ring (px).
+@export var nova_reach: float = 200.0
+## Seconds the nova charges before release.
+@export var nova_charge: float = 0.8
 
 @export_group("Spikes")
 ## Marks raised in the first phase.
@@ -54,6 +66,7 @@ func _init() -> void:
 	blood_color = FROST_BLOOD
 	projectile_damage = 4.0
 	projectile_speed = 140.0
+	attack_impact_delay = 0.6
 	burst_count = 1
 	burst_spread_deg = 0.0
 	attack_cooldown = 2.3
@@ -96,7 +109,13 @@ func _pick_cast() -> void:
 		attack_animation = &"attack2"
 		_start_repel_tell()
 		return
-	_pending_cast = CAST_SPIKES if randf() < 0.5 else Cast.BURST
+	var r := randf()
+	if r < 0.3:
+		_pending_cast = CAST_NOVA
+	elif r < 0.65:
+		_pending_cast = CAST_SPIKES
+	else:
+		_pending_cast = Cast.BURST
 	attack_animation = &"attack"
 
 
@@ -106,6 +125,8 @@ func _perform_attack() -> void:
 			_repel_player()
 		CAST_SPIKES:
 			_spawn_spikes()
+		CAST_NOVA:
+			_spawn_nova()
 		_:
 			_shoot_burst()
 
@@ -141,6 +162,20 @@ func _spawn_spikes() -> void:
 	parent.add_child(spikes)
 	spikes.global_position = Vector2.ZERO
 	_spawn_frost_burst(_get_projectile_spawn_position(), 16, 105.0, 0.45, 1.0, 110.0, 7.0)
+
+
+## Spawns the frost nova at the boss's body centre; unblockable ring.
+func _spawn_nova() -> void:
+	if not is_instance_valid(_player):
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	var nova: Node2D = NOVA_SCRIPT.new()
+	nova.call("setup", self, _body_center(), nova_damage, nova_reach, nova_charge)
+	parent.add_child(nova)
+	nova.global_position = _body_center()
+	_spawn_frost_burst(_get_projectile_spawn_position(), 12, 85.0, 0.4, 0.9, 90.0, 5.0)
 
 
 # ---------------------------------------------------------------------------

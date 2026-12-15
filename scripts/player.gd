@@ -809,13 +809,14 @@ func take_damage_from(
 	knockback: float = 0.0,
 	knockup_lock: float = 0.0,
 	knockup: float = 0.0,
-	attacker: Node = null
+	attacker: Node = null,
+	unblockable: bool = false
 ) -> bool:
 	var from_front := is_attack_from_front(attacker_position)
 	# If guard (or parry) or the cloak stops the hit, there is no knockback.
 	# Debug immortality does not change knockback: it still applies.
 	var invulnerable := _invulnerability_timer > 0.0
-	var applied := _apply_damage(amount, from_front, attacker)
+	var applied := _apply_damage(amount, from_front, attacker, unblockable)
 	if not applied and ((from_front and _is_guarding) or invulnerable):
 		return false
 	var away := signf(global_position.x - attacker_position.x)
@@ -888,10 +889,10 @@ func _update_body_contact(delta: float) -> void:
 
 ## Applies damage and returns true only if the hit actually removed health (guard
 ## and parry return false so the attacker does not push the player).
-func _apply_damage(amount: int, from_front: bool, attacker: Node = null) -> bool:
+func _apply_damage(amount: int, from_front: bool, attacker: Node = null, unblockable: bool = false) -> bool:
 	if _is_dead or immortal:
 		return false
-	if _is_guarding and from_front:
+	if _is_guarding and from_front and not unblockable:
 		# Parry: the hit lands inside the perfect guard window.
 		if _parry_timer > 0.0:
 			_parry_timer = 0.0

@@ -357,6 +357,10 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   player's feet are on a mark. Walking out is the dodge. The spike is now drawn as a
   faceted Sprite Fusion ice crystal (ICE0 palette) with a frost-crust telegraph and a
   burst of shards on eruption; the toggle is the shared **Elemental boss effects** switch.
+- **Frost nova** (`ice_nova.gd`): charges ~0.8 s at the boss's feet, then releases an
+  expanding ring (reach 200 px) that snaps crystal clusters up along the ground. Anything
+  caught inside the ring takes **18 damage** + slow; the hit is **unblockable** (bypasses
+  guard and parry, not i-frames). Cast ~30 % of the time.
 - **Frost wave** (`frost_wave.gd/.tscn`): slow crescent, 140 px/s, **4 damage** + slow,
   jumped over.
 - **No freeze**: the slow is the whole control; nothing new touches input or HUD.
