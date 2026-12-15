@@ -7,7 +7,9 @@ extends EnemyBase
 ## stands it takes only `damage_taken_multiplier` of every hit, and when it
 ## dies they die with it.
 
-enum Cast { BURST, FIRE, REPEL }
+enum Cast { BURST, FIRE, REPEL, BLACKHOLE }
+
+const BLACK_HOLE_SCRIPT := preload("res://scripts/enemies/wizard_black_hole.gd")
 
 ## Music group this boss asks for (see `Music.GROUPS`). Variants point it at
 ## their own theme, so every wizard sounds like itself.
@@ -29,8 +31,10 @@ var music_theme := "boss"
 @export var summon_offset: float = 72.0
 ## Root tint that keeps the summoned knights darker than the wild ones.
 @export var summon_tint: Color = Color(0.5, 0.4, 0.68)
-## Size of the summons relative to a wild knight (0.7 = 30 % smaller).
-@export var summon_scale: float = 0.7
+## Size of the summons relative to a wild knight. 0.8 lands them at ~92 % of
+## the player's height instead of ~80 %, so they read as minions of the same
+## build rather than as small enemies.
+@export var summon_scale: float = 0.8
 ## Damage of a summoned knight's swing (a wild one lands 13.75).
 @export var summon_base_attack: float = 8.0
 ## Seconds between two swings — slower than a wild knight's 2.0.
@@ -71,6 +75,11 @@ var music_theme := "boss"
 ## Seconds the nova must recharge. Gates *both* the roll and the forced
 ## trigger, so it can never chain while the player stays in melee.
 @export var repel_cooldown: float = 6.0
+## Ceiling on how far the shove aims, world px. It used to read
+## `detection_area` directly, which is fine while that radius is the arena's
+## reach — once the wizard can see further, growing it would turn the nova
+## into a cross-arena launch. 400 keeps the shove exactly where it was.
+@export var repel_max_distance: float = 400.0
 ## Damage of the nova. 0 = the shove is the whole attack.
 @export var repel_damage: float = 0.0
 
@@ -81,7 +90,8 @@ var music_theme := "boss"
 @export var phase_telegraph: float = 0.35
 
 @export_group("Teleport")
-## Seconds between teleports: slower than the ghost's 8 s.
+## Seconds between teleports: slower than the ghost's 8 s. Only used when the
+## door shuttle is off; with shuttle_enabled he holds the arena's two doors.
 @export var teleport_cooldown: float = 15.0
 ## Distance (px) from the player where it reappears.
 @export var teleport_min_distance: float = 120.0
@@ -89,6 +99,34 @@ var music_theme := "boss"
 @export var teleport_max_distance: float = 240.0
 ## Seconds of each fade, out and back in.
 @export var teleport_fade: float = 0.16
+
+@export_group("Black hole")
+## Scene of the third cast: the hole that hunts the player and drags them in.
+@export var black_hole_scene: PackedScene
+## Chance a cast picks the hole once `black_hole_cooldown` is over.
+@export var black_hole_chance: float = 0.3
+## Health fraction the hole waits for. It is the fight's second phase, so it
+## never comes out above this, however the roll goes.
+@export var black_hole_below_health_ratio: float = 0.5
+## Seconds between two holes.
+@export var black_hole_cooldown: float = 14.0
+## While the hole lives the wizard leaves the screen and cannot be hurt, and
+## comes back when it explodes. Off keeps him on the field, where the rotation
+## is then locked to the shove alone.
+@export var black_hole_vanish: bool = true
+## Seconds past the hole's own life before the safety net brings the wizard
+## back anyway. `finished` is the normal path; this only exists so a hole that
+## never explodes cannot lose the boss for the rest of the fight.
+@export var black_hole_return_grace: float = 1.0
+
+@export_group("Door shuttle")
+## Seconds between two teleports. The ghost teleports on a trigger and can do
+## it again almost at once; this is a cooldown instead, so the fight keeps a
+## readable beat.
+@export var shuttle_cooldown: float = 10.0
+## The boss never walks: the entry door and the violet portal are the only two
+## posts he holds, and the shuttle is the only way he moves between them.
+@export var shuttle_enabled: bool = true
 
 ## Golden beat the player reads before a nova lands.
 const REPEL_TELL := Color(1.0, 0.82, 0.32)
@@ -111,6 +149,18 @@ var _second_wave_done: bool = false
 var _teleport_cd_left: float = 0.0
 ## True from the fade-out until the fade-in finishes: the AI stands still.
 var _teleporting: bool = false
+## The live hole, while there is one. Its `finished` is what brings the wizard
+## back, so the two lifetimes can never drift apart.
+var _black_hole: Area2D
+## Remaining seconds before the hole may come out again.
+var _black_hole_cd_left: float = 0.0
+## True from the cast until the hole explodes: off screen, immune and frozen.
+var _vanished: bool = false
+## Remaining seconds until the next shuttle teleport.
+var _shuttle_cd_left: float = 0.0
+## Seconds left before the safety net returns the wizard even if the hole never
+## finishes. Loaded with `black_hole.LIFE` + the grace on every cast.
+var _vanished_left: float = 0.0
 
 
 func _init() -> void:
@@ -149,14 +199,28 @@ func _ready() -> void:
 	_summon_wave()
 	_teleport_cd_left = teleport_cooldown
 
+	# The first shuttle waits a full beat, so the fight opens on the portal
+	# instead of on an instant blink.
+	_shuttle_cd_left = shuttle_cooldown
+
 
 func _physics_process(delta: float) -> void:
 	_repel_cd_left = maxf(_repel_cd_left - delta, 0.0)
 	_phase_invuln = maxf(_phase_invuln - delta, 0.0)
 	_teleport_cd_left = maxf(_teleport_cd_left - delta, 0.0)
+	_black_hole_cd_left = maxf(_black_hole_cd_left - delta, 0.0)
+	_shuttle_cd_left = maxf(_shuttle_cd_left - delta, 0.0)
+	_vanished_left = maxf(_vanished_left - delta, 0.0)
 	if _teleporting:
 		return
-	if _teleport_cd_left <= 0.0 and _can_teleport():
+	# Safety net, and it runs *before* `super()` so the base can never be what
+	# stops it: the hole being gone without exploding, or simply outliving its
+	# own life plus the grace, both bring the wizard back.
+	if _vanished and (not is_instance_valid(_black_hole) or _vanished_left <= 0.0):
+		_return_from_black_hole()
+	if shuttle_enabled and not _vanished and _shuttle_cd_left <= 0.0:
+		_shuttle()
+	elif not shuttle_enabled and _teleport_cd_left <= 0.0 and _can_teleport():
 		_teleport()
 	super(delta)
 
@@ -270,7 +334,12 @@ func _ground_y_at(world_x: float) -> float:
 			return dungeon_y
 	var world := get_tree().get_first_node_in_group("world_generator")
 	if world and world.has_method("ground_y_at"):
-		return float(world.call("ground_y_at", world_x))
+		var world_y := float(world.call("ground_y_at", world_x))
+		# The overworld is unloaded while the castle is open, and answers NAN
+		# for it. Falling through keeps the caller's own Y instead of a NaN
+		# position, which is not something a body can come back from.
+		if not is_nan(world_y):
+			return world_y
 	return global_position.y
 
 
@@ -282,6 +351,7 @@ func _can_teleport() -> bool:
 	return (
 		not _is_dead
 		and not _is_attacking
+		and not _vanished
 		and _phase_invuln <= 0.0
 		and is_instance_valid(_player)
 	)
@@ -349,7 +419,7 @@ func _dust(at: Vector2) -> void:
 ## `damage_taken_multiplier` before defence. The phase break is checked once
 ## the damage has landed, so a killing blow never triggers it.
 func take_damage(amount: float, critical: bool = false) -> void:
-	if _is_dead or _phase_invuln > 0.0:
+	if _is_dead or _phase_invuln > 0.0 or _vanished:
 		return
 	if _living_summons() > 0:
 		amount *= damage_taken_multiplier
@@ -394,12 +464,29 @@ func _start_attack() -> void:
 
 
 func _pick_cast() -> void:
+	# While the hole is up the rotation collapses to the shove: no fan, no
+	# zone. With the wizard off screen nothing comes out of it, but the lock is
+	# what keeps the hole phase from ever being overloaded.
+	if _black_hole != null:
+		_pending_cast = Cast.REPEL
+		attack_animation = &"attack2"
+		_start_repel_tell()
+		return
 	# The nova is rare: `repel_chance` of the rolls, plus a forced one while
 	# the player hugs the wizard, both gated by `repel_cooldown`.
 	if _repel_cd_left <= 0.0 and (_player_is_close() or randf() < repel_chance):
 		_pending_cast = Cast.REPEL
 		attack_animation = &"attack2"
 		_start_repel_tell()
+		return
+	# The hole fills whatever is left of the roll, but only as the second
+	# phase: below `black_hole_below_health_ratio`, and only once its
+	# cooldown is over. Short-circuiting on the health test keeps the roll
+	# from burning a random number before the fight reaches that point.
+	var second_phase := health <= max_health * black_hole_below_health_ratio
+	if second_phase and _black_hole_cd_left <= 0.0 and randf() < black_hole_chance:
+		_pending_cast = Cast.BLACKHOLE
+		attack_animation = &"attack"
 		return
 	_pending_cast = Cast.BURST if randf() < 0.5 else Cast.FIRE
 	attack_animation = &"attack"
@@ -411,8 +498,72 @@ func _perform_attack() -> void:
 			_repel_player()
 		Cast.FIRE:
 			_spawn_fire_column()
+		Cast.BLACKHOLE:
+			_cast_black_hole()
 		_:
 			_shoot_burst()
+
+
+# ---------------------------------------------------------------------------
+# The two doors
+# ---------------------------------------------------------------------------
+
+## The boss does not walk: the entry door and the violet portal are the only
+## two places he stands, and `_shuttle()` is the only way he moves. Same shape
+## as the base behaviour with `_chase()` swapped for `_stop()`, because the
+## chase would walk him off his post the moment the player left the box.
+func _update_behavior(_delta: float) -> void:
+	if _immobilize_timer > 0.0:
+		_stop()
+		_play_animation(idle_animation)
+		return
+	if not is_instance_valid(_player):
+		_decelerate()
+		_play_animation(idle_animation)
+		return
+	var to_player := _player.global_position - global_position
+	if absf(to_player.x) > 5.0:
+		_set_facing_direction(to_player.x < 0.0)
+	_stop()
+	if _player_in_attack_range and _can_attack:
+		_start_attack()
+	else:
+		_play_animation(idle_animation)
+
+
+## The only movement: blink to whichever of the two doors he is not standing
+## on. The target is *measured*, not tracked in a flag, so a failed lookup or
+## the black hole's own return can never leave the alternation pointing the
+## wrong way. The arena floor is one flat block, so only X moves.
+func _shuttle() -> void:
+	_shuttle_cd_left = shuttle_cooldown
+	if _is_dead or _vanished:
+		return
+	var entry := _door_position("entry")
+	var exit := _door_position("exit")
+	if is_inf(entry.x) or is_inf(exit.x):
+		return
+	var target := exit
+	if absf(global_position.x - exit.x) >= absf(global_position.x - entry.x):
+		target = entry
+	global_position.x = target.x
+	# The attack and flee areas keep stale overlaps across a jump like this.
+	_refresh_area_flags()
+
+
+## World position of a dungeon door, or `Vector2.INF` when there is no dungeon
+## (out in the open world) or this floor has no door with that role.
+func _door_position(role: String) -> Vector2:
+	var tree := get_tree()
+	if tree == null:
+		return Vector2.INF
+	var dungeon := tree.get_first_node_in_group("dungeon")
+	if dungeon == null or not dungeon.has_method("door_position"):
+		return Vector2.INF
+	var found: Variant = dungeon.call("door_position", role)
+	if found is Vector2:
+		return found
+	return Vector2.INF
 
 
 ## True when the player has closed inside the forced-repel radius.
@@ -506,7 +657,7 @@ func _repel_player() -> void:
 	var away := signf(dx)
 	if is_zero_approx(away):
 		away = -1.0 if _player.is_facing_right() else 1.0
-	var gap := maxf(_vision_range() - absf(dx), 0.0)
+	var gap := maxf(minf(_vision_range(), repel_max_distance) - absf(dx), 0.0)
 	var friction := 1000.0
 	if "friction" in _player:
 		friction = maxf(float(_player.friction), 1.0)
@@ -529,6 +680,71 @@ func _vision_range() -> float:
 			if shape_node and shape_node.shape is CircleShape2D:
 				return (shape_node.shape as CircleShape2D).radius * detection_area.global_scale.x
 	return VISION_FALLBACK
+
+
+# ---------------------------------------------------------------------------
+# Black hole
+# ---------------------------------------------------------------------------
+
+## Third cast: the hole is dropped at the wizard's feet and starts hunting the
+## player. Connecting to its `finished` is what schedules the return, so the
+## wizard is never gone for longer than the hole lives.
+func _cast_black_hole() -> void:
+	_black_hole_cd_left = black_hole_cooldown
+	if not black_hole_scene:
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	var hole := black_hole_scene.instantiate() as Area2D
+	if hole == null:
+		return
+	parent.add_child(hole)
+	# Ground level, right where the wizard stands: it hunts from the cast
+	# instead of popping out of the projectile socket in mid-air.
+	hole.global_position = global_position
+	hole.finished.connect(_return_from_black_hole)
+	_black_hole = hole
+	if not black_hole_vanish:
+		return
+	_vanished_left = float(BLACK_HOLE_SCRIPT.LIFE) + black_hole_return_grace
+	_vanished = true
+	visible = false
+	# Frozen rather than idle: without it the base would keep playing the walk
+	# animation on a body that is not there.
+	apply_immobilize(float(BLACK_HOLE_SCRIPT.LIFE))
+	var shape := get_node_or_null("body_hitbox") as CollisionShape2D
+	if shape:
+		# Invisible and solid is a wall you cannot see, so the body steps aside
+		# too. `take_damage` is already refusing hits while `_vanished`.
+		shape.set_deferred("disabled", true)
+
+
+## Back on screen at the entry door, hittable again. Runs either from the
+## hole's explosion or from the safety net in `_physics_process`.
+func _return_from_black_hole() -> void:
+	_black_hole = null
+	if not _vanished:
+		return
+	_vanished = false
+	_immobilize_timer = 0.0
+	# Show first: coming back is the promise, the new spot is only a nicety.
+	# A wizard where he vanished beats one nobody can find.
+	visible = true
+	var shape := get_node_or_null("body_hitbox") as CollisionShape2D
+	if shape:
+		shape.set_deferred("disabled", false)
+	_refresh_area_flags()
+	# Hold the entry door for a full beat: the shuttle must not blink him away
+	# from the spot the black hole just put him on.
+	_shuttle_cd_left = shuttle_cooldown
+	# The entry door: the far post from the violet portal he started on, and a
+	# spot the player can always find instead of wherever the mirror around
+	# them happened to land. The arena floor is one flat block, so only X has
+	# to move — Y stays at the ground he vanished from.
+	var door := _door_position("entry")
+	if not is_inf(door.x):
+		global_position.x = door.x
 
 
 # ---------------------------------------------------------------------------

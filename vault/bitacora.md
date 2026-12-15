@@ -2114,6 +2114,53 @@ Formato de entrada:
   `cli.py` y dejar que baje los pesos otra vez; queda escrito en `docs/audio.md`. No merece
   repo propio.
 
+## 2026-12-11 · `opencode-jorge` · Icono de Mucus Potion y ratas de Forest's Might (T-0138)
+
+- Petición del usuario: icono nuevo para "slime potion" (el arte ya estaba en
+  `assets/items/slime potion.png`) y efecto nuevo para *Fuerza de la naturaleza*
+  (`Forest's Might` / `fuerza_bosque`).
+- `resources/pocion_mocos.tres`: `icon` → `res://assets/items/slime potion.png`.
+- `forest_rat.gd` reescrito: `AnimatedSprite2D` + `SpriteFrames` desde la hoja de
+  `assets/items/iconos/force of nature/PixelRats_Free_Carysaurus/` (6 pelajes, 4 frames de
+  32 px), pelaje al azar, corre al enemigo vivo más cercano, **un mordisco por enemigo**
+  (`_bitten`) y `hit_damage() = hitbox_damage * 0.05 + 3` leído en cada golpe. La rata
+  blanca tiene 1 % de soltar una moneda; el resto de pelajes no tiene ningún efecto propio.
+- `ForestForcePassive.gd` + `resources/fuerza_bosque.tres`: fuera `damage_per_tick`,
+  `tick_seconds` y `block_projectiles`; entran `attack_ratio`, `base_damage` y
+  `gold_chance`. Cadencia intacta (15 s, 8 s de vida, 180 px/s).
+- Docs: `docs/passives.md`, `docs/items.md`, `vault/items/fuerza_bosque.md`,
+  `vault/items/pocion_mocos.md`, `vault/items.md`, `vault/pasivas/arquero.md`,
+  `vault/ideas.md`, `vault/roadmap.md`. Rama `enemy-changes`, sin F5.
+
+## 2026-12-11 · `opencode-jorge` · Iconos de pickup al mismo tamaño en el mundo (T-0139)
+
+- Petición del usuario: el **collar de huesos** (pickup de *Wolf Fang*,
+  `resources/colmillo_lobo.tres` → `assets/items/iconos/Icon34.png`) se ve demasiado
+  grande en el mundo; debe verse como el resto de objetos soltados.
+- Causa: `item_pickup.tscn` tiene `Sprite2D.scale = (2, 2)` para dibujar a 32 px los
+  iconos de 16×16; los cuatro iconos de 32×32 (`Icon12`, `Icon34`, `slime potion.png`,
+  `sanguine_ruby` — los mismos de `docs/ui.md`) salían a 64 px. En el HUD/inventario ya
+  estaba resuelto con `expand_icon` (T-0072).
+- `item_pickup.gd`: const `WORLD_ICON_SIZE` (32) y `_fit_icon_to_world_size()`, llamado
+  en `_ready()` al pintar el icono (`sprite.scale = 32 / max(textura)`). Los de 16×16
+  siguen a ×2, sin cambio visual; alto del pickup, tooltip y colisión intactos.
+- Docs: `docs/loot.md` (bullet en *Pickup physics*). Rama `enemy-changes`, sin F5.
+
+## 2026-12-11 · `opencode-jorge` · F5 #1 de las ratas de Forest's Might (T-0138)
+
+- Petición del usuario tras probar: las ratas deben **ir por el suelo**, **hacer su animación
+  de correr** y **spamear cada 7 s**; además duda de que la rata blanca suelte oro.
+- Causas encontradas: las patas caían 23 px bajo el suelo (`offset -8` frente a la fila 31 de
+  la hoja) y la cadencia real era `interval + lifetime` = 23 s porque el temporizador no corría
+  mientras la rata vivía.
+- `forest_rat.gd`: `FEET_OFFSET = 31`, `_hug_floor()` con `GroundProbe.rest_surface()` (±20 px),
+  ciclo de animación avanzado a mano desde `_physics_process` (`_advance_walk`, 8 fps, solo
+  mientras corre). `ForestForcePassive.gd`: `interval = 7`, temporizador siempre corriendo,
+  `_rats` para limpiar en `on_unequip` y `SPAWN_OFFSET` a la altura del suelo.
+- **Acuerdo**: el 1 % de oro de la rata blanca **se mantiene** (con 1 de cada 6 ratas blancas
+  serían ~600 ratas para ver una moneda; el usuario prefiere dejarlo así).
+- Docs: `docs/{passives,items}.md`, `vault/items/fuerza_bosque.md`, `vault/pasivas/arquero.md`,
+  `vault/ideas.md`, changelog, T-0138. Rama `enemy-changes`, **F5 #2 pendiente**.
 ## 2026-12-12 - opencode-jorge - bosses de desierto, nieve y cementerio
 
 - Reclama T-0163, T-0164 y T-0165 desde eat/tickets-abiertos y las implementa sin esperar
@@ -2151,3 +2198,10 @@ Formato de entrada:
 - Ficheros: `scripts/world/spritefusion_ambient.gd`, `scripts/player.gd`, `docs/fx.md`,
   `docs/player.md`, `vault/*`.
 - Verificado con `--check-only`. Sin F5.
+
+## 2026-12-15 - opencode-jorge - integración de `enemy-changes`
+
+- Traídos todos los cambios de Jorge (`bf6ccb6`..`0e6ef44`) a `feat/tickets-abiertos` y fusionados a `main` sin perder T-0169/T-0170/T-0171 ni los jefes elementales.
+- Conflictos resueltos a mano en `bad_faith_wizard.gd` (agujero negro + shuttle + teletransporte), `wizard_black_hole.gd/.tscn` (renombrado para no chocar con el `black_hole.gd` del mago de vacío), `dungeon_generator.gd`, `dungeon_layer.gd`, `debug_tools.gd`, `dark_fire_column.gd`, docs y vault.
+- Ficheros: `scripts/enemies/`, `scenes/enemies/`, `scripts/structures/castle/dungeon_generator.gd`, `scripts/world/dungeon_layer.gd`, `scripts/debug_tools.gd`, `scripts/player.gd`, `scripts/collectables/`, `resources/`, `assets/items/`, `assets/vfx/spritefusion/`, `docs/*`, `vault/*`.
+- Verificado con `--check-only`; sin F5 (el `.png` nuevo de Mucus Potion se importa al abrir el editor).

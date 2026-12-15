@@ -128,12 +128,22 @@ _2026-11-26 · 2026-11-27 · 2026-12-02 · 2026-12-04 · 2026-12-11 · branch `f
 - The last floor (`f == count - 1`) calls `CastleLayout.build_arena()` (28×22, flat floor at `MAX_BLOCK_TOP = 17`, no platforms, windows or banners, `arena = true`).
 - `CastlePainter.paint()` skips `_paint_backdrop()` on the arena and `DungeonGenerator._update_arena_sky()` lays `ArenaSky` (`z_index = -5`) over `DungeonVoid` above the arena floor, reading `RenderingServer.get_default_clear_color()` (falling back to daytime blue in standalone test scenes). The layout also returns `flanks`: stone masses at both sides, outside the room, up to the 64 tiles of a normal hall, so the arena does not float in the sky.
 - **Arena silhouette (2026-12-11, T-0168)**: the arena has no ceiling row (`_paint_solid_grid()` only frames the top row on normal floors), so the sky stays open above the side columns. `_paint_flanks()` keeps `STONE_BODY` down to the floor surface and switches to `SOLID_FILL` (25) below it, so the dark base of the floor runs on to both sides instead of brick continuing under the surface. `_paint_door_bricks()` now runs from each door to its nearest side wall (entry to column 0, exit to `width - 1`), not a floating patch. `build_plain()` registers `SOLID_FILL` for the `Back` layer.
-- `_spawn_floor_boss()` places `bad_faith_wizard.tscn` in the middle of the arena on load (`_is_arena_floor()` skips archers, crates and coins). `DungeonGenerator.clamp_x_to_hall()` keeps boss summons inside the arena walls.
+- `_spawn_floor_boss()` places `bad_faith_wizard.tscn` on the arena's exit pad (`exit_cell.x`) on load (`_is_arena_floor()` skips archers, crates and coins). `DungeonGenerator.clamp_x_to_hall()` keeps boss summons inside the arena walls.
 - The arena exit pad (`_portal_pad`) is a normal black door, starts hidden and locked in `_nearest_pad()`; `_on_boss_died()` reveals and unlocks it to exit back to the world.
-- **Not persisted yet (open gap, T-0137)**: `save_state()` returns `{seed, floor, biome}`
-  (the biome only picks the variant, T-0152) and `_generate()` still resets `_boss_spawned` /
-  `_boss_defeated` / `_portal_pad`, so saving inside the arena and loading brings the boss
-  back and re-locks the portal. The
+- **Debug entry (2026-12-05)**: `DungeonLayer.debug_enter_top_floor(layout_seed)` opens the
+  tower straight on its last floor and drops the player at that floor's `spawn_point`, using
+  the same unload + fade path as `enter()` — `_world_position` is written first, so the world
+  still comes back from the right spot on exit. It is what **Ctrl+2** calls
+  (`DebugTools._go_to_boss_arena()`), replacing the old open-world summon: the boss is now
+  tested where it actually lives. `TOP_FLOOR` is a huge index because
+  `DungeonGenerator.start()` clamps it (`_floor_index = clampi(floor, 0, floor_count() - 1)`),
+  so it needs no floor count before the tower is built. Called from inside a dungeon it
+  rebuilds the tower in place rather than stacking a second copy. The seed is the nearest
+  `dungeon_entrance.dungeon_seed` (so the trip lands in a castle that really exists in this
+  run) or, with no door left, `Time.get_ticks_msec()` — never the global RNG.
+- **Boss state saved (T-0137, 2026-12-15)**: `save_state()` returns `{seed, floor, biome, boss_defeated}`
+  and `load_state()` / `_generate(boss_defeated)` keep the wizard dead and the portal shown, so
+  saving inside the arena and loading no longer brings the boss back or re-locks the portal. The
   used-castle mark (T-0134) lives in `DungeonLayer`, not here.
 - **No exclusive loot yet (T-0081/T-0084)**: `bad_faith_wizard.tscn` has no `item_drops`,
   so killing it only rolls the base coins. The arena also has no crates, coins or archers:

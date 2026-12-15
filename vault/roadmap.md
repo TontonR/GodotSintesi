@@ -28,6 +28,8 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0169](tickets/resueltos/T-0169-debug-kp-puerta-castillo-dentro.md) | mundo / debug | `KP .` dentro de un castillo salta a la puerta de escaleras del piso actual | `resuelto` |
 | [T-0170](tickets/resueltos/T-0170-debug-contador-fps.md) | mundo / debug | Contador de FPS en el aviso de debug mientras las debug tools están activas | `resuelto` |
 | [T-0171](tickets/resueltos/T-0171-regeneracion-nieve-guardia-y-bloqueo.md) | fx / player | Nieve al 60 % de recuperación más rápida que arena; guardia +20 % de drenaje; bloqueo normal -40 % estamina | `resuelto` |
+| [T-0138](tickets/pendientes/T-0138-icono-slime-potion-y-ratas-fuerza-bosque.md) | inventory | Icono final de Mucus Potion y Forest's Might reescrito: ratas que corren al enemigo (5 % ATK + 3, rata blanca con 1 % de oro) | `revision` |
+| [T-0139](tickets/pendientes/T-0139-pickup-icono-tamano-mundo.md) | inventory | Los iconos de pickup del mundo miden todos 32 px (el collar de huesos salía al doble) | `revision` |
 | `T-0077` | mundo | Enemigos exclusivos y loot table por estructura simple (previsto) | `abierto` |
 | `T-0081` | enemigos | Boss, arena y loot exclusivo (previsto) | `abierto` |
 | `T-0082` | docs | F5 en bloque y documentación (hecho el 2026-12-12) | `cerrado` |

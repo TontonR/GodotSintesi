@@ -1,16 +1,16 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-12 por `opencode-jorge`_
+_Actualizado 2026-12-15 por `opencode-jorge`_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `feat/tickets-abiertos`, creada desde `main` `91c215f` |
-| Árbol | limpio. Los tres bosses nuevos están implementados y en `resuelto`, esperando F5 |
+| Rama | `feat/tickets-abiertos`, que integra `origin/enemy-changes` y se fusiona en `main` (2026-12-15) |
+| Árbol | limpio. `enemy-changes` integrado; bosses nuevos en `resuelto` esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
 | Siguiente paso | F5 de Ruben en un castillo de desierto, nieve y cementerio; si las sensaciones cuadran, `cerrado` |
-| Ramas | `main` al día; `feat/tickets-abiertos` para los bosses. Borradas `feat/audio-ost`, `fusion-ruben-forge`, `feat/arena-ultimo-piso`, `feat/boss-veneno-y-teleport` y `feat/pickup-vfx` (todas fusionadas). `enemy-changes` y `feat/shop-new-items` siguen en el remoto porque tienen commits propios sin fusionar |
+| Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` sigue en el remoto sin fusionar |
 | Bloqueos | Ninguno |
 
 > **T-0163 · T-0164 · T-0165 implementados (`opencode-jorge`, 2026-12-12)**: fuego sin
@@ -39,7 +39,7 @@ _Actualizado 2026-12-12 por `opencode-jorge`_
 | Agente | Trabajando en | Ficheros que toca |
 |---|---|---|
 | `humano-ruben` | F5 de los bosses nuevos y decisiones de diseño | — |
-| `opencode-jorge` | Libre; T-0163/64/65 en `resuelto` esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `docs/*`, `vault/*` |
+| `opencode-jorge` | Integración de `enemy-changes` hecha; T-0163/64/65 y T-0138/T-0139 esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `docs/*`, `vault/*` |
 | `buffy` | T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/structures/castle/`, `assets/map/`, `docs/dungeon.md` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
@@ -51,6 +51,8 @@ _Actualizado 2026-12-12 por `opencode-jorge`_
 |---|---|---|
 | 2026-12-12 | T-0163 · T-0164 · T-0165 | *Wizard of the Embers/Frost/Void*: boss de desierto, nieve y cementerio, con sus kits de columna/charco, pinchos/onda y agujero negro/runa; toggle elemental en Ajustes |
 | 2026-12-12 | T-0082 | F5 en bloque: 54 tickets en `revision` y 32 en `resuelto` pasan a `cerrado`; roadmap, changelog y estado sincronizados |
+| 2026-12-11 | T-0139 | Los pickups del mundo miden todos 32 px: `_fit_icon_to_world_size()` en `item_pickup.gd` baja los iconos de 32×32 (collar de huesos de *Wolf Fang*, Wolf Claws, Mucus Potion, Sanguine Ruby) que salían al doble de grande. Docs y vault al día. Rama `enemy-changes`, sin F5 |
+| 2026-12-11 | T-0138 | Icono final de Mucus Potion (`slime potion.png`) y *Forest's Might* reescrito: la rata corre al enemigo con los sprites de *force of nature*, un mordisco por enemigo, daño 5 % del ATK + 3 y rata blanca con 1 % de soltar una moneda. Tras el F5 #1: patas sobre el suelo (`FEET_OFFSET`), ciclo de animación a mano, cadencia de **7 s** independiente de la vida de la rata y oro blanco confirmado en 1 % por el usuario. Docs y vault al día. Rama `enemy-changes`, **F5 #2 pendiente** |
 | 2026-12-10 | — | Shatter para enemigos sin sangre (`SpriteFusionShatter`), sangre azul en el fantasma, chispas eliminadas del slash y fix de aterrizaje del toad. Docs `enemies`/`fx` al día |
 | 2026-12-04 | T-0152 | *Wizard of the Rot*, boss de veneno del castillo de pradera: bioma de la puerta en `start()` y en `save_state()`, `BOSS_BY_BIOME`, orbe que estalla en nube, charco telegrafiado con veneno y 20 % de slow, 2 slimes sin fuego oscuro y portal verde. Sin texturas nuevas. Sin F5 |
 | 2026-12-04 | T-0153 | Choque del parry con el VFX `impact` de Sprite Fusion: `SpriteFusionParry` (estrella de 8 púas, esquirlas, anillo y chispas con estela), tinte dorado o cian, `PARRY!` y sacudida intactos. Estrella de 4 frames y anillo de 1 px sobre la receta. Capturas a 1×, cian y 2×. Sin F5 |

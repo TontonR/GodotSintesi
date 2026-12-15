@@ -4,7 +4,8 @@ extends Area2D
 ## Sprite Fusion's **Energy** plasma orb (`assets/vfx/spritefusion/energy.ts`,
 ## kind `orb`): a magenta ball grows over the telegraph, then hovers above the
 ## ground throwing filaments and zapping the floor — every zap *is* one damage
-## tick. It never moves, so walking out ends the damage.
+## tick. Once it erupts it slides sideways, 50/50 left or right, so standing
+## still is not enough to end the damage.
 ##
 ## The recipe draws on a pixel grid where 1 art px = `pixel_size` world px; the
 ## body is Bayer-dithered exactly like `orb()` so it keeps the pack's texture.
@@ -32,6 +33,9 @@ extends Area2D
 @export var column_width: float = 44.0
 ## Light-orange palette (fire wizard, T-0163) instead of the dark magenta one.
 @export var fire_mode: bool = false
+## Sideways speed of the zone once it erupts (world px/s). 0 nails it to the
+## spot. The direction is rolled once, 50/50 left or right.
+@export var drift_speed: float = 60.0
 
 ## Pink ramp from `RAMPS.pink` in energy.ts, light → dark. Pink is the pack's
 ## own orb palette and its dark end is purple, so it still reads as the wizard.
@@ -77,6 +81,8 @@ var _age: float = 0.0
 var _orb_size: float = 0.0
 ## Seconds left before the orb is gone for good.
 var _shrink_left: float = -1.0
+## Signed sideways speed, rolled once so the zone commits to a side.
+var _drift: float = 0.0
 var _filament_timer: float = 0.0
 var _zap_left: float = -1.0
 ## Ground bolt of the tick currently on screen, in art pixels.
@@ -121,6 +127,7 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 	_connect_player_parry()
 	_base_y = _measure_base()
+	_drift = drift_speed if randf() < 0.5 else -drift_speed
 	_build_rune()
 	_build_sparks()
 	_timer = telegraph_time
@@ -148,6 +155,10 @@ func _physics_process(delta: float) -> void:
 		if _timer <= 0.0:
 			_erupt()
 		return
+	# The zone slides once it is live: the telegraph marks where it starts and
+	# the burn carries it across the floor. Everything inside (the warning
+	# ellipse, the zaps, the sparks) is a child, so it all follows for free.
+	global_position.x += _drift * delta
 	_tick_timer -= delta
 	if _tick_timer <= 0.0:
 		_tick_timer = tick_interval
