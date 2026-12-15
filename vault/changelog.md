@@ -2,6 +2,20 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-15 — Recuperado el agujero negro de Jorge en el boss de vacío (T-0165)
+
+- `void_wizard.gd` lanza el agujero de `wizard_black_hole.gd`: **sale en el centro de la
+  arena**, se queda quieto, atrae y al implosionar **el mago reaparece en el sitio de la
+  explosión** (con partículas y sacudida) en vez de en la puerta de entrada. Solo se abre por
+  debajo del 50 % con el `_pick_cast()` del base.
+- El remolino ya no está congelado: `_bake_art()` hornea **16 frames** del `tex()` y
+  `_draw_hole()` los reproduce a 0.09 s; siguen en vivo la escala de formación/colapso, el
+  wobble, la sacudida, el flicker y el brillo. `LIFE` sube a 4.6 s. Se quita la persecución
+  (`HOLE_SPEED`/`HOMING_RATE`).
+- **Columna de fuego oscura restaurada**: `Cast.FIRE` vuelve a ser el hechizo del mago base
+  (uno de los de Jorge); solo la runa estática desaparece. `docs/enemies.md` y el ticket
+  T-0165 al día; `--check-only` limpio. Sin F5.
+
 ## 2026-12-15 — Integración de `enemy-changes` (Jorge) en `feat/tickets-abiertos`
 
 - Fusionados los 7 commits de `origin/enemy-changes` sin perder los 91 locales de la rama: agujero negro y puerta-a-puerta del mago (`wizard_black_hole.gd/.tscn`, `WizardBlackHole` para no chocar con el `BlackHole` del mago de vacío), `Ctrl+2` abre la arena del castillo, `door_position()` en el generador, `debug_enter_top_floor()`, deriva lateral de `dark_fire_column`, ratas de *Forest's Might* con sprites y cadencia de 7 s, icono de Mucus Potion y pickups a 32 px (T-0138/T-0139 de Jorge).

@@ -5,20 +5,16 @@ extends bad_faith_wizard
 ## damage cut, phase break, teleport and arena portal as the base wizard; what
 ## changes is the kit:
 ##
-##   * ember of the void: a black hole that warns, pulls the player and implodes
-##     for radial damage, twice in a row in the second phase,
-##   * the dark fire column becomes a plain dark rune that detonates once, with
-##     a short shove instead of damage per tick,
+##   * the base wizard's black hole, recovered from Jorge's work: it opens at
+##     the arena centre, the wizard vanishes while it lives and respawns out of
+##     its explosion. It only opens below 50 % health
+##     (`black_hole_below_health_ratio`) and keeps its own cooldown,
+##   * the base dark fire column stays, so the kit loses none of Jorge's casts,
 ##   * a smaller bolt fan (two bolts) to pay for the hole,
 ##   * the repel nova, kept as it is and read in violet.
 ##
 ## The two summoned knights stay: the cemetery is the biome with the most dead,
 ## and they carry the 75 % damage cut as in the base wizard.
-
-## Cast that opens the black hole. The base enum only has BURST/FIRE/REPEL.
-const CAST_HOLE := 7
-## Preloaded so the boss never depends on the global class cache.
-const HOLE_SCRIPT := preload("res://scripts/enemies/black_hole.gd")
 
 ## Violet of the repel tell, the base wizard's own colour.
 const VOID_TELL := Color(0.72, 0.5, 1.0)
@@ -26,26 +22,10 @@ const VOID_TELL := Color(0.72, 0.5, 1.0)
 const VOID_BRIGHT := Color(0.78, 0.42, 1.0)
 const VOID_DARK := Color(0.22, 0.04, 0.42)
 
-@export_group("Black hole")
-## Damage of the implosion in the first phase.
-@export var hole_damage: int = 12
-## Seconds the point warns before it implodes.
-@export var hole_telegraph: float = 0.8
-## Shorter warning in the second phase.
-@export var hole_telegraph_phase_two: float = 0.7
-## Horizontal pull (px/s) while the hole is open.
-@export var hole_pull: float = 90.0
-## Seconds between the two holes of the second phase.
-@export var hole_second_gap: float = 0.9
-
-@export_group("Dark rune")
-## Damage of the rune detonation (the replaced dark column).
-@export var rune_damage: int = 14
-## Seconds the rune warns before it detonates.
-@export var rune_telegraph: float = 0.7
-
 ## Cached 2x2 white pixel for nearest-filtered void particles.
 var _pixel_texture: ImageTexture
+## World spot of the live hole: the boss respawns from its explosion there.
+var _hole_origin: Vector2 = Vector2.INF
 
 
 func _init() -> void:
@@ -66,32 +46,9 @@ func _start_repel_tell() -> void:
 	_set_tell(VOID_TELL, 0.12)
 
 
-## Second phase: shorter hole warning, nothing else changes.
-func _is_phase_two() -> bool:
-	return health <= max_health * summon_below_health_ratio
-
-
-func _pick_cast() -> void:
-	if _repel_cd_left <= 0.0 and (_player_is_close() or randf() < repel_chance):
-		_pending_cast = Cast.REPEL
-		attack_animation = &"attack2"
-		_start_repel_tell()
-		return
-	var options: Array[int] = [Cast.BURST, Cast.BURST, Cast.FIRE, CAST_HOLE]
-	_pending_cast = options[randi_range(0, options.size() - 1)]
-	attack_animation = &"attack"
-
-
-func _perform_attack() -> void:
-	match _pending_cast:
-		Cast.REPEL:
-			_repel_player()
-		Cast.FIRE:
-			_spawn_rune()
-		CAST_HOLE:
-			_spawn_hole()
-		_:
-			_shoot_burst()
+## The base `_pick_cast()` gates the hole below 50 % and only once its cooldown
+## is over; the base `_cast_black_hole()` handles the vanish and the guaranteed
+## return. The dark fire column stays exactly as the base wizard has it.
 
 
 func _shoot_burst() -> void:
@@ -99,44 +56,46 @@ func _shoot_burst() -> void:
 	_spawn_void_burst(_get_projectile_spawn_position(), 12, 80.0, 0.42, 0.9, 6.0, false)
 
 
-## Plain dark rune on the player: the shared black hole with no pull.
-func _spawn_rune() -> void:
-	if not is_instance_valid(_player):
+## Drops the hole in the middle of the arena instead of at the wizard's feet:
+## both doors stay equidistant and the explosion marks where he comes back.
+func _cast_black_hole() -> void:
+	super()
+	if not is_instance_valid(_black_hole):
 		return
-	_spawn_hole_at(_player_position(), rune_telegraph, 0.0, rune_damage)
+	var at := _hole_center()
+	_black_hole.global_position = at
+	_hole_origin = at
 
 
-## Pulling black hole on the player, and a second one in the second phase.
-func _spawn_hole() -> void:
-	if not is_instance_valid(_player):
+## The boss respawns out of the explosion, not at the entry door: the player
+## always sees him come back on screen.
+func _return_from_black_hole() -> void:
+	var was_vanished := _vanished
+	var at := _hole_origin
+	_hole_origin = Vector2.INF
+	super()
+	if not was_vanished or is_inf(at.x):
 		return
-	var warning := hole_telegraph_phase_two if _is_phase_two() else hole_telegraph
-	_spawn_hole_at(_player_position(), warning, hole_pull, hole_damage)
-	if _is_phase_two():
-		_second_hole(warning)
+	# 12 px up is the hole's centre; the wizard's feet stay on the floor.
+	global_position = Vector2(at.x, at.y + 12.0)
+	modulate = Color(1.0, 1.0, 1.0, 0.0)
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.22)
+	_spawn_void_burst(at, 34, 46.0, 0.6, 1.5, 30.0, true)
+	_shake(2.4, 0.18)
 
 
-func _second_hole(warning: float) -> void:
-	await get_tree().create_timer(warning + hole_second_gap).timeout
-	if not is_instance_valid(self) or _is_dead or not is_instance_valid(_player):
-		return
-	_spawn_hole_at(_player_position(), hole_telegraph_phase_two, hole_pull, hole_damage)
-
-
-func _player_position() -> Vector2:
-	var x := _player.global_position.x
-	return Vector2(x, _ground_y_at(x))
-
-
-func _spawn_hole_at(at: Vector2, warning: float, pull: float, hit_damage: int) -> void:
-	var parent := get_parent()
-	if parent == null:
-		return
-	var hole: Node2D = HOLE_SCRIPT.new()
-	hole.call("setup", self, pull, hit_damage, warning)
-	parent.add_child(hole)
-	hole.global_position = at
-	_spawn_void_burst(_get_projectile_spawn_position(), 16, 95.0, 0.48, 1.0, 8.0, false)
+## Middle of the arena, grounded: midpoint between the entry and the portal.
+## Falls back to the wizard's own spot outside a dungeon.
+func _hole_center() -> Vector2:
+	var entry := _door_position("entry")
+	var exit := _door_position("exit")
+	if is_inf(entry.x) or is_inf(exit.x):
+		return global_position - Vector2(0.0, 12.0)
+	var x := (entry.x + exit.x) * 0.5
+	var y := _ground_y_at(x)
+	if is_nan(y):
+		return Vector2(x, global_position.y - 12.0)
+	return Vector2(x, y - 12.0)
 
 
 # ---------------------------------------------------------------------------
