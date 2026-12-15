@@ -102,3 +102,12 @@ se borra.
 Implementado el 2026-12-12. Falta el F5 de Ruben en un castillo del bioma y la revision
 de sensaciones; el parseo y los `.tscn` se comprobaron con `--check-only` y un probe de
 carga headless. Documentado en `docs/enemies.md`, `docs/dungeon.md` y `docs/fx.md`.
+
+**Recuperacion 2026-12-15**: al integrar `enemy-changes` el boss de vacio se quedo con un
+agujero estatico nuevo (`black_hole.gd`) y perdio el de Jorge. Ahora ese script esta borrado:
+el boss usa solo `wizard_black_hole.gd`. El agujero sale en el **centro de la arena**
+(mitad entre las dos puertas), se queda quieto, anima el remolino con **16 frames** cocidos,
+atrae y al implosionar **el mago reaparece en el sitio de la explosion** con el estallido y
+la sacudida. Solo se abre por debajo del 50 % (`_pick_cast()` del base). La columna de
+fuego oscura del base se conserva (es uno de los hechizos de Jorge); la runa estatica es lo
+unico que desaparece.
