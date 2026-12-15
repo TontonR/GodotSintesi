@@ -647,6 +647,73 @@ func _spawn_floor_boss(floor_index: int) -> void:
 	) - Vector2(0.0, _body_bottom(_boss) + offset)
 	_boss.died.connect(_on_boss_died)
 	_contents.add_child(_boss)
+	_spawn_arena_atmosphere(layout, shift, col, tile_x)
+
+
+## Lightweight ambient particle emitter centered over the open-air arena floor,
+## tinted and animated to match the castle's biome / boss variant.
+func _spawn_arena_atmosphere(layout: Dictionary, shift: int, col: int, tile_x: int) -> void:
+	var biome_key := _biome_name.to_lower()
+	var color := Color(0.95, 0.85, 0.45)
+	var direction := Vector2.UP
+	var spread := 180.0
+	var gravity := Vector2(0.0, -2.0)
+	var vel_min := 4.0
+	var vel_max := 12.0
+	if _boss_scene == FIRE_BOSS_SCENE or biome_key == "fire" or biome_key == "desert":
+		color = Color(1.0, 0.55, 0.15)
+		spread = 35.0
+		gravity = Vector2(0.0, -14.0)
+		vel_min = 14.0
+		vel_max = 32.0
+	elif _boss_scene == ICE_BOSS_SCENE or biome_key == "ice" or biome_key == "snow":
+		color = Color(0.75, 0.92, 1.0)
+		direction = Vector2(0.3, 1.0)
+		spread = 25.0
+		gravity = Vector2(6.0, 12.0)
+		vel_min = 10.0
+		vel_max = 22.0
+	elif _boss_scene == VOID_BOSS_SCENE or biome_key == "void" or biome_key == "cemetery":
+		color = Color(0.68, 0.35, 1.0)
+		spread = 180.0
+		gravity = Vector2(0.0, -4.0)
+		vel_min = 6.0
+		vel_max = 16.0
+
+	var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+	image.fill(Color.WHITE)
+	var particles := CPUParticles2D.new()
+	particles.name = "ArenaAtmosphere"
+	particles.z_index = -1
+	particles.texture = ImageTexture.create_from_image(image)
+	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	particles.amount = 28
+	particles.lifetime = 3.5
+	particles.preprocess = 2.0
+	var arena_width := int(layout.get("width", 28))
+	var floor_y := float((_ground_top_in(layout, tile_x) + shift) * TILE_SIZE)
+	particles.position = Vector2(
+		(float(arena_width) * 0.5 + float(col)) * TILE_SIZE,
+		floor_y - 96.0
+	)
+	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	particles.emission_rect_extents = Vector2(float(maxi(arena_width - 2, 4)) * TILE_SIZE * 0.5, 88.0)
+	particles.direction = direction
+	particles.spread = spread
+	particles.gravity = gravity
+	particles.initial_velocity_min = vel_min
+	particles.initial_velocity_max = vel_max
+	particles.scale_amount_min = 0.8
+	particles.scale_amount_max = 1.5
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+	ramp.colors = PackedColorArray([
+		Color(color, 0.0),
+		Color(color, 0.75),
+		Color(color, 0.0),
+	])
+	particles.color_ramp = ramp
+	_contents.add_child(particles)
 
 
 ## The arena portal is unlocked by the boss death. It returns to the world for

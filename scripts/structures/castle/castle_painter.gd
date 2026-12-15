@@ -48,16 +48,18 @@ static func _paint_backdrop(
 
 
 ## Stone masses on both sides of the arena, outside its frame, up to the width
-## of a normal hall: the room stays open to the sky but does not float. Below
-## the floor surface they switch to the floor-block fill, so the dark base of
-## the arena runs on to both flanks instead of stopping at the frame.
+## of a normal hall: the room stays open to the sky but does not float. Capped
+## at `floor_top - 5` to match the side walls, and below the floor surface they
+## switch to the floor-block fill so the dark base runs on to both flanks.
 static func _paint_flanks(
 		back: TileMapLayer, layout: Dictionary, row_shift: int, col_shift: int
 ) -> void:
 	var floor_top: int = layout["blocks"][0]["rect"].position.y
+	var flank_cap: int = floor_top - 5
 	for rect in layout.get("flanks", []):
 		var rect_i: Rect2i = rect
-		for y in range(rect_i.position.y, rect_i.end.y):
+		var start_y: int = maxi(rect_i.position.y, flank_cap)
+		for y in range(start_y, rect_i.end.y):
 			var tile := Tiles.STONE_BODY if y <= floor_top else Tiles.SOLID_FILL
 			for x in range(rect_i.position.x, rect_i.end.x):
 				back.set_cell(
@@ -66,22 +68,27 @@ static func _paint_flanks(
 				)
 
 
-## Brick behind each arena door (entry and exit), from the door to its nearest
-## side wall, sitting on the floor so the black door is not a cutout in the sky.
+## Turret backdrop behind each arena door (entry and exit): a 3-tile-wide
+## stone pillar from `floor_top - 4` down to `floor_top - 1`, topped with
+## battlements at `floor_top - 5` on `center - 1` and `center + 1`.
 static func _paint_door_bricks(
 		back: TileMapLayer, layout: Dictionary, row_shift: int, col_shift: int
 ) -> void:
-	var width: int = layout["width"]
+	var floor_top: int = layout["blocks"][0]["rect"].position.y
 	for key in ["spawn_cell", "exit_cell"]:
 		var cell: Vector2i = layout[key]
-		var left := 0 if key == "spawn_cell" else cell.x - 2
-		var right := width if key == "exit_cell" else cell.x + 3
-		for y in range(cell.y - 6, cell.y):
-			for x in range(left, right):
+		var center_x: int = cell.x
+		for y in range(floor_top - 4, floor_top):
+			for x in range(center_x - 1, center_x + 2):
 				back.set_cell(
 					Vector2i(x + col_shift, y + row_shift), 0,
 					Tiles.atlas_tile(Tiles.STONE_BODY)
 				)
+		for x in [center_x - 1, center_x + 1]:
+			back.set_cell(
+				Vector2i(x + col_shift, floor_top - 5 + row_shift), 0,
+				Tiles.atlas_tile(Tiles.STONE_BODY)
+			)
 
 
 ## Builds a boolean solid grid (frame + floor blocks) and resolves every tile
@@ -95,13 +102,18 @@ static func _paint_solid_grid(
 
 	var solid := {}
 	# Outer frame (ceiling, floor base, left & right walls). The arena is open
-	# to the sky, so it has no ceiling: only the floor base and the walls.
-	var has_ceiling: bool = not layout.get("arena", false)
+	# to the sky, so it has no ceiling and its side walls stop at `floor_top - 5`.
+	var is_arena: bool = layout.get("arena", false)
+	var has_ceiling: bool = not is_arena
+	var wall_top: int = top_row
+	if is_arena and not layout.get("blocks", []).is_empty():
+		var floor_top: int = layout["blocks"][0]["rect"].position.y
+		wall_top = floor_top - 5
 	for x in width:
 		if has_ceiling:
 			solid[Vector2i(x, top_row)] = true
 		solid[Vector2i(x, bottom_row)] = true
-	for y in range(top_row, bottom_row + 1):
+	for y in range(wall_top, bottom_row + 1):
 		solid[Vector2i(0, y)] = true
 		solid[Vector2i(width - 1, y)] = true
 
