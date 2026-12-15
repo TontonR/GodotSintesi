@@ -45,11 +45,12 @@ func _physics_process(delta: float) -> void:
 	if not _damage_done:
 		var player := get_tree().get_first_node_in_group("player") as Node2D
 		if player != null:
+			var feet := _feet_of(player)
 			for s in _sites:
 				if _time < float(s["at"]) or _time > float(s["break_at"]):
 					continue
 				var spot := Vector2(float(s["x"]), float(s["base"]))
-				if absf(player.global_position.x - spot.x) <= 16.0 and absf((player.global_position.y - 12.0) - spot.y) <= 34.0:
+				if absf(player.global_position.x - spot.x) <= 16.0 and absf(feet.y - spot.y) <= 16.0:
 					_apply_hit(player, spot)
 					_damage_done = true
 					break
@@ -57,9 +58,19 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
+## World feet point of the player: the knight's origin is ~27 px above its
+## feet, so the hit test must sit on the floor like the spike base.
+func _feet_of(player: Node2D) -> Vector2:
+	if player.has_method("_feet_offset"):
+		var off = player.call("_feet_offset")
+		if off is Vector2:
+			return player.global_position + (off as Vector2)
+	return player.global_position + Vector2(0.0, 27.0)
+
+
 func _apply_hit(player: Node2D, spot: Vector2) -> void:
 	if player.has_method("apply_freeze"):
-		player.call("apply_freeze", 1.2, 3)
+		player.call("apply_freeze")
 	if player.has_method("take_damage_from"):
 		var origin := spot
 		if is_instance_valid(_caster):

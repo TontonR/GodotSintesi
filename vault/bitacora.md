@@ -2209,3 +2209,6 @@ Formato de entrada:
 
 ## 2026-12-15 — `buffy` — T-0172 FX de bosses con Sprite Fusion
 Toca `scripts/fx/spritefusion_{ice,fire,embers}.gd`, `scripts/enemies/{ice_spikes,ice_nova,ice_wizard,fire_wizard,ember_puddle,ember_orb,basic_wizard,poison_wizard,poison_puddle,void_wizard}.gd`, `scripts/player_freeze.gd`, `assets/vfx/spritefusion/*.ts`, `docs/{fx,boss-fx-audit}.md` y vault. Commit en `fix/boss-vacio-agujero-jorge`.
+
+## 2026-12-15 — `buffy` — T-0173 Hielo: pinchos que dañan, FX al suelo y freeze infinito
+Toca `scripts/enemies/{ice_spikes,ice_nova,ice_wizard,frost_wave}.gd`, `scripts/player_freeze.gd`, `scripts/fx/spritefusion_ice.gd`, `scripts/player.gd`, `docs/{enemies,fx,boss-fx-audit}.md` y vault. Sin F5.

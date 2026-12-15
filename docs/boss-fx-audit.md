@@ -18,13 +18,15 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 ## Now faithful Sprite Fusion ports
 
 - Ice spikes (`ice_spikes.gd`) — `ice.ts` `spikes` (frost trail, staggered
-  eruption, shard/mist break). Damage and `apply_freeze` untouched.
+  eruption, shard/mist break). Damage and `apply_freeze` untouched (T-0173 fixed
+  the feet-based hit test).
 - Ice nova (`ice_nova.gd`) — `ice.ts` `nova` (core charge, release flare, ring
   bands, hoarfrost crust, dim back crystals). Unblockable hit untouched.
 - Frost bursts on attack/phase break/death (`ice_wizard.gd`) — `ice.ts`
   `crystals` with `shatter` end.
-- Player freeze (`player_freeze.gd`) — `ice.ts` `freeze` (faceted shell, spires,
-  cracks per jump, burst on third hit).
+- Player freeze (`player_freeze.gd`) — `ice.ts` `freeze` (faceted shell shaped
+  like the knight's sprite frame silhouette, spires, cracks per jump, burst on
+  the last of 2-5 random jumps; infinite until broken, T-0173).
 - Ember aura (`fire_wizard.gd`) — `embers.ts` following the wizard.
 - Ember bursts (attack/phase break/death, `fire_wizard.gd`) — `fire.ts` on a
   small box.

@@ -1,8 +1,9 @@
 class_name FrostWave
 extends Area2D
-## Frost wave of the ice wizard (T-0164): a slow crescent that chills the player
-## instead of hurting it much. Small damage plus the shared `apply_slow()`.
-## Same contract as `archer_projectile` (`setup(dir, speed, damage, shooter)`),
+## Frost wave of the ice wizard (T-0164): a slow crescent that freezes the
+## player instead of hurting it much. Small damage plus the shared
+## `apply_freeze()` (the ice shell holds until 2-5 jumps break it). Same
+## contract as `archer_projectile` (`setup(dir, speed, damage, shooter)`),
 ## drawn in code, no texture.
 
 ## Damage of the wave (the slow is the real effect).
@@ -60,7 +61,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	_spent = true
 	if body.has_method("apply_freeze"):
-		body.call("apply_freeze", slow_seconds, 3)
+		body.call("apply_freeze")
 	elif body.has_method("apply_slow"):
 		body.call("apply_slow", slow_multiplier, slow_seconds)
 	if body.has_method("take_damage_from"):

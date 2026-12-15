@@ -2,6 +2,22 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-15 — Hielo: daño de pinchos, FX al suelo y freeze infinito por saltos (T-0173)
+
+- `ice_spikes.gd`: la prueba de daño usa los pies del jugador (`_feet_offset`) en vez
+  del origen (~27 px sobre el suelo), que con la tolerancia anterior nunca tocaba; un
+  jugador de pie sobre la púa recibe los 9 de daño y el freeze.
+- `ice_wizard.gd`: la nova nace en el suelo (`_ground_y_at`) en vez del centro del
+  cuerpo del mago; ya no flota.
+- `player_freeze.gd` + `spritefusion_ice.gd`: el caparazón usa la silueta real del frame
+  actual del caballero (máscara de alfa en píxeles de mundo) en vez de un rectángulo,
+  sigue al jugador con `follow_target` y estalla al romperse sin desaparecer de golpe.
+- `player.gd`: `apply_freeze()` ya no caduca por tiempo; dura hasta romperlo con 2-5
+  saltos aleatorios (`FREEZE_JUMPS_MIN/MAX`). La nova y `frost_wave.gd` usan el mismo
+  freeze.
+- `docs/enemies.md`, `docs/fx.md`, `docs/boss-fx-audit.md` y ticket T-0173 al día.
+  `--check-only` limpio + probe headless OK; sin F5.
+
 ## 2026-12-15 — FX de bosses con recetas de Sprite Fusion (T-0172)
 
 - Añadidas `ice.ts`, `fire.ts`, `embers.ts` y `fog.ts` (MIT) a
