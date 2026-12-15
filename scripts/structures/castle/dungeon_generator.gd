@@ -144,7 +144,7 @@ func _ready() -> void:
 ## chooses the boss variant (T-0152). The same trio always paints the same
 ## castle; calling it again replaces the current tower. Never uses the global
 ## RNG.
-func start(seed: int, floor: int = 0, biome_name: String = "") -> void:
+func start(seed: int, floor: int = 0, biome_name: String = "", boss_defeated: bool = false) -> void:
 	_bind_nodes()
 	if spawn_point == null:
 		return
@@ -154,7 +154,7 @@ func start(seed: int, floor: int = 0, biome_name: String = "") -> void:
 	_floor_index = clampi(floor, 0, floor_count() - 1)
 	_interact_lock = INTERACT_LOCK_SECONDS
 	_exit_emitted = false
-	_generate()
+	_generate(boss_defeated)
 
 
 ## Number of floors (at least 1), computed deterministically from the seed.
@@ -251,19 +251,21 @@ func clamp_x_to_hall(world_x: float, margin_px: float = 24.0) -> float:
 
 ## Pure save data: the layout is rebuilt from seed + floor, not stored tile by tile.
 func save_state() -> Dictionary:
-	return {"seed": _dungeon_seed, "floor": _floor_index, "biome": _biome_name}
+	return {"seed": _dungeon_seed, "floor": _floor_index, "biome": _biome_name, "boss_defeated": _boss_defeated}
 
 
 ## Rebuilds the castle from `save_state()`. No file access here on purpose.
 func load_state(state: Dictionary) -> void:
+	var saved_defeated := bool(state.get("boss_defeated", false))
 	start(
 		int(state.get("seed", 0)),
 		int(state.get("floor", 0)),
-		String(state.get("biome", ""))
+		String(state.get("biome", "")),
+		saved_defeated
 	)
 
 
-func _generate() -> void:
+func _generate(boss_defeated: bool = false) -> void:
 	_exit_emitted = false
 	_platform_layer.clear()
 	_wall_layer.clear()
@@ -274,7 +276,7 @@ func _generate() -> void:
 	_archers_spawned.clear()
 	_boss_spawned.clear()
 	_boss = null
-	_boss_defeated = false
+	_boss_defeated = boss_defeated
 	_portal_pad = null
 	var count := floor_count()
 	for f in count:
@@ -337,7 +339,7 @@ func _build_doors() -> void:
 		var exit_pad := _add_door("Exit%d" % f, layout["exit_cell"], shift, col)
 		if _is_arena_floor(f):
 			# The arena portal only opens when the boss dies.
-			exit_pad.visible = false
+			exit_pad.visible = _boss_defeated
 			_portal_pad = exit_pad
 		_floor_pads.append({
 			"exit": exit_pad,
@@ -624,6 +626,8 @@ func _boss_scene_for(biome_name: String) -> PackedScene:
 ## Boss of the arena, spawned once when its floor is loaded. It takes the
 ## middle of the flat floor and rests its collider on it, like the archers.
 func _spawn_floor_boss(floor_index: int) -> void:
+	if _boss_defeated:
+		return
 	if not _is_arena_floor(floor_index) or _boss_spawned.has(floor_index):
 		return
 	_boss_spawned[floor_index] = true
