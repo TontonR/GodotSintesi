@@ -1,5 +1,5 @@
 class_name ice_wizard
-extends bad_faith_wizard
+extends basic_wizard
 ## Frost variant of the Bad Faith Wizard, *Wizard of the Frost* (T-0164): the
 ## boss of a snow castle. Same body, phase break, teleport and arena portal as
 ## the base wizard; what changes is the kit:

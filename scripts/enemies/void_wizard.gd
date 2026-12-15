@@ -1,5 +1,5 @@
 class_name void_wizard
-extends bad_faith_wizard
+extends basic_wizard
 ## Void variant of the Bad Faith Wizard, *Wizard of the Void* (T-0165): the boss
 ## of a cemetery castle, and the canonical purple wizard. Same body, summons,
 ## damage cut, phase break, teleport and arena portal as the base wizard; what

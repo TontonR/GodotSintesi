@@ -1,5 +1,5 @@
 class_name poison_wizard
-extends bad_faith_wizard
+extends basic_wizard
 ## Poison variant of the Bad Faith Wizard, *Wizard of the Rot* (T-0152): the boss
 ## of a meadow castle. Same body, phase break, damage cut while its summons live
 ## and arena portal as the base wizard; what changes is the kit:

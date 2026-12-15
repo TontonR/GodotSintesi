@@ -1,5 +1,5 @@
 class_name fire_wizard
-extends bad_faith_wizard
+extends basic_wizard
 ## Fire variant of the Bad Faith Wizard, *Wizard of the Embers* (T-0163): the
 ## boss of a desert castle. Same body, phase break, teleport and arena portal as
 ## the base wizard; what changes is the kit:
