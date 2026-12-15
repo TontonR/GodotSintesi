@@ -66,9 +66,9 @@ const COLLAPSE := 0.42
 ## texture continuously; baking a short loop keeps the animation without a
 ## per-pixel pass every frame.
 const FRAMES := 16
-const FRAME_TIME := 0.12
+const FRAME_TIME := 0.09
 ## Recipe `t` advance per baked frame.
-const SWIRL_STEP := 0.3
+const SWIRL_STEP := 0.5
 
 ## Fires on the implosion: the wizard's cue to come back.
 signal finished

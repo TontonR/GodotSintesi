@@ -11,9 +11,11 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   debajo del 50 % con el `_pick_cast()` del base. Se borran las copias locales de
   `_pick_cast()`/`_perform_attack()`.
 - El remolino ya no está congelado: `_bake_art()` hornea **16 frames** del `tex()` y
-  `_draw_hole()` los reproduce a 0.12 s; siguen en vivo la escala de formación/colapso, el
+  `_draw_hole()` los reproduce a 0.09 s; siguen en vivo la escala de formación/colapso, el
   wobble, la sacudida, el flicker y el brillo. `LIFE` sube a 4.6 s (0.4 + 3.8 + 0.42) para
   cuadrar con la receta. Se quita la persecución (`HOLE_SPEED`/`HOMING_RATE`).
+- **Columna de fuego oscura restaurada**: `Cast.FIRE` vuelve a ser el hechizo del mago base
+  (uno de los de Jorge); solo la runa estática desaparece.
 - **Borrado `scripts/enemies/black_hole.gd`** (el agujero estático de Ruben) y sus `.uid`: el
   hueco de `Cast.FIRE`, que era la runa, también lanza el agujero de Jorge; por encima del
   50 % o en cooldown cae al abanico de bolts. `docs/enemies.md` y el ticket T-0165 al día;

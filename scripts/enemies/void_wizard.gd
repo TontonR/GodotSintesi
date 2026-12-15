@@ -5,10 +5,11 @@ extends bad_faith_wizard
 ## damage cut, phase break, teleport and arena portal as the base wizard; what
 ## changes is the kit:
 ##
-##   * the base wizard's black hole, recovered from Jorge's work: it hunts the
-##     player from the cast, the wizard vanishes while it lives and returns on
-##     its implosion. It only opens below 50 % health (`black_hole_below_health_ratio`),
-##     and it now fills both the black hole and the old fire-column slot,
+##   * the base wizard's black hole, recovered from Jorge's work: it opens at
+##     the arena centre, the wizard vanishes while it lives and respawns out of
+##     its explosion. It only opens below 50 % health
+##     (`black_hole_below_health_ratio`) and keeps its own cooldown,
+##   * the base dark fire column stays, so the kit loses none of Jorge's casts,
 ##   * a smaller bolt fan (two bolts) to pay for the hole,
 ##   * the repel nova, kept as it is and read in violet.
 ##
@@ -45,24 +46,14 @@ func _start_repel_tell() -> void:
 	_set_tell(VOID_TELL, 0.12)
 
 
-## The base `_pick_cast()` already gates the hole below 50 % and only once its
-## cooldown is over; the base `_cast_black_hole()` handles the vanish and the
-## guaranteed return. Only the fire column changes, below.
+## The base `_pick_cast()` gates the hole below 50 % and only once its cooldown
+## is over; the base `_cast_black_hole()` handles the vanish and the guaranteed
+## return. The dark fire column stays exactly as the base wizard has it.
 
 
 func _shoot_burst() -> void:
 	super()
 	_spawn_void_burst(_get_projectile_spawn_position(), 12, 80.0, 0.42, 0.9, 6.0, false)
-
-
-## Jorge's hole replaces the old dark rune. Above half health (or on cooldown)
-## the roll falls back to the bolt fan, so the hole keeps its 50 % gate and the
-## arena never has two holes at once.
-func _spawn_fire_column() -> void:
-	if health > max_health * black_hole_below_health_ratio or _black_hole_cd_left > 0.0:
-		_shoot_burst()
-		return
-	_cast_black_hole()
 
 
 ## Drops the hole in the middle of the arena instead of at the wizard's feet:
@@ -87,6 +78,8 @@ func _return_from_black_hole() -> void:
 		return
 	# 12 px up is the hole's centre; the wizard's feet stay on the floor.
 	global_position = Vector2(at.x, at.y + 12.0)
+	modulate = Color(1.0, 1.0, 1.0, 0.0)
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.22)
 	_spawn_void_burst(at, 34, 46.0, 0.6, 1.5, 30.0, true)
 	_shake(2.4, 0.18)
 

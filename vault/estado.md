@@ -21,9 +21,9 @@ _Actualizado 2026-12-15 por `opencode-jorge`_
 >
 > **T-0165 recuperado (`opencode`, 2026-12-15)**: el boss de vacío usa solo el agujero negro
 > de Jorge (`wizard_black_hole.gd`): sale en el **centro de la arena**, anima el remolino con
-> 16 frames, atrae y, al implosionar, **el mago reaparece en la explosión**. Borrado el
-> agujero estático de Ruben (`black_hole.gd`); el hueco de `Cast.FIRE` también lanza el de
-> Jorge. Sin F5.
+> 16 frames, atrae y, al implosionar, **el mago reaparece en la explosión**. La columna de
+> fuego oscura del base se conserva; borrado el agujero estático de Ruben
+> (`black_hole.gd`). Sin F5.
 >
 > **T-0137 abierto (`buffy`)**: la arena del boss no guarda `boss_defeated`; cargar dentro
 > revive al mago y rebloquea el portal. Documentado como hueco en `docs/dungeon.md`.

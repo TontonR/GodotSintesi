@@ -380,9 +380,8 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   **vanishes** while it lives and **respawns out of the explosion**, at the hole's spot (or
   on the safety net). It only opens **below 50 % health** and once every 14 s
   (`black_hole_chance` 0.3 per roll) — the base `_pick_cast()` does all the gating.
-- **Old fire-column slot** (`Cast.FIRE`): also casts the same hole below half health; above
-  it, or while the hole cooldown runs, the roll falls back to the bolt fan. The static rune
-  (`black_hole.gd`) is gone.
+- **Dark fire column** (`Cast.FIRE`): kept exactly as the base wizard's, so the kit keeps
+  Jorge's full rotation; the old static rune (`black_hole.gd`) is gone.
 - **Bolt fan**: 2 bolts over 30° instead of 3, paying for the hole. Repel nova kept.
 - **Toggle**: the shared **Elemental boss effects** switch.
 

@@ -108,6 +108,6 @@ agujero estatico nuevo (`black_hole.gd`) y perdio el de Jorge. Ahora ese script 
 el boss usa solo `wizard_black_hole.gd`. El agujero sale en el **centro de la arena**
 (mitad entre las dos puertas), se queda quieto, anima el remolino con **16 frames** cocidos,
 atrae y al implosionar **el mago reaparece en el sitio de la explosion** con el estallido y
-la sacudida. Solo se abre por debajo del 50 % (`_pick_cast()` del base); el hueco de
-`Cast.FIRE` (antes la runa) tambien lanza el agujero y, por encima del 50 % o en cooldown,
-cae al abanico de bolts.
+la sacudida. Solo se abre por debajo del 50 % (`_pick_cast()` del base). La columna de
+fuego oscura del base se conserva (es uno de los hechizos de Jorge); la runa estatica es lo
+unico que desaparece.
