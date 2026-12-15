@@ -367,12 +367,14 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   canonical purple kit (robe untouched, violet blood).
 - **Summons kept**: the two dark knights and the **75 % damage cut** while they stand, as in
   the base wizard; the cemetery is the biome of the dead.
-- **Black hole** (`black_hole.gd`, `Cast.HOLE`): warns 0.8 s (0.7 in phase 2) while
-  `Player.pull_towards(90 px/s)` nudges the body; implodes for **12 damage** in a 42 px
-  radius plus a short knockback. Walking/jumping against the pull works. In phase 2 a second
-  hole opens 0.9 s after the warning.
-- **Dark rune**: `Cast.FIRE` is now the same `black_hole.gd` with `pull_strength = 0`: 0.7 s
-  warning, **14 damage**, one detonation instead of damage per tick.
+- **Black hole** (`Cast.BLACKHOLE`, recovered from Jorge's kit): `wizard_black_hole.gd/.tscn`,
+  the Sprite Fusion hole recoloured violet. It hunts the player at 90 px/s, pulls with
+  `Player.pull_x`/`pull_y`, lives 3.8 s and implodes for **80 damage** inside its 20 px core.
+  The wizard **vanishes** while it lives and **returns to the entry door** on
+  its implosion (or on the safety net). It only opens **below 50 % health** and once every
+  14 s (`black_hole_chance` 0.3 per roll) — the base `_pick_cast()` does all the gating.
+- **Dark rune**: `Cast.FIRE` overrides the base's fire column with the stationary
+  `black_hole.gd` (`pull_strength = 0`): 0.7 s warning, **14 damage**, one detonation.
 - **Bolt fan**: 2 bolts over 30° instead of 3, paying for the hole. Repel nova kept.
 - **Toggle**: the shared **Elemental boss effects** switch.
 

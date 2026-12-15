@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-15 — Recuperado el agujero negro de Jorge en el boss de vacío (T-0165)
+
+- `void_wizard.gd` vuelve a lanzar el agujero de `wizard_black_hole.gd` (hereda
+  `black_hole_scene` del mago base): persigue al jugador, el mago desaparece mientras vive y
+  vuelve a la puerta de entrada, y solo se abre por debajo del 50 % con el `_pick_cast()` del
+  base. Se borran las copias locales de `_pick_cast()`/`_perform_attack()` y las constantes
+  del agujero estático.
+- La runa oscura sigue usando `black_hole.gd` sin atracción, ahora sobrescribiendo
+  `_spawn_fire_column()`. `docs/enemies.md` y el ticket T-0165 al día; `--check-only` limpio.
+  Sin F5.
+
 ## 2026-12-15 — Integración de `enemy-changes` (Jorge) en `feat/tickets-abiertos`
 
 - Fusionados los 7 commits de `origin/enemy-changes` sin perder los 91 locales de la rama: agujero negro y puerta-a-puerta del mago (`wizard_black_hole.gd/.tscn`, `WizardBlackHole` para no chocar con el `BlackHole` del mago de vacío), `Ctrl+2` abre la arena del castillo, `door_position()` en el generador, `debug_enter_top_floor()`, deriva lateral de `dark_fire_column`, ratas de *Forest's Might* con sprites y cadencia de 7 s, icono de Mucus Potion y pickups a 32 px (T-0138/T-0139 de Jorge).

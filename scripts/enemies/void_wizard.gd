@@ -5,8 +5,9 @@ extends bad_faith_wizard
 ## damage cut, phase break, teleport and arena portal as the base wizard; what
 ## changes is the kit:
 ##
-##   * ember of the void: a black hole that warns, pulls the player and implodes
-##     for radial damage, twice in a row in the second phase,
+##   * the base wizard's black hole, recovered from Jorge's work: it hunts the
+##     player from the cast, the wizard vanishes while it lives and returns on
+##     its implosion. It only opens below 50 % health (`black_hole_below_health_ratio`),
 ##   * the dark fire column becomes a plain dark rune that detonates once, with
 ##     a short shove instead of damage per tick,
 ##   * a smaller bolt fan (two bolts) to pay for the hole,
@@ -15,28 +16,15 @@ extends bad_faith_wizard
 ## The two summoned knights stay: the cemetery is the biome with the most dead,
 ## and they carry the 75 % damage cut as in the base wizard.
 
-## Cast that opens the black hole. The base enum only has BURST/FIRE/REPEL.
-const CAST_HOLE := 7
-## Preloaded so the boss never depends on the global class cache.
-const HOLE_SCRIPT := preload("res://scripts/enemies/black_hole.gd")
+## Preloaded so the boss never depends on the global class cache. This is the
+## plain, stationary hole, used only by the dark rune (`pull_strength = 0`).
+const RUNE_SCRIPT := preload("res://scripts/enemies/black_hole.gd")
 
 ## Violet of the repel tell, the base wizard's own colour.
 const VOID_TELL := Color(0.72, 0.5, 1.0)
 ## Arcane highlight and deep void tail of the vortex/implosion bursts.
 const VOID_BRIGHT := Color(0.78, 0.42, 1.0)
 const VOID_DARK := Color(0.22, 0.04, 0.42)
-
-@export_group("Black hole")
-## Damage of the implosion in the first phase.
-@export var hole_damage: int = 12
-## Seconds the point warns before it implodes.
-@export var hole_telegraph: float = 0.8
-## Shorter warning in the second phase.
-@export var hole_telegraph_phase_two: float = 0.7
-## Horizontal pull (px/s) while the hole is open.
-@export var hole_pull: float = 90.0
-## Seconds between the two holes of the second phase.
-@export var hole_second_gap: float = 0.9
 
 @export_group("Dark rune")
 ## Damage of the rune detonation (the replaced dark column).
@@ -66,32 +54,9 @@ func _start_repel_tell() -> void:
 	_set_tell(VOID_TELL, 0.12)
 
 
-## Second phase: shorter hole warning, nothing else changes.
-func _is_phase_two() -> bool:
-	return health <= max_health * summon_below_health_ratio
-
-
-func _pick_cast() -> void:
-	if _repel_cd_left <= 0.0 and (_player_is_close() or randf() < repel_chance):
-		_pending_cast = Cast.REPEL
-		attack_animation = &"attack2"
-		_start_repel_tell()
-		return
-	var options: Array[int] = [Cast.BURST, Cast.BURST, Cast.FIRE, CAST_HOLE]
-	_pending_cast = options[randi_range(0, options.size() - 1)]
-	attack_animation = &"attack"
-
-
-func _perform_attack() -> void:
-	match _pending_cast:
-		Cast.REPEL:
-			_repel_player()
-		Cast.FIRE:
-			_spawn_rune()
-		CAST_HOLE:
-			_spawn_hole()
-		_:
-			_shoot_burst()
+## The base `_pick_cast()` already gates the hole below 50 % and only once its
+## cooldown is over; the base `_cast_black_hole()` handles the vanish and the
+## guaranteed return. Only the fire column changes, below.
 
 
 func _shoot_burst() -> void:
@@ -99,28 +64,11 @@ func _shoot_burst() -> void:
 	_spawn_void_burst(_get_projectile_spawn_position(), 12, 80.0, 0.42, 0.9, 6.0, false)
 
 
-## Plain dark rune on the player: the shared black hole with no pull.
-func _spawn_rune() -> void:
+## Overrides the base's fire column: plain dark rune with no pull.
+func _spawn_fire_column() -> void:
 	if not is_instance_valid(_player):
 		return
-	_spawn_hole_at(_player_position(), rune_telegraph, 0.0, rune_damage)
-
-
-## Pulling black hole on the player, and a second one in the second phase.
-func _spawn_hole() -> void:
-	if not is_instance_valid(_player):
-		return
-	var warning := hole_telegraph_phase_two if _is_phase_two() else hole_telegraph
-	_spawn_hole_at(_player_position(), warning, hole_pull, hole_damage)
-	if _is_phase_two():
-		_second_hole(warning)
-
-
-func _second_hole(warning: float) -> void:
-	await get_tree().create_timer(warning + hole_second_gap).timeout
-	if not is_instance_valid(self) or _is_dead or not is_instance_valid(_player):
-		return
-	_spawn_hole_at(_player_position(), hole_telegraph_phase_two, hole_pull, hole_damage)
+	_spawn_rune_at(_player_position())
 
 
 func _player_position() -> Vector2:
@@ -128,14 +76,14 @@ func _player_position() -> Vector2:
 	return Vector2(x, _ground_y_at(x))
 
 
-func _spawn_hole_at(at: Vector2, warning: float, pull: float, hit_damage: int) -> void:
+func _spawn_rune_at(at: Vector2) -> void:
 	var parent := get_parent()
 	if parent == null:
 		return
-	var hole: Node2D = HOLE_SCRIPT.new()
-	hole.call("setup", self, pull, hit_damage, warning)
-	parent.add_child(hole)
-	hole.global_position = at
+	var rune: Node2D = RUNE_SCRIPT.new()
+	rune.call("setup", self, 0.0, rune_damage, rune_telegraph)
+	parent.add_child(rune)
+	rune.global_position = at
 	_spawn_void_burst(_get_projectile_spawn_position(), 16, 95.0, 0.48, 1.0, 8.0, false)
 
 

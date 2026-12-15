@@ -102,3 +102,10 @@ se borra.
 Implementado el 2026-12-12. Falta el F5 de Ruben en un castillo del bioma y la revision
 de sensaciones; el parseo y los `.tscn` se comprobaron con `--check-only` y un probe de
 carga headless. Documentado en `docs/enemies.md`, `docs/dungeon.md` y `docs/fx.md`.
+
+**Recuperacion 2026-12-15**: al integrar `enemy-changes` el boss de vacio se quedo con un
+agujero estatico nuevo y perdio el de Jorge. Ahora vuelve a usar `wizard_black_hole.gd`
+(hereda `black_hole_scene` del mago base): persigue, el mago desaparece y vuelve a la puerta
+de entrada, y solo se abre por debajo del 50 % (`_pick_cast()` del base). El agujero
+estatico (`black_hole.gd`) queda solo para la runa oscura, que ahora sobrescribe
+`_spawn_fire_column()` en vez de duplicar `_pick_cast()`/`_perform_attack()`.
