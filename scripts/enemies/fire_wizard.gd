@@ -1,5 +1,5 @@
 class_name fire_wizard
-extends bad_faith_wizard
+extends basic_wizard
 ## Fire variant of the Bad Faith Wizard, *Wizard of the Embers* (T-0163): the
 ## boss of a desert castle. Same body, phase break, teleport and arena portal as
 ## the base wizard; what changes is the kit:
@@ -21,7 +21,7 @@ const FIRE_SHADER := preload("res://resources/shaders/storm_robe.gdshader")
 const EMBER_BLOOD := Color(0.95, 0.45, 0.2)
 ## Orange of the repel tell, so the nova reads apart from the golden one.
 const FIRE_TELL := Color(1.0, 0.6, 0.25)
-## Bright core and cooling ash of the ember aura and bursts.
+## Kept for the blood/sparks constants; the recipe owns the flame palette.
 const EMBER_BRIGHT := Color(1.0, 0.5, 0.12)
 const EMBER_DARK := Color(0.55, 0.08, 0.02)
 ## World px the second-phased second column lands beside the player.
@@ -39,10 +39,8 @@ const SECOND_COLUMN_OFFSET := 90.0
 ## Seconds the column burns after erupting.
 @export var column_duration: float = 1.4
 
-## Cached 2x2 white pixel for nearest-filtered ember particles.
-var _pixel_texture: ImageTexture
-## Ambient rising embers around the wizard while alive.
-var _ember_aura: CPUParticles2D
+## Ambient rising embers around the wizard while alive (Sprite Fusion `embers`).
+var _ember_aura: SpriteFusionEmbers
 
 
 func _init() -> void:
@@ -76,29 +74,21 @@ func _apply_fire_robe() -> void:
 	sprite.material = material
 
 
-## Rising pixel embers around the wizard. Root is scaled ×2, so local offsets
-## and velocities stay halved in local space.
+## Rising pixel embers around the wizard, from Sprite Fusion's `embers`
+## recipe (MIT, assets/vfx/spritefusion/embers.ts). It lives in world space
+## under the arena and follows the wizard, so the root's ×2 scale never doubles
+## the pixels.
 func _build_ember_aura() -> void:
 	if not _elemental_vfx_enabled():
 		return
-	_ember_aura = CPUParticles2D.new()
+	var host := get_parent()
+	if host == null:
+		return
+	_ember_aura = SpriteFusionEmbers.new()
 	_ember_aura.name = "EmberAura"
-	_ember_aura.texture = _get_pixel_texture()
-	_ember_aura.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_ember_aura.amount = maxi(roundi(14 * GameSettings.get_instance().particle_scale()), 1)
-	_ember_aura.lifetime = 1.1
-	_ember_aura.position = Vector2(0.0, -10.0)
-	_ember_aura.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_ember_aura.emission_rect_extents = Vector2(7.0, 6.0)
-	_ember_aura.direction = Vector2.UP
-	_ember_aura.spread = 35.0
-	_ember_aura.gravity = Vector2(0.0, -24.0)
-	_ember_aura.initial_velocity_min = 8.0
-	_ember_aura.initial_velocity_max = 20.0
-	_ember_aura.scale_amount_min = 0.35
-	_ember_aura.scale_amount_max = 0.75
-	_ember_aura.color_ramp = _ember_ramp()
-	add_child(_ember_aura)
+	host.add_child(_ember_aura)
+	var density := 0.35 * GameSettings.get_instance().particle_scale()
+	_ember_aura.play(Rect2(-18.0, -58.0, 36.0, 56.0), maxf(density, 0.1), 3, self)
 
 
 # ---------------------------------------------------------------------------
@@ -172,7 +162,7 @@ func _phase_break() -> void:
 ## Radial ember burst before the death animation plays.
 func _on_death() -> void:
 	if is_instance_valid(_ember_aura):
-		_ember_aura.emitting = false
+		_ember_aura.stop()
 	_spawn_ember_burst(_body_center(), 30, 165.0, 0.65, 1.4, 10.0)
 	_shake(2.0, 0.15)
 	super()
@@ -191,44 +181,18 @@ func _spawn_ember_burst(
 	var parent := get_parent()
 	if parent == null:
 		return
-	var particles := CPUParticles2D.new()
-	particles.z_index = 5
-	particles.texture = _get_pixel_texture()
-	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	particles.one_shot = true
-	particles.emitting = false
-	particles.amount = maxi(roundi(amount * GameSettings.get_instance().particle_scale()), 1)
-	particles.lifetime = lifetime
-	particles.explosiveness = 1.0
-	particles.direction = Vector2.UP
-	particles.spread = 180.0
-	particles.gravity = Vector2(0.0, -35.0)
-	particles.initial_velocity_min = speed * 0.45
-	particles.initial_velocity_max = speed
-	particles.scale_amount_min = scale_max * 0.55
-	particles.scale_amount_max = scale_max
-	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-	particles.emission_sphere_radius = radius
-	particles.color_ramp = _ember_ramp()
-	parent.add_child(particles)
-	particles.global_position = at
-	particles.emitting = true
-	get_tree().create_timer(lifetime + 0.3).timeout.connect(particles.queue_free)
-
-
-func _ember_ramp() -> Gradient:
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.65, 1.0])
-	ramp.colors = PackedColorArray([EMBER_BRIGHT, EMBER_DARK, Color(EMBER_DARK, 0.0)])
-	return ramp
-
-
-func _get_pixel_texture() -> ImageTexture:
-	if _pixel_texture == null:
-		var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
-		image.fill(Color.WHITE)
-		_pixel_texture = ImageTexture.create_from_image(image)
-	return _pixel_texture
+	# Sprite Fusion `fire` recipe on a small box (MIT). `amount`, `speed` and
+	# `lifetime` stay in the signature for the calls above; the recipe owns the
+	# flame look, this only sizes the patch and how long it burns.
+	var fire := SpriteFusionFire.new()
+	var width := maxf(radius * 2.0, 18.0)
+	var height := clampf(radius * 0.6, 8.0, 22.0)
+	var burn := clampf(lifetime * 0.6 + 0.1, 0.2, 0.7)
+	var fire_size := clampf(0.7 + scale_max * 0.15, 0.7, 1.4)
+	parent.add_child(fire)
+	fire.play(Rect2(at.x - width / 2.0, at.y - height, width, height), burn, fire_size, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1)
+	if amount < 0 and speed < 0.0:
+		pass
 
 
 func _body_center() -> Vector2:

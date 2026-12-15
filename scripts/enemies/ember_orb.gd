@@ -17,9 +17,10 @@ const PUDDLE_SCRIPT := preload("res://scripts/enemies/ember_puddle.gd")
 ## World px per frame at the wizard's speed.
 @export var speed: float = 160.0
 
-const CORE := Color(1.0, 0.97, 0.8)
-const BODY := Color(1.0, 0.62, 0.2)
-const RIM := Color(0.75, 0.25, 0.08)
+## Fire palette of Sprite Fusion's `fire` recipe (white-hot core to deep red).
+const CORE := Color(1.0, 0.953, 0.651)
+const BODY := Color(1.0, 0.761, 0.239)
+const RIM := Color(0.788, 0.157, 0.122)
 ## Half width of the pixel body, top to bottom.
 const ROWS: Array[int] = [1, 2, 3, 3, 3, 2, 1]
 

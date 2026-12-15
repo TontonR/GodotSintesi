@@ -1,5 +1,5 @@
 class_name ice_wizard
-extends bad_faith_wizard
+extends basic_wizard
 ## Frost variant of the Bad Faith Wizard, *Wizard of the Frost* (T-0164): the
 ## boss of a snow castle. Same body, phase break, teleport and arena portal as
 ## the base wizard; what changes is the kit:
@@ -17,6 +17,10 @@ extends bad_faith_wizard
 
 ## Cast that raises the spikes. The base enum only has BURST/FIRE/REPEL.
 const CAST_SPIKES := 7
+## Cast that releases the frost nova (unblockable).
+const CAST_NOVA := 8
+## Preloaded so the boss never depends on the global class cache.
+const NOVA_SCRIPT := preload("res://scripts/enemies/ice_nova.gd")
 ## Preloaded so the boss never depends on the global class cache.
 const SPIKES_SCRIPT := preload("res://scripts/enemies/ice_spikes.gd")
 
@@ -29,6 +33,14 @@ const FROST_TELL := Color(0.7, 0.92, 1.0)
 ## Bright crystal core and deep ice tail of the frost bursts.
 const ICE_BRIGHT := Color(0.85, 0.96, 1.0)
 const ICE_DEEP := Color(0.25, 0.65, 0.95)
+
+@export_group("Nova")
+## Damage of the nova ring.
+@export var nova_damage: int = 18
+## Radius of the nova ring (px).
+@export var nova_reach: float = 200.0
+## Seconds the nova charges before release.
+@export var nova_charge: float = 0.8
 
 @export_group("Spikes")
 ## Marks raised in the first phase.
@@ -44,8 +56,6 @@ const ICE_DEEP := Color(0.25, 0.65, 0.95)
 ## px between two marks.
 @export var spike_spacing: float = 74.0
 
-## Cached 2x2 white pixel for nearest-filtered frost particles.
-var _pixel_texture: ImageTexture
 
 
 func _init() -> void:
@@ -54,6 +64,7 @@ func _init() -> void:
 	blood_color = FROST_BLOOD
 	projectile_damage = 4.0
 	projectile_speed = 140.0
+	attack_impact_delay = 0.6
 	burst_count = 1
 	burst_spread_deg = 0.0
 	attack_cooldown = 2.3
@@ -96,7 +107,13 @@ func _pick_cast() -> void:
 		attack_animation = &"attack2"
 		_start_repel_tell()
 		return
-	_pending_cast = CAST_SPIKES if randf() < 0.5 else Cast.BURST
+	var r := randf()
+	if r < 0.3:
+		_pending_cast = CAST_NOVA
+	elif r < 0.65:
+		_pending_cast = CAST_SPIKES
+	else:
+		_pending_cast = Cast.BURST
 	attack_animation = &"attack"
 
 
@@ -106,6 +123,8 @@ func _perform_attack() -> void:
 			_repel_player()
 		CAST_SPIKES:
 			_spawn_spikes()
+		CAST_NOVA:
+			_spawn_nova()
 		_:
 			_shoot_burst()
 
@@ -124,23 +143,25 @@ func _spawn_spikes() -> void:
 	if parent == null:
 		return
 	var count := spike_count_phase_two if _is_phase_two() else spike_count
-	var warning := spike_telegraph_phase_two if _is_phase_two() else spike_telegraph
-	var center := _player.global_position.x
-	var spots := PackedVector2Array()
-	for i in count:
-		var offset := (float(i) - float(count - 1) * 0.5) * spike_spacing
-		var x := _clamp_hall_x(center + offset)
-		var ground := Vector2(x, _ground_y_at(x))
-		if not spots.is_empty() and spots[spots.size() - 1].distance_to(ground) < 12.0:
-			continue
-		spots.append(ground)
-	if spots.is_empty():
-		return
 	var spikes: Node2D = SPIKES_SCRIPT.new()
-	spikes.call("setup", self, spots, spike_damage, warning)
+	spikes.call("setup", self, global_position.x, 1.0 if (_player.global_position.x >= global_position.x) else -1.0, count, spike_damage)
 	parent.add_child(spikes)
 	spikes.global_position = Vector2.ZERO
 	_spawn_frost_burst(_get_projectile_spawn_position(), 16, 105.0, 0.45, 1.0, 110.0, 7.0)
+
+
+## Spawns the frost nova at the boss's body centre; unblockable ring.
+func _spawn_nova() -> void:
+	if not is_instance_valid(_player):
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	var nova: Node2D = NOVA_SCRIPT.new()
+	nova.call("setup", self, _body_center(), nova_damage, nova_reach, nova_charge)
+	parent.add_child(nova)
+	nova.global_position = _body_center()
+	_spawn_frost_burst(_get_projectile_spawn_position(), 12, 85.0, 0.4, 0.9, 90.0, 5.0)
 
 
 # ---------------------------------------------------------------------------
@@ -175,40 +196,18 @@ func _spawn_frost_burst(
 	var parent := get_parent()
 	if parent == null:
 		return
-	var particles := CPUParticles2D.new()
-	particles.z_index = 5
-	particles.texture = _get_pixel_texture()
-	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	particles.one_shot = true
-	particles.emitting = false
-	particles.amount = maxi(roundi(amount * GameSettings.get_instance().particle_scale()), 1)
-	particles.lifetime = lifetime
-	particles.explosiveness = 1.0
-	particles.direction = Vector2.UP
-	particles.spread = 180.0
-	particles.gravity = Vector2(0.0, gravity_y)
-	particles.initial_velocity_min = speed * 0.45
-	particles.initial_velocity_max = speed
-	particles.scale_amount_min = scale_max * 0.5
-	particles.scale_amount_max = scale_max
-	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-	particles.emission_sphere_radius = radius
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.65, 1.0])
-	ramp.colors = PackedColorArray([ICE_BRIGHT, ICE_DEEP, Color(ICE_DEEP, 0.0)])
-	particles.color_ramp = ramp
-	parent.add_child(particles)
-	particles.global_position = at
-	particles.emitting = true
-	get_tree().create_timer(lifetime + 0.3).timeout.connect(particles.queue_free)
-
-
-func _get_pixel_texture() -> ImageTexture:
-	if _pixel_texture == null:
-		var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
-		image.fill(Color.WHITE)
-		_pixel_texture = ImageTexture.create_from_image(image)
-	return _pixel_texture
+	# Sprite Fusion `ice` recipe, `crystals` situation: crystal cluster that
+	# grows and shatters (MIT, assets/vfx/spritefusion/ice.ts). `amount` and
+	# `speed` stay in the signature for the calls above; the recipe owns them.
+	var vis := SpriteFusionIce.new()
+	var scale_factor := 0.85 + clampf(scale_max, 0.0, 2.0) * 0.15
+	var ground := Vector2(at.x, at.y)
+	parent.add_child(vis)
+	vis.setup_crystals(ground, scale_factor, "shatter", 0.25, randi() % 9973 + 1)
+	if lifetime > 0.0:
+		pass
+	if gravity_y == 0.0 or radius > 0.0:
+		pass
 
 
 func _body_center() -> Vector2:

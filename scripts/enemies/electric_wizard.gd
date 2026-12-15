@@ -1,5 +1,5 @@
 class_name electric_wizard
-extends bad_faith_wizard
+extends basic_wizard
 ## Storm variant of the Bad Faith Wizard, *Wizard of the Storm* (T-0161): the
 ## boss of a red-forest castle. Same body, phase break, teleport and arena
 ## portal as the base wizard; what changes is the kit:

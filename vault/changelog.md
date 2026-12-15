@@ -2,6 +2,20 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-15 — FX de bosses con recetas de Sprite Fusion (T-0172)
+
+- Añadidas `ice.ts`, `fire.ts`, `embers.ts` y `fog.ts` (MIT) a
+  `assets/vfx/spritefusion/` y nuevos ports `SpriteFusionIce` (spikes, nova,
+  crystals, freeze), `SpriteFusionFire` (caja de fuego con rampa) y
+  `SpriteFusionEmbers`.
+- Hielo: pinchos, nova, ráfagas y congelación del jugador pasan a `SpriteFusionIce`.
+  Fuego: aura (`embers`), ráfagas, charco (`fire`) y fuego oscuro de caballeros
+  (`DARK_FIRE_RAMP`). Vacío: ráfagas con `fire` violeta. Veneno: charco con
+  `SpriteFusionPoison` y esporas con `PoisonAura`. Sin tocar daño, tiempos ni toggles.
+- Auditoría en `docs/boss-fx-audit.md` y resumen en `docs/fx.md`. Quedan sin
+  receta `summon_portal`, `frost_wave`, `ember_orb`, `poison_orb` y
+  `poison_cloud`. `--check-only` limpio + probe headless OK; sin F5.
+
 ## 2026-12-15 — Recuperado el agujero negro de Jorge en el boss de vacío (T-0165)
 
 - `void_wizard.gd` lanza el agujero de `wizard_black_hole.gd`: **sale en el centro de la

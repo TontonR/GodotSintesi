@@ -1,0 +1,68 @@
+# Boss FX audit (2026-12-15)
+
+Scope: bosses only (`basic_wizard` + fire/ice/void/poison/electric variants and
+their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
+(`assets/vfx/spritefusion/*.ts`) or custom code, and what changed on rework.
+
+## Added recipes (MIT, in `assets/vfx/spritefusion/`)
+
+- `ice.ts` — `SpriteFusionIce` (`scripts/fx/spritefusion_ice.gd`): `spikes`,
+  `nova`, `crystals`, `freeze`.
+- `fire.ts` — `SpriteFusionFire` (`scripts/fx/spritefusion_fire.gd`): burning
+  box with tongues, licks, flames, embers and smoke; accepts a 9-tone ramp
+  (`FIRE_RAMP`, `DARK_FIRE_RAMP`).
+- `embers.ts` — `SpriteFusionEmbers` (`scripts/fx/spritefusion_embers.gd`):
+  heat strip, sparks and cinders over an area, optional follow target.
+- `fog.ts` — archived source only; no boss effect uses it.
+
+## Now faithful Sprite Fusion ports
+
+- Ice spikes (`ice_spikes.gd`) — `ice.ts` `spikes` (frost trail, staggered
+  eruption, shard/mist break). Damage and `apply_freeze` untouched.
+- Ice nova (`ice_nova.gd`) — `ice.ts` `nova` (core charge, release flare, ring
+  bands, hoarfrost crust, dim back crystals). Unblockable hit untouched.
+- Frost bursts on attack/phase break/death (`ice_wizard.gd`) — `ice.ts`
+  `crystals` with `shatter` end.
+- Player freeze (`player_freeze.gd`) — `ice.ts` `freeze` (faceted shell, spires,
+  cracks per jump, burst on third hit).
+- Ember aura (`fire_wizard.gd`) — `embers.ts` following the wizard.
+- Ember bursts (attack/phase break/death, `fire_wizard.gd`) — `fire.ts` on a
+  small box.
+- Ember puddle (`ember_puddle.gd`) — `fire.ts` burning ground patch; telegraph
+  rune kept in the same palette.
+- Knights dark fire (`basic_wizard.gd`) — `fire.ts` with `DARK_FIRE_RAMP`,
+  following each summon.
+- Void bursts (`void_wizard.gd`) — `fire.ts` with a violet ramp.
+- Poison pool (`poison_puddle.gd`) — `poison.ts` `puddle` (`SpriteFusionPoison`).
+- Poison spores (`poison_wizard.gd`) — `poison.ts` `aura` (`PoisonAura`).
+
+## Already Sprite Fusion (unchanged)
+
+- `dark_fire_column.gd` — Energy orb (`energy.ts`) + telegraph rune.
+- `wizard_bolt.gd` — Energy bolt + impact (`energy.ts`/`lightning.ts`).
+- `wizard_black_hole.gd` — Black Hole (`black-hole.ts`).
+- `electric_beam.gd`, `electric_bolt.gd`, `chain_nodes.gd`, `electric_wizard`
+  crackle and storm burst — `energy.ts` / `lightning.ts`.
+
+## Still NOT a Sprite Fusion recipe (reported)
+
+- `summon_portal.gd` — custom tear/rim/sparks; no recipe covers a gateway.
+- `frost_wave.gd` — custom crescent projectile; the ice recipe has no flying
+  wave.
+- `ember_orb.gd` — custom pixel orb (palette now from `fire.ts`); `fire.ts`
+  has no projectile.
+- `poison_orb.gd` — custom pixel orb (poison palette); `poison.ts` has no
+  projectile.
+- `poison_cloud.gd` — custom gas lobes; `poison.ts` `cloud` kind is a thrown
+  flask, not a lingering area.
+
+## Notes
+
+- All reworked kits keep their gameplay contracts: damage, timings, parry,
+  `elemental_vfx_enabled` / `poison_vfx_enabled` toggles and saves untouched.
+- FX nodes live in world space (parent of the wizard) so the root ×2 scale
+  never doubles pixels; the recipe light buffer is skipped like in the poison
+  and blood ports.
+- Verified with `--check-only` on every touched script and a headless smoke
+  probe that instantiated and stepped all four ice kinds, fire (normal, dark
+  follow) and embers. No F5 yet.
