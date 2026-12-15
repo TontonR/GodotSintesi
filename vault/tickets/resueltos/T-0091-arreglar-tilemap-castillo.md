@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `fix` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-11-24 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0090, T-0088 |
 
 ## Problema
@@ -83,3 +83,7 @@ Ruben; si el problema real es el patrón de las ruinas del mundo
 > con plataformas. La composición y el remate del suelo ya no son los de este ticket;
 > el generador vive ahora en `scripts/structures/castle/dungeon_generator.gd` y el
 > historial del tilemap se conserva arriba.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-11-17 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0057 (decor), T-0048 (semilla), T-0066 (biomas), T-0013 (mundo) |
 
 ## Problema
@@ -106,3 +106,7 @@ Calendario, tickets y reparto hasta el 2026-12-11: [`planning-estructuras.md`](.
 Pendiente de F5: ver torre y ruina en pradera y ruina en bosque rojo (y chunks sin
 estructura), comprobar que nieve no coloca ninguna y que repetir semilla (debug overlay)
 deja el mismo reparto.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

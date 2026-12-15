@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `media` |
 | Dueño | `sin asignar` |
 | Sistema | world / ui |
 | Creado | 2026-11-27 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0078 · T-0080 |
 
 ## Problema
@@ -64,3 +64,6 @@ Hecho el 2026-11-27 por `buffy`.
   lo vendido. Sin recompra tras recargar ni al volver a pasar.
 - Comprobado por lectura. **F5 pendiente.**
 
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

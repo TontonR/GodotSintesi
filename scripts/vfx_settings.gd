@@ -22,6 +22,8 @@ var poison_enabled := true
 var fireflies_enabled := true
 ## Electric arcs, impacts and the screen shock of the storm wizard (T-0161).
 var lightning_enabled := true
+## Fire, frost and void kit of the biome bosses (T-0163/T-0164/T-0165).
+var elemental_enabled := true
 
 
 func _ready() -> void:
@@ -68,6 +70,14 @@ func set_lightning_enabled(enabled: bool) -> void:
 	changed.emit()
 
 
+func set_elemental_enabled(enabled: bool) -> void:
+	if elemental_enabled == enabled:
+		return
+	elemental_enabled = enabled
+	_save_settings()
+	changed.emit()
+
+
 func _load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) != OK:
@@ -77,6 +87,7 @@ func _load_settings() -> void:
 	poison_enabled = bool(config.get_value("vfx", "poison", true))
 	fireflies_enabled = bool(config.get_value("vfx", "fireflies", true))
 	lightning_enabled = bool(config.get_value("vfx", "lightning", true))
+	elemental_enabled = bool(config.get_value("vfx", "elemental", true))
 
 
 func _save_settings() -> void:
@@ -88,4 +99,5 @@ func _save_settings() -> void:
 	config.set_value("vfx", "poison", poison_enabled)
 	config.set_value("vfx", "fireflies", fireflies_enabled)
 	config.set_value("vfx", "lightning", lightning_enabled)
+	config.set_value("vfx", "elemental", elemental_enabled)
 	config.save(SETTINGS_PATH)

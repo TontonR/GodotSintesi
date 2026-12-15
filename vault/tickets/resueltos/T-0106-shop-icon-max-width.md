@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `bug` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | ui |
 | Creado | 2026-11-27 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0078, T-0105 |
 
 ## Problema
@@ -41,3 +41,7 @@ Si la constante no existiera en esta versión de Godot, el override se ignora si
 icono sale a tamaño nativo; nunca vuelve a romper la apertura de la tienda.
 
 Comprobado por lectura. **F5 pendiente** para ver las filas a 16 px.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

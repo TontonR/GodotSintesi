@@ -2,14 +2,14 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `alta` |
 | Dueño | `opencode-jorge` |
 | Sistema | world |
 | Rama | `feat/bloques-rompibles` |
 | Creado | 2026-11-24 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0074, T-0075, [`planning-estructuras.md`](../../planning-estructuras.md) |
 
 ## Problema
@@ -70,3 +70,7 @@ cajas, 0 fuera del ancho de la ruina, encima de una piedra o fuera del chunk; la
 de spawn monta una caja en la fila de suelo del chunk 4; la escena instancia con sprite,
 caja, capa 5 y 40 de vida; `scenes/game.tscn` arranca 180 frames sin errores. F5 pendiente
 (romper una caja, ver las monedas y recargar partida). El arte definitivo llega en T-0086.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-11-26 |
-| Actualizado | 2026-11-26 (corrección del layout) |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0093, T-0080, T-0087 |
 
 ## Problema
@@ -57,3 +57,7 @@ La puerta del castillo seguía usando el placeholder de 16×16 con `Visual.z_ind
 Ahora `tower_test.png` es una puerta de **64×64** (4 tiles), el sprite escala 1:1, su base
 queda en el suelo y dibuja en `z_index = 0`; `tower_test.tres` ocupa 4 tiles para el
 reparto. F5 pendiente.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

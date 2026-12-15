@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `cambio` |
 | Prioridad | `media` |
 | Dueño | `opencode-jorge` |
 | Sistema | `inventory` |
 | Creado | 2026-11-13 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0070 |
 
 ## Problema
@@ -53,3 +53,7 @@ Aplicado en `main` sin commit:
 `Icon12`, `Icon34` y `sanguine_ruby.png` aun no tienen `.import`; Godot los
 importara al abrir el editor. Preview en `docs/pasivas-cambios-2026-11-13.png`.
 F5 pendiente.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

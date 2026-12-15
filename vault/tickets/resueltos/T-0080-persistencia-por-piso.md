@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `alta` |
 | Dueño | `opencode-jorge` |
 | Sistema | world / save |
 | Creado | 2026-11-25 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0079, T-0087, T-0093, [`planning-estructuras.md`](../../planning-estructuras.md) |
 
 ## Problema
@@ -77,3 +77,6 @@ mundo de la puerta y metros del mundo; al continuar se recuperan semilla `12345`
 al pisar la salida vuelve a `(808, 539)` con la puerta en `(808, 518)` y la mazmorra se
 libera. `game.tscn` y `dungeon_test.tscn`, 180/90 frames sin errores.
 
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

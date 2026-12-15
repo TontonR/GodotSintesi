@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `alta` |
 | Dueño | `humano-ruben` |
 | Sistema | world |
 | Creado | 2026-11-19 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0074, [`planning-estructuras.md`](../../planning-estructuras.md) |
 
 ## Problema
@@ -74,3 +74,7 @@ Hecho el 2026-11-19 (`opencode-jorge`); falta F5.
   oscuro no se lee como un agujero; subirse a los bloques claros y comprobar que se puede
   saltar (un bloque sólido mal puesto puede tapar el paso). Los PNG los importa Godot al
   abrir el editor: si el `.tres` no carga, revisar `assets/map/structures/*.import`.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

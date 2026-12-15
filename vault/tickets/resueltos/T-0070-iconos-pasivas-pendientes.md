@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `cambio` |
 | Prioridad | `media` |
 | Dueño | `opencode-jorge` |
 | Sistema | `inventory` |
 | Creado | 2026-11-13 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0069 |
 
 ## Problema
@@ -63,3 +63,7 @@ F5 pendiente.
 
 Corregido despues en T-0053: Light/Heavy Armor, Greed, Wolf Fang/Claws/Pelt,
 Iron Heart, Mucus, Light Feet, `Hunter's Faith` y `Sanguine Ruby`.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

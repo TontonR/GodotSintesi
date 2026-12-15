@@ -150,6 +150,15 @@ func lightning_vfx_enabled() -> bool:
 	return bool(settings.get("lightning_enabled"))
 
 
+## Whether the fire, frost and void kits are drawn (Settings > VFX). Their
+## attacks keep their damage and timing; only the drawing is skipped.
+func elemental_vfx_enabled() -> bool:
+	var settings := _get_vfx_settings()
+	if settings == null:
+		return true
+	return bool(settings.get("elemental_enabled"))
+
+
 ## Enemy death: the Sprite Fusion blood spray (strands, drops, mist, drips and
 ## stains that dry on the ground) in the enemy's `blood_color`, a light spark
 ## burst and the camera hit. The spray is radial and heavier than a hit, so it

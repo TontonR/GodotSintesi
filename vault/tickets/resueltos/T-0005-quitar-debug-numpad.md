@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `chore` |
 | Prioridad | `baja` |
 | Dueño | `buffy` |
 | Sistema | inventory |
 | Creado | 2026-11-03 |
-| Actualizado | 2026-11-03 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0002 |
 | Ficheros | `scenes/inventory/inventory.gd`, `README.md`, `docs/items.md` |
 
@@ -50,3 +50,7 @@ partida. El código (`_handle_debug_key`, `_clear_debug_items`, `_give_debug_ite
 porque T-0002 quiere `KP 3`; se borra cuando esa feature aterrice. `README.md` deja solo la
 tabla de viaje/velocidad de `scripts/debug_tools.gd`, y `docs/items.md` y `docs/player.md`
 marcan los atajos de objetos como apagados. Comprobado por lectura, sin F5.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

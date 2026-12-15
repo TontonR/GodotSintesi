@@ -179,6 +179,19 @@ metadata/locale_key = "settings.lightning"
 [node name="Lightning" type="CheckButton" parent="Margin/Content/Columns/Video/LightningRow"]
 layout_mode = 2
 
+[node name="ElementalRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ElementalLabel" type="Label" parent="Margin/Content/Columns/Video/ElementalRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Elemental boss effects"
+metadata/locale_key = "settings.elemental"
+
+[node name="Elemental" type="CheckButton" parent="Margin/Content/Columns/Video/ElementalRow"]
+layout_mode = 2
+
 [node name="DebugRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
 layout_mode = 2
 theme_override_constants/separation = 10

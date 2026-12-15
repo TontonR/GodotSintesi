@@ -30,6 +30,12 @@ const BOSS_SCENE := preload("res://scenes/enemies/bad_faith_wizard.tscn")
 const POISON_BOSS_SCENE := preload("res://scenes/enemies/poison_wizard.tscn")
 ## Boss of a red-forest castle: the storm variant (T-0161).
 const ELECTRIC_BOSS_SCENE := preload("res://scenes/enemies/electric_wizard.tscn")
+## Boss of a desert castle: the fire variant (T-0163).
+const FIRE_BOSS_SCENE := preload("res://scenes/enemies/fire_wizard.tscn")
+## Boss of a snow castle: the frost variant (T-0164).
+const ICE_BOSS_SCENE := preload("res://scenes/enemies/ice_wizard.tscn")
+## Boss of a cemetery castle: the void variant (T-0165).
+const VOID_BOSS_SCENE := preload("res://scenes/enemies/void_wizard.tscn")
 const TILE_SIZE := 32
 ## Violet of the portal that opens on the arena after the boss dies.
 const PORTAL_COLOR := Color(0.62, 0.24, 1.0, 1.0)
@@ -138,7 +144,7 @@ func _ready() -> void:
 ## chooses the boss variant (T-0152). The same trio always paints the same
 ## castle; calling it again replaces the current tower. Never uses the global
 ## RNG.
-func start(seed: int, floor: int = 0, biome_name: String = "") -> void:
+func start(seed: int, floor: int = 0, biome_name: String = "", boss_defeated: bool = false) -> void:
 	_bind_nodes()
 	if spawn_point == null:
 		return
@@ -148,7 +154,7 @@ func start(seed: int, floor: int = 0, biome_name: String = "") -> void:
 	_floor_index = clampi(floor, 0, floor_count() - 1)
 	_interact_lock = INTERACT_LOCK_SECONDS
 	_exit_emitted = false
-	_generate()
+	_generate(boss_defeated)
 
 
 ## Number of floors (at least 1), computed deterministically from the seed.
@@ -230,6 +236,15 @@ func ground_y_at(world_x: float) -> float:
 	return float((row - _floor_index * FLOOR_ROWS) * TILE_SIZE)
 
 
+## X (px) of the stairs/exit door of the current floor, for the debug quick
+## travel (`KP .`). NAN while the tower has no pads.
+func next_door_x() -> float:
+	var pad := _floor_pad("exit")
+	if pad == null or not is_instance_valid(pad):
+		return NAN
+	return pad.global_position.x
+
+
 ## Clamps a world X coordinate inside the current hall's interior walls.
 func clamp_x_to_hall(world_x: float, margin_px: float = 24.0) -> float:
 	if _layout.is_empty():
@@ -243,21 +258,38 @@ func clamp_x_to_hall(world_x: float, margin_px: float = 24.0) -> float:
 	return clampf(world_x, min_x, max_x)
 
 
+## World position of this floor's door by role: `"entry"` is where the player
+## arrives on floors 1+, `"exit"` is the staircase — or the violet portal on
+## the arena floor, which is one of the two posts of the boss wizard's shuttle.
+## `Vector2.INF` while the doors are not built, or when the role is not on this
+## floor (floor 0 has no entry door, for instance).
+func door_position(role: String) -> Vector2:
+	if _doors == null or _floor_index < 0:
+		return Vector2.INF
+	var prefix := "Entry" if role == "entry" else "Exit"
+	var door := _doors.get_node_or_null("%s%d" % [prefix, _floor_index]) as Node2D
+	if door == null:
+		return Vector2.INF
+	return door.global_position
+
+
 ## Pure save data: the layout is rebuilt from seed + floor, not stored tile by tile.
 func save_state() -> Dictionary:
-	return {"seed": _dungeon_seed, "floor": _floor_index, "biome": _biome_name}
+	return {"seed": _dungeon_seed, "floor": _floor_index, "biome": _biome_name, "boss_defeated": _boss_defeated}
 
 
 ## Rebuilds the castle from `save_state()`. No file access here on purpose.
 func load_state(state: Dictionary) -> void:
+	var saved_defeated := bool(state.get("boss_defeated", false))
 	start(
 		int(state.get("seed", 0)),
 		int(state.get("floor", 0)),
-		String(state.get("biome", ""))
+		String(state.get("biome", "")),
+		saved_defeated
 	)
 
 
-func _generate() -> void:
+func _generate(boss_defeated: bool = false) -> void:
 	_exit_emitted = false
 	_platform_layer.clear()
 	_wall_layer.clear()
@@ -268,7 +300,7 @@ func _generate() -> void:
 	_archers_spawned.clear()
 	_boss_spawned.clear()
 	_boss = null
-	_boss_defeated = false
+	_boss_defeated = boss_defeated
 	_portal_pad = null
 	var count := floor_count()
 	for f in count:
@@ -331,7 +363,7 @@ func _build_doors() -> void:
 		var exit_pad := _add_door("Exit%d" % f, layout["exit_cell"], shift, col)
 		if _is_arena_floor(f):
 			# The arena portal only opens when the boss dies.
-			exit_pad.visible = false
+			exit_pad.visible = _boss_defeated
 			_portal_pad = exit_pad
 		_floor_pads.append({
 			"exit": exit_pad,
@@ -605,6 +637,12 @@ func _boss_scene_for(biome_name: String) -> PackedScene:
 			return POISON_BOSS_SCENE
 		"Red Forest":
 			return ELECTRIC_BOSS_SCENE
+		"Desert":
+			return FIRE_BOSS_SCENE
+		"Snow":
+			return ICE_BOSS_SCENE
+		"Cemetery":
+			return VOID_BOSS_SCENE
 		_:
 			return BOSS_SCENE
 
@@ -612,15 +650,18 @@ func _boss_scene_for(biome_name: String) -> PackedScene:
 ## Boss of the arena, spawned once when its floor is loaded. It takes the
 ## middle of the flat floor and rests its collider on it, like the archers.
 func _spawn_floor_boss(floor_index: int) -> void:
+	if _boss_defeated:
+		return
 	if not _is_arena_floor(floor_index) or _boss_spawned.has(floor_index):
 		return
 	_boss_spawned[floor_index] = true
 	var layout: Dictionary = _layouts[floor_index]
 	var shift := -floor_index * FLOOR_ROWS
 	var col := _floor_col_shift(floor_index)
-	var spawn: Vector2i = layout["spawn_cell"]
 	var exit_cell: Vector2i = layout["exit_cell"]
-	var tile_x := (spawn.x + exit_cell.x) / 2
+	# The boss starts on the violet portal's tile instead of the middle: the
+	# two doors are the only two posts he ever holds (see the wizard's shuttle).
+	var tile_x := exit_cell.x
 	_boss = _boss_scene.instantiate() as EnemyBase
 	if _boss == null:
 		return
@@ -631,6 +672,73 @@ func _spawn_floor_boss(floor_index: int) -> void:
 	) - Vector2(0.0, _body_bottom(_boss) + offset)
 	_boss.died.connect(_on_boss_died)
 	_contents.add_child(_boss)
+	_spawn_arena_atmosphere(layout, shift, col, tile_x)
+
+
+## Lightweight ambient particle emitter centered over the open-air arena floor,
+## tinted and animated to match the castle's biome / boss variant.
+func _spawn_arena_atmosphere(layout: Dictionary, shift: int, col: int, tile_x: int) -> void:
+	var biome_key := _biome_name.to_lower()
+	var color := Color(0.95, 0.85, 0.45)
+	var direction := Vector2.UP
+	var spread := 180.0
+	var gravity := Vector2(0.0, -2.0)
+	var vel_min := 4.0
+	var vel_max := 12.0
+	if _boss_scene == FIRE_BOSS_SCENE or biome_key == "fire" or biome_key == "desert":
+		color = Color(1.0, 0.55, 0.15)
+		spread = 35.0
+		gravity = Vector2(0.0, -14.0)
+		vel_min = 14.0
+		vel_max = 32.0
+	elif _boss_scene == ICE_BOSS_SCENE or biome_key == "ice" or biome_key == "snow":
+		color = Color(0.75, 0.92, 1.0)
+		direction = Vector2(0.3, 1.0)
+		spread = 25.0
+		gravity = Vector2(6.0, 12.0)
+		vel_min = 10.0
+		vel_max = 22.0
+	elif _boss_scene == VOID_BOSS_SCENE or biome_key == "void" or biome_key == "cemetery":
+		color = Color(0.68, 0.35, 1.0)
+		spread = 180.0
+		gravity = Vector2(0.0, -4.0)
+		vel_min = 6.0
+		vel_max = 16.0
+
+	var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+	image.fill(Color.WHITE)
+	var particles := CPUParticles2D.new()
+	particles.name = "ArenaAtmosphere"
+	particles.z_index = -1
+	particles.texture = ImageTexture.create_from_image(image)
+	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	particles.amount = 28
+	particles.lifetime = 3.5
+	particles.preprocess = 2.0
+	var arena_width := int(layout.get("width", 28))
+	var floor_y := float((_ground_top_in(layout, tile_x) + shift) * TILE_SIZE)
+	particles.position = Vector2(
+		(float(arena_width) * 0.5 + float(col)) * TILE_SIZE,
+		floor_y - 96.0
+	)
+	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	particles.emission_rect_extents = Vector2(float(maxi(arena_width - 2, 4)) * TILE_SIZE * 0.5, 88.0)
+	particles.direction = direction
+	particles.spread = spread
+	particles.gravity = gravity
+	particles.initial_velocity_min = vel_min
+	particles.initial_velocity_max = vel_max
+	particles.scale_amount_min = 0.8
+	particles.scale_amount_max = 1.5
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+	ramp.colors = PackedColorArray([
+		Color(color, 0.0),
+		Color(color, 0.75),
+		Color(color, 0.0),
+	])
+	particles.color_ramp = ramp
+	_contents.add_child(particles)
 
 
 ## The arena portal is unlocked by the boss death. It returns to the world for

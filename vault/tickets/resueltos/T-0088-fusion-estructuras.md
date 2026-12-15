@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-11-24 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0074, T-0075, T-0076, T-0079, T-0086, T-0087 |
 
 ## Problema
@@ -58,3 +58,7 @@ Hecho el 2026-11-24 (`buffy`) en `test/fusion-structure`.
   muros/techo con 6/7 (TileSet sólido en la capa 1) y suelo con piedras 8/11/3 y relleno
   oscuro debajo.
 - **No hay Godot CLI en la sesión**: falta el F5/F6 de Ruben.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

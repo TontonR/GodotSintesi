@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `docs` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | docs |
 | Creado | 2026-11-03 |
-| Actualizado | 2026-11-03 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0001 |
 | Ficheros | `docs/enemies.md`, `AGENTS.md`, docs de la rama `feat/enemigos-demon-toad-werewolf` |
 
@@ -52,3 +52,7 @@ catálogo de stats (lobo, sapo mutante y demonio, con sus escenas y scripts) y e
 comportamiento, con los `@export` reales del código en lugar de las notas de la rama. `AGENTS.md`
 enlaza `docs/enemies.md`, y los docs sueltos del compañero nunca llegaron a `main`, así que hay
 una sola fuente de verdad. No hizo falta partir el fichero.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

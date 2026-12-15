@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `fix` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-11-24 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0079, T-0087, T-0088 |
 
 ## Problema
@@ -49,3 +49,7 @@ Hecho el 2026-11-24 (`buffy`) en `test/fusion-structure`.
   200 000 px, `refresh_chunks()` carga 5 chunks en 140 ms; sin la guarda el rango era
   0..48 (49 chunks × ~16 enemigos).
 - Falta el F5 de Ruben: entrar/salir lejos y comprobar que la salida no da tirón.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

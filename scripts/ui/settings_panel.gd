@@ -79,6 +79,7 @@ enum WindowMode {
 @onready var _poison_check: CheckButton = $Margin/Content/Columns/Video/PoisonRow/Poison
 @onready var _fireflies_check: CheckButton = $Margin/Content/Columns/Video/FirefliesRow/Fireflies
 @onready var _lightning_check: CheckButton = $Margin/Content/Columns/Video/LightningRow/Lightning
+@onready var _elemental_check: CheckButton = $Margin/Content/Columns/Video/ElementalRow/Elemental
 @onready var _debug_check: CheckButton = $Margin/Content/Columns/Video/DebugRow/Debug
 @onready var _controls: VBoxContainer = $Margin/Content/Columns/Gameplay/ControlsScroll/Controls
 @onready var _reset_button: Button = $Margin/Content/Columns/Gameplay/ResetControls
@@ -114,6 +115,7 @@ func _ready() -> void:
 	_poison_check.toggled.connect(_on_poison_toggled)
 	_fireflies_check.toggled.connect(_on_fireflies_toggled)
 	_lightning_check.toggled.connect(_on_lightning_toggled)
+	_elemental_check.toggled.connect(_on_elemental_toggled)
 	_debug_check.toggled.connect(_on_debug_toggled)
 	_reset_button.pressed.connect(_on_reset_controls)
 	_back_button.pressed.connect(_on_back)
@@ -238,6 +240,7 @@ func _build_options() -> void:
 		_poison_check.button_pressed = bool(vfx.get("poison_enabled"))
 		_fireflies_check.button_pressed = bool(vfx.get("fireflies_enabled"))
 		_lightning_check.button_pressed = bool(vfx.get("lightning_enabled"))
+		_elemental_check.button_pressed = bool(vfx.get("elemental_enabled"))
 	_debug_check.button_pressed = settings.debug_tools
 
 
@@ -352,6 +355,12 @@ func _on_lightning_toggled(pressed: bool) -> void:
 	var vfx := _get_vfx_settings()
 	if vfx != null:
 		vfx.call("set_lightning_enabled", pressed)
+
+
+func _on_elemental_toggled(pressed: bool) -> void:
+	var vfx := _get_vfx_settings()
+	if vfx != null:
+		vfx.call("set_elemental_enabled", pressed)
 
 
 ## Numpad debug tools (T-0107): off by default and switched from here instead

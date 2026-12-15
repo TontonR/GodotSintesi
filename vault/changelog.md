@@ -2,6 +2,74 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-15 — Integración de `enemy-changes` (Jorge) en `feat/tickets-abiertos`
+
+- Fusionados los 7 commits de `origin/enemy-changes` sin perder los 91 locales de la rama: agujero negro y puerta-a-puerta del mago (`wizard_black_hole.gd/.tscn`, `WizardBlackHole` para no chocar con el `BlackHole` del mago de vacío), `Ctrl+2` abre la arena del castillo, `door_position()` en el generador, `debug_enter_top_floor()`, deriva lateral de `dark_fire_column`, ratas de *Forest's Might* con sprites y cadencia de 7 s, icono de Mucus Potion y pickups a 32 px (T-0138/T-0139 de Jorge).
+- El teletransporte del mago queda activo s?lo con `shuttle_enabled = false`; en la arena manda el shuttle entre puertas. Docs (`dungeon`, `enemies`, `loot`, `player`) y vault resueltos a mano. `--check-only` en los scripts tocados; sin F5.
+
+## 2026-12-15 — Nieve gradual 60 % más rápida, guardia +20 % y bloqueo -40 % estamina (T-0171)
+
+- **Nieve** (`spritefusion_ambient.gd`): deja las marcas de 3.5 s y usa vida por columna
+  independiente (`_snow_column_life`), con recuperación gradual en 15 s (`SNOW_PRINT_LIFE` =
+  24 s de arena / 1.6); arena conserva sus 24 s y su propio diccionario.
+- **Guardia** (`player.gd`): `guard_drain_per_second` pasa de 12 a 14.4 (+20 %). Un bloqueo
+  frontal fuera de `parry_window` gasta `guard_block_stamina_fraction` (0.4 = 40 % de la
+  estamina máxima) y rompe la guardia si la barra llega a 0; el perfect parry sigue igual.
+- Docs `fx.md` y `player.md` al día; falta F5.
+
+## 2026-12-15 — Contador de FPS con las debug tools activas (T-0170)
+
+- `DebugTools._info_text()` añade `N fps` (`Engine.get_frames_per_second()`) a la segunda línea
+  del aviso `DebugHint`, que se refresca cada frame; `debug.info` y `debug.info_unknown` (EN/ES)
+  llevan el nuevo campo. Con las tools apagadas no se dibuja nada.
+- Docs `player.md` y `README.md` al día; falta F5.
+
+## 2026-12-15 — `KP .` dentro del castillo salta a la puerta de escaleras (T-0169)
+
+- `DungeonGenerator.next_door_x()` devuelve la X de la puerta `exit` del piso actual (NAN sin pads).
+- `DebugTools._teleport_to_castle()`: si hay castillo abierto (grupo `dungeon`) viaja a esa X con
+  `_travel_to_x()`, que ya toma la altura de `ground_y_at()`; no entra ni sube sola. En el mundo
+  sigue saltando a la siguiente puerta de castillo derecha.
+- Docs `player.md` y `README.md` al día; falta F5.
+
+## 2026-12-12 — bosses de fuego, hielo y vacío por bioma (T-0163 · T-0164 · T-0165)
+
+- **Fire wizard / *Wizard of the Embers*** (`fire_wizard.gd/.tscn`, desierto): ropa naranja
+  con `storm_robe.gdshader` (ventana 0.02–0.09), sin invocaciones. El `Cast.FIRE`
+  usa `dark_fire_column` con `fire_mode` (rampa `FIRE`), 16 de erupción + 2 por tic, y en
+  fase 2 una segunda columna a 90 px; el proyectil es `ember_orb.gd/.tscn`, 8 de daño, que
+  deja un `ember_puddle.gd` (runa 0.6 s, brasas 2.2 s, 1 por tic de 0.45 s).
+- **Ice wizard / *Wizard of the Frost*** (`ice_wizard.gd/.tscn`, nieve): ropa cian hielo
+  (ventana 0.48–0.55), sin invocaciones ni congelación. `ice_spikes.gd` pone 4 marcas (5 en
+  fase 2), 0.75 s de aviso, 9 de daño y `apply_slow(0.55, 1.2)`; `frost_wave.gd/.tscn` es la
+  medialuna lenta, 4 de daño + slow.
+- **Void wizard / *Wizard of the Void*** (`void_wizard.gd/.tscn`, cementerio): conserva los
+  2 caballeros y el 75 %. `black_hole.gd` avisa 0.8 s mientras `Player.pull_towards` empuja,
+  implosiona 12 en radio 42 px y en fase 2 repite a 0.9 s; `Cast.FIRE` es la misma runa con
+  atracción 0, 14 de daño y una sola detonación. Abanico de 2 proyectiles.
+- `DungeonGenerator._boss_scene_for()`: casos `Desert`, `Snow` y `Cemetery`; los cinco
+  biomas tienen ya su variante.
+- **Nuevo ajuste**: Ajustes → vídeo → **Elemental boss effects** (`VfxSettings.elemental_enabled`,
+  `[vfx] elemental`) apaga el dibujo de los tres kits sin apagar daño, atracción ni tiempos.
+- Docs `enemies`/`dungeon`/`fx`/`player` al día. Parseo y `.tscn` comprobados headless; falta
+  el F5 de Ruben en un castillo de cada bioma.
+- Los tres tickets quedan en `resuelto`.
+
+## 2026-12-12 — F5 en bloque: 86 tickets cerrados (T-0082)
+
+- **54 tickets que seguían en `revision`** pasan a `cerrado` y a `tickets/resueltos/`: interfaz
+  (T-0101, T-0107, T-0124, T-0133, T-0143, T-0151, T-0166), mundo y castillo (T-0102, T-0108,
+  T-0109, T-0110, T-0112, T-0113, T-0114, T-0115, T-0116, T-0117, T-0118, T-0119, T-0120,
+  T-0123, T-0126, T-0127, T-0128, T-0134, T-0154, T-0168), jugador (T-0121, T-0122, T-0129,
+  T-0131, T-0132, T-0135, T-0136, T-0142), efectos (T-0138, T-0139, T-0140, T-0144, T-0145,
+  T-0146, T-0147, T-0149, T-0153, T-0155), enemigos y HUD (T-0152, T-0157) y audio y biomas
+  (T-0158, T-0159, T-0160, T-0161, T-0162, T-0156).
+- **32 tickets que ya estaban `resuelto`** en `tickets/resueltos/` reciben el mismo cierre:
+  iconos e inventario (T-0069…T-0076), tienda (T-0078, T-0104…T-0106), mazmorra y guardado
+  (T-0079, T-0080, T-0087…T-0100), T-0005, T-0006 y T-0167.
+- Sin cambios de código: el trabajo ya estaba en `main`; este cierre es la verificación en
+  bloque y la sincronización de vault, roadmap y estado.
+
 ## 2026-12-11 — la arena del castillo pierde el tejado y gana base oscura en los laterales (T-0168)
 
 - **Sin tejado**: `CastlePainter._paint_solid_grid()` ya no añade la fila `top_row` del marco
@@ -40,6 +108,27 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 - `tr_key_or()` cae al texto del `.tres` si a un objeto nuevo le falta la clave, así que
   nunca aparece una clave cruda en pantalla.
 
+## 2026-12-11 · `opencode-jorge` · F5 de las ratas: suelo, animación y cadencia de 7 s (T-0138)
+
+- **Suelo**: en la hoja las patas del ratón tocan la fila 31 de un frame de 32 px y el sprite estaba a `-8 px`, así que caminaba 23 px por debajo del suelo. Ahora `FEET_OFFSET = 31` (patas sobre el origen del nodo, que es el suelo), `SPAWN_OFFSET = (-18, 2)` a la altura del suelo del jugador y `_hug_floor()` con `GroundProbe.rest_surface()` (±20 px) para que abrace la pendiente en vez de cortar una colina; más lejos de 20 px sigue la línea recta al enemigo.
+- **Animación**: el ciclo de 4 frames a 8 fps se avanza a mano desde `_physics_process` (`_advance_walk`), con el mismo tick que mueve la rata y solo mientras corre, así no puede quedarse congelado mientras el cuerpo se desliza.
+- **Cadencia**: `interval` pasa de 15 s a **7 s** y el temporizador corre sin esperar a que muera la rata: sale una nueva cada 7 s aunque la anterior siga viva (antes el ciclo real era `interval + lifetime` = 23 s). `_rats` guarda las vivas para limpiarlas en `on_unequip`.
+- **Rata blanca**: la lógica de la moneda está bien; a 1 % con 1 de cada 6 ratas blancas harían falta ~600 ratas. El usuario decide **mantener el 1 %**.
+- Ficheros: `scripts/collectables/{forest_rat,ForestForcePassive}.gd`, `resources/fuerza_bosque.tres`, `docs/{passives,items}.md`, `vault/items/fuerza_bosque.md`, `vault/pasivas/arquero.md`, `vault/ideas.md`, T-0138. Rama `enemy-changes`, **F5 #2 pendiente**.
+
+## 2026-12-11 · `opencode-jorge` · Los pickups del mundo miden todos 32 px (T-0139)
+
+- **Collar de huesos arreglado**: el pickup de *Wolf Fang* (`Icon34.png`, 32×32) salía en el mundo a 64 px, el doble que el resto. `item_pickup.tscn` escala el `Sprite2D` ×2 pensando en los iconos de 16×16; ahora `ItemPickup._fit_icon_to_world_size()` fija `sprite.scale = 32 / max(textura)`, así **todo drop mide 32 px** sea cual sea su textura.
+- Afecta también a los otros tres iconos de 32×32 (`Icon12` Wolf Claws, `slime potion.png` Mucus Potion, `sanguine_ruby` Sanguine Ruby), la misma lista que `docs/ui.md` ya había resuelto en los slots con `expand_icon` (T-0072). Los iconos de 16×16 siguen a ×2: sin cambio visual.
+- Ficheros: `item_pickup.gd`, `docs/loot.md`, T-0139. Rama `enemy-changes`, sin F5.
+
+## 2026-12-11 · `opencode-jorge` · Icono de Mucus Potion y ratas de Forest's Might (T-0138)
+
+- **Mucus Potion** por fin con su arte: `resources/pocion_mocos.tres` pasa de `assets/items/Icon19.png` a `assets/items/slime potion.png` (32×32, aportada por el usuario).
+- **Forest's Might** reescrito: la rata ya no sigue al jugador ni bloquea proyectiles. Sale cada 15 s, corre al enemigo vivo más cercano (`group enemies`), le pega **una vez** y sigue con el siguiente hasta agotar sus 8 s. Daño = `hitbox_damage * 0.05 + 3`, leído en cada mordisco para que los buffos de atque cuenten.
+- Sprites nuevos de `assets/items/iconos/force of nature/PixelRats_Free_Carysaurus/` (6 pelajes, hoja 128×32 = 4 frames): `forest_rat.gd` monta el `SpriteFrames` con un `AtlasTexture` por frame, elige pelaje al azar y voltea el sprite al cambiar de sentido. **Todos los pelajes son iguales**; la única diferencia es la **rata blanca**, con 1 % de soltar una moneda (`coin.tscn`) al salir.
+- Ficheros: `scripts/collectables/{ForestForcePassive,forest_rat}.gd`, `resources/{fuerza_bosque,pocion_mocos}.tres`, `docs/{passives,items}.md`, `vault/items/{fuerza_bosque,pocion_mocos}.md`, `vault/items.md`, `vault/pasivas/arquero.md`, `vault/ideas.md`, `vault/roadmap.md`, T-0138.
+- Sin F5: los PNG de `force of nature/` aún no tienen `.import` (los genera el editor al escanear) y falta ver la rata correr, el mordisco único y el icono en el HUD.
 ## 2026-12-10 — salto al siguiente castillo en el numpad y tres fichas de boss
 
 - **Debug**: `KP .` (y `Ctrl+.`) lleva al jugador a la siguiente **puerta de castillo**

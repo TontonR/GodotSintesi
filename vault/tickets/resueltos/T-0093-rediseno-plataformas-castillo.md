@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-11-24 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0090, T-0091 |
 
 ## Problema
@@ -131,3 +131,7 @@ El working tree había vuelto a la sala de 34×22 de la ronda 6, pero Ruben repo
 castillo se veía fatal. Se restauró el layout de **64×22** de HEAD (T-0095) con suelo
 escalonado continuo, BFS y autotiling. La ronda 6 deja de ser el estado actual; el hall
 válido es el de T-0095.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

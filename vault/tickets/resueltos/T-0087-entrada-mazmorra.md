@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `resuelto` |
+| Estado | `cerrado` |
 | Tipo | `feat` |
 | Prioridad | `alta` |
 | Dueño | `buffy` |
 | Sistema | world |
 | Creado | 2026-11-24 |
-| Actualizado | 2026-11-27 |
+| Actualizado | 2026-12-12 |
 | Relacionado | T-0079, [`planning-estructuras.md`](../../planning-estructuras.md) |
 
 ## Problema
@@ -50,3 +50,7 @@ Hecho el 2026-11-24 (`buffy`) en `feat/estructura-explorable`; falta F5.
 - `scripts/world/dungeon_layer.gd` + nodo `DungeonLayer` en `scenes/game.tscn`.
 - Pendiente: guardar dentro de la mazmorra sigue guardando coordenadas de mazmorra
   (T-0080); F5/F6 de Ruben.
+
+## Cierre
+
+F5 de Ruben dado por bueno en el cierre en bloque del 2026-12-12 (T-0082). Ticket cerrado.

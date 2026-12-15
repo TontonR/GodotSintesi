@@ -64,6 +64,15 @@ var spawn_run_animation: bool = false
 var spawn_auto_walk: bool = false
 ## Debug immortality (KP5): while active, takes no damage.
 var immortal: bool = false
+## Horizontal pull from an external source as a fraction of the move speed
+## (-1..1): folded into the movement direction so the keys can still resist it
+## and it can never outrun the player's own top speed. The wizard's black hole
+## writes it every frame it is alive and clears it on the way out.
+var pull_x: float = 0.0
+## Vertical pull in px/s², added like gravity: the black hole drags you down
+## when it sits below you, and it stacks with gravity instead of fighting the
+## movement code.
+var pull_y: float = 0.0
 # Seconds of control lock after a knockup (wolf).
 var _control_lock_timer: float = 0.0
 # Temporary jump multiplier (mucus potion).
@@ -76,6 +85,9 @@ var _viking_curse_timer: float = 0.0
 # Slow left by a hazard (poison puddle, T-0152): factor and remaining seconds.
 var _slow_factor: float = 1.0
 var _slow_timer: float = 0.0
+# Horizontal drag from a black hole (T-0165): px/s and remaining seconds.
+var _pull_velocity: float = 0.0
+var _pull_timer: float = 0.0
 # Mucus particle emitter; created by passives and the slime potion.
 var _moco_emitter: Node2D
 # Run dust cadence and HUD pulse at low health.
@@ -126,7 +138,10 @@ var stamina: float
 @export var run_initial_cost: float = 7.0
 @export var run_drain_per_second: float = 6.0
 @export var guard_initial_cost: float = 10.0
-@export var guard_drain_per_second: float = 12.0
+@export var guard_drain_per_second: float = 14.4
+## Fraction of max stamina taken when guard blocks a hit outside the perfect
+## parry window (0.4 = 40 %).
+@export_range(0.0, 1.0, 0.05) var guard_block_stamina_fraction: float = 0.4
 @export var stamina_regen_per_second: float = 10.0
 # endregion
 
@@ -475,6 +490,7 @@ func _physics_process(delta: float) -> void:
 	_slow_timer = maxf(_slow_timer - delta, 0.0)
 	if _slow_timer <= 0.0:
 		_slow_factor = 1.0
+	_pull_timer = maxf(_pull_timer - delta, 0.0)
 	_parry_timer = maxf(_parry_timer - delta, 0.0)
 	_parry_cooldown_timer = maxf(_parry_cooldown_timer - delta, 0.0)
 	_invulnerability_timer = maxf(_invulnerability_timer - delta, 0.0)
@@ -516,6 +532,11 @@ func _physics_process(delta: float) -> void:
 	elif _is_attacking:
 		if (_facing_right and raw_direction < 0.0) or (not _facing_right and raw_direction > 0.0):
 			direction = 0.0
+
+	# External pull (the wizard's black hole): folded into the direction as a
+	# fraction of the move speed, so the player fights it with the keys instead
+	# of being teleported, and it is capped by `effective_speed` like any walk.
+	direction = clampf(direction + pull_x, -1.0, 1.0)
 
 	# Auto step-up of 1-tile steps (before applying velocity)
 	if is_on_floor() and direction != 0.0:
@@ -585,7 +606,15 @@ func _physics_process(delta: float) -> void:
 			
 		_jump_was_pressed = jump_pressed
 
+	# External vertical pull (the wizard's black hole), integrated like gravity
+	# so it stacks over the frames instead of fighting `move_toward`.
+	velocity.y += pull_y * delta
+
 	var landing_speed := velocity.y
+	# A black hole keeps pulling for as long as it renews this every frame;
+	# walking or jumping against it is still possible.
+	if _pull_timer > 0.0:
+		velocity.x += _pull_velocity
 	# Debug x16-x64 / frame spikes: the frame is split into sub-steps of 16 px,
 	# so the body cannot tunnel through the ground and still covers the real
 	# distance (T-0129). Before, the velocity was clamped instead and the player
@@ -874,6 +903,12 @@ func _apply_damage(amount: int, from_front: bool, attacker: Node = null) -> bool
 				fx.call("parry", global_position + Vector2(0.0, -26.0))
 			if attacker != null:
 				parried.emit(attacker)
+		else:
+			# Normal block (not a perfect parry): costs a share of max stamina.
+			spend_stamina(max_stamina * guard_block_stamina_fraction)
+			if stamina <= 0.0:
+				_is_guarding = false
+				_parry_timer = 0.0
 		# Guard stops the frontal hit (notice for block passives).
 		if passives:
 			passives.trigger_blocked_passives(self)
@@ -1048,6 +1083,16 @@ func apply_slow(multiplier: float, seconds: float) -> void:
 		factor = minf(factor, _slow_factor)
 	_slow_factor = factor
 	_slow_timer = maxf(_slow_timer, seconds)
+
+
+## Pull of the void wizard's black hole: adds horizontal speed towards `point`
+## while the hole keeps renewing it. The player can fight it walking away.
+func pull_towards(point: Vector2, strength: float, seconds: float = 0.05) -> void:
+	if _is_dead or seconds <= 0.0:
+		return
+	var dir := signf(point.x - global_position.x)
+	_pull_velocity = dir * maxf(strength, 0.0)
+	_pull_timer = maxf(_pull_timer, seconds)
 
 
 ## Extra crit chance (0-1).
