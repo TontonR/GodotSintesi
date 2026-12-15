@@ -443,3 +443,15 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - Sin receta de Sprite Fusion (documentados en `docs/boss-fx-audit.md`):
   `summon_portal.gd`, `frost_wave.gd`, `ember_orb.gd`, `poison_orb.gd` y
   `poison_cloud.gd`. `--check-only` limpio y probe headless OK; sin F5.
+
+## Hielo: pinchos que dañan, FX al suelo y freeze por saltos (2026-12-15, T-0173)
+
+- `ice_spikes.gd`: la prueba de daño usa los pies (`_feet_offset`) en vez del origen
+  del caballero (~27 px sobre el suelo): los pinchos ya pegan (9 de daño + freeze).
+- `ice_wizard.gd`: la nova se centra en `_ground_y_at()` (suelo), no en `_body_center()`.
+- `player_freeze.gd`: el caparazón de `SpriteFusionIce` `freeze` se construye con la
+  silueta alfa del frame actual del `AnimatedSprite2D` (máscara en píxeles de mundo),
+  sigue al jugador con `follow_target()` y estalla al romperse.
+- `player.gd`: `apply_freeze()` no caduca por tiempo; dura hasta romperlo con 2-5
+  saltos aleatorios (`FREEZE_JUMPS_MIN/MAX`). `frost_wave.gd` e `ice_nova.gd` lo usan.
+- `--check-only` limpio + probe headless OK; sin F5.

@@ -353,17 +353,22 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   Blood (0.8, 0.95, 1.0).
 - **Ice spikes (main attack)** (`ice_spikes.gd`): 4 floor marks (5 in phase 2), one under
   the player and the rest to the sides, clamped to the hall. 0.75 s warning (0.65 in phase
-  2), then a 0.3 s spike: **9 damage** plus the shared `Player.apply_slow(0.55, 1.2)` if the
-  player's feet are on a mark. Walking out is the dodge. The spike is now drawn as a
-  faceted Sprite Fusion ice crystal (ICE0 palette) with a frost-crust telegraph and a
-  burst of shards on eruption; the toggle is the shared **Elemental boss effects** switch.
-- **Frost nova** (`ice_nova.gd`): charges ~0.8 s at the boss's feet, then releases an
-  expanding ring (reach 200 px) that snaps crystal clusters up along the ground. Anything
-  caught inside the ring takes **18 damage** + slow; the hit is **unblockable** (bypasses
-  guard and parry, not i-frames). Cast ~30 % of the time.
-- **Frost wave** (`frost_wave.gd/.tscn`): slow crescent, 140 px/s, **4 damage** + slow,
+  2), then spike crystals stay up (Sprite Fusion `ice.ts` `spikes`): **9 damage** and
+  `apply_freeze()` if the player's feet (`_feet_offset`) are on a spike base (2026-12-15,
+  T-0173: the old check used the body origin ~27 px above the floor and never hit).
+  Walking out is the dodge; the toggle is the shared **Elemental boss effects** switch.
+- **Frost nova** (`ice_nova.gd`): charges ~0.8 s, then releases an expanding ring (reach
+  200 px) from the arena floor under the boss (T-0173: was the body centre, 20 px up) that
+  snaps crystal clusters up along the ground. Anything caught inside the ring takes
+  **18 damage** + `apply_freeze()`; the hit is **unblockable** (bypasses guard and parry,
+  not i-frames). Cast ~30 % of the time.
+- **Frost wave** (`frost_wave.gd/.tscn`): crescent, 140 px/s, **4 damage** + `apply_freeze()`,
   jumped over.
-- **No freeze**: the slow is the whole control; nothing new touches input or HUD.
+- **Freeze** (`Player.apply_freeze()`, T-0173): locks horizontal movement until the ice
+  breaks; it never times out and every freeze rolls **2-5 jumps** (random), each jump
+  cracks the shell and the last one shatters it. Frozen targets take +40 % damage. The
+  shell (`player_freeze.gd` + `SpriteFusionIce` `freeze`) is built from the knight's
+  current sprite frame silhouette (alpha mask), follows the player and sits on its feet.
 - **Toggle**: the shared **Elemental boss effects** switch.
 
 ## Wizard of the Void (cemetery variant, 2026-12-12, T-0165)
