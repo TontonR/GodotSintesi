@@ -27,6 +27,7 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0165](tickets/resueltos/T-0165-boss-vacio-cementerio.md) | enemies / fx | *Wizard of the Void*: boss de agujeros negros del castillo de cementerio (implementado, falta F5) | `resuelto` |
 | [T-0169](tickets/resueltos/T-0169-debug-kp-puerta-castillo-dentro.md) | mundo / debug | `KP .` dentro de un castillo salta a la puerta de escaleras del piso actual | `resuelto` |
 | [T-0170](tickets/resueltos/T-0170-debug-contador-fps.md) | mundo / debug | Contador de FPS en el aviso de debug mientras las debug tools están activas | `resuelto` |
+| [T-0171](tickets/resueltos/T-0171-regeneracion-nieve-guardia-y-bloqueo.md) | fx / player | Nieve al 60 % de recuperación más rápida que arena; guardia +20 % de drenaje; bloqueo normal -40 % estamina | `resuelto` |
 | `T-0077` | mundo | Enemigos exclusivos y loot table por estructura simple (previsto) | `abierto` |
 | `T-0081` | enemigos | Boss, arena y loot exclusivo (previsto) | `abierto` |
 | `T-0082` | docs | F5 en bloque y documentación (hecho el 2026-12-12) | `cerrado` |

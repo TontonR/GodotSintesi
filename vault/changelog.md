@@ -2,6 +2,16 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-15 — Nieve gradual 60 % más rápida, guardia +20 % y bloqueo -40 % estamina (T-0171)
+
+- **Nieve** (`spritefusion_ambient.gd`): deja las marcas de 3.5 s y usa vida por columna
+  independiente (`_snow_column_life`), con recuperación gradual en 15 s (`SNOW_PRINT_LIFE` =
+  24 s de arena / 1.6); arena conserva sus 24 s y su propio diccionario.
+- **Guardia** (`player.gd`): `guard_drain_per_second` pasa de 12 a 14.4 (+20 %). Un bloqueo
+  frontal fuera de `parry_window` gasta `guard_block_stamina_fraction` (0.4 = 40 % de la
+  estamina máxima) y rompe la guardia si la barra llega a 0; el perfect parry sigue igual.
+- Docs `fx.md` y `player.md` al día; falta F5.
+
 ## 2026-12-15 — Contador de FPS con las debug tools activas (T-0170)
 
 - `DebugTools._info_text()` añade `N fps` (`Engine.get_frames_per_second()`) a la segunda línea

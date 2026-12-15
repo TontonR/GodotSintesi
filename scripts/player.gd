@@ -129,7 +129,10 @@ var stamina: float
 @export var run_initial_cost: float = 7.0
 @export var run_drain_per_second: float = 6.0
 @export var guard_initial_cost: float = 10.0
-@export var guard_drain_per_second: float = 12.0
+@export var guard_drain_per_second: float = 14.4
+## Fraction of max stamina taken when guard blocks a hit outside the perfect
+## parry window (0.4 = 40 %).
+@export_range(0.0, 1.0, 0.05) var guard_block_stamina_fraction: float = 0.4
 @export var stamina_regen_per_second: float = 10.0
 # endregion
 
@@ -882,6 +885,12 @@ func _apply_damage(amount: int, from_front: bool, attacker: Node = null) -> bool
 				fx.call("parry", global_position + Vector2(0.0, -26.0))
 			if attacker != null:
 				parried.emit(attacker)
+		else:
+			# Normal block (not a perfect parry): costs a share of max stamina.
+			spend_stamina(max_stamina * guard_block_stamina_fraction)
+			if stamina <= 0.0:
+				_is_guarding = false
+				_parry_timer = 0.0
 		# Guard stops the frontal hit (notice for block passives).
 		if passives:
 			passives.trigger_blocked_passives(self)

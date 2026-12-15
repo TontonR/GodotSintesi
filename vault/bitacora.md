@@ -2142,3 +2142,12 @@ Formato de entrada:
 - Ficheros: `scripts/debug_tools.gd`, `scripts/game_settings.gd`, `docs/player.md`, `README.md`,
   `vault/*`.
 - Verificado con `--check-only`. Sin F5.
+
+## 2026-12-15 - opencode-jorge - nieve, guardia y coste de bloqueo
+
+- T-0171: `SpriteFusionAmbient` pasa la nieve a vida por columna independiente de arena y
+  fija `SNOW_PRINT_LIFE` en 15 s (24 s de arena / 1.6). `Player`: guardia 14.4/s (+20 %) y
+  `guard_block_stamina_fraction` 0.4 para bloqueos fuera de `parry_window`.
+- Ficheros: `scripts/world/spritefusion_ambient.gd`, `scripts/player.gd`, `docs/fx.md`,
+  `docs/player.md`, `vault/*`.
+- Verificado con `--check-only`. Sin F5.

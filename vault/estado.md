@@ -29,6 +29,10 @@ _Actualizado 2026-12-12 por `opencode-jorge`_
 > (`WorldGenerator.next_castle_door_x()`), sin entrar solo. Dentro del castillo salta a la
 > puerta de salida/escaleras del piso actual (`DungeonGenerator.next_door_x()`). El aviso
 > `DebugHint` muestra también los **FPS** mientras las debug tools están activas.
+>
+> **Balance (T-0171, 2026-12-15)**: nieve recupera su huella gradualmente en 15 s (60 % más
+> rápido que los 24 s de arena, estado y constantes independientes); guardia drena 14.4/s
+> (+20 %) y cada bloqueo sin perfect parry cuesta 40 % de la estamina máxima.
 
 ## Foco por agente
 
