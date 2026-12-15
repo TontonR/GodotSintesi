@@ -6,7 +6,7 @@ _Actualizado 2026-12-15 por `opencode-jorge`_
 
 | Campo | Valor |
 |---|---|
-| Rama | `fix/boss-vacio-agujero-jorge` (T-0165 y T-0172; sin fusionar a `main`) |
+| Rama | `main` (T-0165 y T-0172 fusionados; rama `fix/boss-vacio-agujero-jorge` borrada) |
 | Árbol | limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172) esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
 | Siguiente paso | F5 de Ruben en un castillo de desierto, nieve y cementerio; si las sensaciones cuadran, `cerrado` |
