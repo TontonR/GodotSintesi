@@ -320,7 +320,7 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   `[vfx] lightning`). With it off every attack keeps its damage and timing; the drawing
   and the screen flash go with it.
 
-## Wizard of the Embers (desert variant, 2026-12-12, T-0163)
+## Wizard of the Embers (desert variant, 2026-12-12, T-0163 · rework 2026-12-15, T-0173)
 
 - **Who**: `scenes/enemies/fire_wizard.tscn` / `scripts/enemies/fire_wizard.gd`
   (`fire_wizard`), inheriting `bad_faith_wizard`. A **Desert** castle picks it in
@@ -331,15 +331,27 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   **no 75 % damage cut**.
 - **Orange robe**: `storm_robe.gdshader` with the destination window moved to `0.02–0.09`.
   Blood (0.95, 0.45, 0.2).
-- **Fire column**: the shared `dark_fire_column.tscn` with `fire_mode = true`
-  (`dark_fire_column.gd` swaps its magenta ramp for `FIRE`). Warning 0.8 s, **16** eruption
-  plus **2** per tick; in phase 2 the warning drops to 0.65 s and a **second column** lands
-  `90 px` to the player's right. `Cast.FIRE` is this cast, never the dark one.
-- **Ember orb** (`ember_orb.gd/.tscn`, `Cast.BURST`): 160 px/s, **8** direct damage, and
-  where it lands leaves an `ember_puddle.gd` patch (0.6 s rune, 2.2 s of coals, **1** per
-  0.45 s tick). Guard, parry and player hits destroy the orb with no coals.
-- **Damage is direct; there is no burn status on the player** (design option B in the
-  ticket): fire is the column and the coals, not a DoT state.
+- **Fire wall** (`fire_wall.gd`, `FireWall`, `Cast.WALL`, 2026-12-15, T-0173): a burning
+  line telegraphs for 0.7 s (0.55 in phase 2) at the hall edge farthest from the player,
+  then the front sweeps to the other side at **150 px/s** (**190** in phase 2) with
+  `SpriteFusionFire` following it. One hit of **12** per sweep; the flames are **30 px**
+  tall and a jump reaches ~41 px, so a timed jump clears it. While a front is alive the
+  next cast is the rain (never two fronts).
+- **Ember rain** (`ember_rain.gd`, `EmberRain`, `Cast.RAIN`, 2026-12-15, T-0173): **4**
+  marks (**6** in phase 2) spread around the player and slid to stay inside the hall,
+  staggered 0.18 s. Each warns 0.75 s (0.6 in phase 2) with a pulsing rune plus falling
+  embers, then lands for **7** and leaves a 1.6 s patch ticking **1** per 0.45 s; one
+  `Area2D` sensor (mask 2) per mark decides the hits, and the patch draws with `fire.ts`
+  (a drawn fallback while the toggle is off).
+- **On fire and trailing coals** (T-0173): `SpriteFusionFire` licks his own outline
+  (`follow`, `fire.ts`) next to the `embers.ts` aura, both stopped in `_on_death`, and the
+  door shuttle drops an `ember_puddle.gd` where he stood.
+- **No black hole, no bolt fan** (T-0173): `_pick_cast()` is overridden, so the base's
+  `BLACKHOLE` (and the `BURST` orb fan) never enter this boss's rotation; the repel nova
+  stays (0 damage, orange tell).
+- **Damage is direct; there is no burn status on the player**: fire is the wall, the
+  patches and the coals, not a DoT state. The burn that also cuts healing is a planned
+  follow-up (T-0173 deferred it).
 - **Toggle**: Settings → video **Elemental boss effects** (`VfxSettings.elemental_enabled`)
   skips the drawing, never the damage.
 

@@ -2209,3 +2209,14 @@ Formato de entrada:
 
 ## 2026-12-15 — `buffy` — T-0172 FX de bosses con Sprite Fusion
 Toca `scripts/fx/spritefusion_{ice,fire,embers}.gd`, `scripts/enemies/{ice_spikes,ice_nova,ice_wizard,fire_wizard,ember_puddle,ember_orb,basic_wizard,poison_wizard,poison_puddle,void_wizard}.gd`, `scripts/player_freeze.gd`, `assets/vfx/spritefusion/*.ts`, `docs/{fx,boss-fx-audit}.md` y vault. Commit en `fix/boss-vacio-agujero-jorge`.
+
+## 2026-12-15 - `opencode-jorge` - T-0173 kit del mago de fuego (barrido de llamas)
+
+- Toca `scripts/enemies/fire_wizard.gd` (reescrito: `_pick_cast()`/`_perform_attack()` propios,
+  sin `Cast.BLACKHOLE` ni abanico de orbes), `scripts/enemies/fire_wall.gd` y
+  `scripts/enemies/ember_rain.gd` (nuevos), `docs/{enemies,fx,boss-fx-audit}.md` y vault.
+  Rama `feat/mago-fuego-ataques` desde `main` (`89f46e9`), traídos antes los cambios de `main`.
+- Aplazado a un ticket aparte, como pidió Jorge: la quemadura al player (daño + curación
+  reducida). Primero los ataques.
+- Arreglados 2 bytes NUL en `docs/fx.md` (marcaban el fichero como binario para git).
+- Sin comandos Godot (regla de `AGENTS.md`): revisión estática de los tres scripts. Sin F5.

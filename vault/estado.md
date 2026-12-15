@@ -6,13 +6,22 @@ _Actualizado 2026-12-15 por `opencode-jorge`_
 
 | Campo | Valor |
 |---|---|
-| Rama | `main` (T-0165 y T-0172 fusionados; rama `fix/boss-vacio-agujero-jorge` borrada) |
-| Árbol | limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172) esperando F5 |
+| Rama | `feat/mago-fuego-ataques` (T-0173, `revision`); `main` al día en `89f46e9` |
+| Árbol | limpio. T-0173 (kit nuevo del mago de fuego) committeado y con push; bosses y FX de T-0172 esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
-| Siguiente paso | F5 de Ruben en un castillo de desierto, nieve y cementerio; si las sensaciones cuadran, `cerrado` |
-| Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` sigue en el remoto sin fusionar |
+| Siguiente paso | F5 de Ruben en un castillo de desierto (mago de fuego con el kit nuevo), nieve y cementerio; si las sensaciones cuadran, `cerrado` |
+| Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` y `feat/mago-fuego-ataques` siguen en el remoto sin fusionar |
 | Bloqueos | Ninguno |
 
+> **T-0173 kit del mago de fuego (`opencode-jorge`, 2026-12-15)**: `_pick_cast()` propio,
+> **sin agujero negro** y sin el abanico de orbes; entran dos ataques con la receta `fire.ts`:
+> **muro de llamas** que barre el pasillo desde el borde lejano (un golpe de 12, se salta por
+> encima) y **lluvia de brasas** (4/6 marcas, impacto de 7 y parche que tiquea), con el muro
+> vivo la siguiente tirada es lluvia. Además el mago arde sobre su silueta y el shuttle deja
+> brasas donde estaba; receta apagable con dibujo de reserva. **La quemadura al player (daño +
+> curación reducida) queda pendiente en un ticket aparte.** Rama `feat/mago-fuego-ataques`,
+> sin F5.
+>
 > **T-0163 · T-0164 · T-0165 implementados (`opencode-jorge`, 2026-12-12)**: fuego sin
 > invocaciones y sin estado de quemadura (columna clara + charco de brasas, opción B); hielo
 > sin invocaciones, sólo `apply_slow` y sin congelación; vacío con los 2 caballeros del base
@@ -45,7 +54,7 @@ _Actualizado 2026-12-15 por `opencode-jorge`_
 | Agente | Trabajando en | Ficheros que toca |
 |---|---|---|
 | `humano-ruben` | F5 de los bosses nuevos y decisiones de diseño | — |
-| `opencode-jorge` | Integración de `enemy-changes` hecha; T-0163/64/65 y T-0138/T-0139 esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `docs/*`, `vault/*` |
+| `opencode-jorge` | T-0173 (kit del mago de fuego) en `revision`; T-0163/64/65 y T-0138/T-0139 esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `docs/*`, `vault/*` |
 | `buffy` | T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/structures/castle/`, `assets/map/`, `docs/dungeon.md` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 

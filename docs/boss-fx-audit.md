@@ -28,6 +28,13 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 - Ember aura (`fire_wizard.gd`) — `embers.ts` following the wizard.
 - Ember bursts (attack/phase break/death, `fire_wizard.gd`) — `fire.ts` on a
   small box.
+- Fire wall (`fire_wall.gd`, new in T-0173) — `fire.ts` on a 30 px front that
+  follows the sweep; the drawn telegraph and a drawn fallback front stay on
+  with the toggle off, because the hazard moves.
+- Ember rain (`ember_rain.gd`, new in T-0173) — `fire.ts` per ground mark,
+  with drawn rune/falling embers and a drawn fallback patch.
+- Body fire (`fire_wizard.gd`, T-0173) — `fire.ts` licking the wizard's own
+  outline (`follow`), stopped on death with the aura.
 - Ember puddle (`ember_puddle.gd`) — `fire.ts` burning ground patch; telegraph
   rune kept in the same palette.
 - Knights dark fire (`basic_wizard.gd`) — `fire.ts` with `DARK_FIRE_RAMP`,
@@ -38,7 +45,9 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 
 ## Already Sprite Fusion (unchanged)
 
-- `dark_fire_column.gd` — Energy orb (`energy.ts`) + telegraph rune.
+- `dark_fire_column.gd` — Energy orb (`energy.ts`) + telegraph rune. Still the
+  base wizard's `Cast.FIRE`; the fire wizard stopped casting it in T-0173 (the
+  scene keeps `fire_column_scene`, it is just never picked).
 - `wizard_bolt.gd` — Energy bolt + impact (`energy.ts`/`lightning.ts`).
 - `wizard_black_hole.gd` — Black Hole (`black-hole.ts`).
 - `electric_beam.gd`, `electric_bolt.gd`, `chain_nodes.gd`, `electric_wizard`
@@ -50,7 +59,8 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 - `frost_wave.gd` — custom crescent projectile; the ice recipe has no flying
   wave.
 - `ember_orb.gd` — custom pixel orb (palette now from `fire.ts`); `fire.ts`
-  has no projectile.
+  has no projectile. Out of the fire wizard's rotation since T-0173 (the scene
+  still sets `projectile`, it is just never shot).
 - `poison_orb.gd` — custom pixel orb (poison palette); `poison.ts` has no
   projectile.
 - `poison_cloud.gd` — custom gas lobes; `poison.ts` `cloud` kind is a thrown

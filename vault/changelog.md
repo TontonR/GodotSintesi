@@ -2,6 +2,21 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-15 — Mago de fuego sin agujero negro y con kit nuevo (T-0173)
+
+- `fire_wizard.gd` con `_pick_cast()`/`_perform_attack()` propios (patrón de `ice_wizard`):
+  **fuera el agujero negro** y el abanico de orbes de la rotación; entran **muro de llamas**
+  (`fire_wall.gd`, `FireWall`) que barre el pasillo desde el borde más lejano al player a
+  150/190 px/s con un golpe de 12 y salto por encima, y **lluvia de brasas** (`ember_rain.gd`,
+  `EmberRain`): 4/6 marcas escalonadas con brasas cayendo, impacto de 7 y parche de 1.6 s con
+  ticks. Mientras un muro vive, el siguiente cast es la lluvia.
+- El mago arde (`SpriteFusionFire` con `follow` sobre su silueta) junto al aura de brasas, y
+  el shuttle deja un `EmberPuddle` donde estaba. Con **Elemental boss effects** apagado la
+  receta se va, pero la telegrafía del muro, las marcas y los frentes de reserva se dibujan
+  siempre: el ataque se mueve y tiene que seguir legible. Daños y tiempos intactos.
+- `docs/enemies.md`, `docs/fx.md` y `docs/boss-fx-audit.md` al día; restaurados 2 bytes NUL
+  de `docs/fx.md` que lo marcaban como binario para git. Sin comandos Godot y sin F5.
+
 ## 2026-12-15 — FX de bosses con recetas de Sprite Fusion (T-0172)
 
 - Añadidas `ice.ts`, `fire.ts`, `embers.ts` y `fog.ts` (MIT) a

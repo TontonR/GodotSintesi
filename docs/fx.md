@@ -419,7 +419,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   (lack_hole.gd). Each node checks x.elemental_vfx_enabled() in _draw() only, so the
   damage, the pull and the timings keep working with the effects off.
 - **Robe hue**: the fire and frost wizards reuse storm_robe.gdshader with the destination
-  window moved to orange ( .02-0.09) and pale cyan ( .48-0.55); no new shader.
+  window moved to orange (0.02-0.09) and pale cyan (0.48-0.55); no new shader.
 - **Toggle**: Settings -> video **Elemental boss effects** (VfxSettings.elemental_enabled,
   [vfx] elemental, EN/ES). One switch covers fire, frost and void.
 
@@ -443,3 +443,28 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - Sin receta de Sprite Fusion (documentados en `docs/boss-fx-audit.md`):
   `summon_portal.gd`, `frost_wave.gd`, `ember_orb.gd`, `poison_orb.gd` y
   `poison_cloud.gd`. `--check-only` limpio y probe headless OK; sin F5.
+
+## Mago de fuego: barrido de llamas (2026-12-15, T-0173)
+
+- **Kit nuevo** (`fire_wizard.gd`): `_pick_cast()` propio, sin `Cast.BLACKHOLE`
+  y sin el abanico de orbes; la rotación es repel naranja + `CAST_WALL` (9) +
+  `CAST_RAIN` (10). Mientras un muro sigue barriendo, el siguiente cast es la
+  lluvia: nunca dos frentes a la vez.
+- **Muro de llamas** (`fire_wall.gd`, `FireWall`): la línea arde 0.7 s en el
+  suelo (0.55 en fase 2) desde el borde más lejano al player, y el frente de
+  30 px barre el pasillo a 150 px/s (190 en fase 2) con `SpriteFusionFire`
+  siguiéndolo: un solo golpe de 12 por barrido y se salta por encima (el salto
+  llega a ~41 px). Con la receta apagada dibuja el propio frente en `_draw()`.
+- **Lluvia de brasas** (`ember_rain.gd`, `EmberRain`): 4 marcas (6 en fase 2)
+  escalonadas 0.18 s, runa pulsante y brasas cayendo dibujadas en código;
+  impacto de 7 y parche de 1.6 s con ticks de 1/0.45 s sobre la receta
+  `fire.ts`. Un `Area2D` por marca (máscara 2) decide el acierto, así que no
+  depende de dónde tenga el player el origen de su cuerpo.
+- **El mago arde**: `SpriteFusionFire` con `follow` sobre su silueta (la
+  "character on fire" del pack) junto al aura de `embers.ts`, ambos con
+  `stop()` en `_on_death`; el shuttle deja un `EmberPuddle` donde estaba.
+- **Toggle**: la receta obedece a `Elemental boss effects`, pero la telegrafía
+  del muro, las marcas de la lluvia y los frentes de reserva se dibujan
+  siempre, porque este ataque se mueve y tiene que seguir legible. Daños y
+  tiempos intactos. Arreglados 2 bytes NUL que dejaban el fichero como binario
+  para git. Sin F5.
