@@ -105,7 +105,9 @@ carga headless. Documentado en `docs/enemies.md`, `docs/dungeon.md` y `docs/fx.m
 
 **Recuperacion 2026-12-15**: al integrar `enemy-changes` el boss de vacio se quedo con un
 agujero estatico nuevo (`black_hole.gd`) y perdio el de Jorge. Ahora ese script esta borrado:
-el boss usa solo `wizard_black_hole.gd`, que hereda `black_hole_scene` del mago base. El
-agujero persigue, el mago desaparece y vuelve a la puerta de entrada, y solo se abre por
-debajo del 50 % (`_pick_cast()` del base). El hueco de `Cast.FIRE` (antes la runa) tambien
-lanza el agujero de Jorge; por encima del 50 % o en cooldown cae al abanico de bolts.
+el boss usa solo `wizard_black_hole.gd`. El agujero sale en el **centro de la arena**
+(mitad entre las dos puertas), se queda quieto, anima el remolino con **16 frames** cocidos,
+atrae y al implosionar **el mago reaparece en el sitio de la explosion** con el estallido y
+la sacudida. Solo se abre por debajo del 50 % (`_pick_cast()` del base); el hueco de
+`Cast.FIRE` (antes la runa) tambien lanza el agujero y, por encima del 50 % o en cooldown,
+cae al abanico de bolts.

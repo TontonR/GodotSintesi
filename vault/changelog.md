@@ -5,9 +5,15 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 ## 2026-12-15 — Recuperado el agujero negro de Jorge en el boss de vacío (T-0165)
 
 - `void_wizard.gd` vuelve a lanzar el agujero de `wizard_black_hole.gd` (hereda
-  `black_hole_scene` del mago base): persigue al jugador, el mago desaparece mientras vive y
-  vuelve a la puerta de entrada, y solo se abre por debajo del 50 % con el `_pick_cast()` del
-  base. Se borran las copias locales de `_pick_cast()`/`_perform_attack()`.
+  `black_hole_scene` del mago base): **sale en el centro de la arena**, se queda quieto,
+  persigue con la atracción y al implosionar **el mago reaparece en el sitio de la
+  explosión** (con partículas y sacudida) en vez de en la puerta de entrada. Solo se abre por
+  debajo del 50 % con el `_pick_cast()` del base. Se borran las copias locales de
+  `_pick_cast()`/`_perform_attack()`.
+- El remolino ya no está congelado: `_bake_art()` hornea **16 frames** del `tex()` y
+  `_draw_hole()` los reproduce a 0.12 s; siguen en vivo la escala de formación/colapso, el
+  wobble, la sacudida, el flicker y el brillo. `LIFE` sube a 4.6 s (0.4 + 3.8 + 0.42) para
+  cuadrar con la receta. Se quita la persecución (`HOLE_SPEED`/`HOMING_RATE`).
 - **Borrado `scripts/enemies/black_hole.gd`** (el agujero estático de Ruben) y sus `.uid`: el
   hueco de `Cast.FIRE`, que era la runa, también lanza el agujero de Jorge; por encima del
   50 % o en cooldown cae al abanico de bolts. `docs/enemies.md` y el ticket T-0165 al día;

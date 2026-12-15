@@ -13,10 +13,10 @@ extends Area2D
 ## squashed disk crossing in front of the core, the texture streaks and the
 ## Bayer-dithered ramp.
 ##
-## It drifts towards the player, drags them in with `Player.pull_x` /
-## `Player.pull_y` and discharges `CORE_DAMAGE` once if they stay inside the
-## core. `finished` fires on the implosion, which is what brings the wizard
-## back on screen.
+## It sits where the wizard drops it (the arena centre), drags the player in
+## with `Player.pull_x` / `Player.pull_y` and discharges `CORE_DAMAGE` once if
+## they stay inside the core. `finished` fires on the implosion, which is what
+## brings the wizard back on screen.
 
 ## Pink ramp from `RAMPS.pink` in energy.ts, dark → light. The recipe's own
 ## ramp is nine oranges; these are the pack's eight purples, so the dark end
@@ -58,15 +58,17 @@ const PULL_SPEED := 130.0
 const PULL_ACCEL := 2200.0
 ## Damage if the player stays in the centre. One discharge per hole.
 const CORE_DAMAGE := 80
-## Drift speed towards the player, px/s — slower than the player's run, so the
-## hole can be kited while the wizard is off screen.
-const HOLE_SPEED := 90.0
-## Seconds the direction takes to swing around (1/s).
-const HOMING_RATE := 3.0
-## Total lifetime, split into the recipe's `FORM` and `COLLAPSE`.
-const LIFE := 3.8
+## Total lifetime. Matches the recipe's `FORM + LIFE + COLLAPSE` (2026-12-15).
+const LIFE := 4.6
 const FORM := 0.4
 const COLLAPSE := 0.42
+## Baked swirl frames, played back at `FRAME_TIME`. The recipe mutates the disk
+## texture continuously; baking a short loop keeps the animation without a
+## per-pixel pass every frame.
+const FRAMES := 16
+const FRAME_TIME := 0.12
+## Recipe `t` advance per baked frame.
+const SWIRL_STEP := 0.3
 
 ## Fires on the implosion: the wizard's cue to come back.
 signal finished
@@ -75,8 +77,6 @@ signal finished
 var _age: float = 0.0
 ## Set once the core has hit, so one hole only ever lands `CORE_DAMAGE` once.
 var _discharged: bool = false
-## Unit vector the hole is drifting along.
-var _dir: Vector2 = Vector2.RIGHT
 ## The player last pulled, so the pull can be taken back on the way out even
 ## when the tree is already going down.
 var _pulled: CharacterBody2D = null
@@ -86,7 +86,7 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 2
 	monitorable = false
-	if _baked == null:
+	if _baked.is_empty():
 		_bake_art()
 
 
@@ -97,8 +97,6 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
-	_homing(delta)
-	global_position += _dir * HOLE_SPEED * delta
 	_pull_player()
 	_check_core()
 	queue_redraw()
@@ -110,18 +108,6 @@ func _physics_process(delta: float) -> void:
 # ------------------------------------------------------------------------------
 # Behaviour
 # ------------------------------------------------------------------------------
-
-## Turns towards the player without snapping, so it reads as a seeker and not
-## as a laser.
-func _homing(delta: float) -> void:
-	var player := _player()
-	if player == null:
-		return
-	var want := player.global_position - global_position
-	if want.length_squared() < 1.0:
-		return
-	_dir = _dir.lerp(want.normalized(), clampf(HOMING_RATE * delta, 0.0, 1.0)).normalized()
-
 
 ## Drags the player in. The horizontal half goes through `Player.pull_x`, which
 ## is folded into the movement direction, so the keys fight it instead of the
@@ -184,24 +170,25 @@ func _player() -> CharacterBody2D:
 
 ## The recipe baked once, in art px at full radius, and shared by every hole
 ## for the whole session. The per-pixel pass is far too expensive to run at
-## frame rate, but it only depends on constants, so it never changes.
-static var _baked: ImageTexture = null
-## Half-size of `_baked` in art px; the pattern's origin is its centre.
+## frame rate, but it only depends on constants and one looping `t`, so a short
+## swirl loop is baked and played back. `_baked_ext` is the half-size in art px.
+static var _baked: Array[ImageTexture] = []
 static var _baked_ext: int = 0
 
 
-## Renders the recipe into `_baked`. One-off: the first hole of the session
-## pays for it, every hole after that just transforms it.
+## Renders the recipe into the frame loop. One-off: the first hole of the
+## session pays for it, every hole after that just transforms the frames.
 func _bake_art() -> void:
 	var rs := CORE_RADIUS / PX
 	var ext := int(ceil(rs * DISK_OUT * 1.05)) + 2
 	var side := ext * 2 + 1
-	var img := Image.create(side, side, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	_paint_hole(img, ext, rs)
+	_baked.clear()
+	for i in FRAMES:
+		var img := Image.create(side, side, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0, 0, 0, 0))
+		_paint_hole(img, ext, rs, float(i) * SWIRL_STEP)
+		_baked.append(ImageTexture.create_from_image(img))
 	_baked_ext = ext
-	# Last, so a failed bake leaves the hole blank instead of half-painted.
-	_baked = ImageTexture.create_from_image(img)
 
 
 ## Radius of the black core: eased in over `FORM`, held, then imploded over
@@ -243,7 +230,7 @@ func _draw() -> void:
 ## collapse scale, the wobble, the collapse shake, the horizon flicker and the
 ## brightness.
 func _draw_hole(rw: float, bright: float) -> void:
-	if _baked == null:
+	if _baked.is_empty():
 		return
 	var t := _age
 	var wobble := sin(t * 1.7) * 0.04
@@ -263,17 +250,16 @@ func _draw_hole(rw: float, bright: float) -> void:
 	# The pattern's origin is the bake's centre, so the scaling and the wobble
 	# both happen around the hole itself.
 	draw_set_transform(Vector2(ax * PX, ay * PX), wobble, Vector2(zoom, zoom))
-	draw_texture(_baked, Vector2(-float(_baked_ext), -float(_baked_ext)), tint)
+	var frame := int(_age / FRAME_TIME) % _baked.size()
+	draw_texture(_baked[frame], Vector2(-float(_baked_ext), -float(_baked_ext)), tint)
 
 
 ## The whole recipe in one pass over the art-pixel grid: the disk behind the
 ## hole, the hole itself, and the near half of the disk crossing in front of
 ## it. That crossing is what makes it read as a hole and not as a ring. Runs
-## once into `_baked`, so the swirl is frozen at the start of the lifetime —
-## the wobble, the flicker and the scale are re-applied per frame instead, by
-## `_draw_hole`, because those are cheap and this is not.
-func _paint_hole(img: Image, ext: int, rs: float) -> void:
-	var t := 0.0
+## once per baked frame, so the swirl moves without a per-pixel pass at frame
+## rate; the wobble, the flicker and the scale stay live in `_draw_hole`.
+func _paint_hole(img: Image, ext: int, rs: float, t: float) -> void:
 	var tilt := TILT
 	var ct := cos(tilt)
 	var st := sin(tilt)

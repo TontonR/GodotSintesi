@@ -374,11 +374,12 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Summons kept**: the two dark knights and the **75 % damage cut** while they stand, as in
   the base wizard; the cemetery is the biome of the dead.
 - **Black hole** (`Cast.BLACKHOLE`, recovered from Jorge's kit): `wizard_black_hole.gd/.tscn`,
-  the Sprite Fusion hole recoloured violet. It hunts the player at 90 px/s, pulls with
-  `Player.pull_x`/`pull_y`, lives 3.8 s and implodes for **80 damage** inside its 20 px core.
-  The wizard **vanishes** while it lives and **returns to the entry door** on
-  its implosion (or on the safety net). It only opens **below 50 % health** and once every
-  14 s (`black_hole_chance` 0.3 per roll) — the base `_pick_cast()` does all the gating.
+  the Sprite Fusion hole recoloured violet. It sits in the **middle of the arena** (midpoint
+  between the two doors, grounded), pulls with `Player.pull_x`/`pull_y`, lives 4.6 s with a
+  16-frame swirl loop and implodes for **80 damage** inside its 20 px core. The wizard
+  **vanishes** while it lives and **respawns out of the explosion**, at the hole's spot (or
+  on the safety net). It only opens **below 50 % health** and once every 14 s
+  (`black_hole_chance` 0.3 per roll) — the base `_pick_cast()` does all the gating.
 - **Old fire-column slot** (`Cast.FIRE`): also casts the same hole below half health; above
   it, or while the hole cooldown runs, the roll falls back to the bolt fan. The static rune
   (`black_hole.gd`) is gone.
@@ -530,8 +531,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   so it reads as one of the wizard's own projectiles. Kept from the recipe: the black core
   with its event horizon, the disk squashed to 0.2 and tilted, the `tex()` streaks and the
   Bayer-dithered ramp; dropped: the Doppler shift and the jets.
-- **Behaviour**: hunts the player at `HOLE_SPEED` 90 (turning at `HOMING_RATE` 3/s),
-  `LIFE` 3.8 s = `FORM` 0.4 + sustain + `COLLAPSE` 0.42, and emits `finished` on the
+- **Behaviour** (updated 2026-12-15): it stays where it is dropped — the void boss places it
+  at the arena centre — `LIFE` 4.6 s = `FORM` 0.4 + sustain + `COLLAPSE` 0.42, with a
+  16-frame baked swirl loop (`FRAMES`/`FRAME_TIME`, 0.12 s per frame) and `finished` on the
   implosion. Pull radius `PULL_RADIUS` 150: `Player.pull_x` is a fraction of the move speed
   (clamped ±0.7, folded into `direction` so the keys fight it) and `Player.pull_y` is
   integrated like gravity. **80 damage once** (`CORE_DAMAGE`, discharged on the first entry
@@ -541,11 +543,10 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Vanish and return**: `black_hole_vanish` (default **true**) makes `_cast_black_hole()`
   set `_vanished`, hide the root, `apply_immobilize(LIFE)` (otherwise `_update_behavior`
   would walk an invisible body across the arena) and disable `body_hitbox`. `take_damage()`
-  refuses while `_vanished`. `finished` → `_return_from_black_hole()`, which mirrors the
-  wizard around the **player's X** (`_mirror_x`, +96 px fallback when nearly aligned),
-  clamps with `dungeon.clamp_x_to_hall(x, 24)`, grounds with `_ground_y_at()` and calls
-  `_refresh_area_flags()`. A safety net in `_physics_process` brings it back if the hole is
-  ever freed without exploding.
+  refuses while `_vanished`. `finished` → `_return_from_black_hole()`: the base shows the
+  wizard and moves him to the entry door; the void variant overrides it to **respawn at the
+  hole's spot** with the implosion burst and shake. A safety net in `_physics_process`
+  brings it back if the hole is ever freed without exploding.
 - **Rotation lock**: while `_black_hole != null`, `_pick_cast()` can only return
   `Cast.REPEL` — no fan, no zone. With the wizard off screen nothing actually comes out of
   it; with `black_hole_vanish = false` it is the visible behaviour. Cooldown
@@ -576,13 +577,11 @@ Playtest pass over the 2026-12-05 hole. Three changes:
   height can no longer reach any caller (summons included).
 - **No more frame drop.** `_draw_hole()`'s per-pixel pass — ~6 k cells of
   `sin`/`pow`/`atan2` plus one `draw_rect` each, every frame — was the cost. The
-  recipe is now baked once into a static `ImageTexture` (`_bake_art()`, paid by the
+  recipe is now baked once into **16 `ImageTexture` frames** (`_bake_art()`, paid by the
   first hole of the session, shared by every hole after) and drawn as a single
-  `draw_texture` under `draw_set_transform`. Live per frame: form/collapse scale,
-  wobble, collapse shake, horizon flicker, brightness (alpha below 1, white-hot above).
-  **Known trade-off: the disk's `tex()` swirl is frozen** at the start of the
-  lifetime — it is the only part no transform can fake, and baking frames for it
-  would cost more than the frame drop it replaces.
+  `draw_texture` under `draw_set_transform`. The swirl advances one frame every 0.12 s
+  (`FRAMES`/`FRAME_TIME`); live per frame: form/collapse scale, wobble, collapse shake,
+  horizon flicker and brightness (alpha below 1, white-hot above).
 
 ## Wizard boss: the two doors (2026-12-11)
 

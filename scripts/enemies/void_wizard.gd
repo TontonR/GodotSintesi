@@ -23,6 +23,8 @@ const VOID_DARK := Color(0.22, 0.04, 0.42)
 
 ## Cached 2x2 white pixel for nearest-filtered void particles.
 var _pixel_texture: ImageTexture
+## World spot of the live hole: the boss respawns from its explosion there.
+var _hole_origin: Vector2 = Vector2.INF
 
 
 func _init() -> void:
@@ -61,6 +63,46 @@ func _spawn_fire_column() -> void:
 		_shoot_burst()
 		return
 	_cast_black_hole()
+
+
+## Drops the hole in the middle of the arena instead of at the wizard's feet:
+## both doors stay equidistant and the explosion marks where he comes back.
+func _cast_black_hole() -> void:
+	super()
+	if not is_instance_valid(_black_hole):
+		return
+	var at := _hole_center()
+	_black_hole.global_position = at
+	_hole_origin = at
+
+
+## The boss respawns out of the explosion, not at the entry door: the player
+## always sees him come back on screen.
+func _return_from_black_hole() -> void:
+	var was_vanished := _vanished
+	var at := _hole_origin
+	_hole_origin = Vector2.INF
+	super()
+	if not was_vanished or is_inf(at.x):
+		return
+	# 12 px up is the hole's centre; the wizard's feet stay on the floor.
+	global_position = Vector2(at.x, at.y + 12.0)
+	_spawn_void_burst(at, 34, 46.0, 0.6, 1.5, 30.0, true)
+	_shake(2.4, 0.18)
+
+
+## Middle of the arena, grounded: midpoint between the entry and the portal.
+## Falls back to the wizard's own spot outside a dungeon.
+func _hole_center() -> Vector2:
+	var entry := _door_position("entry")
+	var exit := _door_position("exit")
+	if is_inf(entry.x) or is_inf(exit.x):
+		return global_position - Vector2(0.0, 12.0)
+	var x := (entry.x + exit.x) * 0.5
+	var y := _ground_y_at(x)
+	if is_nan(y):
+		return Vector2(x, global_position.y - 12.0)
+	return Vector2(x, y - 12.0)
 
 
 # ---------------------------------------------------------------------------
