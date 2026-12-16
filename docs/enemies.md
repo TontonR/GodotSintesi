@@ -262,12 +262,16 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Two casts instead of three**: `_pick_cast()` rolls `puddle_chance` (0.4) for the puddle
   and otherwise the orb; `Cast.FIRE` (dark column) never comes out and the scene nulls
   `fire_column_scene`.
-  - **Orb** (`poison_orb.gd/.tscn`): `burst_count = 1`, 140 px/s, **8** direct damage, and it
-    bursts into a `PoisonCloud` (26 px, 2 s, 4 dps, 3 s of poison) on a clean hit, on a wall
-    or after 3.5 s. Guard, parry, i-frames and player hits stop or destroy it and pop it
-    **without** the cloud (`pop()`); drawn in code with a pulsing halo and a gas trail.
+  - **Orb** (`poison_orb.gd/.tscn`, reworked 2026-12-16): `burst_count = 1`, **140 px/s**
+    horizontal and **420 px/s²** gravity. It launches in a parabola to the player's
+    position at spawn (`_target`), never deals direct damage, and on landing, hitting the
+    player, guard, parry or a player hit it opens a small **14 px / 0.45 s** burst (a short
+    `PoisonCloud` with `deals_damage = false` plus `fx.poison_tick` particles). Touching the
+    burst only applies **1 s of poison** (4 dps); it has no damage tick. Drawn in code with
+    a pulsing halo and a gas trail.
   - **Puddle** (`poison_puddle.gd`, instantiated by code): 0.6 s rune telegraph on the
-    player's spot, then 3 s of pool. Every 0.5 s inside: **2** damage through
+    player's spot, then 3 s of pool sitting on the floor (`_ground_y_at(x)`, no vertical
+    offset). Every 0.5 s inside: **2** damage through
     `take_damage_from` (so the guard and the parry count), 2 dps / 3 s of poison and a
     **20 % slow** (`player.apply_slow`, renewed each tick so it clears after leaving). Max
     **3** alive (`max_puddles`); the oldest closes early on the fourth. A perfect parry

@@ -16,6 +16,9 @@ extends Area2D
 @export var tick_seconds: float = 0.5
 ## Seconds the cloud lasts.
 @export var lifetime: float = 4.0
+## Whether each tick also deals `poison_dps * tick_seconds` as a direct hit.
+## Off for the poison orb's burst: it only applies the status.
+@export var deals_damage: bool = true
 ## Whether the cloud poisons the player (the boss's orbs).
 @export var hits_player: bool = false
 ## Whether the cloud poisons enemies (the tubers' one).
@@ -96,6 +99,8 @@ func _physics_process(delta: float) -> void:
 func _dose(body: Node2D, is_player: bool) -> void:
 	if body.has_method("apply_poison"):
 		body.call("apply_poison", poison_dps, poison_seconds)
+	if not deals_damage:
+		return
 	var hit := roundi(poison_dps * tick_seconds)
 	if is_player and body.has_method("take_damage_from"):
 		body.call("take_damage_from", hit, global_position, 0.0, 0.1, 0.0, self)

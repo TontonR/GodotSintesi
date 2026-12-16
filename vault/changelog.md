@@ -2,6 +2,16 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Veneno: orbe en parábola y explosión pequeña (T-0174)
+
+- `poison_orb.gd`: el orbe vuela con gravedad hasta la posición del jugador en el lanzamiento,
+  no hace daño directo y al morir (impacto, guardia, parry o golpe) deja una explosión
+  pequeña con `fx.poison_tick()` y un `PoisonCloud` de 14 px / 0.45 s que sólo envenena 1 s.
+- `poison_cloud.gd`: nuevo flag `deals_damage` para nubes que sólo aplican el estado.
+- `poison_wizard.gd`: el charco de veneno nace en el suelo (`_ground_y_at`), sin el offset
+  de -2 px que lo hacía flotar.
+- `docs/enemies.md`, `docs/fx.md` y T-0174 al día. Sin F5.
+
 ## 2026-12-15 — Hielo: daño de pinchos, FX al suelo y freeze infinito por saltos (T-0173)
 
 - `ice_spikes.gd`: la prueba de daño usa los pies del jugador (`_feet_offset`) en vez

@@ -2212,3 +2212,7 @@ Toca `scripts/fx/spritefusion_{ice,fire,embers}.gd`, `scripts/enemies/{ice_spike
 
 ## 2026-12-15 — `buffy` — T-0173 Hielo: pinchos que dañan, FX al suelo y freeze infinito
 Toca `scripts/enemies/{ice_spikes,ice_nova,ice_wizard,frost_wave}.gd`, `scripts/player_freeze.gd`, `scripts/fx/spritefusion_ice.gd`, `scripts/player.gd`, `docs/{enemies,fx,boss-fx-audit}.md` y vault. Sin F5.
+
+## 2026-12-16 — `opencode-jorge` — T-0174 Orbe de veneno en parábola
+
+Toca `scripts/enemies/poison_orb.gd`, `scripts/collectables/poison_cloud.gd`, `scripts/enemies/poison_wizard.gd`, `docs/enemies.md`, `docs/fx.md` y vault. Rama `fix/boss-veneno-parabola`. Sin F5.
