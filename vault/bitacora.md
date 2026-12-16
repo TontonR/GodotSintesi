@@ -2232,3 +2232,7 @@ Toca `scripts/fx/{poison_bubble_tex,poison_burst}.gd`, `scripts/enemies/{poison_
 ## 2026-12-16 — `opencode-jorge` — T-0178 Pulir burbujas y nube grande
 
 Toca `scripts/fx/{poison_burst,spritefusion_poison}.gd`, `scripts/enemies/{poison_orb,poison_puddle}.gd`, `docs/{enemies,fx}.md` y vault. Rama `fix/veneno-pulido-burbujas-nube`. Sin F5.
+
+## 2026-12-16 — `opencode-jorge` — T-0179 Arena: laterales como muros sólidos
+
+Toca `scripts/structures/castle/{castle_painter,castle_layout,castle_tiles}.gd`, `docs/dungeon.md` y vault. Rama `fix/arena-laterales-muros`. Sin F5.
