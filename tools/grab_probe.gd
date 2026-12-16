@@ -1,0 +1,230 @@
+extends SceneTree
+
+## Plays every outcome of an enemy grab in the real game scene and checks it.
+## With a display it also saves pictures in /tmp/grab_*.png.
+## Run with: xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/grab_probe.gd
+
+var game: Node
+var player: CharacterBody2D
+var failures := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	game = (load("res://scenes/game.tscn") as PackedScene).instantiate()
+	root.add_child(game)
+	current_scene = game
+	await _frames(320)
+	player = game.get_node("player")
+	for enemy in get_nodes_in_group("enemies"):
+		enemy.queue_free()
+	await _frames(2)
+
+	for kind in ["orc", "skeleton", "viking", "slime"]:
+		var path := "res://scenes/enemies/%s.tscn" % kind
+		var enemy := await _grabbed_by(path, kind + " escape")
+		if enemy != null:
+			var hp: float = enemy.health
+			var limit := 400
+			_shot(kind + "_hold")
+			while _prompt() != null and limit > 0:
+				limit -= 1
+				await _solve(_prompt())
+			await _frames(4)
+			_shot(kind + "_escape")
+			_check(kind + " escape: free", not player.is_grabbed() and player.health > 80)
+			if kind != "skeleton":
+				_check(kind + " escape: enemy hurt", enemy.health < hp)
+			var own: int = player.health
+			await _frames(60)
+			_check(kind + " escape: lands, no extra hit", player.is_on_floor() and player.health == own)
+			_check(kind + " escape: zoom and pose are back", _is_reset(enemy))
+		await _clear()
+
+		enemy = await _grabbed_by(path, kind + " fail")
+		if enemy != null:
+			var own: int = player.health
+			for i in 400:
+				await physics_frame
+				if enemy._grab._state == EnemyGrab.State.FINISH:
+					await _frames(int(enemy._grab.finish_seconds * 48.0))
+					_shot(kind + "_finish")
+					break
+			await _frames(90)
+			_check(
+				"%s fail: free, %d -> %d" % [kind, own, player.health],
+				not player.is_grabbed() and player.health < own - 5
+			)
+			_check(kind + " fail: zoom and pose are back", _is_reset(enemy))
+		await _clear()
+
+	var viking := await _grabbed_by("res://scenes/enemies/viking.tscn", "wrong key")
+	if viking != null:
+		var prompt := _prompt()
+		while absf(prompt.marker - prompt.zone - 0.12) < 0.25:
+			await physics_frame
+		var left := prompt.seconds_left
+		await _key(KEY_SPACE)
+		_check("wrong key: no progress and time lost (%d, %.2f)" % [prompt.index, left - prompt.seconds_left], prompt.index == 0 and prompt.seconds_left < left - 0.4)
+	await _clear()
+
+	var skeleton := await _grabbed_by("res://scenes/enemies/skeleton.tscn", "freed")
+	if skeleton != null:
+		skeleton.queue_free()
+		await _frames(30)
+		_check("freed enemy: player is free", not player.is_grabbed() and _prompt() == null)
+	await _clear()
+
+	skeleton = await _grabbed_by("res://scenes/enemies/skeleton.tscn", "killed")
+	if skeleton != null:
+		skeleton._apply_dot_damage(9999.0)
+		await _frames(30)
+		_check("killed enemy: player is free", not player.is_grabbed() and _prompt() == null)
+	await _clear()
+
+	# Dodge: a real jump when the lunge starts.
+	var orc := _spawn("res://scenes/enemies/orc.tscn")
+	await _frames(20)
+	orc._grab.start(player)
+	await _frames(25)
+	_shot("warn")
+	await _frames(8)
+	_hold(KEY_SPACE, true)
+	await _frames(14)
+	_hold(KEY_SPACE, false)
+	await _frames(30)
+	_check("jump: dodged", not player.is_grabbed() and orc._grab.is_busy())
+	await _clear()
+
+	orc = _spawn("res://scenes/enemies/orc.tscn")
+	await _frames(20)
+	player._facing_right = orc.global_position.x > player.global_position.x
+	orc._grab.start(player)
+	for _i in 80:
+		player._is_guarding = true
+		player._parry_timer = 0.2
+		player.stamina = 100.0
+		_hold_guard(true)
+		await physics_frame
+	_hold_guard(false)
+	_check("parry: not grabbed", not player.is_grabbed())
+	await _clear()
+
+	# Death while held.
+	orc = await _grabbed_by("res://scenes/enemies/orc.tscn", "death")
+	if orc != null:
+		player.health = 1
+		player._apply_poison_damage(50.0)
+		await _frames(20)
+		_check("death while held: prompt closed", _prompt() == null and not player.is_grabbed())
+
+	print("RESULT failures=", failures)
+	quit(1 if failures > 0 else 0)
+
+
+## One right answer for the prompt on screen.
+func _solve(prompt: GrabPrompt) -> void:
+	match prompt.kind:
+		GrabPrompt.Kind.MASH:
+			await _key(KEY_SPACE)
+		GrabPrompt.Kind.ALTERNATE:
+			await _key(prompt.next_alternate())
+			await _frames(5)
+		GrabPrompt.Kind.TIMING:
+			if prompt.marker_in_zone():
+				await _key(KEY_SPACE)
+			else:
+				await _frames(1)
+		GrabPrompt.Kind.SEQUENCE:
+			await _key(prompt.sequence[prompt.index])
+			await _frames(8)
+
+
+func _is_reset(enemy: EnemyBase) -> bool:
+	if not player.camera.zoom.is_equal_approx(Vector2.ONE) or player._motion._held.length() > 0.5:
+		return false
+	return not is_instance_valid(enemy) or enemy.sprite.position.is_equal_approx(enemy._grab._sprite_position)
+
+
+func _grabbed_by(path: String, label: String) -> EnemyBase:
+	var enemy := _spawn(path)
+	await _frames(20)
+	_check(label + ": warning starts", enemy._grab.start(player))
+	for _i in 90:
+		await physics_frame
+		if _i % 6 == 0 and OS.has_environment("GRAB_DEBUG"):
+			print("  ", label, " t=", _i, " st=", enemy._grab._state, " gap=", enemy._grab._gap().round(), " vy=", roundi(enemy.velocity.y), " pfloor=", player.is_on_floor())
+		if player.is_grabbed():
+			break
+	_check(label + ": grabbed", player.is_grabbed())
+	if not player.is_grabbed():
+		return null
+	await _frames(20)
+	return enemy
+
+
+func _spawn(path: String) -> EnemyBase:
+	var enemy := (load(path) as PackedScene).instantiate() as EnemyBase
+	game.add_child(enemy)
+	enemy.global_position = player.global_position + Vector2(70, -20)
+	enemy._can_attack = false
+	enemy._attack_timer.start(100.0)
+	return enemy
+
+
+func _clear() -> void:
+	for enemy in get_nodes_in_group("enemies"):
+		enemy.queue_free()
+	player.health = player.max_health
+	player._grab_immunity = 0.0
+	await _frames(50)
+	player._grab_immunity = 0.0
+
+
+func _prompt() -> GrabPrompt:
+	for child in game.get_children():
+		if child is GrabPrompt and not child.is_queued_for_deletion():
+			return child
+	return null
+
+
+func _key(code: Key) -> void:
+	_hold(code, true)
+	await _frames(2)
+	# Keys arrive with the drawn frame, which can be slower than the physics.
+	await process_frame
+	await process_frame
+	_hold(code, false)
+	await _frames(1)
+
+
+func _hold(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.pressed = down
+	Input.parse_input_event(event)
+
+
+func _hold_guard(down: bool) -> void:
+	_hold(KEY_E, down)
+
+
+func _shot(tag: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	root.get_texture().get_image().save_png("/tmp/grab_%s.png" % tag)
+
+
+func _frames(count: int) -> void:
+	for _i in count:
+		await physics_frame
+
+
+func _check(label: String, ok: bool) -> void:
+	print("ok   " if ok else "FAIL ", label)
+	if not ok:
+		failures += 1
