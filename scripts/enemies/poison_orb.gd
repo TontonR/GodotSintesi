@@ -35,8 +35,8 @@ const CLOUD_SCRIPT := preload("res://scripts/collectables/poison_cloud.gd")
 @export var arc_gravity: float = 420.0
 ## Radius of the orb hitbox (px); scaled up on big orbs.
 @export var hit_radius: float = 4.0
-## Distance above the floor at which the orb bursts instead of touching it.
-@export var ground_clearance: float = 8.0
+## Distance above the floor at which the orb bursts; 0 = it touches the floor.
+@export var ground_clearance: float = 0.0
 ## Chance that a spawned orb is the big variant.
 @export var big_chance: float = 0.2
 ## Visual and hitbox scale of the big orb.
@@ -127,14 +127,14 @@ func _physics_process(delta: float) -> void:
 ## remembered target. Horizontal speed sets the flight time.
 func _launch() -> void:
 	_launched = true
-	# Keep the impact point above the floor so the orb always bursts before touching it.
+	# Aim at the floor under the player's spawn spot so the orb lands, not at the torso.
 	var surface := GroundProbe.cast_down(
 		get_world_2d().direct_space_state,
 		Vector2(_target.x, minf(global_position.y, _target.y) - 160.0),
 		512.0
 	)
 	if not is_nan(surface):
-		_target.y = minf(_target.y, surface - ground_clearance)
+		_target.y = surface - ground_clearance
 	var dx := _target.x - global_position.x
 	var dy := _target.y - global_position.y
 	_flight_time = clampf(absf(dx) / maxf(speed, 1.0), 0.2, maxf(lifetime - 0.05, 0.09))
@@ -168,7 +168,6 @@ func burst() -> void:
 	if fx != null and fx.has_method("poison_burst"):
 		var burst_radius := big_cloud_radius * 0.66 if _big else cloud_radius * 1.9
 		fx.call("poison_burst", global_position, burst_radius, _big)
-	_pop_gas()
 	queue_free()
 
 
@@ -209,7 +208,7 @@ func _spawn_big_cloud(parent: Node) -> void:
 ## Floor point under the explosion, so the big cloud sits on the ground.
 func _burst_ground() -> Vector2:
 	var space := get_world_2d().direct_space_state
-	var surface := GroundProbe.cast_down(space, global_position, 512.0)
+	var surface := GroundProbe.cast_down(space, global_position - Vector2(0.0, 24.0), 512.0)
 	if not is_nan(surface):
 		return Vector2(global_position.x, surface)
 	return Vector2(global_position.x, global_position.y + 27.0)
@@ -231,12 +230,6 @@ func is_destructible() -> bool:
 
 func is_big_orb() -> bool:
 	return _big
-
-
-func _pop_gas() -> void:
-	var fx := _fx()
-	if fx != null and fx.has_method("poison_tick"):
-		fx.call("poison_tick", global_position, 0.0)
 
 
 func _fx() -> Node:

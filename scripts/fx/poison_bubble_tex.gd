@@ -1,23 +1,31 @@
 class_name PoisonBubbleTexture
 extends RefCounted
-## Pixel-art poison bubble used by the puddle telegraph and orb bursts: a white
-## ring with a transparent centre and a hot highlight, so a color ramp can tint
-## it acid green while it stays round instead of a square particle.
+## Sprite Fusion `poison` recipe bubble (assets/vfx/spritefusion/poison.ts):
+## the recipe's 8 acid tones, light/dark ring, faint fill and white highlight.
+## Rendered once into an 8x8 RGBA8 pixel texture so CPUParticles2D emits the
+## recipe's bubble instead of a square pixel or an invented colour.
+
+const TONES: Array[Color] = [
+	Color(0.965, 1.0, 0.761),
+	Color(0.812, 1.0, 0.388),
+	Color(0.557, 0.918, 0.247),
+	Color(0.333, 0.725, 0.184),
+]
+const RADIUS := 3.4
 
 
-## 9x9 RGBA bubble texture (1 px ring, faint fill, white highlight).
 static func make() -> ImageTexture:
-	var image := Image.create(9, 9, false, Image.FORMAT_RGBA8)
+	var image := Image.create(8, 8, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0.0, 0.0, 0.0, 0.0))
-	for y in 9:
-		for x in 9:
-			var dx := float(x - 4)
-			var dy := float(y - 4)
+	for y in 8:
+		for x in 8:
+			var dx := float(x) + 0.5 - 4.0
+			var dy := float(y) + 0.5 - 4.0
 			var dist := sqrt(dx * dx + dy * dy)
-			if dist <= 4.0 and dist >= 2.4:
-				image.set_pixel(x, y, Color.WHITE)
-			elif dist <= 2.3:
-				image.set_pixel(x, y, Color(1.0, 1.0, 1.0, 0.16))
-	image.set_pixel(3, 2, Color.WHITE)
-	image.set_pixel(3, 3, Color.WHITE)
+			if dist <= RADIUS + 0.4:
+				if dist > RADIUS - 0.6:
+					image.set_pixel(x, y, TONES[1] if (dx < 0.0 and dy < 0.0) else TONES[3])
+				else:
+					image.set_pixel(x, y, Color(TONES[2].r, TONES[2].g, TONES[2].b, 0.35))
+	image.set_pixel(2, 1, Color.WHITE)
 	return ImageTexture.create_from_image(image)

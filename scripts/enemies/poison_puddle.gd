@@ -23,15 +23,9 @@ extends Area2D
 ## Seconds the slow lasts; every tick renews it, so walking out clears it.
 @export var slow_seconds: float = 0.3
 
-## Telegraph particles in the poison palette of Sprite Fusion's `poison` recipe.
-const TELEGRAPH_BODY := Color(0.74, 1.0, 0.42, 1.0)
-const TELEGRAPH_BRIGHT := Color(0.88, 1.0, 0.55, 1.0)
-const TELEGRAPH_DARK := Color(0.14, 0.33, 0.18, 0.0)
-
 var _caster: Node2D = null
 var _time: float = 0.0
 var _tick: float = 0.0
-var _telegraph_fx_timer: float = 0.0
 var _opened := false
 var _closing := false
 ## Sprite Fusion poison `puddle` recipe (world space) once the pool opens.
@@ -61,11 +55,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_time += delta
 	if not _opened:
-		_telegraph_fx_timer -= delta
-		if _telegraph_fx_timer <= 0.0 and _vfx_enabled():
-			_telegraph_fx_timer = 0.08
-			_emit_telegraph_tick()
-			_emit_telegraph_tick()
 		if _time >= telegraph_time:
 			_open()
 		return
@@ -87,9 +76,9 @@ func _build_telegraph_particles() -> void:
 	particles.name = "SpawnBubbles"
 	particles.texture = PoisonBubbleTexture.make()
 	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	particles.amount = 42
-	particles.lifetime = 0.8
-	particles.preprocess = 0.45
+	particles.amount = 50
+	particles.lifetime = 0.9
+	particles.preprocess = 0.5
 	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
 	particles.emission_sphere_radius = maxf(radius * 0.9, 4.0)
 	particles.direction = Vector2.UP
@@ -98,32 +87,19 @@ func _build_telegraph_particles() -> void:
 	particles.initial_velocity_min = 14.0
 	particles.initial_velocity_max = 42.0
 	particles.scale_amount_min = 0.55
-	particles.scale_amount_max = 1.35
+	particles.scale_amount_max = 1.05
 	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.22, 0.65, 1.0])
+	ramp.offsets = PackedFloat32Array([0.0, 0.15, 0.7, 1.0])
 	ramp.colors = PackedColorArray([
-		Color(TELEGRAPH_BODY, 0.0),
-		TELEGRAPH_BRIGHT,
-		TELEGRAPH_BODY,
-		TELEGRAPH_DARK,
+		Color(1.0, 1.0, 1.0, 0.0),
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.0),
 	])
 	particles.color_ramp = ramp
 	particles.z_index = 3
 	add_child(particles)
 	_telegraph_particles = particles
-
-
-func _emit_telegraph_tick() -> void:
-	var fx := _fx()
-	if fx == null or not fx.has_method("poison_tick"):
-		return
-	var angle := randf() * TAU
-	var r := sqrt(randf()) * radius * 0.8
-	fx.call(
-		"poison_tick",
-		global_position + Vector2(cos(angle) * r, sin(angle) * r * 0.35),
-		0.0
-	)
 
 
 func _stop_telegraph() -> void:
@@ -138,9 +114,6 @@ func _open() -> void:
 	_tick = tick_seconds
 	_stop_telegraph()
 	_open_pool()
-	var fx := _fx()
-	if fx != null and fx.has_method("poison_tick"):
-		fx.call("poison_tick", global_position, 0.0)
 
 
 ## Opens the recipe pool (Sprite Fusion `poison`, kind `puddle`, MIT) on this

@@ -2,6 +2,15 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Veneno: burbujas del recipe y orbe al suelo (T-0177)
+
+- `poison_bubble_tex.gd`: burbuja con paleta, anillo y brillo del recipe `poison` de
+  Sprite Fusion; `poison_puddle.gd` y `poison_burst.gd` la usan con rampa sólo alfa.
+- `poison_puddle.gd`: fuera los `poison_tick` (cuadros 2×2) del telegraph; sólo burbujas.
+- `poison_orb.gd`: el orbe apunta al suelo bajo el jugador (`ground_clearance = 0`) y
+  estalla al tocarlo; fuera el `poison_tick` del impacto.
+- Docs (`enemies`, `fx`, `boss-fx-audit`) y T-0177 al día. Sin F5.
+
 ## 2026-12-16 — Veneno: burbujas del charco, explosión con expansión y nube de 6 s (T-0176)
 
 - `poison_bubble_tex.gd` + `poison_burst.gd` (nuevos): burbuja pixel-art 9×9 y

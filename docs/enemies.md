@@ -264,8 +264,8 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   `fire_column_scene`.
   - **Orb** (`poison_orb.gd/.tscn`, reworked 2026-12-16, T-0174/T-0175): `burst_count = 1`,
     **140 px/s** horizontal and **420 px/s²** gravity. It launches in a parabola to the
-    player's position at spawn (`_target`), never deals direct damage, clamps its impact **8 px above
-    the floor** (`ground_clearance`, one world ray at launch), and has a 4 px hitbox (×1.65 on big orbs).
+    player's spawn x at floor level (`_target`, one world ray at launch; `ground_clearance = 0`
+    so it touches the floor), never deals direct damage, and has a 4 px hitbox (×1.65 on big orbs).
     **20 %** of orbs are big and brighter (hitbox and drawing ×1.65): their landing leaves a
     **6 s** damaging Sprite Fusion poison `cloud` (`BigCloud`: **72 px**, 8 dps = double the
     small burst, 0.5 s ticks through `take_damage_from`, 1 s poison per tick) anchored to the
@@ -275,9 +275,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
     landing also spawns `PoisonBurst` (expanding ring plus round bubbles). Any death (landing,
     contact, guard, parry, player hit) opens the burst; the orb draws a green `Line2D`
     trajectory following the arc plus halo, gas trail and particles.
-  - **Puddle** (`poison_puddle.gd`, instantiated by code): 1.1 s telegraph with round poison
-    bubble particles (`PoisonBubbleTexture`) and `poison_tick` bursts across the spawn zone
-    (no outline rune), then 3 s of pool sitting on
+  - **Puddle** (`poison_puddle.gd`, instantiated by code): 1.1 s telegraph with round
+    Sprite Fusion `poison` recipe bubble particles (`PoisonBubbleTexture`, recipe tones) across
+    the spawn zone (no outline rune, no square particles), then 3 s of pool sitting on
     the floor (`_ground_y_at(x)`, no vertical offset). Every 0.5 s inside: **2** damage through
     `take_damage_from` (so the guard and the parry count), 2 dps / 3 s of poison and a
     **20 % slow** (`player.apply_slow`, renewed each tick so it clears after leaving). Max
