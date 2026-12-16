@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Veneno: burbujas del charco, explosión con expansión y nube de 6 s (T-0176)
+
+- `poison_bubble_tex.gd` + `poison_burst.gd` (nuevos): burbuja pixel-art 9×9 y
+  `PoisonBurst` (anillo expansivo + burbujas one-shot con `visibility_rect` amplio).
+- `poison_puddle.gd`: el telegraph usa burbujas redondas en vez de cuadros 2×2.
+- `poison_orb.gd` + `fx.gd`: cada explosión llama a `fx.poison_burst()`; la nube grande
+  dura 6 s, radio 72 px y tamaño visual 1.4 (doble).
+- `spritefusion_poison.gd`: canvas a 360×192 (offset -180, -176) para que la nube
+  grande no recorte partículas; gotas del splash sin escalar como el recipe.
+- `docs/enemies.md`, `docs/fx.md`, `docs/boss-fx-audit.md` y T-0176 al día. Sin F5.
+
 ## 2026-12-16 — Veneno: orbe grande, nube de Sprite Fusion y spawn del charco (T-0175)
 
 - `poison_orb.gd`: hitbox de 4 px (×1.65 en orbes grandes), estallido 8 px antes del

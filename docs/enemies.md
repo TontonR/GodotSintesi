@@ -267,15 +267,17 @@ again, together with the skeleton. To remove one, delete its scene from that bio
     player's position at spawn (`_target`), never deals direct damage, clamps its impact **8 px above
     the floor** (`ground_clearance`, one world ray at launch), and has a 4 px hitbox (×1.65 on big orbs).
     **20 %** of orbs are big and brighter (hitbox and drawing ×1.65): their landing leaves a
-    **2 s** damaging Sprite Fusion poison `cloud` (`BigCloud`: 36 px, 8 dps = double the
+    **6 s** damaging Sprite Fusion poison `cloud` (`BigCloud`: **72 px**, 8 dps = double the
     small burst, 0.5 s ticks through `take_damage_from`, 1 s poison per tick) anchored to the
-    floor. A small orb opens a **14 px / 0.45 s** burst (`PoisonCloud` with
-    `deals_damage = false` plus `fx.poison_tick`): touching it only applies **1 s of poison**
-    (4 dps), no damage tick. Any death (landing, contact, guard, parry, player hit) opens the
-    burst; the orb draws a green `Line2D` trajectory following the arc plus halo, gas trail
-    and particles.
-  - **Puddle** (`poison_puddle.gd`, instantiated by code): 1.1 s telegraph with dense green
-    particles, bubbles and `poison_tick` bursts across the spawn zone (no outline rune), then 3 s of pool sitting on
+    floor, drawn at `size` 1.4 on a 360×192 canvas so its gas and bubbles do not clip. A small
+    orb opens a **14 px / 0.45 s** burst (`PoisonCloud` with `deals_damage = false` plus
+    `fx.poison_tick`): touching it only applies **1 s of poison** (4 dps), no damage tick. Every
+    landing also spawns `PoisonBurst` (expanding ring plus round bubbles). Any death (landing,
+    contact, guard, parry, player hit) opens the burst; the orb draws a green `Line2D`
+    trajectory following the arc plus halo, gas trail and particles.
+  - **Puddle** (`poison_puddle.gd`, instantiated by code): 1.1 s telegraph with round poison
+    bubble particles (`PoisonBubbleTexture`) and `poison_tick` bursts across the spawn zone
+    (no outline rune), then 3 s of pool sitting on
     the floor (`_ground_y_at(x)`, no vertical offset). Every 0.5 s inside: **2** damage through
     `take_damage_from` (so the guard and the parry count), 2 dps / 3 s of poison and a
     **20 % slow** (`player.apply_slow`, renewed each tick so it clears after leaving). Max

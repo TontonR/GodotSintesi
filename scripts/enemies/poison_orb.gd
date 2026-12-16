@@ -6,7 +6,7 @@ extends Area2D
 ## its burst leaves 1 s of poison, so the throw is read and dodged.
 ##
 ## One in five orbs is big and brighter: it hits for double damage and its
-## landing leaves a 2 s Sprite Fusion poison `cloud` that hurts whoever stands
+## landing leaves a 6 s Sprite Fusion poison `cloud` that hurts whoever stands
 ## in it.
 ##
 ## Parry, guard or a player hit destroy it just like a landing, and the burst
@@ -44,15 +44,15 @@ const CLOUD_SCRIPT := preload("res://scripts/collectables/poison_cloud.gd")
 ## Damage multiplier of the big variant.
 @export var big_damage_multiplier: float = 2.0
 ## Radius of the big orb's poison cloud (px).
-@export var big_cloud_radius: float = 36.0
+@export var big_cloud_radius: float = 72.0
 ## Seconds the big orb's poison cloud lasts.
-@export var big_cloud_lifetime: float = 2.0
+@export var big_cloud_lifetime: float = 6.0
 ## Seconds between damage ticks of the big cloud.
 @export var big_cloud_tick_seconds: float = 0.5
 ## Seconds of poison applied by each big cloud tick.
 @export var big_cloud_poison_seconds: float = 1.0
 ## Sprite Fusion cloud visual size.
-@export var big_cloud_visual_size: float = 0.7
+@export var big_cloud_visual_size: float = 1.4
 ## Points kept in the green trajectory line.
 @export var trail_points: int = 14
 
@@ -164,6 +164,10 @@ func burst() -> void:
 			_spawn_big_cloud(parent)
 		else:
 			_spawn_small_burst(parent)
+	var fx := _fx()
+	if fx != null and fx.has_method("poison_burst"):
+		var burst_radius := big_cloud_radius * 0.66 if _big else cloud_radius * 1.9
+		fx.call("poison_burst", global_position, burst_radius, _big)
 	_pop_gas()
 	queue_free()
 
@@ -180,7 +184,7 @@ func _spawn_small_burst(parent: Node) -> void:
 	cloud.global_position = global_position
 
 
-## Big orb: a 2 s damaging poison cloud drawn with Sprite Fusion's `cloud`
+## Big orb: a 6 s damaging poison cloud drawn with Sprite Fusion's `cloud`
 ## recipe and anchored to the floor under the burst.
 func _spawn_big_cloud(parent: Node) -> void:
 	var ground := _burst_ground()
@@ -260,6 +264,7 @@ func _build_trail() -> void:
 	trail.name = "Trail"
 	trail.texture = ImageTexture.create_from_image(image)
 	trail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	trail.visibility_rect = Rect2(-180.0, -180.0, 360.0, 360.0)
 	trail.z_index = -1
 	trail.local_coords = false
 	trail.amount = 14 if _big else 10

@@ -56,8 +56,9 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 - `poison_orb.gd` — custom pixel orb (poison palette) plus green trajectory
   line; `poison.ts` has no projectile.
 - `poison_cloud.gd` — custom gas lobes for the small orb burst; the big orb's
-  2 s cloud uses `SpriteFusionPoison.play_cloud()` (the recipe's `cloud` kind)
-  and hides the lobes with `draw_gas = false`.
+  6 s cloud uses `SpriteFusionPoison.play_cloud()` (the recipe's `cloud` kind)
+  and hides the lobes with `draw_gas = false`. `PoisonBurst` (expanding ring
+  plus round bubbles) plays on every orb landing.
 
 ## Notes
 

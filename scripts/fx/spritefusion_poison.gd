@@ -15,9 +15,9 @@ extends Sprite2D
 # the faded edges), drawn into a small RGBA8 canvas anchored in the world so it
 # never leaves a node tree behind.
 
-const CANVAS_SIZE := Vector2i(224, 144)
+const CANVAS_SIZE := Vector2i(360, 192)
 ## Canvas top-left relative to the pool's ground point: mostly above it.
-const CANVAS_OFFSET := Vector2(-112.0, -104.0)
+const CANVAS_OFFSET := Vector2(-180.0, -176.0)
 ## The pool needs this long to reach its full width (s).
 const GROW := 0.6
 ## Fade after `stop()` (s).
@@ -180,10 +180,10 @@ func _cloud_splash() -> void:
 		fx.call("shake", 0.35, 0.08)
 	for i in 14:
 		_drops.append({
-			"x": _ground.x + _rng.randf_range(-10.0, 10.0) * size,
+			"x": _ground.x + _rng.randf_range(-10.0, 10.0),
 			"y": _ground.y - 4.0,
-			"vx": _rng.randf_range(-200.0, 200.0) * size,
-			"vy": -_rng.randf_range(100.0, 360.0) * size,
+			"vx": _rng.randf_range(-200.0, 200.0),
+			"vy": -_rng.randf_range(100.0, 360.0),
 			"life": 1.2,
 			"big": _rng.randf() < 0.4,
 		})
