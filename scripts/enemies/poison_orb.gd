@@ -28,7 +28,7 @@ const CLOUD_SCRIPT := preload("res://scripts/collectables/poison_cloud.gd")
 ## Horizontal flight speed (px/s): slow, so the arc can be read and dodged.
 @export var speed: float = 140.0
 ## Downward acceleration of the arc (px/s²).
-@export var gravity: float = 420.0
+@export var arc_gravity: float = 420.0
 
 ## Gas tones of the orb, acid green from the core out.
 const CORE := Color(0.94, 1.0, 0.74)
@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	if not _launched:
 		_launch()
 	_age += delta
-	_velocity.y += gravity * delta
+	_velocity.y += arc_gravity * delta
 	global_position += _velocity * delta
 	queue_redraw()
 	if _age >= _flight_time or _age >= lifetime:
@@ -96,7 +96,7 @@ func _launch() -> void:
 	var dy := _target.y - global_position.y
 	_flight_time = clampf(absf(dx) / maxf(speed, 1.0), 0.2, maxf(lifetime - 0.05, 0.09))
 	_velocity.x = dx / _flight_time
-	_velocity.y = (dy - 0.5 * gravity * _flight_time * _flight_time) / _flight_time
+	_velocity.y = (dy - 0.5 * arc_gravity * _flight_time * _flight_time) / _flight_time
 
 
 func _on_body_entered(body: Node2D) -> void:
