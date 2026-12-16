@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Cajas: o monedas o consumible aleatorio (T-0181)
+
+- `breakable_block.gd`: al romper la caja se lanza una moneda (50/50): o 1–3
+  monedas o un consumible aleatorio del pool (garantizado), nunca ambos; fuera
+  `item_drop_chance`. La tirada de pasivas de la caja sigue aparte.
+- `docs/loot.md`, `docs/world.md` y T-0181 al día. Sin F5.
+
 ## 2026-12-16 — Inventario: fuera la línea amarilla de stats (T-0180)
 
 - Inventario: eliminado el `Label` `ItemStats` del panel derecho, `_item_stats` y

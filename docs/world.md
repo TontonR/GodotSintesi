@@ -151,8 +151,9 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
   the tiles next to them (a crate must not seal a gap), the enemies' X and chunk 0 (the
   spawn). Same chunk RNG as the layout, so a seed rebuilds the same crates.
 - `take_damage()` is the entry point the player already uses for non-enemy targets:
-  40 HP, so two 20-damage hits; each hit flashes it and puffs dust. Breaking it drops
-  1–3 coins (the enemies' `coin.tscn`) and emits `broken(id)`.
+  40 HP, so two 20-damage hits; each hit flashes it and puffs dust. Breaking it flips a
+  coin (2026-12-16, T-0181): either 1–3 coins (the enemies' `coin.tscn`) or one random
+  consumable from its pool (`item_pickup.tscn`), never both; it also emits `broken(id)`.
 - Persistence: stable id `b:chunk_x:chunk_y:tile_x` in `_broken_blocks`, saved as
   `broken` next to `defeated`/`collected`; a broken crate is skipped when the chunk is
   rebuilt. Coins dropped at runtime are not persisted, like the enemies' drops.
