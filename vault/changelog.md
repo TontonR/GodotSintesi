@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Veneno: pulir burbujas y nube grande (T-0178)
+
+- `poison_puddle.gd`: burbujas del telegraph 50 → 25; `poison_burst.gd`: 20/32 → 10/16.
+- `poison_orb.gd`: nube grande 20 % menor (radio 58 px, `size` 1.12).
+- `spritefusion_poison.gd`: más puffs de gas (26 en splash, emisión 0.20/frame), `spread`
+  más cerrado, cuatro discos por puff con opacidades más bajas y variadas por `seed`.
+- Docs (`enemies`, `fx`) y T-0178 al día. Sin F5.
+
 ## 2026-12-16 — Veneno: burbujas del recipe y orbe al suelo (T-0177)
 
 - `poison_bubble_tex.gd`: burbuja con paleta, anillo y brillo del recipe `poison` de

@@ -76,7 +76,7 @@ func _build_telegraph_particles() -> void:
 	particles.name = "SpawnBubbles"
 	particles.texture = PoisonBubbleTexture.make()
 	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	particles.amount = 50
+	particles.amount = 25
 	particles.lifetime = 0.9
 	particles.preprocess = 0.5
 	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE

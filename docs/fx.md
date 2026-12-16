@@ -259,11 +259,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   calls `fx.poison_burst(pos, radius, big)`: a `PoisonBurst` node (expanding acid ring +
   inner ring + one-shot `PoisonBubbleTexture` bubbles drawn with the recipe's tones).
   The big orb (20 %, brighter and ×1.65) opens a 6 s damaging `PoisonCloud` (`draw_gas =
-  false`, double dps, 72 px) plus `fx.poison_cloud(ground, 6.0, 1.4)`:
+  false`, double dps, 58 px) plus `fx.poison_cloud(ground, 6.0, 1.12)`:
   `SpriteFusionPoison.play_cloud()` ports the Sprite Fusion `poison` recipe's `cloud` kind
   (ground-hugging gas burst, bubbles, drops, specks and a damp stain, no pool body) on a
-  360×192 canvas (`CANVAS_OFFSET` -180,-176) big enough that the doubled cloud does not
-  clip as it rises. `PoisonCloud` keeps layered gas lobes for the small burst.
+  360×192 canvas (`CANVAS_OFFSET` -180,-176) so it never clips as it rises; cloud gas
+  spawns denser, tighter puffs with four disc layers per puff at lower, varied opacity. `PoisonCloud` keeps layered gas lobes for the small burst.
   `PoisonPuddle`'s telegraph is `CPUParticles2D` emitting `PoisonBubbleTexture` bubbles (the
   Sprite Fusion recipe's palette, ring and highlight) across the spawn zone (no ring, no
   square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working with **Poison effects** off — only the drawing
