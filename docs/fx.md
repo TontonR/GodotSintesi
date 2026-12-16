@@ -253,7 +253,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - **Boss hazards (2026-12-04, T-0152; FX 2026-12-06; reworked 2026-12-16, T-0174/T-0175)**:
   `PoisonOrb` draws itself (a 7 px pixel circle with a hot core, a pulsing halo, a
   `CPUParticles2D` gas trail and a green `Line2D` following the arc) and flies in a gravity
-  arc to the player's spawn spot, bursting 8 px above the floor. A small orb's death opens
+  arc to the player's spawn spot, clamping its impact 8 px above the floor. A small orb's death opens
   a small `PoisonCloud` (`deals_damage = false`, 14 px, 0.45 s) plus one
   `fx.poison_tick()` burst; the orb deals 0 direct damage and the burst only applies 1 s of
   poison. The big orb (20 %, brighter and ×1.65) opens a 2 s damaging `PoisonCloud`
