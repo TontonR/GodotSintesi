@@ -315,12 +315,14 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   visual only. Stepping out of the ring is the whole dodge.
 - **Sky strike**: `lightning_strike.gd` (T-0184, replaces the horizontal beam) marks the
   floor under the player with a ring and rising sparks, clamped to the hall and grounded.
-  0.7 s of warning (0.6 in phase 2), then the Sprite Fusion `lightning.ts` `strike` plays
-  on the spot: storm ceiling, leader, three bolts from the sky (visual follow-ups at
-  +0.4 s and +0.74 s), ground sparks, scorch mark and crawling arcs. **14 damage** once
+  The storm cloud and the ring appear together; **0.2 s** later the Sprite Fusion
+  `lightning.ts` `strike` lands: centred cloud ceiling (three layers of puffs, lit rims
+  and inner arcs), leader, three thick bolts from the sky (follow-ups at +0.4 s and
+  +0.74 s), an `impact` on the ground at each landing, plasma streaks, smoke, dust,
+  scorch mark and crawling arcs, plus a strong cold white screen flash. **14 damage** once
   if the player's feet are inside the 22 px spot; guard/parry absorb it through
-  `take_damage_from`. Walking out of the ring is the dodge. In phase 2 the cast strikes
-  **twice**, 0.9 s apart, re-aimed at the player.
+  `take_damage_from`. Walking out of the ring while the cloud gathers is the dodge. In
+  phase 2 the cast strikes **twice**, 0.9 s apart, re-aimed at the player.
 - **Bolt**: `electric_bolt.gd/.tscn`, one per cast: 0.28 s charge in the hand, 200 px/s,
   **10 damage**, radius 5. A clean hit bursts and applies the shock; guard, parry,
   i-frames and player hits fizzle it **without** the shock.

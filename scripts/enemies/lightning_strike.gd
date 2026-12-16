@@ -1,17 +1,18 @@
 class_name LightningStrike
 extends Node2D
 ## Sky strike of the storm wizard (T-0184): one spot on the hall floor warns
-## with a ring and rising sparks for `telegraph_time` seconds; then the
-## Sprite Fusion `lightning` recipe's `strike` kind drops a triple bolt from a
-## storm cloud onto it, with ground sparks, scorch mark and crawling arcs.
-## Only the spot hurts (radius 22 px): walking out of the ring is the whole
-## dodge. The warning is drawn in code; the strike is SpriteFusionLightning.
+## with a ring and rising sparks for `telegraph_time` seconds while the storm
+## cloud of the Sprite Fusion `lightning` recipe's `strike` kind gathers over
+## it; then the triple bolt drops onto the spot, with an impact, ground sparks,
+## scorch mark and crawling arcs. Only the spot hurts (radius 22 px): walking
+## out of the ring is the whole dodge. The warning is drawn in code; the strike
+## is SpriteFusionLightning.
 
 ## Emitted once the bolt has landed, with how many times it caught the player.
 signal struck(hits: int)
 
 ## Seconds the ring warns before the bolt lands (the dodge window).
-@export var telegraph_time: float = 0.7
+@export var telegraph_time: float = 0.2
 ## Damage of the strike.
 @export var damage: int = 14
 ## Radius (px) of the spot.
@@ -34,7 +35,7 @@ var _struck := false
 
 ## Called by the wizard before adding the node: world-space spot on the floor,
 ## the damage of the cast, its warning time and the hit radius.
-func setup(caster: Node2D, point: Vector2, hit_damage: int = 14, warning: float = 0.7, hit_radius: float = 22.0) -> void:
+func setup(caster: Node2D, point: Vector2, hit_damage: int = 14, warning: float = 0.2, hit_radius: float = 22.0) -> void:
 	_caster = caster
 	_point = point
 	damage = hit_damage
@@ -46,6 +47,9 @@ func _ready() -> void:
 	# Above the floor decor, below the enemies and the player.
 	z_index = 4
 	set_process(true)
+	# The cloud and the leader start with the ring, so the first bolt lands
+	# exactly when the ring closes and the damage is applied.
+	_play_strike()
 
 
 func _process(delta: float) -> void:
@@ -65,7 +69,6 @@ func _process(delta: float) -> void:
 func _strike() -> void:
 	_struck = true
 	var hits := _hit_player()
-	_play_strike()
 	struck.emit(hits)
 
 

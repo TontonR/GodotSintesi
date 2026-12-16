@@ -2,6 +2,21 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Mago eléctrico: pulido de FX eléctricos, nube e impactos (T-0184)
+
+- `spritefusion_lightning.gd`: rayos con horquillas recursivas y trazo grueso de tres
+  pasadas + glow; partículas propias (gravedad, rebote, estelas, humo, polvo); `impact`
+  de 1.6 s con estrella, esquirlas, anillo, puntos y arcos; `chain` con saltos entre
+  puntos del suelo, discos, chispas y marcas; `crackle` con arcos cortos y glow. Nube del
+  `strike` a escala de la receta y centrada en el punto de impacto, en 3 capas con arcos
+  internos iluminados; cada rayo lanza un `play_impact()` en el suelo.
+- `lightning_strike.gd`: aviso de 0.2 s y rayo visual lanzado en `_ready()` (cae con el
+  cierre del aro y el daño, no un aviso tarde). `electric_wizard.gd`: `strike_telegraph`
+  y de fase 2 a 0.2 s. `chain_nodes.gd`: impactos con rebote en el suelo.
+- `scripts/fx.gd`: `damage_flash()` con `hold`/`fade`; flash del `strike` a 0.6·k con
+  0.06 s de hold y 0.55 s de fade; `shock_screen()` a alfa 0.8, 0.3 s de hold y 1.3 s de
+  fade. Docs (`fx`, `enemies`) y vault al día. Sin F5.
+
 ## 2026-12-16 — Mago eléctrico: relámpago del cielo y fuera el rayo horizontal (T-0184)
 
 - `spritefusion_lightning.gd`: portado el kind `strike` de `lightning.ts`

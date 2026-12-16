@@ -36,10 +36,42 @@ relámpago (`lightning.ts`, kind `strike`) y sobraba el rayo ondulado horizontal
 - Docs: `docs/enemies.md`, `docs/fx.md`, `docs/boss-fx-audit.md` y
   `assets/vfx/spritefusion/README.md`.
 
+## Seguimiento 2026-12-16 (pulido de FX eléctricos)
+
+Petición de Ruben: mejorar mucho la nube, los rayos en la posición del jugador con
+0.2 s de aviso para esquivar, revisar todos los FX eléctricos (se veían más tiesos que
+en la web), añadir `impact` a los impactos de los rayos y aumentar la ceguera (flash).
+
+- `scripts/fx/spritefusion_lightning.gd`: reescritura cercana a la receta web: rayos con
+  horquillas recursivas y trazo grueso de tres pasadas (halo, cuerpo, núcleo) + glow;
+  partículas propias con gravedad, rozamiento, rebote en el suelo, estelas, humo y polvo;
+  `impact` de 1.6 s (estrella de 7 rayos con pop de dos frames, anillo, esquirlas, puntos
+  persistentes, arcos, plasma y humo); `chain` con saltos entre puntos del suelo, discos
+  en los extremos, chispas, arcos y marcas quemadas; `crackle` con 2-3 arcos cortos a
+  15 fps y pulsos de glow. `play_impact()` acepta `ground_y` opcional para el rebote.
+- Nube del `strike`: escala corregida a la receta (`STRIKE_TOP` -204, antes -408 y fuera
+  de cámara), centrada en el punto de impacto (±300 px, 30 puffs en 3 capas), con borde e
+  infraarcos iluminados cerca de la columna, arcos internos y rayos cortos parpadeando
+  dentro de la nube; techo sólido y glow suave.
+- `scripts/enemies/lightning_strike.gd`: aviso de **0.2 s** en ambas fases; el rayo visual
+  nace en `_ready()` junto al aro (antes nacía al golpear y caía un aviso tarde). El
+  primer rayo cae con el cierre del aro y el daño.
+- `scripts/enemies/electric_wizard.gd`: `strike_telegraph` y
+  `strike_telegraph_phase_two` a 0.2 s; comentario de fase 2 al día.
+- `scripts/enemies/chain_nodes.gd`: `play_impact(point, 0.9, 0.0)` para que las chispas
+  reboten en el suelo.
+- `scripts/fx.gd`: `damage_flash()` acepta `hold` y `fade`; el `strike` usa alfa 0.6·k,
+  hold 0.06 s y fade 0.55 s (antes 0.16·k). `shock_screen()` sube a alfa 0.8, hold 0.3 s
+  y fade 1.3 s (antes 0.55, 0.2 s y 1.0 s).
+- Docs (`fx`, `enemies`) y vault al día. Sin F5.
+
 ## Resultado
 
 - El mago eléctrico usa los cuatro kinds de `lightning.ts` (strike, arc/chain, impact
   y crackle) más `charge` de `energy.ts`; ya no queda ningún rayo horizontal.
+- El rayo del cielo apunta a la posición del jugador en el lanzamiento, la nube y el aro
+  aparecen juntos y el impacto llega 0.2 s después, con `impact` en el suelo y flash
+  frío reforzado; el shock al recibir un golpe también es más fuerte y largo.
 - Sin F5 ni `--check-only` (regla de no lanzar Godot sin petición).
-- Pendiente de F5 en un castillo de bosque rojo: aspecto del cielo de nubes, del rayo
-  triple, de la marca quemada y del aro de aviso a 1× y 2×.
+- Pendiente de F5 en un castillo de bosque rojo: aspecto de la nube centrada, del rayo
+  triple con impactos, del flash frío y del aviso de 0.2 s a 1× y 2×.

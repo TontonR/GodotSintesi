@@ -100,7 +100,7 @@ func _burst_spots() -> void:
 	for point in _points:
 		var impact := SpriteFusionLightning.new()
 		parent.add_child(impact)
-		impact.play_impact(point, 0.9)
+		impact.play_impact(point, 0.9, 0.0)
 	if _points.size() >= 2:
 		var chain := SpriteFusionLightning.new()
 		parent.add_child(chain)

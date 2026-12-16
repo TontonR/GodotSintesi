@@ -339,8 +339,9 @@ func shake(strength: float, duration: float) -> void:
 	_shake_time = _shake_duration
 
 
-## Full-screen flash (below the HUD). Red damage color by default.
-func damage_flash(color: Color = Color(1.0, 0.12, 0.12), alpha: float = 0.3) -> void:
+## Full-screen flash (below the HUD). Red damage color by default. `hold` and
+## `fade` let the storm strike keep its cold white flash on screen longer.
+func damage_flash(color: Color = Color(1.0, 0.12, 0.12), alpha: float = 0.3, hold: float = 0.0, fade: float = 0.28) -> void:
 	if _flash == null:
 		return
 	if _flash_tween and _flash_tween.is_valid():
@@ -349,11 +350,13 @@ func damage_flash(color: Color = Color(1.0, 0.12, 0.12), alpha: float = 0.3) -> 
 	_flash.color.a = 0.0
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(_flash, "color:a", alpha, 0.04)
-	_flash_tween.tween_property(_flash, "color:a", 0.0, 0.28)
+	if hold > 0.0:
+		_flash_tween.tween_interval(hold)
+	_flash_tween.tween_property(_flash, "color:a", 0.0, fade)
 
 
 ## Electric shock (T-0161): the screen freezes for a frame, flashes cold white
-## for 0.2 s and fades out over a second. It is not a stun: no damage over time
+## for 0.3 s and fades out over 1.3 s. It is not a stun: no damage over time
 ## and no extra lock, only the hitch. Every impact restarts the flash instead of
 ## stacking, and the whole thing is skipped with the storm VFX off.
 func shock_screen() -> void:
@@ -363,10 +366,10 @@ func shock_screen() -> void:
 		_build_shock_layer()
 	if _shock_tween and _shock_tween.is_valid():
 		_shock_tween.kill()
-	_shock.color = Color(0.86, 0.98, 1.0, 0.55)
+	_shock.color = Color(0.86, 0.98, 1.0, 0.8)
 	_shock_tween = create_tween()
-	_shock_tween.tween_interval(0.2)
-	_shock_tween.tween_property(_shock, "color:a", 0.0, 1.0)
+	_shock_tween.tween_interval(0.3)
+	_shock_tween.tween_property(_shock, "color:a", 0.0, 1.3)
 	_hit_stop()
 
 

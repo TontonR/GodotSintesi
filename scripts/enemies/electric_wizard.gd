@@ -8,9 +8,9 @@ extends basic_wizard
 ##     purple into yellow) and soft electric blood,
 ##   * a chain of 3 electric spots on the floor (4 in the second phase) that
 ##     warns for 0.7 s, then arcs from one to the next and bursts on each spot,
-##   * a sky strike on the player's spot, telegraphed 0.7 s (0.6 in phase 2)
-##     and dodged by walking out of the floor ring (all four kinds of the
-##     Sprite Fusion `lightning` recipe now play: strike, chain, impact and
+##   * a sky strike on the player's spot, telegraphed 0.2 s and dodged by
+##     walking out of the floor ring while the cloud gathers (all four kinds of
+##     the Sprite Fusion `lightning` recipe now play: strike, chain, impact and
 ##     crackle),
 ##   * a charged bolt as filler, whose clean hit applies the screen shock,
 ##   * the repel nova, kept as it is but read in cyan,
@@ -46,9 +46,9 @@ const VOLT_TELL := Color(0.55, 0.85, 1.0)
 ## Damage of the sky strike.
 @export var strike_damage: int = 14
 ## Seconds the floor ring warns before the bolt lands.
-@export var strike_telegraph: float = 0.7
-## Shorter warning in the second phase.
-@export var strike_telegraph_phase_two: float = 0.6
+@export var strike_telegraph: float = 0.2
+## Warning in the second phase (same short window, kept as its own knob).
+@export var strike_telegraph_phase_two: float = 0.2
 ## Radius (px) of the strike spot.
 @export var strike_radius: float = 22.0
 ## Seconds between the two strikes of the second phase.
@@ -150,7 +150,7 @@ func _start_repel_tell() -> void:
 	_set_tell(VOLT_TELL, 0.12)
 
 
-## Second phase: faster beam and a fourth chain spot, nothing else changes.
+## Second phase: a fourth chain spot and a double strike, nothing else changes.
 func _is_phase_two() -> bool:
 	return health <= max_health * summon_below_health_ratio
 

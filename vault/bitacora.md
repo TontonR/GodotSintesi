@@ -2262,3 +2262,21 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `strike_*` y dos pasadas en fase 2. Borrados `electric_beam.gd/.uid`.
 - `scripts/fx/spritefusion_energy.gd`: solo `charge`; fuera `play_beam`.
 - Docs (`enemies`, `fx`, `boss-fx-audit`, README de recetas) y vault al día. Sin F5.
+
+## 2026-12-16 · `buffy` · Pulido de FX eléctricos del mago de tormenta (T-0184)
+
+- Petición de Ruben: nube mucho mejor, rayos en la posición del jugador con 0.2 s de
+  aviso, FX eléctricos menos tiesos (como en la web), `impact` en los impactos de los
+  rayos y más ceguera (flash).
+- `scripts/fx/spritefusion_lightning.gd`: reescrito con rayos de horquillas recursivas y
+  trazo grueso de 3 pasadas + glow, partículas propias con rebote/estelas/humo/polvo,
+  `impact` de 1.6 s, `chain` con saltos entre puntos del suelo y `crackle` con arcos
+  cortos; nube del `strike` a escala real de la receta, centrada y en 3 capas iluminadas;
+  `play_impact()` con `ground_y` opcional.
+- `scripts/enemies/lightning_strike.gd`: aviso 0.2 s y rayo visual en `_ready()`; el
+  primer rayo cae con el daño. `electric_wizard.gd`: `strike_telegraph` 0.2 s en ambas
+  fases. `chain_nodes.gd`: impactos con rebote en el suelo.
+- `scripts/fx.gd`: flash del `strike` a alfa 0.6·k con 0.06 s de hold y 0.55 s de fade;
+  `shock_screen()` a alfa 0.8, 0.3 s de hold y 1.3 s de fade; `damage_flash()` acepta
+  `hold`/`fade`.
+- Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.
