@@ -79,16 +79,15 @@ func _physics_process(delta: float) -> void:
 	_hit_player()
 
 
-## Gas particles and rising bubbles in the spawn zone instead of a bright ring.
+## Round poison bubbles rising across the spawn zone instead of a bright ring.
 func _build_telegraph_particles() -> void:
 	if not _vfx_enabled():
 		return
-	var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
-	image.fill(Color.WHITE)
 	var particles := CPUParticles2D.new()
 	particles.name = "SpawnBubbles"
-	particles.texture = ImageTexture.create_from_image(image)
+	particles.texture = PoisonBubbleTexture.make()
 	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	particles.visibility_rect = Rect2(-radius * 3.0, -radius * 3.0, radius * 6.0, radius * 6.0)
 	particles.amount = 42
 	particles.lifetime = 0.8
 	particles.preprocess = 0.45
@@ -99,8 +98,8 @@ func _build_telegraph_particles() -> void:
 	particles.gravity = Vector2(0.0, -22.0)
 	particles.initial_velocity_min = 14.0
 	particles.initial_velocity_max = 42.0
-	particles.scale_amount_min = 0.8
-	particles.scale_amount_max = 2.2
+	particles.scale_amount_min = 0.55
+	particles.scale_amount_max = 1.35
 	var ramp := Gradient.new()
 	ramp.offsets = PackedFloat32Array([0.0, 0.22, 0.65, 1.0])
 	ramp.colors = PackedColorArray([

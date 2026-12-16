@@ -1,15 +1,15 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-16 por `opencode-jorge`_
+_Actualizado 2026-12-16 por `opencode-jorge` (T-0176)_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `main` (T-0175 fusionado) |
+| Rama | `main` (T-0176 fusionado) |
 | Árbol | limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173) esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
-| Siguiente paso | F5 de Ruben en pradera (orbe en parábola, 20 % grande con nube `cloud` de 2 s, trayectoria verde y telegraph de burbujas), nieve, desierto y cementerio; si cuadra, `cerrado` |
+| Siguiente paso | F5 de Ruben en pradera (orbe en parábola, 20 % grande con nube `cloud` de 6 s y 72 px, explosión expandiéndose con burbujas, trayectoria verde y telegraph de burbujas redondas), nieve, desierto y cementerio; si cuadra, `cerrado` |
 | Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` sigue en el remoto sin fusionar |
 | Bloqueos | Ninguno |
 
@@ -55,6 +55,7 @@ _Actualizado 2026-12-16 por `opencode-jorge`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-16 | T-0176 | Veneno: burbujas redondas en el telegraph del charco, `PoisonBurst` expansivo en cada explosión de orbe y nube grande de 6 s y 72 px (doble) sin recortes de canvas. Sin F5 |
 | 2026-12-12 | T-0163 · T-0164 · T-0165 | *Wizard of the Embers/Frost/Void*: boss de desierto, nieve y cementerio, con sus kits de columna/charco, pinchos/onda y agujero negro/runa; toggle elemental en Ajustes |
 | 2026-12-12 | T-0082 | F5 en bloque: 54 tickets en `revision` y 32 en `resuelto` pasan a `cerrado`; roadmap, changelog y estado sincronizados |
 | 2026-12-11 | T-0139 | Los pickups del mundo miden todos 32 px: `_fit_icon_to_world_size()` en `item_pickup.gd` baja los iconos de 32×32 (collar de huesos de *Wolf Fang*, Wolf Claws, Mucus Potion, Sanguine Ruby) que salían al doble de grande. Docs y vault al día. Rama `enemy-changes`, sin F5 |

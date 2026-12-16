@@ -133,12 +133,21 @@ func poison_pool(world_position: Vector2, lifetime: float = 3.0, size: float = 1
 
 
 ## Poison gas burst on the ground: the Sprite Fusion `poison` recipe, kind `cloud`.
-func poison_cloud(world_position: Vector2, lifetime: float = 2.0, size: float = 0.7) -> void:
+func poison_cloud(world_position: Vector2, lifetime: float = 6.0, size: float = 1.4) -> void:
 	if not poison_vfx_enabled():
 		return
 	var cloud := SpriteFusionPoison.new()
 	add_child(cloud)
 	cloud.play_cloud(world_position, lifetime, size)
+
+
+## Expanding bubble ring of an orb impact (T-0175).
+func poison_burst(world_position: Vector2, max_radius: float = 26.0, big: bool = false) -> void:
+	if not poison_vfx_enabled():
+		return
+	var burst := PoisonBurst.new()
+	add_child(burst)
+	burst.play(world_position, max_radius, big)
 
 
 ## Whether the poison effects are on (Settings > VFX). The status itself keeps
