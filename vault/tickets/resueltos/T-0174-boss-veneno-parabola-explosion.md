@@ -1,6 +1,6 @@
 # T-0174 — Boss de veneno: orbe en parábola y explosión pequeña
 
-- **Estado:** `revision`
+- **Estado:** `resuelto`
 - **Dueño:** `opencode-jorge`
 - **Rama:** `fix/boss-veneno-parabola`
 - **Fecha:** 2026-12-16

@@ -6,7 +6,7 @@ _Actualizado 2026-12-16 por `opencode-jorge`_
 
 | Campo | Valor |
 |---|---|
-| Rama | `fix/boss-veneno-parabola` (T-0174; pendiente de fusionar a `main`) |
+| Rama | `main` (T-0174 fusionado) |
 | Árbol | limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173) esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
 | Siguiente paso | F5 de Ruben en pradera (orbe en parábola y explosión de 1 s de veneno, charco en el suelo), nieve, desierto y cementerio; si cuadra, `cerrado` |
