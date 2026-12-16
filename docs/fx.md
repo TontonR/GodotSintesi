@@ -413,9 +413,8 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   is the aura the wizard carries (3 arcs every 70 ms). `z_index` 5, above the blood and
   below the HUD, and every one-shot node frees itself.
 - **`SpriteFusionEnergy`** (`scripts/fx/spritefusion_energy.gd`): `play_charge(seconds)`
-  (orb growing in the hand, arcs and motes closing in) and `play_beam(from, to, seconds,
-  width)` (a jagged polyline in three passes with hot anchors at both ends). One draw call
-  per layer instead of a per-pixel fill: 320 px at 60 fps.
+  (orb growing in the hand, arcs and motes closing in). The horizontal `beam` left this
+  port in T-0184 with `electric_beam.gd`.
 - **Shock** (`FX.shock_screen()`): one rendered frame at `Engine.time_scale = 0` (two
   `process_frame` waits, since the signal fires before the draw), a cold white flash
   (alpha 0.55) held 0.2 s and faded over 1 s on its own `CanvasLayer` (9), above the red
@@ -427,6 +426,25 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   only the drawing and the flash go.
 - **Not verified in-engine**: closed without running Godot (repo rule). Parse, shader
   compile and feel are for the F5 inside a red-forest castle.
+
+## Storm sky strike (2026-12-16, T-0184)
+
+- **Strike** (`SpriteFusionLightning.play_strike(at, hit_delay, seed)`): the fourth and
+  last kind of the MIT `lightning` recipe is now ported. At the ground point it draws the
+  storm ceiling (24 clouds, dark body up to the cloud line, rim and two underside lines
+  that light up within 120 px of the strike column), the leader descending over 0.42 s
+  before the first hit, three bolts from `ground - 408 px` (main trunk plus forks, flicker
+  curve of the recipe, follow-ups at +0.4 s and +0.74 s), ground sparks (60, halved on
+  low quality), rising smoke, a warm scorch oval that cools into soot over 2.2 s and
+  crawling arcs on the floor right after each stroke. `hit_delay` is the instant of the
+  first bolt (default 0.62 s). FX shake and a cold flash fire through the `fx` group.
+- **Node** (`lightning_strike.gd`, `LightningStrike`): single floor warning ring with
+  rising sparks for `telegraph_time` (0.7 s, 0.6 s in phase 2), feet-based hit test
+  (radius 22 px + 4 px tolerance) and a `struck` signal; then it spawns the strike node
+  and frees itself after the burns fade. Replaces `electric_beam.gd` (deleted).
+- **Beam gone**: `SpriteFusionEnergy` keeps only `charge`; its beam mode and the
+  horizontal ray attack left the storm wizard. The `Lightning effects` toggle still
+  gates every drawing and the flash, never the damage.
 
 ## Elemental boss kits (2026-12-12, T-0163 / T-0164 / T-0165)
 

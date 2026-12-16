@@ -43,8 +43,9 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 - `dark_fire_column.gd` — Energy orb (`energy.ts`) + telegraph rune.
 - `wizard_bolt.gd` — Energy bolt + impact (`energy.ts`/`lightning.ts`).
 - `wizard_black_hole.gd` — Black Hole (`black-hole.ts`).
-- `electric_beam.gd`, `electric_bolt.gd`, `chain_nodes.gd`, `electric_wizard`
-  crackle and storm burst — `energy.ts` / `lightning.ts`.
+- `lightning_strike.gd`, `electric_bolt.gd`, `chain_nodes.gd`, `electric_wizard`
+  crackle and storm burst — `lightning.ts` (strike, arc, impact, crackle) and
+  `energy.ts` (charge). The old `electric_beam.gd` was removed in T-0184.
 
 ## Still NOT a Sprite Fusion recipe (reported)
 

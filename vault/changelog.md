@@ -2,6 +2,19 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Mago eléctrico: relámpago del cielo y fuera el rayo horizontal (T-0184)
+
+- `spritefusion_lightning.gd`: portado el kind `strike` de `lightning.ts`
+  (`play_strike(at, hit_delay, seed)`): techo de nubes de tormenta, líder que baja,
+  triple rayo desde el cielo, chispas y humo en el suelo, marca quemada y arcos que
+  reptan. `SpriteFusionEnergy` se queda solo con `charge`.
+- `lightning_strike.gd` (`LightningStrike`, nuevo): aro de aviso en el suelo 0,7 s
+  (0,6 en fase 2), 14 de daño en 22 px a los pies y lanzamiento del rayo.
+- `electric_wizard.gd`: `CAST_STRIKE` sustituye al beam (`_spawn_beam` y
+  `_second_beam` fuera); exports `strike_*` y dos pasadas en fase 2. Borrado
+  `electric_beam.gd/.uid`.
+- Docs (`enemies`, `fx`, `boss-fx-audit`, README de recetas) y vault al día. Sin F5.
+
 ## 2026-12-16 — Césped animado de la receta de luciérnagas (T-0182)
 
 - `fireflies.gd`: portado el `grass` de `assets/vfx/spritefusion/fireflies.ts`

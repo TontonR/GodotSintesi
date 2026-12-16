@@ -2248,3 +2248,17 @@ Toca `scripts/world/breakable_block.gd`, `docs/{loot,world}.md` y vault. Rama `f
 ## 2026-12-16 — `opencode-jorge` — T-0182 Césped animado de luciérnagas
 
 Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesped-animado-luciernagas`. Sin F5.
+
+## 2026-12-16 · `buffy` · Mago eléctrico: relámpago del cielo y fuera el rayo horizontal (T-0184)
+
+- Rama `feat/mago-electrico-relampago` desde `main`. A petición de Ruben: completar el
+  mago eléctrico con todos los efectos de Sprite Fusion; faltaba el `strike` de
+  `lightning.ts` y el beam horizontal (`energy.beam`) se borra.
+- `scripts/fx/spritefusion_lightning.gd`: modo `STRIKE` + `play_strike(at, hit_delay, seed)`
+  con nube de tormenta, líder, triple rayo, chispas, humo, marca quemada y arcos reptantes.
+- `scripts/enemies/lightning_strike.gd` (`LightningStrike`): aviso 0.7 s (0.6 en fase 2),
+  14 de daño en radio 22 px a los pies, señal `struck` y lanzamiento del rayo.
+- `scripts/enemies/electric_wizard.gd`: `CAST_STRIKE` en vez de `CAST_BEAM`; exports
+  `strike_*` y dos pasadas en fase 2. Borrados `electric_beam.gd/.uid`.
+- `scripts/fx/spritefusion_energy.gd`: solo `charge`; fuera `play_beam`.
+- Docs (`enemies`, `fx`, `boss-fx-audit`, README de recetas) y vault al día. Sin F5.
