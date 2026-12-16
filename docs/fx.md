@@ -463,15 +463,22 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 
 ## Storm sky strike polish and blindness (2026-12-16, T-0184 follow-up)
 
-- **Scale fix**: the first strike port drew the cloud and sky at twice the recipe's
-  height (`STRIKE_TOP` -408, cloud span -490..+260, radii 24-44), so the cloud sat above
-  the camera (visible top is ~-313 px from the floor). The cloud is now centred on the
-  strike spot (+/-300 px, 30 puffs in 3 layers) and sits between `floor - 270` and
-  `floor - 120`, fully on screen.
+- **Scale and cut fix**: the first strike port drew the cloud and sky at twice the
+  recipe's height (`STRIKE_TOP` -408, cloud span -490..+260, radii 24-44), so the cloud
+  sat above the camera (visible top is ~-313 px from the floor). The cloud is now centred
+  on the strike spot with four overlapping layers of round puffs across +/-620 px (20/26/
+  34/30 puffs: upper back mass, lower back mass, main and front) and sits between
+  `floor - 350` and `floor - 120`. The flat ceiling rect that showed a vertical cut on the
+  right is gone; puffs outside the camera rect are culled every frame (`_view_rect_local`)
+  so the cloud covers the whole viewport with soft scalloped edges and stays cheap.
 - **Less stiff lightning**: all bolts use the recipe's recursive forks and thick
   three-pass stroke plus soft glow; particles are simulated in the node (gravity, drag,
   floor bounce, streak trails, smoke, dust) instead of square CPUParticles2D dots;
   impact, chain and crackle follow the web recipe's behaviour and timing.
+- **Chain before damage**: `ChainNodes` starts the chain arcs in `_ready()` together
+  with the rings, so the arcs jump and crawl between the spots during the whole 0.7 s
+  warning (like the poison puddle's bubbles); on discharge the same chain node restarts
+  for 0.45 s and the impacts burst at each spot with the damage.
 - **Timing and aim**: the strike targets the player's current x at cast time, clamped to
   the hall and grounded, and warns for **0.2 s** (both phases; phase 2 still strikes
   twice, 0.9 s apart, re-aimed). The cloud appears at cast and the first bolt lands

@@ -62,9 +62,10 @@ const STRIKE_TOP := -204.0
 const STRIKE_LEAD := 0.42
 const STRIKE_GAP := 0.4
 const STRIKE_LIFE := 2.8
-const CLOUD_HALF := 300.0
-const CLOUD_TOP := -360.0
-const CLOUD_PUFFS := 30
+## Cloud half-width: wide enough to cover the whole viewport around the strike
+## point (visible range is about -334..+500 px from it), so no edge is cut on
+## screen. Puffs outside the camera are culled each frame.
+const CLOUD_HALF := 620.0
 
 ## Kind of effect this node is playing.
 var _mode: Mode = Mode.IMPACT
@@ -824,28 +825,27 @@ func _build_strike() -> void:
 
 func _build_clouds() -> void:
 	_strike_clouds.clear()
-	for i in CLOUD_PUFFS:
-		var fx := float(i) / float(CLOUD_PUFFS - 1)
-		var x := lerpf(-CLOUD_HALF, CLOUD_HALF, fx) + (_hash(float(i), 1.0) - 0.5) * 36.0
-		var layer := i % 3
-		var y := STRIKE_TOP
-		var r := 30.0
-		match layer:
-			0:
-				y = STRIKE_TOP - 6.0 + _hash(float(i), 2.0) * 16.0
-				r = 34.0 + _hash(float(i), 3.0) * 20.0
-			1:
-				y = STRIKE_TOP + 18.0 + _hash(float(i), 2.0) * 22.0
-				r = 24.0 + _hash(float(i), 3.0) * 16.0
-			_:
-				y = STRIKE_TOP + 36.0 + _hash(float(i), 2.0) * 20.0
-				r = 16.0 + _hash(float(i), 3.0) * 12.0
+	# Four overlapping layers, all round puffs: upper back mass (covers the top
+	# of the screen), lower back mass, billowing main layer and the front edge.
+	_add_cloud_layer(0, 20, 104.0, 140.0, STRIKE_TOP - 104.0, STRIKE_TOP - 64.0, 10.0)
+	_add_cloud_layer(1, 26, 54.0, 80.0, STRIKE_TOP - 24.0, STRIKE_TOP + 4.0, 12.0)
+	_add_cloud_layer(2, 34, 26.0, 44.0, STRIKE_TOP + 16.0, STRIKE_TOP + 40.0, 10.0)
+	_add_cloud_layer(3, 30, 16.0, 28.0, STRIKE_TOP + 36.0, STRIKE_TOP + 56.0, 8.0)
+
+
+func _add_cloud_layer(layer: int, count: int, r_min: float, r_max: float, y_min: float, y_max: float, jitter: float) -> void:
+	for i in count:
+		var fx := float(i) / float(maxi(count - 1, 1))
+		var h := float(layer * 100 + i)
+		var x := lerpf(-CLOUD_HALF, CLOUD_HALF, fx) + (_hash(h, 1.0) - 0.5) * jitter * 2.0
+		var y := lerpf(y_min, y_max, _hash(h, 2.0))
+		var r := lerpf(r_min, r_max, _hash(h, 3.0))
 		_strike_clouds.append({
 			"x": x,
 			"y": y,
 			"r": r,
 			"layer": layer,
-			"phase": _hash(float(i), 4.0) * 10.0,
+			"phase": _hash(h, 4.0) * 10.0,
 		})
 
 
@@ -1026,33 +1026,39 @@ func _draw_leader(paths: Array, reach: float) -> void:
 				_glow_circles(a, 6.0, DEEP, 0.25)
 
 
-## Storm ceiling above the strike: three layers of puffs that drift and breathe,
-## a solid dark mass above them, lit rims and underside arcs near the strike
-## column, and inner arcs that give the cloud volume.
+## Storm ceiling above the strike: four layers of round puffs that drift and
+## breathe, lit rims and underside arcs near the strike column, and inner arcs
+## that give the cloud volume. Only puffs inside the camera are drawn: the
+## cloud is wider than the viewport so its edges never cut on screen.
 func _draw_storm_clouds(t: float, lit: float) -> void:
 	if _strike_clouds.is_empty():
 		return
+	var view := _view_rect_local()
 	var puffs: Array[Dictionary] = []
 	for cloud in _strike_clouds:
 		var ph := float(cloud["phase"])
-		puffs.append({
-			"x": float(cloud["x"]) + _noise(t * 0.35 + ph, 9.0) * 4.0,
-			"y": float(cloud["y"]) + sin(t * 0.9 + ph) * 1.5,
-			"r": float(cloud["r"]) + sin(t * 1.3 + ph * 2.0) * 1.2,
-			"layer": int(cloud["layer"]),
-		})
-	draw_rect(Rect2(-CLOUD_HALF - 80.0, CLOUD_TOP, (CLOUD_HALF + 80.0) * 2.0, (STRIKE_TOP - 4.0) - CLOUD_TOP), CLOUD_BACK, true)
-	for layer in 3:
+		var cx := float(cloud["x"]) + _noise(t * 0.35 + ph, 9.0) * 4.0
+		var cy := float(cloud["y"]) + sin(t * 0.9 + ph) * 1.5
+		var cr := float(cloud["r"]) + sin(t * 1.3 + ph * 2.0) * 1.2
+		var margin := cr + 16.0
+		if cx + margin < view.position.x or cx - margin > view.end.x:
+			continue
+		if cy + margin < view.position.y or cy - margin > view.end.y:
+			continue
+		puffs.append({"x": cx, "y": cy, "r": cr, "layer": int(cloud["layer"])})
+	for layer in 4:
 		for puff in puffs:
 			if int(puff["layer"]) != layer:
 				continue
 			var cx := float(puff["x"])
 			var cy := float(puff["y"])
 			var r := float(puff["r"])
-			var body := CLOUD_BACK if layer == 0 else (CLOUD_BODY if layer == 1 else CLOUD_UNDER.darkened(0.3))
+			var body := CLOUD_BACK if layer < 2 else (CLOUD_BODY if layer == 2 else CLOUD_UNDER.darkened(0.3))
 			draw_circle(Vector2(cx, cy), r + 2.0, body, true, -1.0, false)
-			_draw_cloud_rim(cx, cy, r, layer, lit)
-			if layer > 0:
+			if layer < 2:
+				_draw_cloud_back_rim(cx, cy, r, layer, lit)
+			else:
+				_draw_cloud_rim(cx, cy, r, lit)
 				var iy := cy - 8.0 + float(layer % 3) * 2.0
 				_draw_cloud_inner(cx, iy, r * 0.68, lit)
 	if lit > 0.05:
@@ -1061,8 +1067,18 @@ func _draw_storm_clouds(t: float, lit: float) -> void:
 			_glow_circles(Vector2(float(gx), gy - 4.0), 46.0, DEEP, 0.45 * lit * maxf(0.0, 1.0 - absf(float(gx)) / 160.0))
 
 
-func _draw_cloud_rim(cx: float, cy: float, r: float, layer: int, lit: float) -> void:
-	var chunks := 8
+## Rect of the viewport in local coordinates, with a small margin.
+func _view_rect_local() -> Rect2:
+	var size := get_viewport_rect().size
+	var center := global_position
+	var cam := get_viewport().get_camera_2d()
+	if cam != null:
+		center = cam.get_screen_center_position()
+	return Rect2(center - global_position - size * 0.5, size).grow(24.0)
+
+
+func _draw_cloud_back_rim(cx: float, cy: float, r: float, layer: int, lit: float) -> void:
+	var chunks := 4
 	for c in chunks:
 		var a0 := PI * float(c) / float(chunks)
 		var a1 := PI * float(c + 1) / float(chunks)
@@ -1074,18 +1090,33 @@ func _draw_cloud_rim(cx: float, cy: float, r: float, layer: int, lit: float) -> 
 			rim_col = SKY
 		elif l > 0.2:
 			rim_col = BOLT
-		if layer == 0:
-			rim_col = rim_col.darkened(0.25)
+		rim_col = rim_col.darkened(0.3 if layer == 0 else 0.15)
+		draw_arc(Vector2(cx, cy), r, a0, a1, 4, rim_col, 1.0, false)
+
+
+func _draw_cloud_rim(cx: float, cy: float, r: float, lit: float) -> void:
+	var chunks := 5
+	for c in chunks:
+		var a0 := PI * float(c) / float(chunks)
+		var a1 := PI * float(c + 1) / float(chunks)
+		var mid_a := (a0 + a1) * 0.5
+		var mx := cx + cos(mid_a) * r
+		var l := lit * maxf(0.0, 1.0 - absf(mx) / 120.0)
+		var rim_col := CLOUD_RIM
+		if l > 0.55:
+			rim_col = SKY
+		elif l > 0.2:
+			rim_col = BOLT
 		draw_arc(Vector2(cx, cy), r, a0, a1, 5, rim_col, 1.0, false)
 		var under_col := BOLT if l > 0.55 else CLOUD_UNDER
 		draw_arc(Vector2(cx, cy), r - 2.0, a0 + 0.04, a1 - 0.04, 5, Color(under_col, 0.85), 1.0, false)
-	draw_arc(Vector2(cx, cy), r + 1.5, 0.1, PI - 0.1, 10, Color(CLOUD_BODY, 0.55), 1.0, false)
-	draw_arc(Vector2(cx, cy), r + 2.5, 0.2, PI - 0.2, 10, Color(CLOUD_BODY, 0.28), 1.0, false)
-	draw_arc(Vector2(cx, cy), r - 3.5, 0.15, PI - 0.15, 10, Color(CLOUD_UNDER, 0.45), 1.0, false)
+	draw_arc(Vector2(cx, cy), r + 1.5, 0.1, PI - 0.1, 8, Color(CLOUD_BODY, 0.55), 1.0, false)
+	draw_arc(Vector2(cx, cy), r + 2.5, 0.2, PI - 0.2, 8, Color(CLOUD_BODY, 0.28), 1.0, false)
+	draw_arc(Vector2(cx, cy), r - 3.5, 0.15, PI - 0.15, 8, Color(CLOUD_UNDER, 0.45), 1.0, false)
 
 
 func _draw_cloud_inner(cx: float, cy: float, r: float, lit: float) -> void:
-	var chunks := 4
+	var chunks := 2
 	for c in chunks:
 		var a0 := 0.2 + (PI - 0.4) * float(c) / float(chunks)
 		var a1 := 0.2 + (PI - 0.4) * float(c + 1) / float(chunks)
@@ -1100,7 +1131,7 @@ func _draw_cloud_inner(cx: float, cy: float, r: float, lit: float) -> void:
 func _cloud_base_y(puffs: Array[Dictionary], x: float) -> float:
 	var best := STRIKE_TOP
 	for puff in puffs:
-		if int(puff["layer"]) == 0:
+		if int(puff["layer"]) < 2:
 			continue
 		var dx := x - float(puff["x"])
 		var r := float(puff["r"])

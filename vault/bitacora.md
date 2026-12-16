@@ -2280,3 +2280,13 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `shock_screen()` a alfa 0.8, 0.3 s de hold y 1.3 s de fade; `damage_flash()` acepta
   `hold`/`fade`.
 - Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.
+
+## 2026-12-16 · `buffy` · Cadena visible antes del daño y nube sin cortes (T-0184)
+
+- `scripts/enemies/chain_nodes.gd`: los arcos de la cadena se crean en `_ready()` junto
+  a los aros y se ven saltar entre los puntos durante el aviso de 0.7 s (como las
+  burbujas del charco de veneno); al golpear se relanzan 0.45 s con los impactos.
+- `scripts/fx/spritefusion_lightning.gd`: nube rehecha en 4 capas de puffs redondos
+  (20/26/34/30, ±620 px) con culling de lo que queda fuera de cámara; fuera el
+  rectángulo plano que la cortaba en vertical.
+- Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.

@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Mago eléctrico: cadena visible antes del daño y nube sin cortes (T-0184)
+
+- `chain_nodes.gd`: los arcos de la cadena se lanzan en `_ready()` con los aros y se ven
+  durante todo el aviso de 0.7 s; al hacer daño se relanzan 0.45 s con los impactos.
+- `spritefusion_lightning.gd`: nube en 4 capas de puffs redondos (±620 px) con culling
+  por cámara; fuera el rectángulo que la cortaba en vertical.
+- Docs (`fx`, `enemies`) y vault al día. Sin F5.
+
 ## 2026-12-16 — Mago eléctrico: pulido de FX eléctricos, nube e impactos (T-0184)
 
 - `spritefusion_lightning.gd`: rayos con horquillas recursivas y trazo grueso de tres

@@ -55,7 +55,7 @@ _Actualizado 2026-12-16 por `opencode-jorge` (T-0182) y `buffy` (T-0184, pulido 
 
 | Fecha | Ticket | Qué |
 |---|---|---|
-| 2026-12-16 | T-0184 | Mago eléctrico: portado `lightning.strike` (nubes, líder, triple rayo, chispas, quemadura) en `SpriteFusionLightning` y nuevo `LightningStrike`; fuera el beam horizontal (`electric_beam.gd` borrado y `SpriteFusionEnergy` solo `charge`). Pulido: nube centrada a escala de la receta, rayos con horquillas y trazo grueso, partículas propias, `impact` en cada rayo, aviso de 0.2 s con el rayo visual naciendo con el aro y flash de ceguera reforzado (strike y shock). Sin F5 |
+| 2026-12-16 | T-0184 | Mago eléctrico: portado `lightning.strike` (nubes, líder, triple rayo, chispas, quemadura) en `SpriteFusionLightning` y nuevo `LightningStrike`; fuera el beam horizontal (`electric_beam.gd` borrado y `SpriteFusionEnergy` solo `charge`). Pulido: nube centrada a escala de la receta, rayos con horquillas y trazo grueso, partículas propias, `impact` en cada rayo, aviso de 0.2 s con el rayo visual naciendo con el aro y flash de ceguera reforzado (strike y shock); cadena visible durante el aviso antes del daño y nube en 4 capas sin cortes. Sin F5 |
 | 2026-12-16 | T-0182 | Césped animado de la receta `fireflies` portado a `fireflies.gd`, en capa de fondo (z 0) y con la misma noche/bosque/toggle. Sin F5 |
 | 2026-12-16 | T-0181 | Cajas: al romper, moneda al aire 50/50 entre 1–3 monedas o un consumible aleatorio (nunca ambos). Sin F5 |
 | 2026-12-16 | T-0180 | Inventario: fuera la línea amarilla de stats del panel derecho (`ItemStats`, `_stats_text`, tema y claves `inv.stat_*`). Sin F5 |

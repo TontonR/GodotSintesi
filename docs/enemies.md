@@ -310,7 +310,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   electric yellow (0.95, 0.85, 0.3).
 - **Chain (main attack)**: `chain_nodes.gd` places 3 spots on the floor (4 in phase 2),
   one under the player and the rest to the sides, clamped to the hall and grounded. 0.7 s
-  of ring plus rising sparks, then bolts chain them and every spot bursts. **9 damage per
+  of ring plus rising sparks, and the chain arcs are already jumping between the spots
+  during the whole warning (like the poison puddle's bubbles before the pool opens);
+  when the ring closes the chain flashes again and every spot bursts. **9 damage per
   spot** the player's feet are standing on (radius 16 px); the arcs between spots are
   visual only. Stepping out of the ring is the whole dodge.
 - **Sky strike**: `lightning_strike.gd` (T-0184, replaces the horizontal beam) marks the

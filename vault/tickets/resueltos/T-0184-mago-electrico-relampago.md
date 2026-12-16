@@ -65,6 +65,17 @@ en la web), añadir `impact` a los impactos de los rayos y aumentar la ceguera (
   y fade 1.3 s (antes 0.55, 0.2 s y 1.0 s).
 - Docs (`fx`, `enemies`) y vault al día. Sin F5.
 
+### Segunda pasada 2026-12-16
+
+- `scripts/enemies/chain_nodes.gd`: la cadena de arcos se lanza en `_ready()` con los
+  aros, así que se ve saltar entre los puntos durante todo el aviso de 0.7 s (como las
+  burbujas del charco de veneno); al cerrar el aro se relanza 0.45 s junto a los
+  impactos y el daño. `_burst_spots()` solo crea los impactos.
+- `scripts/fx/spritefusion_lightning.gd`: fuera el rectángulo plano de techo que cortaba
+  la nube en vertical; ahora 4 capas de puffs redondos (20/26/34/30) en ±620 px con
+  culling de los que quedan fuera de cámara (`_view_rect_local`), cubriendo toda la
+  pantalla con bordes redondeados.
+
 ## Resultado
 
 - El mago eléctrico usa los cuatro kinds de `lightning.ts` (strike, arc/chain, impact
@@ -72,6 +83,8 @@ en la web), añadir `impact` a los impactos de los rayos y aumentar la ceguera (
 - El rayo del cielo apunta a la posición del jugador en el lanzamiento, la nube y el aro
   aparecen juntos y el impacto llega 0.2 s después, con `impact` en el suelo y flash
   frío reforzado; el shock al recibir un golpe también es más fuerte y largo.
+- La cadena de puntos enseña sus arcos durante el aviso antes de hacer daño y la nube
+  cubre todo el ancho sin cortarse.
 - Sin F5 ni `--check-only` (regla de no lanzar Godot sin petición).
 - Pendiente de F5 en un castillo de bosque rojo: aspecto de la nube centrada, del rayo
   triple con impactos, del flash frío y del aviso de 0.2 s a 1× y 2×.

@@ -2,10 +2,12 @@ class_name ChainNodes
 extends Node2D
 ## Chain of electric points of the storm wizard (T-0161): three (four in the
 ## second phase) spots on the hall floor light up with a ring and rising
-## sparks, and 0.7 s later the chain arcs jumps between them while every spot
-## bursts. Only the spots hurt (9, radius 16 px), never the arc between them:
-## walking out of a ring is the whole dodge, the chain is the show.
-## Everything is drawn in code; the damage keeps working with the VFX off.
+## sparks while the chain arcs already jump between them, like the poison
+## puddle's bubbles warn before the pool opens. 0.7 s later the chain flashes
+## again and every spot bursts, dealing damage. Only the spots hurt (9, radius
+## 16 px), never the arc between them: walking out of a ring is the whole
+## dodge. Everything is drawn in code; the damage keeps working with the VFX
+## off.
 
 ## Emitted once the chain has fired, with how many spots caught the player.
 signal zapped(hits: int)
@@ -30,6 +32,8 @@ var _points := PackedVector2Array()
 var _caster: Node2D
 var _age := 0.0
 var _struck := false
+## Chain arcs visible during the telegraph and re-triggered on the hit.
+var _chain: SpriteFusionLightning
 
 
 ## Called by the wizard before adding the node: world-space spots on the floor,
@@ -45,6 +49,8 @@ func _ready() -> void:
 	# Above the floor decor, below the enemies and the player.
 	z_index = 4
 	set_process(true)
+	# The arcs are already visible during the whole warning window.
+	_start_chain(telegraph_time + 0.35)
 
 
 func _process(delta: float) -> void:
@@ -65,6 +71,9 @@ func _strike() -> void:
 	_struck = true
 	var hits := _hit_player()
 	_burst_spots()
+	# The same chain flashes again on the hit, together with the impacts.
+	if _chain != null and is_instance_valid(_chain):
+		_chain.play_chain(_points, 0.45)
 	zapped.emit(hits)
 
 
@@ -90,7 +99,22 @@ func _hit_player() -> int:
 	return hits
 
 
-## An impact on each spot plus one lightning chaining all of them.
+## Creates (or restarts) the chain arcs on the arena, in world space, so they
+## outlive this node. `seconds` is how long they flicker before fading.
+func _start_chain(seconds: float) -> void:
+	if not _vfx_enabled() or _points.size() < 2:
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	if _chain == null or not is_instance_valid(_chain):
+		_chain = SpriteFusionLightning.new()
+		_chain.name = "Chain"
+		parent.add_child(_chain)
+	_chain.play_chain(_points, seconds)
+
+
+## An impact on each spot (the chain itself is already alive).
 func _burst_spots() -> void:
 	if not _vfx_enabled():
 		return
@@ -101,10 +125,6 @@ func _burst_spots() -> void:
 		var impact := SpriteFusionLightning.new()
 		parent.add_child(impact)
 		impact.play_impact(point, 0.9, 0.0)
-	if _points.size() >= 2:
-		var chain := SpriteFusionLightning.new()
-		parent.add_child(chain)
-		chain.play_chain(_points, telegraph_time * 0.5 + 0.1)
 
 
 # ---------------------------------------------------------------------------
