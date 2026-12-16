@@ -97,7 +97,6 @@ func _ready() -> void:
 	_big = randf() < big_chance
 	collision_layer = 8
 	collision_mask = 2
-	monitoring = true
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = hit_radius * (big_scale if _big else 1.0)
@@ -118,14 +117,6 @@ func _physics_process(delta: float) -> void:
 	global_position += _velocity * delta
 	_update_trajectory_line()
 	queue_redraw()
-	# Burst a little above the floor instead of touching it.
-	var surface := GroundProbe.cast_down(get_world_2d().direct_space_state, global_position, 96.0)
-	if not is_nan(surface):
-		var floor_y := surface - ground_clearance
-		if global_position.y >= floor_y:
-			global_position.y = floor_y
-			burst()
-			return
 	if _age >= _flight_time or _age >= lifetime:
 		if _age >= _flight_time:
 			global_position = _target
@@ -136,6 +127,14 @@ func _physics_process(delta: float) -> void:
 ## remembered target. Horizontal speed sets the flight time.
 func _launch() -> void:
 	_launched = true
+	# Keep the impact point above the floor so the orb always bursts before touching it.
+	var surface := GroundProbe.cast_down(
+		get_world_2d().direct_space_state,
+		Vector2(_target.x, minf(global_position.y, _target.y) - 160.0),
+		512.0
+	)
+	if not is_nan(surface):
+		_target.y = minf(_target.y, surface - ground_clearance)
 	var dx := _target.x - global_position.x
 	var dy := _target.y - global_position.y
 	_flight_time = clampf(absf(dx) / maxf(speed, 1.0), 0.2, maxf(lifetime - 0.05, 0.09))

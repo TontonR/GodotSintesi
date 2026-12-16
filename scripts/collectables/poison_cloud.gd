@@ -63,7 +63,6 @@ func _ready() -> void:
 		collision_mask |= 4
 	if hits_player:
 		collision_mask |= 2
-	monitoring = true
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = radius
