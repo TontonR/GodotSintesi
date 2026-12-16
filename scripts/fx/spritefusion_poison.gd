@@ -187,7 +187,7 @@ func _cloud_splash() -> void:
 			"life": 1.2,
 			"big": _rng.randf() < 0.4,
 		})
-	for i in 16:
+	for i in 26:
 		var angle := -PI * 0.5 + _rng.randf_range(-1.4, 1.4)
 		var speed := _rng.randf_range(60.0, 220.0)
 		_add_gas(
@@ -277,8 +277,8 @@ func _step(delta: float) -> void:
 ## over a wide ground-hugging area instead of along a pool surface.
 func _step_cloud(delta: float) -> void:
 	var live := is_live()
-	var spread := 70.0 * size
-	if live and _rng.randf() < 0.10 * 60.0 * delta:
+	var spread := 62.0 * size
+	if live and _rng.randf() < 0.20 * 60.0 * delta:
 		_add_gas(
 			_ground.x + _rng.randf_range(-0.8, 0.8) * spread,
 			_ground.y - _rng.randf_range(10.0, 40.0),
@@ -499,9 +499,12 @@ func _draw_gas() -> void:
 		var tone := TONES[4] if _hashf(i, 70) < 0.5 else TONES[3].lerp(TONES[4], 0.4)
 		var colour := tone.lerp(TONES[6], clampf(age / maxf(0.001, life), 0.0, 1.0) * 0.85)
 		var boost := 1.35 if _is_cloud else 1.0
-		_alpha_disc(x, y, r * 1.08, colour, fade * 0.26 * boost)
-		_alpha_disc(x + r * 0.05, y + r * 0.08, r * 0.76, colour, fade * 0.34 * boost)
-		_alpha_disc(x - r * 0.22, y - r * 0.3, r * 0.48, colour.lerp(TONES[1], 0.22), fade * 0.24 * boost)
+		# Each puff keeps its own opacity so the gas reads layered instead of flat.
+		var vary := 0.6 + 0.4 * fmod(float(puff["seed"]), 1.0)
+		_alpha_disc(x, y, r * 1.08, colour, fade * 0.16 * vary * boost)
+		_alpha_disc(x + r * 0.05, y + r * 0.08, r * 0.76, colour, fade * 0.22 * vary * boost)
+		_alpha_disc(x - r * 0.22, y - r * 0.3, r * 0.48, colour.lerp(TONES[1], 0.22), fade * 0.13 * vary * boost)
+		_alpha_disc(x + r * 0.3, y - r * 0.1, r * 0.34, colour, fade * 0.1 * (1.0 - 0.4 * fmod(float(puff["seed"]), 1.0)) * boost)
 
 
 func _draw_drops() -> void:

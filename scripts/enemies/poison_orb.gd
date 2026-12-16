@@ -44,7 +44,7 @@ const CLOUD_SCRIPT := preload("res://scripts/collectables/poison_cloud.gd")
 ## Damage multiplier of the big variant.
 @export var big_damage_multiplier: float = 2.0
 ## Radius of the big orb's poison cloud (px).
-@export var big_cloud_radius: float = 72.0
+@export var big_cloud_radius: float = 58.0
 ## Seconds the big orb's poison cloud lasts.
 @export var big_cloud_lifetime: float = 6.0
 ## Seconds between damage ticks of the big cloud.
@@ -52,7 +52,7 @@ const CLOUD_SCRIPT := preload("res://scripts/collectables/poison_cloud.gd")
 ## Seconds of poison applied by each big cloud tick.
 @export var big_cloud_poison_seconds: float = 1.0
 ## Sprite Fusion cloud visual size.
-@export var big_cloud_visual_size: float = 1.4
+@export var big_cloud_visual_size: float = 1.12
 ## Points kept in the green trajectory line.
 @export var trail_points: int = 14
 

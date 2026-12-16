@@ -30,7 +30,7 @@ func _spawn_bubbles() -> void:
 	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	particles.one_shot = true
 	particles.explosiveness = 0.9
-	particles.amount = 32 if _big else 20
+	particles.amount = 16 if _big else 10
 	particles.lifetime = 0.6
 	particles.local_coords = false
 	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
