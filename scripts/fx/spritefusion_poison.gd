@@ -456,7 +456,7 @@ func _draw_bubbles() -> void:
 		var k := (_time - float(bubble["t0"])) / maxf(0.001, float(bubble["life"]))
 		var r := float(bubble["r"]) * (0.3 + 0.7 * _out_cubic(k * 1.3))
 		var bx := float(bubble["x"])
-		var sy := float(bubble["y"]) if _is_cloud and bubble.has("y") else _surface(bx, _ground.x, _ground.y, _width())
+		var sy: float = float(bubble["y"]) if _is_cloud and bubble.has("y") else _surface(bx, _ground.x, _ground.y, _width())
 		var y := floorf(sy - r)
 		while y <= float(sy):
 			var x := floorf(bx - r - 1.0)
