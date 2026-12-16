@@ -2224,3 +2224,7 @@ Toca `scripts/fx/spritefusion_poison.gd`, `scripts/fx.gd`, `scripts/collectables
 ## 2026-12-16 — `opencode-jorge` — T-0176 Burbujas del telegraph, explosión expansiva y nube de 6 s
 
 Toca `scripts/fx/{poison_bubble_tex,poison_burst,spritefusion_poison}.gd`, `scripts/fx.gd`, `scripts/enemies/{poison_orb,poison_puddle}.gd`, `docs/{enemies,fx,boss-fx-audit}.md` y vault. Rama `fix/veneno-burbujas-nube`. Sin F5.
+
+## 2026-12-16 — `opencode-jorge` — T-0177 Burbujas de Sprite Fusion y orbe al suelo
+
+Toca `scripts/fx/{poison_bubble_tex,poison_burst}.gd`, `scripts/enemies/{poison_orb,poison_puddle}.gd`, `docs/{enemies,fx,boss-fx-audit}.md` y vault. Rama `fix/veneno-burbujas-sf-y-suelo`. Sin F5.

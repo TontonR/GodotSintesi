@@ -1,15 +1,15 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-16 por `opencode-jorge` (T-0176)_
+_Actualizado 2026-12-16 por `opencode-jorge` (T-0177)_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `main` (T-0176 fusionado) |
+| Rama | `main` (T-0177 fusionado) |
 | Árbol | limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173) esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
-| Siguiente paso | F5 de Ruben en pradera (orbe en parábola, 20 % grande con nube `cloud` de 6 s y 72 px, explosión expandiéndose con burbujas, trayectoria verde y telegraph de burbujas redondas), nieve, desierto y cementerio; si cuadra, `cerrado` |
+| Siguiente paso | F5 de Ruben en pradera (orbe en parábola, 20 % grande con nube `cloud` de 6 s y 72 px, explosión expandiéndose con burbujas del recipe, trayectoria verde y telegraph de burbujas del recipe; el orbe debe tocar el suelo), nieve, desierto y cementerio; si cuadra, `cerrado` |
 | Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` sigue en el remoto sin fusionar |
 | Bloqueos | Ninguno |
 
@@ -55,6 +55,7 @@ _Actualizado 2026-12-16 por `opencode-jorge` (T-0176)_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-16 | T-0177 | Veneno: burbujas del recipe `poison` de Sprite Fusion en telegraph y `PoisonBurst` (sin cuadros de `poison_tick`) y orbe que apunta al suelo bajo el jugador. Sin F5 |
 | 2026-12-16 | T-0176 | Veneno: burbujas redondas en el telegraph del charco, `PoisonBurst` expansivo en cada explosión de orbe y nube grande de 6 s y 72 px (doble) sin recortes de canvas. Sin F5 |
 | 2026-12-12 | T-0163 · T-0164 · T-0165 | *Wizard of the Embers/Frost/Void*: boss de desierto, nieve y cementerio, con sus kits de columna/charco, pinchos/onda y agujero negro/runa; toggle elemental en Ajustes |
 | 2026-12-12 | T-0082 | F5 en bloque: 54 tickets en `revision` y 32 en `resuelto` pasan a `cerrado`; roadmap, changelog y estado sincronizados |

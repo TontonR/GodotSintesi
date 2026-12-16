@@ -5,9 +5,9 @@ extends Node2D
 ## read as an explosion instead of a flat puff.
 
 const DURATION := 0.5
-const RING_TONE := Color(0.7, 1.0, 0.42, 1.0)
-const INNER_TONE := Color(0.88, 1.0, 0.55, 1.0)
-const GLOW_TONE := Color(0.45, 0.86, 0.28, 1.0)
+const RING_TONE := Color(0.812, 1.0, 0.388, 1.0)
+const INNER_TONE := Color(0.965, 1.0, 0.761, 1.0)
+const GLOW_TONE := Color(0.333, 0.725, 0.184, 1.0)
 
 var _age: float = 0.0
 var _max_radius: float = 26.0
@@ -30,7 +30,7 @@ func _spawn_bubbles() -> void:
 	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	particles.one_shot = true
 	particles.explosiveness = 0.9
-	particles.amount = 28 if _big else 16
+	particles.amount = 32 if _big else 20
 	particles.lifetime = 0.6
 	particles.local_coords = false
 	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
@@ -42,15 +42,15 @@ func _spawn_bubbles() -> void:
 	particles.initial_velocity_max = _max_radius * 1.9
 	particles.damping_min = _max_radius * 1.4
 	particles.damping_max = _max_radius * 2.2
-	particles.scale_amount_min = 0.6
-	particles.scale_amount_max = 1.7 if _big else 1.3
+	particles.scale_amount_min = 0.55
+	particles.scale_amount_max = 1.6 if _big else 1.25
 	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.2, 0.65, 1.0])
+	ramp.offsets = PackedFloat32Array([0.0, 0.15, 0.7, 1.0])
 	ramp.colors = PackedColorArray([
-		Color(INNER_TONE, 0.0),
-		INNER_TONE,
-		RING_TONE,
-		Color(GLOW_TONE, 0.0),
+		Color(1.0, 1.0, 1.0, 0.0),
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.0),
 	])
 	particles.color_ramp = ramp
 	add_child(particles)
