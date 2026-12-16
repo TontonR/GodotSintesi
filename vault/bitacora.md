@@ -2240,3 +2240,7 @@ Toca `scripts/structures/castle/{castle_painter,castle_layout,castle_tiles}.gd`,
 ## 2026-12-16 — `opencode-jorge` — T-0180 Inventario sin línea amarilla de stats
 
 Toca `scenes/inventory/inventory_screen.{tscn,gd}`, `resources/ui/game_theme.tres`, `scripts/game_settings.gd`, `docs/ui.md` y vault. Rama `fix/inventario-quitar-stats-amarillos`. Sin F5.
+
+## 2026-12-16 — `opencode-jorge` — T-0181 Cajas: o monedas o consumible aleatorio
+
+Toca `scripts/world/breakable_block.gd`, `docs/{loot,world}.md` y vault. Rama `feat/cajas-monedas-o-consumibles`. Sin F5.
