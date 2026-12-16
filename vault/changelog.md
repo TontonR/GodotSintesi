@@ -2,6 +2,15 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Arena: laterales como muros sólidos con borde y base oscura (T-0179)
+
+- `castle_painter.gd`: `_paint_flanks()` eliminado; los flancos son celdas sólidas en la capa
+  `Walls`, autotiladas con el marco: borde superior y exterior continuando la esquina,
+  cuerpo `SOLID_FILL` (25) y base totalmente oscura bajo la línea del suelo.
+- El ladrillo rosa `STONE_BODY` queda solo en los torreones de las puertas y en el fondo de
+  las plantas normales; `build_plain()` ya no registra `SOLID_FILL`.
+- `docs/dungeon.md` y T-0179 al día. Sin F5.
+
 ## 2026-12-16 — Veneno: pulir burbujas y nube grande (T-0178)
 
 - `poison_puddle.gd`: burbujas del telegraph 50 → 25; `poison_burst.gd`: 20/32 → 10/16.
