@@ -335,8 +335,16 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   the bottom of the view as fallbacks) inside the camera's visible world rect (the zoom is
   divided out). Anything that leaves the view is re-seeded on the far side, so walking never
   leaves a screen without fireflies and nothing is created or freed.
-- **Cost and toggles**: one `_draw()` with ~26 rects per frame (no particles, no nodes per
-  firefly), count × `density` × `GameSettings.particle_scale()`; **Fireflies at night** in
+- **Swaying grass (2026-12-16, T-0182)**: the recipe's `grass` layer is ported too: one blade
+  every 1.6 world px (hash jitter), 2–7 px tall (15 % add 4 px), 3 dark green tones with a
+  lighter tip, swaying with `noise(t * 0.7 + x * 0.04, 9) * 1.6 * u²`. It follows the real
+  `ground_y_at()` per tile and draws in `GrassLayer`, a child of `Fireflies` with absolute
+  `z_index` 0, so it sits behind the player and entities while the fireflies stay at z 5.
+  Same night/biome/fade/VFX gating; all visible blades (recipe's front 25 % included) draw
+  in that background layer, no particles and no stored nodes.
+- **Cost and toggles**: one `_draw()` with ~26 rects per frame for the fireflies plus the
+  visible grass blades (1 px rect per row, ~480 blades max on screen), count × `density` ×
+  `GameSettings.particle_scale()`; **Fireflies at night** in
   Settings → video (`VfxSettings.fireflies_enabled`, `[vfx] fireflies`, EN/ES).
 - **Review**: `tools/fireflies_shot.gd` runs the cycle, captures `/tmp/fireflies_shots/`
   at night, with the toggle off and back in daytime, and prints the pool, the view and the

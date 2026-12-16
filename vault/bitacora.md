@@ -2244,3 +2244,7 @@ Toca `scenes/inventory/inventory_screen.{tscn,gd}`, `resources/ui/game_theme.tre
 ## 2026-12-16 — `opencode-jorge` — T-0181 Cajas: o monedas o consumible aleatorio
 
 Toca `scripts/world/breakable_block.gd`, `docs/{loot,world}.md` y vault. Rama `feat/cajas-monedas-o-consumibles`. Sin F5.
+
+## 2026-12-16 — `opencode-jorge` — T-0182 Césped animado de luciérnagas
+
+Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesped-animado-luciernagas`. Sin F5.
