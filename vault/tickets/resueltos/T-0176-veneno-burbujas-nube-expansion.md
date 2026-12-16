@@ -46,4 +46,5 @@
 - Nube grande: `big_cloud_lifetime = 6.0`, `big_cloud_radius = 72.0`,
   `big_cloud_visual_size = 1.4`; canvas de Sprite Fusion ampliado a 360×192.
 - Telegraph del charco con burbujas 9×9 redondas en lugar del cuadro 2×2.
+- Quitado `visibility_rect` de los `CPUParticles2D` (esa propiedad no existe en Godot 4 y rompía el skeleton del telegraph).
 - Sin F5 ni `--check-only` (regla de no lanzar Godot sin petición).
