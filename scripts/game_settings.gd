@@ -172,27 +172,6 @@ const TRANSLATIONS := {
 		"Clear inventory/passives and apply the 14 T-0054 items",
 		"Vacía el inventario y las pasivas y aplica los 14 objetos de T-0054",
 	],
-	# Inventory stat lines.
-	"inv.stat_health": ["+%d health", "+%d salud"],
-	"inv.stat_stamina": ["+%d stamina", "+%d aguante"],
-	"inv.stat_bonus": ["Extra damage per hit: +%g", "Daño extra por golpe: +%g"],
-	"inv.stat_damage": ["Damage: +%d", "Daño: +%d"],
-	"inv.stat_crit_chance": ["Crit. chance: +%d%%", "Prob. crítico: +%d%%"],
-	"inv.stat_crit_damage": ["Crit. damage: x%g", "Daño crítico: x%g"],
-	"inv.stat_speed_pct": ["Speed: +%d%%", "Velocidad: +%d%%"],
-	"inv.stat_speed_px": ["Speed: +%g px/s", "Velocidad: +%g px/s"],
-	"inv.stat_max_health": ["Max health: +%d", "Salud máxima: +%d"],
-	"inv.stat_max_stamina": ["Max stamina: +%g", "Aguante máximo: +%g"],
-	"inv.stat_reduction": ["Damage reduction: %d%%", "Reducción de daño: %d%%"],
-	"inv.stat_ranged_damage": [
-		"Ranged damage: +%d%% outside the enemy's reach",
-		"Daño a distancia: +%d%% fuera del alcance del enemigo",
-	],
-	"inv.stat_damage_pct": ["Damage: +%d%%", "Daño: +%d%%"],
-	"inv.stat_heal_on_hit": ["Heals %d health on hit", "Cura %d de salud al golpear"],
-	"inv.stat_regen": ["Regenerates %d health / %g s", "Regenera %d de salud / %g s"],
-	"inv.stat_burn": ["Burn: %d%% of the hit for %g s", "Quemadura: %d%% del golpe durante %g s"],
-	"inv.stat_arrow": ["Arrow: %g damage every %g s", "Flecha: %g de daño cada %g s"],
 	# Item names and descriptions, keyed by `Items.id` (.tres and shop).
 	"item.adn_hombre_lobo.name": ["Werewolf DNA", "ADN de hombre lobo"],
 	"item.adn_hombre_lobo.desc": [

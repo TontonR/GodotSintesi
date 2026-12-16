@@ -34,7 +34,6 @@ var _collect_page: int = 0
 @onready var _next_page_button: Button = $Window/Layout/CollectiblesPanel/CollectiblesColumn/CollectiblesHeaderRow/NextPage
 @onready var _item_icon: TextureRect = $Window/Layout/RightPanel/RightColumn/ItemIcon
 @onready var _item_name: Label = $Window/Layout/RightPanel/RightColumn/ItemName
-@onready var _item_stats: Label = $Window/Layout/RightPanel/RightColumn/ItemStats
 @onready var _item_description: Label = $Window/Layout/RightPanel/RightColumn/ItemDescription
 
 func _ready() -> void:
@@ -177,7 +176,6 @@ func _select(index: int) -> void:
 	var item: Items = _entries[_selected].item
 	_item_icon.texture = item.icon
 	_item_name.text = item.localized_name()
-	_item_stats.text = _stats_text(item)
 	_item_description.text = item.localized_description()
 
 func _move_selection(step: int) -> void:
@@ -241,7 +239,6 @@ func _clear_detail() -> void:
 	var settings := GameSettings.get_instance()
 	_item_icon.texture = null
 	_item_name.text = settings.tr_key("inv.empty")
-	_item_stats.text = ""
 	_item_description.text = settings.tr_key("inv.empty_hint")
 
 ## Updates the collectibles header and the pager buttons
@@ -250,76 +247,6 @@ func _update_collectibles_header() -> void:
 	var multiple := _collect_pages > 1
 	_prev_page_button.disabled = not multiple
 	_next_page_button.disabled = not multiple
-
-## Item stats line (empty if it exposes no values)
-func _stats_text(item: Items) -> String:
-	var lines := PackedStringArray()
-	var settings := GameSettings.get_instance()
-	if item is Consumable:
-		var consumable := item as Consumable
-		if consumable.heal_amount > 0:
-			lines.append(settings.tr_key("inv.stat_health") % consumable.heal_amount)
-		if consumable.stamina_amount > 0:
-			lines.append(settings.tr_key("inv.stat_stamina") % consumable.stamina_amount)
-	elif item is PassiveItems:
-		# Subclass properties: dynamic access so every passive shows its increase.
-		if "bonus" in item:
-			lines.append(settings.tr_key("inv.stat_bonus") % float(item.get("bonus")))
-		if "bonus_attack" in item:
-			lines.append(settings.tr_key("inv.stat_damage") % int(item.get("bonus_attack")))
-		if "crit_chance" in item:
-			lines.append(settings.tr_key("inv.stat_crit_chance") % roundi(
-				float(item.get("crit_chance")) * 100.0
-			))
-		if "crit_multiplier" in item:
-			lines.append(
-				settings.tr_key("inv.stat_crit_damage") % float(item.get("crit_multiplier"))
-			)
-		if "speed_multiplier" in item:
-			lines.append(settings.tr_key("inv.stat_speed_pct") % roundi(
-				(float(item.get("speed_multiplier")) - 1.0) * 100.0
-			))
-		if "bonus_speed" in item:
-			lines.append(settings.tr_key("inv.stat_speed_px") % float(item.get("bonus_speed")))
-		if "bonus_max_health" in item:
-			lines.append(settings.tr_key("inv.stat_max_health") % int(item.get("bonus_max_health")))
-		if "max_health_bonus" in item:
-			lines.append(settings.tr_key("inv.stat_max_health") % int(item.get("max_health_bonus")))
-		if "bonus_max_stamina" in item:
-			lines.append(
-				settings.tr_key("inv.stat_max_stamina") % float(item.get("bonus_max_stamina"))
-			)
-		if "reduction" in item:
-			lines.append(
-				settings.tr_key("inv.stat_reduction") % roundi(float(item.get("reduction")) * 100)
-			)
-		if "damage_bonus" in item:
-			if item is RangedMasteryPassive:
-				lines.append(settings.tr_key("inv.stat_ranged_damage") % roundi(
-					float(item.get("damage_bonus")) * 100.0
-				))
-			else:
-				lines.append(settings.tr_key("inv.stat_damage_pct") % roundi(
-					float(item.get("damage_bonus")) * 100.0
-				))
-		if "heal_per_hit" in item:
-			lines.append(settings.tr_key("inv.stat_heal_on_hit") % int(item.get("heal_per_hit")))
-		if "heal_per_tick" in item:
-			lines.append(settings.tr_key("inv.stat_regen") % [
-				int(item.get("heal_per_tick")),
-				float(item.get("interval")),
-			])
-		if "burn_ratio" in item:
-			lines.append(settings.tr_key("inv.stat_burn") % [
-				roundi(float(item.get("burn_ratio")) * 100.0),
-				float(item.get("burn_seconds")),
-			])
-		if "base_damage" in item and "fire_interval" in item:
-			lines.append(settings.tr_key("inv.stat_arrow") % [
-				float(item.get("base_damage")),
-				float(item.get("fire_interval")),
-			])
-	return "  ·  ".join(lines)
 
 ## Copies the player's portrait (SpriteFrames + animation) into the left panel
 func _update_portrait() -> void:

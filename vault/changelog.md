@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Inventario: fuera la línea amarilla de stats (T-0180)
+
+- Inventario: eliminado el `Label` `ItemStats` del panel derecho, `_item_stats` y
+  `_stats_text()` de `inventory_screen.gd`, la variación `ItemStats` del tema y las claves
+  `inv.stat_*` de `game_settings.gd` (mostraban ceros o placeholders como `+%g px/s`).
+- `docs/ui.md` y T-0180 al día. Sin F5.
+
 ## 2026-12-16 — Arena: laterales como muros sólidos con borde y base oscura (T-0179)
 
 - `castle_painter.gd`: `_paint_flanks()` eliminado; los flancos son celdas sólidas en la capa
