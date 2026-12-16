@@ -264,7 +264,6 @@ func _build_trail() -> void:
 	trail.name = "Trail"
 	trail.texture = ImageTexture.create_from_image(image)
 	trail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	trail.visibility_rect = Rect2(-180.0, -180.0, 360.0, 360.0)
 	trail.z_index = -1
 	trail.local_coords = false
 	trail.amount = 14 if _big else 10

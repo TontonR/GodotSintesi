@@ -33,9 +33,6 @@ func _spawn_bubbles() -> void:
 	particles.amount = 28 if _big else 16
 	particles.lifetime = 0.6
 	particles.local_coords = false
-	particles.visibility_rect = Rect2(
-		-_max_radius * 4.0, -_max_radius * 4.0, _max_radius * 8.0, _max_radius * 8.0
-	)
 	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
 	particles.emission_sphere_radius = _max_radius * 0.18
 	particles.direction = Vector2.UP
