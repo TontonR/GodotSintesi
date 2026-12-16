@@ -25,6 +25,9 @@ extends Area2D
 @export var hits_enemies: bool = true
 ## Tone of the drawn gas.
 @export var cloud_color: Color = Color(0.32, 0.62, 0.16, 0.28)
+## Off when another FX already draws the cloud (the big poison orb's Sprite
+## Fusion `cloud` recipe).
+@export var draw_gas: bool = true
 
 ## Gas lobes around the centre (unit offsets, scaled by `radius`), so the cloud
 ## reads as a puff instead of a flat disc.
@@ -110,6 +113,8 @@ func _dose(body: Node2D, is_player: bool) -> void:
 
 
 func _draw() -> void:
+	if not draw_gas:
+		return
 	# Soft halo, then wobbling lobes and rising specks: layered gas instead of a
 	# flat green disc. Cheaper than a texture and reads at any radius.
 	var fade := clampf(1.0 - _age / maxf(lifetime, 0.01), 0.0, 1.0)

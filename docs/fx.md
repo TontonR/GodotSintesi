@@ -250,15 +250,19 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   (`[vfx] poison` in `user://settings.cfg`); the status keeps ticking with the VFX off.
 - **Ticks**: `fx.poison_tick(pos, damage)` throws a small green bubble burst and the decimal
   number in the acid palette, so it reads apart from the orange burn tick.
-- **Boss hazards (2026-12-04, T-0152; FX 2026-12-06; reworked 2026-12-16, T-0174)**:
-  `PoisonOrb` draws itself (a 7 px pixel circle with a hot core, a pulsing halo and a
-  `CPUParticles2D` gas trail) and flies in a gravity arc to the player's spawn spot. Any
-  death (landing, contact, guard, parry or a player hit) opens a small `PoisonCloud`
-  (`deals_damage = false`, 14 px, 0.45 s) plus one `fx.poison_tick()` particle burst; the
-  orb itself deals 0 direct damage and the burst only applies 1 s of poison on contact.
-  `PoisonCloud` is layered gas (wobbling lobes, a soft halo and rising specks).
-  `PoisonPuddle` still draws its rune ellipse and rising bubbles and sits on
-  `_ground_y_at(x)` with no floating offset; hazards keep working with **Poison effects**
+- **Boss hazards (2026-12-04, T-0152; FX 2026-12-06; reworked 2026-12-16, T-0174/T-0175)**:
+  `PoisonOrb` draws itself (a 7 px pixel circle with a hot core, a pulsing halo, a
+  `CPUParticles2D` gas trail and a green `Line2D` following the arc) and flies in a gravity
+  arc to the player's spawn spot, bursting 8 px above the floor. A small orb's death opens
+  a small `PoisonCloud` (`deals_damage = false`, 14 px, 0.45 s) plus one
+  `fx.poison_tick()` burst; the orb deals 0 direct damage and the burst only applies 1 s of
+  poison. The big orb (20 %, brighter and ×1.65) opens a 2 s damaging `PoisonCloud`
+  (`draw_gas = false`, double dps, 36 px) plus `fx.poison_cloud(ground, 2.0, 0.7)`:
+  `SpriteFusionPoison.play_cloud()` ports the Sprite Fusion `poison` recipe's `cloud` kind
+  (ground-hugging gas burst, bubbles, drops, specks and a damp stain, no pool body).
+  `PoisonCloud` keeps layered gas lobes for the small burst. `PoisonPuddle`'s telegraph is
+  now just green `CPUParticles2D` bubbles and `poison_tick` bursts in the spawn zone (no
+  ring), and the pool sits on `_ground_y_at(x)`. Hazards keep working with **Poison effects**
   off — only the drawing checks `fx.poison_vfx_enabled()`. The wizard's spore aura is a
   `CPUParticles2D` child of the body, same white-pixel trick as the summons' dark fire.
 - **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves

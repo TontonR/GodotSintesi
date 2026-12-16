@@ -132,6 +132,15 @@ func poison_pool(world_position: Vector2, lifetime: float = 3.0, size: float = 1
 	pool.play(world_position, lifetime, size)
 
 
+## Poison gas burst on the ground: the Sprite Fusion `poison` recipe, kind `cloud`.
+func poison_cloud(world_position: Vector2, lifetime: float = 2.0, size: float = 0.7) -> void:
+	if not poison_vfx_enabled():
+		return
+	var cloud := SpriteFusionPoison.new()
+	add_child(cloud)
+	cloud.play_cloud(world_position, lifetime, size)
+
+
 ## Whether the poison effects are on (Settings > VFX). The status itself keeps
 ## working when they are off; only the drawing is skipped.
 func poison_vfx_enabled() -> bool:
