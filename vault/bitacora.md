@@ -2236,3 +2236,7 @@ Toca `scripts/fx/{poison_burst,spritefusion_poison}.gd`, `scripts/enemies/{poiso
 ## 2026-12-16 — `opencode-jorge` — T-0179 Arena: laterales como muros sólidos
 
 Toca `scripts/structures/castle/{castle_painter,castle_layout,castle_tiles}.gd`, `docs/dungeon.md` y vault. Rama `fix/arena-laterales-muros`. Sin F5.
+
+## 2026-12-16 — `opencode-jorge` — T-0180 Inventario sin línea amarilla de stats
+
+Toca `scenes/inventory/inventory_screen.{tscn,gd}`, `resources/ui/game_theme.tres`, `scripts/game_settings.gd`, `docs/ui.md` y vault. Rama `fix/inventario-quitar-stats-amarillos`. Sin F5.

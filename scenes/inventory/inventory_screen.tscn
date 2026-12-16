@@ -132,12 +132,6 @@ theme_type_variation = &"ItemTitle"
 horizontal_alignment = 2
 autowrap_mode = 3
 
-[node name="ItemStats" type="Label" parent="Window/Layout/RightPanel/RightColumn" unique_id=612466456]
-layout_mode = 2
-theme_type_variation = &"ItemStats"
-horizontal_alignment = 2
-autowrap_mode = 3
-
 [node name="ItemDescription" type="Label" parent="Window/Layout/RightPanel/RightColumn" unique_id=559208703]
 layout_mode = 2
 size_flags_vertical = 3
