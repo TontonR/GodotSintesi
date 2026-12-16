@@ -53,10 +53,11 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
   wave.
 - `ember_orb.gd` — custom pixel orb (palette now from `fire.ts`); `fire.ts`
   has no projectile.
-- `poison_orb.gd` — custom pixel orb (poison palette); `poison.ts` has no
-  projectile.
-- `poison_cloud.gd` — custom gas lobes; `poison.ts` `cloud` kind is a thrown
-  flask, not a lingering area.
+- `poison_orb.gd` — custom pixel orb (poison palette) plus green trajectory
+  line; `poison.ts` has no projectile.
+- `poison_cloud.gd` — custom gas lobes for the small orb burst; the big orb's
+  2 s cloud uses `SpriteFusionPoison.play_cloud()` (the recipe's `cloud` kind)
+  and hides the lobes with `draw_gas = false`.
 
 ## Notes
 

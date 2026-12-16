@@ -2216,3 +2216,7 @@ Toca `scripts/enemies/{ice_spikes,ice_nova,ice_wizard,frost_wave}.gd`, `scripts/
 ## 2026-12-16 — `opencode-jorge` — T-0174 Orbe de veneno en parábola
 
 Toca `scripts/enemies/poison_orb.gd`, `scripts/collectables/poison_cloud.gd`, `scripts/enemies/poison_wizard.gd`, `docs/enemies.md`, `docs/fx.md` y vault. Rama `fix/boss-veneno-parabola`. Sin F5.
+
+## 2026-12-16 — `opencode-jorge` — T-0175 Orbe grande y nube de veneno
+
+Toca `scripts/fx/spritefusion_poison.gd`, `scripts/fx.gd`, `scripts/collectables/poison_cloud.gd`, `scripts/enemies/poison_orb.gd`, `scripts/enemies/poison_puddle.gd`, `docs/{enemies,fx,boss-fx-audit}.md` y vault. Rama `fix/veneno-orbe-grande-nube`. Sin F5.

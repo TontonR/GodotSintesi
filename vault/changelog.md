@@ -2,6 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Veneno: orbe grande, nube de Sprite Fusion y spawn del charco (T-0175)
+
+- `poison_orb.gd`: hitbox de 4 px (×1.65 en orbes grandes), estallido 8 px antes del
+  suelo con `GroundProbe.cast_down`, 20 % de orbes grandes y más brillantes, nube
+  dañina de 2 s con doble dps (8) y línea verde `Line2D` siguiendo la parábola.
+- `spritefusion_poison.gd` + `fx.gd`: `play_cloud()` / `fx.poison_cloud()` portan el
+  kind `cloud` de `poison.ts` (gas, gotas, burbujas, motas y mancha) para la
+  explosión del orbe grande; `poison_cloud.gd` añade `draw_gas` para no duplicarlo.
+- `poison_puddle.gd`: fuera el anillo brillante del telegraph; ahora partículas y
+  burbujas de veneno repartidas por la zona de spawn.
+- `docs/enemies.md`, `docs/fx.md`, `docs/boss-fx-audit.md` y T-0175 al día. Sin F5.
+
 ## 2026-12-16 — Veneno: orbe en parábola y explosión pequeña (T-0174)
 
 - `poison_orb.gd`: el orbe vuela con gravedad hasta la posición del jugador en el lanzamiento,
