@@ -28,6 +28,7 @@
 [ext_resource type="Script" uid="uid://k3kxnspvh6du" path="res://scripts/world/biome_screen_filter.gd" id="32_screen_filter"]
 [ext_resource type="Theme" uid="uid://dd6v4o2pvd52w" path="res://resources/ui/game_theme.tres" id="33_theme"]
 [ext_resource type="Script" uid="uid://od8nkbkepra0" path="res://scripts/world/fireflies.gd" id="34_fireflies"]
+[ext_resource type="Script" path="res://scripts/world/swaying_grass.gd" id="35_grass"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_coin_hud"]
 atlas = ExtResource("28_coin")
@@ -140,6 +141,9 @@ texture = ExtResource("4_igjsd")
 [node name="fireflies" type="Node2D" parent="." unique_id=990939695]
 z_index = 5
 script = ExtResource("34_fireflies")
+
+[node name="swaying_grass" type="Node2D" parent="."]
+script = ExtResource("35_grass")
 
 [node name="biome_particles" type="CanvasLayer" parent="." unique_id=1364164817]
 layer = 5

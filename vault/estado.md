@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-16 por `opencode-jorge` (T-0182)_
+_Actualizado 2026-12-16 por `opencode-jorge` (T-0182 · T-0183)_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `main` (T-0182 fusionado) |
+| Rama | `main` (T-0182 fusionado) y `feat/cesped-todo-mundo-fisicas` con T-0183 sin fusionar |
 | Árbol | limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173) esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
 | Siguiente paso | Mago de veneno dado por listo por Ruben (T-0176/T-0177/T-0178). Queda F5 de nieve, desierto y cementerio; si cuadra, `cerrado` |
@@ -55,6 +55,7 @@ _Actualizado 2026-12-16 por `opencode-jorge` (T-0182)_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-16 | T-0183 | Césped de la receta `fireflies` movido a `swaying_grass.gd` (`SwayingGrass`): en todo el mapa, día y noche, z 0, se aparta/aplasta al pasar el jugador; `fireflies.gd` limpio. Sin F5 |
 | 2026-12-16 | T-0182 | Césped animado de la receta `fireflies` portado a `fireflies.gd`, en capa de fondo (z 0) y con la misma noche/bosque/toggle. Sin F5 |
 | 2026-12-16 | T-0181 | Cajas: al romper, moneda al aire 50/50 entre 1–3 monedas o un consumible aleatorio (nunca ambos). Sin F5 |
 | 2026-12-16 | T-0180 | Inventario: fuera la línea amarilla de stats del panel derecho (`ItemStats`, `_stats_text`, tema y claves `inv.stat_*`). Sin F5 |
