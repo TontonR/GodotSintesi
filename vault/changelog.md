@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Césped animado de la receta de luciérnagas (T-0182)
+
+- `fireflies.gd`: portado el `grass` de `assets/vfx/spritefusion/fireflies.ts`
+  (mechones de 2–11 px, 4 tonos, mecido por ruido, suelo real por tile). `GrassLayer`
+  es hijo de `Fireflies` con z absoluto 0 para quedar detrás del jugador/entidades;
+  misma noche, bosques, fade y toggle que las luciérnagas.
+- `docs/fx.md`, `docs/world.md` y T-0182 al día. Sin F5.
+
 ## 2026-12-16 — Cajas: o monedas o consumible aleatorio (T-0181)
 
 - `breakable_block.gd`: al romper la caja se lanza una moneda (50/50): o 1–3
