@@ -1,15 +1,15 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-15 por `opencode-jorge`_
+_Actualizado 2026-12-16 por `opencode-jorge`_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `main` (T-0165, T-0172 y T-0173 fusionados; rama `fix/boss-hielo-pinchos-freeze` borrada) |
+| Rama | `fix/boss-veneno-parabola` (T-0174; pendiente de fusionar a `main`) |
 | Árbol | limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173) esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
-| Siguiente paso | F5 de Ruben en un castillo de nieve (pinchos que dañan, nova en el suelo, freeze infinito 2-5 saltos) y de desierto/cementerio; si cuadra, `cerrado` |
+| Siguiente paso | F5 de Ruben en pradera (orbe en parábola y explosión de 1 s de veneno, charco en el suelo), nieve, desierto y cementerio; si cuadra, `cerrado` |
 | Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` sigue en el remoto sin fusionar |
 | Bloqueos | Ninguno |
 

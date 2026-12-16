@@ -1,31 +1,34 @@
 class_name PoisonOrb
 extends Area2D
-## Green orb of the poison wizard (T-0152): it flies straight and, when it
-## touches the player, a wall or its own timeout, it bursts into a small poison
-## cloud. The direct hit is small on purpose; the cloud is the real threat.
+## Green orb of the poison wizard (T-0152, reworked in T-0174): it flies in a
+## gravity arc towards the spot where the player stood when it spawned and
+## bursts into a small poison cloud. The orb itself never deals damage: touching
+## its burst leaves 1 s of poison, so the throw is read and dodged.
 ##
-## Parry or guard stop it and a player hit destroys it: in all three cases it
-## pops without leaving the cloud, so a good defence never poisons the player.
+## Parry, guard or a player hit destroy it just like a landing, and the burst
+## still opens (defence stops the orb, not the poison on the ground).
 ## Same contract as `archer_projectile` (`setup(dir, speed, damage, shooter)`).
 ## No texture: the orb, its trail and its glow are drawn in code.
 
 ## Script of the cloud left on impact.
 const CLOUD_SCRIPT := preload("res://scripts/collectables/poison_cloud.gd")
 
-## Radius of the cloud left on impact (px).
-@export var cloud_radius: float = 26.0
-## Poison damage per second of that cloud.
+## Radius of the burst left on impact (px).
+@export var cloud_radius: float = 14.0
+## Poison damage per second of that burst.
 @export var cloud_dps: float = 4.0
-## Seconds the cloud lasts.
-@export var cloud_lifetime: float = 2.0
-## Seconds of poison each cloud tick leaves on the player.
-@export var cloud_poison_seconds: float = 3.0
+## Seconds the burst lasts.
+@export var cloud_lifetime: float = 0.45
+## Seconds of poison a touch of the burst leaves on the player.
+@export var cloud_poison_seconds: float = 1.0
+## Seconds between contact checks of the burst.
+@export var cloud_tick_seconds: float = 0.1
 ## Seconds the orb flies before bursting on its own.
 @export var lifetime: float = 3.5
-## Damage of the direct hit.
-@export var damage: int = 8
-## Flight speed (px/s): slow, so the cloud can be read and dodged.
+## Horizontal flight speed (px/s): slow, so the arc can be read and dodged.
 @export var speed: float = 140.0
+## Downward acceleration of the arc (px/s²).
+@export var gravity: float = 420.0
 
 ## Gas tones of the orb, acid green from the core out.
 const CORE := Color(0.94, 1.0, 0.74)
@@ -36,17 +39,25 @@ const ROWS: Array[int] = [1, 2, 3, 3, 3, 2, 1]
 
 var direction: Vector2 = Vector2.RIGHT
 var _shooter: Node2D = null
+var _target: Vector2 = Vector2.ZERO
+var _velocity: Vector2 = Vector2.ZERO
+var _flight_time: float = 0.0
+var _launched := false
 var _spent := false
 var _age: float = 0.0
 
 
 ## Called by the wizard right after instantiating it. Fields only: `_ready()`
 ## has not run yet when this is called, so nothing here may touch the tree.
-func setup(dir: Vector2, projectile_speed: float, projectile_damage: float, shooter: Node2D) -> void:
+func setup(dir: Vector2, projectile_speed: float, _projectile_damage: float, shooter: Node2D) -> void:
 	direction = dir.normalized()
 	speed = maxf(projectile_speed, 1.0)
-	damage = roundi(projectile_damage)
 	_shooter = shooter
+	_target = global_position + direction * 220.0
+	if is_inside_tree():
+		var player := get_tree().get_first_node_in_group("player") as Node2D
+		if player != null:
+			_target = player.global_position
 
 
 func _ready() -> void:
@@ -65,54 +76,61 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _spent:
 		return
+	if not _launched:
+		_launch()
 	_age += delta
-	global_position += direction * speed * delta
+	_velocity.y += gravity * delta
+	global_position += _velocity * delta
 	queue_redraw()
-	if _age >= lifetime:
+	if _age >= _flight_time or _age >= lifetime:
+		if _age >= _flight_time:
+			global_position = _target
 		burst()
+
+
+## Solves the initial velocity of a gravity arc from the spawn point to the
+## remembered target. Horizontal speed sets the flight time.
+func _launch() -> void:
+	_launched = true
+	var dx := _target.x - global_position.x
+	var dy := _target.y - global_position.y
+	_flight_time = clampf(absf(dx) / maxf(speed, 1.0), 0.2, maxf(lifetime - 0.05, 0.09))
+	_velocity.x = dx / _flight_time
+	_velocity.y = (dy - 0.5 * gravity * _flight_time * _flight_time) / _flight_time
 
 
 func _on_body_entered(body: Node2D) -> void:
 	if _spent or body == _shooter or not body.is_in_group("player"):
 		return
-	var removed_health := true
+	# The orb itself deals 0 damage; the call only lets guard and parry read it
+	# through the normal hit path. The burst always opens.
 	if body.has_method("take_damage_from"):
-		removed_health = bool(body.call("take_damage_from", damage, global_position, 0.0, 0.15, 0.0, self))
-	elif body.has_method("take_damage"):
-		body.take_damage(damage)
-	# Guard, parry or i-frames absorb the hit: pop without the cloud. Only a
-	# clean hit is allowed to poison the ground.
-	if removed_health:
-		burst()
-	else:
-		pop()
+		body.call("take_damage_from", 0, global_position, 0.0, 0.0, 0.0, self)
+	burst()
 
 
-## Leaves the cloud where the orb stopped and frees itself. Idempotent: the hit
-## and the timeout can land on the same frame.
+## Leaves the small poison burst where the orb stopped and frees itself.
+## Idempotent: the hit and the timeout can land on the same frame.
 func burst() -> void:
 	if _spent:
 		return
 	_spent = true
 	var parent := get_parent()
 	if parent != null:
-		var cloud := CLOUD_SCRIPT.new() as Area2D
-		if cloud.has_method("setup"):
-			cloud.call("setup", cloud_radius, cloud_dps, cloud_lifetime, cloud_poison_seconds, true)
-		parent.add_child(cloud)
-		cloud.global_position = global_position
+		var cloud := CLOUD_SCRIPT.new() as PoisonCloud
+		if cloud != null:
+			cloud.setup(cloud_radius, cloud_dps, cloud_lifetime, cloud_poison_seconds, true)
+			cloud.deals_damage = false
+			cloud.tick_seconds = cloud_tick_seconds
+			parent.add_child(cloud)
+			cloud.global_position = global_position
 	_pop_gas()
 	queue_free()
 
 
-## Popped by a guard, a parry or a player hit: no cloud, so defence never
-## poisons the player. Same burst of gas as a normal pop, without the hazard.
+## Kept for the existing callers: any destruction of the orb opens the burst.
 func pop() -> void:
-	if _spent:
-		return
-	_spent = true
-	_pop_gas()
-	queue_free()
+	burst()
 
 
 ## Player hits destroy the orb (melee, arrows and the bow).

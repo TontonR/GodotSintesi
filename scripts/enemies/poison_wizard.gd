@@ -123,7 +123,7 @@ func _spawn_puddle() -> void:
 	parent.add_child(puddle)
 	puddle.global_position = Vector2(
 		_player.global_position.x,
-		_ground_y_at(_player.global_position.x) - 2.0
+		_ground_y_at(_player.global_position.x)
 	)
 	_puddles.append(puddle)
 

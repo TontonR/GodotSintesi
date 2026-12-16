@@ -250,15 +250,17 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   (`[vfx] poison` in `user://settings.cfg`); the status keeps ticking with the VFX off.
 - **Ticks**: `fx.poison_tick(pos, damage)` throws a small green bubble burst and the decimal
   number in the acid palette, so it reads apart from the orange burn tick.
-- **Boss hazards (2026-12-04, T-0152; FX 2026-12-06)**: `PoisonOrb` draws itself (a 7 px
-  pixel circle with a hot core, a pulsing halo and a `CPUParticles2D` gas trail) and bursts
-  into a `PoisonCloud` plus `poison_tick()` for the bubbles. A guard, a parry or a player
-  hit pops it without the cloud. `PoisonCloud` is now layered gas (wobbling lobes, a soft
-  halo and rising specks) instead of two flat circles. `PoisonPuddle` draws its own rune
-  ellipse, irregular pool outline and rising bubbles (`CPUParticles2D` with a 2×2 white
-  pixel), and both keep damaging with **Poison effects** off — only the drawing checks
-  `fx.poison_vfx_enabled()`. The wizard's spore aura is a `CPUParticles2D` child of the
-  body, same white-pixel trick as the summons' dark fire.
+- **Boss hazards (2026-12-04, T-0152; FX 2026-12-06; reworked 2026-12-16, T-0174)**:
+  `PoisonOrb` draws itself (a 7 px pixel circle with a hot core, a pulsing halo and a
+  `CPUParticles2D` gas trail) and flies in a gravity arc to the player's spawn spot. Any
+  death (landing, contact, guard, parry or a player hit) opens a small `PoisonCloud`
+  (`deals_damage = false`, 14 px, 0.45 s) plus one `fx.poison_tick()` particle burst; the
+  orb itself deals 0 direct damage and the burst only applies 1 s of poison on contact.
+  `PoisonCloud` is layered gas (wobbling lobes, a soft halo and rising specks).
+  `PoisonPuddle` still draws its rune ellipse and rising bubbles and sits on
+  `_ground_y_at(x)` with no floating offset; hazards keep working with **Poison effects**
+  off — only the drawing checks `fx.poison_vfx_enabled()`. The wizard's spore aura is a
+  `CPUParticles2D` child of the body, same white-pixel trick as the summons' dark fire.
 - **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves
   `/tmp/poison_shots/*.png` at 0.1/0.6/0.9/1.4 s (`xvfb-run -a godot --path . --script
   res://tools/poison_shot.gd`). It is how the pool width, the gas density and the band
