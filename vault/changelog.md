@@ -2,7 +2,26 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
-## 2026-12-16 — Mago eléctrico: cadena visible antes del daño y nube sin cortes (T-0184)
+## 2026-12-17 — Mago de tormenta: dash y nube fija en todo el cielo (T-0186)
+
+- `assets/vfx/spritefusion/movement.ts` (MIT) y `SpriteFusionMovement`
+  (`scripts/fx/spritefusion_movement.gd`): portado solo el kind `dash` (espera 0.12 s,
+  deslizamiento con curva 1.6, fantasmas 12×30 cada 44 px, líneas de fricción, polvo,
+  humo, chispas de derrape, marca en el suelo, aro de salida y glow azul); respeta el
+  toggle **Lightning effects** y se libera 1.2 s tras el final.
+- `electric_wizard.gd`: `CAST_DASH` (9) en el pool sin repetir seguido, exports
+  `dash_damage` 12 / `dash_distance` 400 / `dash_time` 0.2, línea y mirada fijadas al
+  elegir cast con tinte cian `DASH_TELL`; daño único por cruce de `hurt_rect()`.
+  Nube persistente creada en `_ready()` bajo el padre de la arena con el ancho de la sala
+  vía `clamp_x_to_hall`, liberada en `_on_death()`; aviso al elegir `CAST_STRIKE` y en
+  cada rayo, destello con la señal `struck`.
+- `spritefusion_lightning.gd`: `Mode.CLOUD`, `play_storm_sky(half_width)`, `warn_sky()`
+  y `flash_sky()`; 4 capas de puffs escaladas al ancho de la sala y luz con foco en el
+  objetivo que recorre toda la nube; `play_strike()` conserva su nube local.
+- Docs (`enemies`, `fx`, `boss-fx-audit`, README de recetas) y vault al día.
+  Rama `feat/rayo-dash-nube`. Sin F5.
+
+## 2026-12-16 - Mago eléctrico: cadena visible antes del daño y nube sin cortes (T-0184)
 
 - `chain_nodes.gd`: los arcos de la cadena se lanzan en `_ready()` con los aros y se ven
   durante todo el aviso de 0.7 s; al hacer daño se relanzan 0.45 s con los impactos.

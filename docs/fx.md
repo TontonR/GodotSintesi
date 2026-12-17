@@ -547,3 +547,30 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - `player.gd`: `apply_freeze()` no caduca por tiempo; dura hasta romperlo con 2-5
   saltos aleatorios (`FREEZE_JUMPS_MIN/MAX`). `frost_wave.gd` e `ice_nova.gd` lo usan.
 - `--check-only` limpio + probe headless OK; sin F5.
+
+## Mago de tormenta: dash y nube fija en todo el cielo (2026-12-17, T-0186)
+
+- **Fuente**: `movement.ts` (MIT, `https://www.spritefusion.com/pixel-art-vfx/movement`),
+  ahora en `assets/vfx/spritefusion/`. Solo se porta `dash`; `blink` queda sin usar.
+- **`SpriteFusionMovement`** (`scripts/fx/spritefusion_movement.gd`): `play_dash(from_x,
+  to_x, ground_y, seconds)`. Traza en pixeles de mundo (`PX` 2, `top_level` para no
+  heredar el x2 del jefe): espera 0.12 s (`D0`), desliza con `1 - (1-u)^1.6`, deja
+  fantasmas de la silueta de la receta (12x30, cada 44 px, 0.4 s), 4 lineas de friccion
+  cada 1/30 s (0.2 s), polvo y humo al salir y al frenar, chispas de derrape, marca de
+  neumon en el suelo, elipse+aro de salida (D0..D0+0.08 s) y glow azul de movimiento.
+  Se libera 1.2 s despues del final; respeta el toggle **Lightning effects**.
+- **Jefe** (`electric_wizard.gd`): `CAST_DASH` (9) en el pool (no repite seguido). Al
+  elegir cast fija la linea hacia el jugador (o hacia el otro lado si la pared deja
+  <64 px), mira hacia ella y tinte cian `DASH_TELL`; a los 0.4 s de wind-up arranca
+  `_spawn_dash()` y el cuerpo avanza con la misma curva, clamp a la sala. Daña 12 una
+  vez si `hurt_rect()` cruza al jugador; esquivar es salir de la linea o saltar.
+- **Nube persistente** (`spritefusion_lightning.gd`): `play_storm_sky(half_width)` usa
+  el modo `CLOUD` y reutiliza las 4 capas de puffs (densidad proporcional al ancho de
+  la sala + 80 px), culling por camara y arcos internos. El jefe la crea en `_ready()`
+  como hija del padre de la arena, centrada en la sala y apoyada en el suelo; vive todo
+  el combate y se libera en `_on_death()`. `warn_sky(x, s)` (al elegir `CAST_STRIKE` y
+  al crear cada `LightningStrike`) pulsa el brillo de toda la nube con foco en x;
+  `flash_sky(x)` (senal `struck`) la destella al caer el rayo. El `play_strike()` de
+  cada rayo conserva su nube local superpuesta.
+- **Pendiente**: F5 en un castillo de bosque rojo para ajustar brillo/velocidad del dash
+  y de la nube (sin ejecutar Godot por regla del repo).

@@ -315,22 +315,40 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   when the ring closes the chain flashes again and every spot bursts. **9 damage per
   spot** the player's feet are standing on (radius 16 px); the arcs between spots are
   visual only. Stepping out of the ring is the whole dodge.
+- **Dash (`CAST_DASH`, T-0186)**: when the cast is picked the wizard locks a line across
+  the flat floor toward the player (away if the wall leaves under 64 px), faces it and
+  gets a cool cyan `DASH_TELL`. After the 0.4 s wind-up the Sprite Fusion `movement`
+  recipe's `dash` plays (`spritefusion_movement.gd`): 0.12 s beat, then a 0.2 s slide
+  eased with `1 - (1-u)^1.6`, up to `dash_distance` 400 px clamped to the hall. It hurts
+  **12 once** if the body crosses the player's `hurt_rect` (guard, parry and i-frames
+  absorb it through `take_damage_from`); stepping out of the line or jumping it is the
+  dodge. The VFX adds a 12x30 wave afterimage trail, friction lines, floor ring, dust,
+  smoke, sparks, skid mark and blue motion glow, and shakes the camera slightly at the
+  stop. Never repeats back to back.
+- **Persistent storm ceiling (T-0186)**: `SpriteFusionLightning.play_storm_sky()` is
+  spawned once in `_ready()` as a sibling under the arena contents, centred on the hall
+  and grounded, with puffs spanning the whole hall width + 80 px margin and culled per
+  camera like the strike cloud. It stays visible for the whole fight and is freed on
+  death. When a sky strike is picked (start of the wind-up) and again when each ring
+  spawns, `warn_sky(x, seconds)` makes the whole cloud pulse blue with a brighter glow
+  around the target X; `flash_sky(x)` flashes it when the bolt lands (`struck` signal).
 - **Sky strike**: `lightning_strike.gd` (T-0184, replaces the horizontal beam) marks the
   floor under the player with a ring and rising sparks, clamped to the hall and grounded.
-  The storm cloud and the ring appear together; **0.2 s** later the Sprite Fusion
-  `lightning.ts` `strike` lands: centred cloud ceiling (three layers of puffs, lit rims
-  and inner arcs), leader, three thick bolts from the sky (follow-ups at +0.4 s and
-  +0.74 s), an `impact` on the ground at each landing, plasma streaks, smoke, dust,
-  scorch mark and crawling arcs, plus a strong cold white screen flash. **14 damage** once
-  if the player's feet are inside the 22 px spot; guard/parry absorb it through
-  `take_damage_from`. Walking out of the ring while the cloud gathers is the dodge. In
-  phase 2 the cast strikes **twice**, 0.9 s apart, re-aimed at the player.
+  The storm ceiling is already glowing; **0.2 s** after the ring appears the Sprite Fusion
+  `lightning.ts` `strike` lands with its own local cloud layer, leader, three thick bolts
+  from the sky (follow-ups at +0.4 s and +0.74 s), an `impact` on the ground at each
+  landing, plasma streaks, smoke, dust, scorch mark and crawling arcs, plus a strong cold
+  white screen flash. **14 damage** once if the player's feet are inside the 22 px spot;
+  guard/parry absorb it through `take_damage_from`. Walking out of the ring is the dodge.
+  In phase 2 the cast strikes **twice**, 0.9 s apart, re-aimed at the player (the cloud
+  warns again before the second ring).
 - **Bolt**: `electric_bolt.gd/.tscn`, one per cast: 0.28 s charge in the hand, 200 px/s,
   **10 damage**, radius 5. A clean hit bursts and applies the shock; guard, parry,
   i-frames and player hits fizzle it **without** the shock.
-- **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with strike and
-  chain alternating. The chain never repeats back to back, and in phase 2 neither does the
-  strike. `attack_cooldown` 2.4 s.
+- **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with strike,
+  chain and dash in the pool (phase 2 adds a second strike ticket). The chain, strike
+  and dash never repeat back to back. `attack_cooldown` 2.4 s. New exports in
+  `@export_group("Dash")`: `dash_damage` 12, `dash_distance` 400, `dash_time` 0.2.
 - **Aura and death**: a crackling-arcs child of radius 15 world px (scale 0.5 inside the
   ×2 root) freed on death; the death plays four impacts and a chain across the body, with
   no damage.

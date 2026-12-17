@@ -2296,3 +2296,19 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   (20/26/34/30, ±620 px) con culling de lo que queda fuera de cámara; fuera el
   rectángulo plano que la cortaba en vertical.
 - Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.
+
+## 2026-12-17 · `opencode` · Dash y nube fija del mago de tormenta (T-0186)
+
+- Petición de Ruben: añadir el dash del recipe `movement` de Sprite Fusion al boss de
+  rayo, hacer que la nube ocupe todo el cielo de la arena y que se ilumine como aviso
+  antes de un rayo del cielo.
+- `assets/vfx/spritefusion/movement.ts` (MIT) y `scripts/fx/spritefusion_movement.gd`:
+  portado solo `dash` con `play_dash(from_x, to_x, ground_y, seconds)`; fantasmas 12×30,
+  líneas de fricción, polvo/humo/chispas, marca de suelo, aro de salida y glow azul.
+- `scripts/enemies/electric_wizard.gd`: `CAST_DASH` (no repite seguido) con `dash_damage`
+  12, `dash_distance` 400, `dash_time` 0.2, tinte cian `DASH_TELL` y línea fijada al
+  elegir cast; nube persistente en `_ready()` y liberada en `_on_death()`.
+- `scripts/fx/spritefusion_lightning.gd`: `Mode.CLOUD`, `play_storm_sky()`, `warn_sky()`
+  y `flash_sky()`; capas de puffs escaladas al ancho de la sala y luz con foco.
+- Docs (`enemies`, `fx`, `boss-fx-audit`, README de recetas) y vault al día.
+  Rama `feat/rayo-dash-nube`. Sin F5.
