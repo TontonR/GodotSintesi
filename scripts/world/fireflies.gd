@@ -8,16 +8,14 @@ extends Node2D
 #   https://www.spritefusion.com/pixel-art-vfx/fireflies
 # (source in assets/vfx/spritefusion/fireflies.ts). A fixed pool of warm dots
 # that blink, drift in slow curves a few pixels above the ground and keep a
-# short trail. Since 2026-12-16 (T-0182) the recipe's swaying grass is ported
-# too: blades along the real terrain that sway with the recipe's noise. Both
-# only exist at night, only over the biomes in `forest_biomes`, fade with the
-# cycle's own night factor and never show inside the castle or the dungeon,
-# where the world generator is unloaded.
+# short trail. They only exist at night, only over the biomes in
+# `forest_biomes`, fade with the cycle's own night factor and never show inside
+# the castle or the dungeon, where the world generator is unloaded. The
+# recipe's swaying grass left this node in T-0183: see `swaying_grass.gd`.
 #
 # The pool is world space (one node, `_draw()`), so it costs the same as the
 # stars: no particles, no nodes per firefly and nothing to recycle but the
-# positions that leave the view. The grass is a child with an absolute z of 0
-# so it stays behind the player and entities while the fireflies draw at z 5.
+# positions that leave the view.
 
 const COUNT := 26
 ## The recipe's own three tones: core, glow and the dim trail.
@@ -33,18 +31,6 @@ const VIEW_MARGIN := 24.0
 const REFRESH_SECONDS := 0.25
 ## How fast they wander to the side (px/s).
 const DRIFT := 3.0
-## Recipe grass: dark forest greens, lightest tip last (#0d1a12, #15281a,
-## #1f3a22, #2e5230).
-const GRASS: Array[Color] = [
-	Color(0.051, 0.102, 0.071),
-	Color(0.082, 0.157, 0.102),
-	Color(0.122, 0.227, 0.133),
-	Color(0.180, 0.322, 0.188),
-]
-## World px between two blades and cull margin around the view.
-const GRASS_SPACING := 1.6
-const GRASS_MARGIN := 32.0
-const TILE_SIZE := 16.0
 
 ## Pool size multiplier, like the ambient layers.
 @export_range(0.2, 2.0, 0.05) var density: float = 1.0
@@ -63,17 +49,6 @@ var _time := 0.0
 var _timer := 0.0
 var _rng := RandomNumberGenerator.new()
 var _started := false
-var _grass: GrassLayer
-var _grass_view := Rect2()
-
-
-## The recipe's grass sits on the ground under the fireflies; its absolute z 0
-## keeps it behind the player and entities even though the parent draws on top.
-class GrassLayer extends Node2D:
-	var draw_callback: Callable
-
-	func _draw() -> void:
-		draw_callback.call(self)
 
 
 func _ready() -> void:
@@ -87,12 +62,6 @@ func _ready() -> void:
 	var total := maxi(4, roundi(COUNT * density * quality))
 	for _index in total:
 		_flies.append(_new_fly())
-	_grass = GrassLayer.new()
-	_grass.name = "Grass"
-	_grass.draw_callback = _draw_grass
-	_grass.z_as_relative = false
-	_grass.z_index = 0
-	add_child(_grass)
 	visible = false
 	_started = true
 
@@ -106,11 +75,9 @@ func _process(delta: float) -> void:
 	_update_level(delta)
 	if not visible:
 		return
-	_grass_view = _compute_view()
 	for fly in _flies:
 		_step_fly(fly, delta)
 	queue_redraw()
-	_grass.queue_redraw()
 
 
 ## Night factor of the cycle, gated by the biome under the camera and by the
@@ -270,52 +237,3 @@ func _draw() -> void:
 		draw_rect(Rect2(point - Vector2.ONE * 2.0, Vector2(side + 4.0, side + 4.0)), Color(GLOW, blink * 0.07))
 		draw_rect(Rect2(point - Vector2.ONE, Vector2(side + 2.0, side + 2.0)), Color(GLOW, blink * 0.16))
 		draw_rect(Rect2(point, Vector2(side, side)), Color(CORE, 0.35 + 0.65 * blink))
-
-
-## Blades of the recipe's grass along the real ground, indexed by world x so
-## they stay put while walking. All blades draw behind the actors; the recipe's
-## "front" flag only chose its layer order.
-func _draw_grass(layer: CanvasItem) -> void:
-	if _grass_view.size.x <= 0.0:
-		return
-	var x0 := _grass_view.position.x - GRASS_MARGIN
-	var x1 := _grass_view.end.x + GRASS_MARGIN
-	var first := floori(x0 / GRASS_SPACING) - 1
-	var last := ceili(x1 / GRASS_SPACING) + 1
-	var last_tile := 2147483647
-	var ground := 0.0
-	for index in range(first, last + 1):
-		var bx := float(index) * GRASS_SPACING + _hash(index, 1) * 1.5
-		if bx < x0 or bx > x1:
-			continue
-		var tile_x := floori(bx / TILE_SIZE)
-		if tile_x != last_tile:
-			last_tile = tile_x
-			ground = floorf(_ground_y(bx))
-		var height := 2 + floori(_hash(index, 2) * 6.0)
-		if _hash(index, 3) < 0.15:
-			height += 4
-		var tone := floori(_hash(index, 4) * 3.0)
-		var base_color := GRASS[tone]
-		var tip_color := GRASS[mini(3, tone + 1)]
-		var sway := _noise(_time * 0.7 + bx * 0.04, 9) * 1.6
-		for row in height:
-			var u := float(row) / float(height)
-			var px := floorf(bx + sway * u * u)
-			var py := ground - 1.0 - float(row)
-			layer.draw_rect(Rect2(px, py, 1.0, 1.0), tip_color if row == height - 1 else base_color)
-
-
-func _hash(n: int, k: int = 0) -> float:
-	var value := (n + 1 + k * 7919) * 2654435761
-	value &= 0xFFFFFFFF
-	return float(value % 100000) / 100000.0
-
-
-func _noise(x: float, s: int = 0) -> float:
-	var i := floori(x)
-	var f := x - float(i)
-	var u := f * f * (3.0 - 2.0 * f)
-	var a := _hash(i, s)
-	var b := _hash(i + 1, s)
-	return a * 2.0 - 1.0 + (b - a) * 2.0 * u

@@ -2,6 +2,15 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Césped en todo el mundo con físicas del jugador (T-0183)
+
+- `swaying_grass.gd` (`SwayingGrass`, nodo `swaying_grass` en `game.tscn`): el césped
+  de la receta sale de `Fireflies` a su propio nodo, visible de día y de noche en
+  todos los biomas del mapa (se oculta con `is_unloaded()`), en z 0 detrás del
+  jugador; los mechones se apartan y aplastan con un resorte amortiguado al pasar.
+- `fireflies.gd` sin el césped ni código muerto; `docs/fx.md`, `docs/world.md` y
+  vault al día. Sin F5.
+
 ## 2026-12-16 — Césped animado de la receta de luciérnagas (T-0182)
 
 - `fireflies.gd`: portado el `grass` de `assets/vfx/spritefusion/fireflies.ts`

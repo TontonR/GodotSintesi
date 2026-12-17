@@ -335,20 +335,33 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   the bottom of the view as fallbacks) inside the camera's visible world rect (the zoom is
   divided out). Anything that leaves the view is re-seeded on the far side, so walking never
   leaves a screen without fireflies and nothing is created or freed.
-- **Swaying grass (2026-12-16, T-0182)**: the recipe's `grass` layer is ported too: one blade
-  every 1.6 world px (hash jitter), 2–7 px tall (15 % add 4 px), 3 dark green tones with a
-  lighter tip, swaying with `noise(t * 0.7 + x * 0.04, 9) * 1.6 * u²`. It follows the real
-  `ground_y_at()` per tile and draws in `GrassLayer`, a child of `Fireflies` with absolute
-  `z_index` 0, so it sits behind the player and entities while the fireflies stay at z 5.
-  Same night/biome/fade/VFX gating; all visible blades (recipe's front 25 % included) draw
-  in that background layer, no particles and no stored nodes.
-- **Cost and toggles**: one `_draw()` with ~26 rects per frame for the fireflies plus the
-  visible grass blades (1 px rect per row, ~480 blades max on screen), count × `density` ×
+- **Swaying grass**: it was born inside `Fireflies` in T-0182 and moved to its own node in
+  T-0183 (`scripts/world/swaying_grass.gd`); see **Swaying grass across the world** below.
+- **Cost and toggles**: one `_draw()` with ~26 rects per frame, count × `density` ×
   `GameSettings.particle_scale()`; **Fireflies at night** in
   Settings → video (`VfxSettings.fireflies_enabled`, `[vfx] fireflies`, EN/ES).
 - **Review**: `tools/fireflies_shot.gd` runs the cycle, captures `/tmp/fireflies_shots/`
   at night, with the toggle off and back in daytime, and prints the pool, the view and the
   first homes (`xvfb-run -a godot --path . --script res://tools/fireflies_shot.gd`).
+
+## Swaying grass across the world (2026-12-16, T-0183)
+
+- **Effect**: the Sprite Fusion `fireflies` recipe's `grass` layer (MIT, source in
+  `assets/vfx/spritefusion/fireflies.ts`), ported in T-0182 and moved to
+  `scripts/world/swaying_grass.gd` (`SwayingGrass`), the `swaying_grass` node of `game.tscn`.
+  It shows over the whole overworld, day and night and in every biome, and hides only while
+  the castle or dungeon unloads the world (`is_unloaded()`).
+- **Look**: one blade every 1.6 world px (hash jitter), 2–7 px tall (15 % add 4 px), 3 dark
+  green tones with a lighter tip, swaying with `noise(t * 0.7 + x * 0.04, 9) * 1.6 * u²`.
+  It follows the real `ground_y_at()` per tile and draws at `z_index` 0, behind the player
+  and entities. All visible blades (recipe's front 25 % included) draw in that layer, no
+  particles and no stored nodes.
+- **Player push**: blades near the player's feet (22 px radius, 24 px feet tolerance) part
+  away from the body with a damped spring (`PUSH_BEND` 10 px, stiffness 140, damping 16).
+  They also flatten up to 40 % while walked through and spring back when the player leaves;
+  walking faster pushes them harder.
+- **Review**: `tools/fireflies_shot.gd` still captures the night scene; run the game (F5)
+  to see the grass in daylight and to walk through it.
 
 ## Cemetery fog (2026-12-04, T-0146)
 

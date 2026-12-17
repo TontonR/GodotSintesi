@@ -2248,3 +2248,9 @@ Toca `scripts/world/breakable_block.gd`, `docs/{loot,world}.md` y vault. Rama `f
 ## 2026-12-16 — `opencode-jorge` — T-0182 Césped animado de luciérnagas
 
 Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesped-animado-luciernagas`. Sin F5.
+
+## 2026-12-16 — `opencode-jorge` — T-0183 Césped en todo el mundo con físicas
+
+- Césped de `fireflies.gd` (T-0182) movido a `scripts/world/swaying_grass.gd` (`SwayingGrass`) y nodo `swaying_grass` en `scenes/game.tscn`: visible en todo el sobremundo, día y noche y en todos los biomas, en z 0 detrás del jugador, con empuje y aplastado por resorte al pasar.
+- `fireflies.gd` limpio de constantes, funciones y comentarios del césped.
+- Docs `docs/fx.md`, `docs/world.md`, ticket T-0183 (resuelto), changelog y estado al día. Rama `feat/cesped-todo-mundo-fisicas`. Sin F5.
