@@ -150,31 +150,23 @@ func poison_burst(world_position: Vector2, max_radius: float = 26.0, big: bool =
 	burst.play(world_position, max_radius, big)
 
 
-## Whether the poison effects are on (Settings > VFX). The status itself keeps
-## working when they are off; only the drawing is skipped.
+## Whether the poison effects are on (High graphics quality). The status
+## itself keeps working when they are off; only the drawing is skipped.
 func poison_vfx_enabled() -> bool:
-	var settings := _get_vfx_settings()
-	if settings == null:
-		return true
-	return bool(settings.get("poison_enabled"))
+	return GameSettings.get_instance().high_quality_vfx_enabled()
 
 
-## Whether the storm effects are on (Settings > VFX). Every electric attack
-## keeps its damage and its timing; only the drawing and the shock flash go.
+## Whether the storm effects are on (High graphics quality). Every electric
+## attack keeps its damage and its timing; only the drawing and the shock
+## flash go.
 func lightning_vfx_enabled() -> bool:
-	var settings := _get_vfx_settings()
-	if settings == null:
-		return true
-	return bool(settings.get("lightning_enabled"))
+	return GameSettings.get_instance().high_quality_vfx_enabled()
 
 
-## Whether the fire, frost and void kits are drawn (Settings > VFX). Their
-## attacks keep their damage and timing; only the drawing is skipped.
+## Whether the fire, frost and void kits are drawn (High graphics quality).
+## Their attacks keep their damage and timing; only the drawing is skipped.
 func elemental_vfx_enabled() -> bool:
-	var settings := _get_vfx_settings()
-	if settings == null:
-		return true
-	return bool(settings.get("elemental_enabled"))
+	return GameSettings.get_instance().high_quality_vfx_enabled()
 
 
 ## Enemy death: the Sprite Fusion blood spray (strands, drops, mist, drips and

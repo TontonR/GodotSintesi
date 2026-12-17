@@ -2,6 +2,19 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-17 — Césped con color de bioma y VFX detallados en calidad alta (T-0185)
+
+- `swaying_grass.gd`: los cuatro tonos del césped salen del `grass_color` mezclado del
+  bioma (`WorldGenerator.biome_color_at_world_x(x, "grass")`) con la rampa `GRASS_SHADES`
+  (0.16/0.24/0.34/0.46); sin mundo se conservan los verdes de la receta.
+- `GameSettings.high_quality_vfx_enabled()`: luciérnagas, veneno, efectos eléctricos y
+  kits elementales dibujan solo con calidad Alta; su daño/estado no cambia.
+- `vfx_settings.gd` y `settings_panel.gd/.tscn`: fuera los cuatro toggles
+  (`poison`, `fireflies`, `lightning`, `elemental`) y sus claves de traducción; quedan
+  **Leaf particles**, **Enhanced VFX physics** y **Debug tools**.
+- `tools/fireflies_shot.gd` prueba la calidad Baja en vez del toggle apagado.
+- Docs `fx`, `ui` y `enemies` al día. Sin F5.
+
 ## 2026-12-16 — Mago eléctrico: cadena visible antes del daño y nube sin cortes (T-0184)
 
 - `chain_nodes.gd`: los arcos de la cadena se lanzan en `_ready()` con los aros y se ven

@@ -155,6 +155,12 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
   startup and on change; low quality halves the particle budget through
   `SpriteFusionAmbient.spawn_chance` (ambient leaves/snow and the layer behind the terrain)
   and `Fx._burst()`.
+- **Quality gates detailed VFX (2026-12-17, T-0185)**: **High** enables fireflies at night,
+  poison, electric and elemental boss effects; **Low** hides their drawing (and halves
+  particles) while damage, statuses and timings keep working. The four separate video
+  checkboxes were removed from `SettingsPanel` and their fields/setters from
+  `VfxSettings`; shared check is `GameSettings.high_quality_vfx_enabled()`. Video keeps
+  **Leaf particles**, **Enhanced VFX physics** and **Debug tools** as its own switches.
 - **Language** (`English`/`Español`): `GameSettings.TRANSLATIONS` is the dictionary (English
   first, Spanish second). Static labels and buttons carry a `metadata/locale_key` in their
   scenes and `localize_tree()` re-applies them on any switch; texts built in code (slot

@@ -1,23 +1,23 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
+_Actualizado 2026-12-17 por T-0185 (césped con color de bioma y VFX detallados en calidad alta)_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `main` con T-0183 (césped en todo el mundo) y T-0184 (mago eléctrico) fusionados el 2026-12-17 |
+| Rama | `feat/cesped-bioma-ajustes-calidad` con T-0185 pendiente de merge a `main`; `main` tiene T-0183 y T-0184 fusionados el 2026-12-17 |
 | Árbol | limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173) esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
 | Siguiente paso | Mago de veneno dado por listo por Ruben (T-0176/T-0177/T-0178). Queda F5 de nieve, desierto y cementerio; si cuadra, `cerrado` |
-| Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` sigue en el remoto sin fusionar |
+| Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` sigue en el remoto sin fusionar; `feat/cesped-bioma-ajustes-calidad` espera merge |
 | Bloqueos | Ninguno |
 
 > **T-0163 · T-0164 · T-0165 implementados (`opencode-jorge`, 2026-12-12)**: fuego sin
 > invocaciones y sin estado de quemadura (columna clara + charco de brasas, opción B); hielo
 > sin invocaciones, sólo `apply_slow` y sin congelación; vacío con los 2 caballeros del base
-> (75 %). El único ajuste nuevo es **Ajustes → vídeo → Elemental boss effects**, que apaga el
-> dibujo de los tres kits sin apagar el daño. Falta F5.
+> (75 %). Su dibujo se apaga con la calidad gráfica Baja (`GameSettings.high_quality_vfx_enabled()`,
+> compartido con luciérnagas, veneno y efectos eléctricos desde T-0185) sin apagar el daño. Falta F5.
 >
 > **T-0165 recuperado (`opencode`, 2026-12-15)**: el boss de vacío usa solo el agujero negro
 > de Jorge (`wizard_black_hole.gd`): sale en el **centro de la arena**, anima el remolino con
@@ -48,6 +48,7 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 | `opencode-jorge` | Integración de `enemy-changes` hecha; T-0163/64/65 y T-0138/T-0139 esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `docs/*`, `vault/*` |
 | `buffy` | T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/structures/castle/`, `assets/map/`, `docs/dungeon.md` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
+| `opencode-jorge` | T-0185 en rama (césped con color de bioma y VFX detallados en calidad Alta); pendiente de merge/F5 | `scripts/world/swaying_grass.gd`, `scripts/world_generator.gd`, `scripts/game_settings.gd`, `scripts/fx.gd`, `scripts/vfx_settings.gd`, `scripts/ui/settings_panel.gd`, `docs/*`, `vault/*` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.
 
@@ -55,6 +56,7 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-17 | T-0185 | Césped animado con los cuatro tonos derivados del `grass_color` mezclado del bioma (`WorldGenerator.biome_color_at_world_x`); luciérnagas, veneno, efectos eléctricos y kits elementales siguen la calidad gráfica Alta (`GameSettings.high_quality_vfx_enabled()`) y se quitan sus cuatro casillas de Ajustes y de `VfxSettings`. Sin F5 |
 | 2026-12-16 | T-0183 | Césped de la receta `fireflies` movido a `swaying_grass.gd` (`SwayingGrass`): en todo el mapa, día y noche, z 0, se aparta/aplasta al pasar el jugador; `fireflies.gd` limpio. Sin F5 |
 | 2026-12-16 | T-0184 | Mago eléctrico: portado `lightning.strike` (nubes, líder, triple rayo, chispas, quemadura) en `SpriteFusionLightning` y nuevo `LightningStrike`; fuera el beam horizontal (`electric_beam.gd` borrado y `SpriteFusionEnergy` solo `charge`). Pulido: nube centrada a escala de la receta, rayos con horquillas y trazo grueso, partículas propias, `impact` en cada rayo, aviso de 0.2 s con el rayo visual naciendo con el aro y flash de ceguera reforzado (strike y shock); cadena visible durante el aviso antes del daño y nube en 4 capas sin cortes. Sin F5 |
 | 2026-12-16 | T-0182 | Césped animado de la receta `fireflies` portado a `fireflies.gd`, en capa de fondo (z 0) y con la misma noche/bosque/toggle. Sin F5 |

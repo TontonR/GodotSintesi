@@ -73,10 +73,6 @@ const TRANSLATIONS := {
 	"settings.sfx": ["SFX volume", "Volumen de efectos"],
 	"settings.leaves": ["Leaf particles", "Partículas de hojas"],
 	"settings.physics": ["Enhanced VFX physics", "Físicas VFX mejoradas"],
-	"settings.poison": ["Poison effects", "Efectos de veneno"],
-	"settings.fireflies": ["Fireflies at night", "Luciérnagas de noche"],
-	"settings.lightning": ["Lightning effects", "Efectos eléctricos"],
-	"settings.elemental": ["Elemental boss effects", "Efectos de jefes elementales"],
 	"settings.debug_tools": ["Debug tools", "Herramientas de desarrollo"],
 	"settings.controls": ["Controls", "Controles"],
 	"settings.reset_keys": ["Reset keys", "Restaurar teclas"],
@@ -515,6 +511,12 @@ func set_quality(value: int) -> void:
 ## Multiplier the emitters apply to their particle counts (T-0101).
 func particle_scale() -> float:
 	return 0.5 if quality == Quality.LOW else 1.0
+
+
+## Whether the detailed VFX (fireflies, poison, electric and elemental kits)
+## draw. They run only on High graphics quality; damage and status keep working.
+func high_quality_vfx_enabled() -> bool:
+	return quality == Quality.HIGH
 
 
 # ==============================================================================

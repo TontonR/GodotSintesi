@@ -246,8 +246,9 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   and gas).
 - **Who draws what**: `fx.poison_pool(ground, lifetime, size)` creates the pool (world space,
   `z_index` 3, under the slash's 4); the aura is created by the poisoned body so it moves
-  with it. Both check `fx.poison_vfx_enabled()`, which reads `VfxSettings.poison_enabled`
-  (`[vfx] poison` in `user://settings.cfg`); the status keeps ticking with the VFX off.
+  with it. Both check `fx.poison_vfx_enabled()`, which follows High graphics
+  quality (`GameSettings.high_quality_vfx_enabled()`); the status keeps ticking
+  with the VFX off.
 - **Ticks**: `fx.poison_tick(pos, damage)` throws a small green bubble burst and the decimal
   number in the acid palette, so it reads apart from the orange burn tick.
 - **Boss hazards (2026-12-04, T-0152; FX 2026-12-06; reworked 2026-12-16, T-0174/T-0175)**:
@@ -266,7 +267,8 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   spawns denser, tighter puffs with four disc layers per puff at lower, varied opacity. `PoisonCloud` keeps layered gas lobes for the small burst.
   `PoisonPuddle`'s telegraph is `CPUParticles2D` emitting `PoisonBubbleTexture` bubbles (the
   Sprite Fusion recipe's palette, ring and highlight) across the spawn zone (no ring, no
-  square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working with **Poison effects** off — only the drawing
+  square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working on
+  Low graphics quality — only the drawing
   checks `fx.poison_vfx_enabled()`. The wizard's spore aura is a `CPUParticles2D` child of
   the body, same white-pixel trick as the summons' dark fire.
 - **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves
@@ -337,12 +339,12 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   leaves a screen without fireflies and nothing is created or freed.
 - **Swaying grass**: it was born inside `Fireflies` in T-0182 and moved to its own node in
   T-0183 (`scripts/world/swaying_grass.gd`); see **Swaying grass across the world** below.
-- **Cost and toggles**: one `_draw()` with ~26 rects per frame, count × `density` ×
-  `GameSettings.particle_scale()`; **Fireflies at night** in
-  Settings → video (`VfxSettings.fireflies_enabled`, `[vfx] fireflies`, EN/ES).
+- **Cost and quality**: one `_draw()` with ~26 rects per frame, count × `density`;
+  there is no separate switch: they fade out on Low graphics quality
+  (`GameSettings.high_quality_vfx_enabled()`) and fade back on High.
 - **Review**: `tools/fireflies_shot.gd` runs the cycle, captures `/tmp/fireflies_shots/`
-  at night, with the toggle off and back in daytime, and prints the pool, the view and the
-  first homes (`xvfb-run -a godot --path . --script res://tools/fireflies_shot.gd`).
+  at night, with Low graphics quality and back in daytime, and prints the pool, the view and
+  the first homes (`xvfb-run -a godot --path . --script res://tools/fireflies_shot.gd`).
 
 ## Swaying grass across the world (2026-12-16, T-0183)
 
@@ -351,11 +353,17 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   `scripts/world/swaying_grass.gd` (`SwayingGrass`), the `swaying_grass` node of `game.tscn`.
   It shows over the whole overworld, day and night and in every biome, and hides only while
   the castle or dungeon unloads the world (`is_unloaded()`).
-- **Look**: one blade every 1.6 world px (hash jitter), 2–7 px tall (15 % add 4 px), 3 dark
-  green tones with a lighter tip, swaying with `noise(t * 0.7 + x * 0.04, 9) * 1.6 * u²`.
+- **Look**: one blade every 1.6 world px (hash jitter), 2–7 px tall (15 % add 4 px), 3
+  tones with a lighter tip, swaying with `noise(t * 0.7 + x * 0.04, 9) * 1.6 * u²`.
   It follows the real `ground_y_at()` per tile and draws at `z_index` 0, behind the player
   and entities. All visible blades (recipe's front 25 % included) draw in that layer, no
   particles and no stored nodes.
+- **Biome tint (2026-12-17, T-0185)**: each tile asks
+  `WorldGenerator.biome_color_at_world_x(x, "grass")` (the same blended
+  `Biome.grass_color` as the ground) and builds the four blade tones as
+  `tint.darkened(1 - GRASS_SHADES[tone])` with `[0.16, 0.24, 0.34, 0.46]`, so the
+  blades keep their dark-to-tip ramp in meadow green, red forest, snow, desert sand
+  and cemetery purple. Without a world (probes) the recipe `GRASS` greens remain.
 - **Player push**: blades near the player's feet (22 px radius, 24 px feet tolerance) part
   away from the body with a damped spring (`PUSH_BEND` 10 px, stiffness 140, damping 16).
   They also flatten up to 40 % while walked through and spring back when the player leaves;
@@ -437,11 +445,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   damage flash. `FX.damage_flash()` takes optional `hold` and `fade` so the strike can keep
   its own cold flash (alpha 0.6*k, hold 0.06 s, fade 0.55 s) longer. It never fights a
   paused tree or a frozen clock, never stacks (each impact restarts the tween) and does
-  nothing with the lightning toggle off. No DOT and no extra lock: the cost is the hit and
+  nothing on Low graphics quality. No DOT and no extra lock: the cost is the hit and
   the lost half second of reading.
-- **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
-  `[vfx] lightning`, EN/ES). Attacks keep their damage, timing and hit tests with it off;
-  only the drawing and the flash go.
+- **Quality**: there is no separate switch: every electric effect follows High graphics
+  quality (`GameSettings.high_quality_vfx_enabled()`). Attacks keep their damage, timing
+  and hit tests on Low; only the drawing and the flash go.
 - **Not verified in-engine**: closed without running Godot (repo rule). Parse, shader
   compile and feel are for the F5 inside a red-forest castle.
 
@@ -459,7 +467,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   (first 1.15-1.5x, later 0.85-1.1x), 60 ground plasma streaks (halved on low quality),
   smoke, dust, a scorch oval that cools to soot over 2.2 s and crawling floor arcs. It
   shakes the camera (0.5*k, 0.12 s) and calls `damage_flash(cold white, 0.6*k, hold 0.06,
-  fade 0.55)`. FX are skipped with the `Lightning effects` toggle off.
+  fade 0.55)`. FX are skipped on Low graphics quality.
 - **Node** (`lightning_strike.gd`, `LightningStrike`): single floor warning ring with
   rising sparks for `telegraph_time` (0.2 s in both phases; ring and cloud start together
   in `_ready()`), feet-based hit test (radius 22 px + 4 px tolerance) and a `struck`
@@ -471,7 +479,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   impacts so sparks bounce on the floor; `play_chain` detects floor points (same y) and
   draws hopping arcs instead of straight links.
 - **Beam gone**: `SpriteFusionEnergy` keeps only `charge`; its beam mode and the
-  horizontal ray attack left the storm wizard. The `Lightning effects` toggle still
+  horizontal ray attack left the storm wizard. High graphics quality still
   gates every drawing and the flash, never the damage.
 
 ## Storm sky strike polish and blindness (2026-12-16, T-0184 follow-up)
@@ -512,8 +520,9 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   damage, the pull and the timings keep working with the effects off.
 - **Robe hue**: the fire and frost wizards reuse storm_robe.gdshader with the destination
   window moved to orange (.02-0.09) and pale cyan (.48-0.55); no new shader.
-- **Toggle**: Settings -> video **Elemental boss effects** (VfxSettings.elemental_enabled,
-  [vfx] elemental, EN/ES). One switch covers fire, frost and void.
+- **Quality**: there is no separate switch: fire, frost and void follow High graphics
+  quality (`GameSettings.high_quality_vfx_enabled()`). On Low only their drawing stops;
+  damage, pull and timings keep working.
 
 
 ## Boss FX — recetas de Sprite Fusion (2026-12-15, T-0172)

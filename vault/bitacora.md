@@ -2296,3 +2296,14 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   (20/26/34/30, ±620 px) con culling de lo que queda fuera de cámara; fuera el
   rectángulo plano que la cortaba en vertical.
 - Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.
+
+## 2026-12-17 · `opencode-jorge` · Césped con color de bioma y ajustes gráficos simplificados (T-0185)
+
+- `WorldGenerator.biome_color_at_world_x()` expone la mezcla de `grass_color`;
+  `SwayingGrass` tiñe sus cuatro tonos con `GRASS_SHADES` por tile (respaldo: verdes de
+  la receta).
+- `GameSettings.high_quality_vfx_enabled()` gobierna luciérnagas, veneno, efectos
+  eléctricos y kits elementales; se quitan sus cuatro casillas de `SettingsPanel`, sus
+  campos de `VfxSettings` y sus claves de idioma. `fireflies_shot.gd` usa la calidad Baja.
+- Docs `fx`, `ui`, `enemies` y vault al día. Rama `feat/cesped-bioma-ajustes-calidad`,
+  sin F5; pendiente de merge a `main`.
