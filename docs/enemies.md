@@ -333,12 +333,14 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   spawns, `warn_sky(x, seconds)` makes the whole cloud pulse blue with a brighter glow
   around the target X; `flash_sky(x)` flashes it when the bolt lands (`struck` signal).
 - **Sky strike (`CAST_STRIKE`, T-0187; `lightning_strike.gd` from T-0184)**: three sky
-  bolts per cast, each landing on a different spot. Every **0.5 s** (`strike_bolt_gap`)
-  the wizard saves the player's current X (clamped to the hall and grounded) and a floor
-  ring with rising sparks locks that spot for **1.0 s** (`strike_telegraph`, both phases);
-  the bolt then lands on the saved spot. So the three rings appear at 0.0, 0.5 and 1.0 s
-  and the bolts fall at **1.0, 1.5 and 2.0 s** at those saved spots (positions from 0.0,
-  0.5 and 1.0 s), 0.5 s apart. Each bolt is a single Sprite Fusion `lightning.ts` `strike`
+  bolts per cast, each landing on a different spot. The sequence starts at the **cast
+  pick** (half a second earlier than the impact frame, T-0187 follow-up): every **0.5 s**
+  (`strike_bolt_gap`) the wizard saves the player's current X (clamped to the hall and
+  grounded) and a floor ring with rising sparks locks that spot for **1.0 s**
+  (`strike_telegraph`, both phases); the bolt then lands on the saved spot. So from the
+  cast pick the rings appear at 0.0, 0.5 and 1.0 s and the bolts fall at **1.0, 1.5 and
+  2.0 s** at those saved spots (positions from 0.0, 0.5 and 1.0 s), 0.5 s apart. Each
+  bolt is a single Sprite Fusion `lightning.ts` `strike`
   stroke (no local cloud: the persistent storm ceiling above is the cloud, and it pulses
   again for each spot), with leader, impact on the ground, plasma streaks, smoke, dust,
   scorch mark and crawling arcs, plus a strong cold white screen flash. **14 damage**

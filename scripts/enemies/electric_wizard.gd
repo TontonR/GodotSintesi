@@ -177,8 +177,9 @@ func _pick_cast() -> void:
 	if _pending_cast == CAST_DASH:
 		_lock_dash()
 	elif _pending_cast == CAST_STRIKE:
-		# The cloud starts glowing during the wind-up, before the ring exists.
-		_warn_sky(attack_impact_delay + _strike_warning() + 0.08)
+		# The samples and the cloud glow start at the cast pick, half a second
+		# earlier than the impact frame (the first ring warns at once).
+		_spawn_strike()
 
 
 func _perform_attack() -> void:
@@ -188,7 +189,8 @@ func _perform_attack() -> void:
 		CAST_CHAIN:
 			_spawn_chain()
 		CAST_STRIKE:
-			_spawn_strike()
+			# Already started at the cast pick (`_pick_cast`).
+			pass
 		CAST_DASH:
 			_spawn_dash()
 		_:
@@ -338,10 +340,12 @@ func _strike_warning() -> float:
 	return strike_telegraph_phase_two if _is_phase_two() else strike_telegraph
 
 
-## Three sky bolts per cast (T-0187): every `strike_bolt_gap` s the player's
-## position is saved and a ring locks it; `strike_telegraph` s later a bolt
-## lands on that saved spot. The spots therefore trail the player by one
-## warning: moving keeps dodging them, standing still eats the first one.
+## Three sky bolts per cast (T-0187): from the cast pick, every
+## `strike_bolt_gap` s the player's position is saved and a ring locks it;
+## `strike_telegraph` s later a bolt lands on that saved spot. Starting at the
+## pick (half a second before the impact frame) advances every saved spot by
+## ~0.5 s. The spots trail the player by one warning: moving keeps dodging
+## them, standing still eats the first one.
 func _spawn_strike() -> void:
 	if not is_instance_valid(_player):
 		return

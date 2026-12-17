@@ -2,7 +2,19 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
-## 2026-12-17 — Mago de tormenta: tres rayos en posiciones guardadas (T-0187)
+## 2026-12-17 - Mago de tormenta: guardado 0.5 s antes y optimización de rayos/nube (T-0187)
+
+- `electric_wizard.gd`: `_spawn_strike()` arranca en `_pick_cast()` al elegir
+  `CAST_STRIKE` (0.5 s antes del fotograma de impacto); `_perform_attack()` deja el caso
+  como no-op. Guardados a 0.0, 0.5 y 1.0 s desde el pick; rayos a 1.0, 1.5 y 2.0 s.
+- `spritefusion_lightning.gd`: redibujado acotado con `_redraw_wait` a 1/30 s (`REDRAW`)
+  y nube en reposo a 0.1 s (`CLOUD_IDLE_REDRAW`), a 30 fps con aviso/destello/arcos y
+  redibujado inmediato en `warn_sky()` / `flash_sky()`; `_draw_storm_clouds()` sin
+  Dictionary por puff y con menos arcos por puff (~17 -> ~11); estelas de plasma/chispa
+  con `draw_line` en vez de `_line` pixel a pixel.
+- Docs (`enemies`, `fx`) y vault al dia. Rama `feat/rayo-dash-nube`. Sin F5.
+
+## 2026-12-17 - Mago de tormenta: tres rayos en posiciones guardadas (T-0187)
 
 - `electric_wizard.gd`: `_spawn_strike()` guarda la X del jugador (clamp a la sala) tres
   veces cada `strike_bolt_gap` 0.5 s (0.0, 0.5, 1.0 s) y crea un `LightningStrike` por

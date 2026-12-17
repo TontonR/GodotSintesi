@@ -49,3 +49,19 @@ para poder salir de él.
 - Sin F5 ni `--check-only` (regla de no lanzar Godot sin petición).
 - Pendiente de F5 en un castillo de bosque rojo: confirmar cadencia de 0.5 s, aviso de
   1.0 s y aspecto de los tres rayos/nubes.
+
+## Seguimiento (2026-12-17, misma rama)
+
+- Petición de Ruben: adelantar medio segundo el guardado de cada posición y optimizar los
+  efectos de relámpago, sobre todo la nube persistente, que bajaban el rendimiento.
+- `electric_wizard.gd`: `_spawn_strike()` arranca en `_pick_cast()` al elegir
+  `CAST_STRIKE` (0.5 s antes del fotograma de impacto); `_perform_attack()` deja ese caso
+  como no-op. Desde el pick: guardados a 0.0, 0.5 y 1.0 s; rayos a 1.0, 1.5 y 2.0 s.
+- `spritefusion_lightning.gd`:
+  - Redibujado acotado: `_redraw_wait` limita `queue_redraw()` a 1/30 s (`REDRAW`); la
+    nube en reposo a 0.1 s (`CLOUD_IDLE_REDRAW`), a 30 fps con aviso/destello/arcos y
+    redibujado inmediato en `warn_sky()` / `flash_sky()`.
+  - Nube: `_draw_storm_clouds()` sin Dictionary por puff, `_cloud_base_y(x)` sobre la
+    geometría base y arcos por puff ~17 -> ~11 (rim trasero 4->3, rim 5->4, interior 2->1).
+  - Partículas: estelas de plasma/chispa con `draw_line` en vez de `_line` píxel a píxel.
+- Docs `docs/enemies.md` y `docs/fx.md` actualizadas. Sin F5.

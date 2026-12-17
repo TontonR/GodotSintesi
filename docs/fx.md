@@ -575,17 +575,38 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 ## Mago de tormenta: tres rayos a posiciones guardadas (2026-12-17, T-0187)
 
 - **Casteo de rayo del cielo** (`electric_wizard.gd`): `CAST_STRIKE` ya no tira un
-  triple rayo en un solo punto ni repite en fase 2. Ahora guarda la X del jugador
-  (clamp a la sala) cada `strike_bolt_gap` 0.5 s tres veces (0.0, 0.5 y 1.0 s) y cada
-  punto se marca con un `LightningStrike` que avisa `strike_telegraph` 1.0 s (ambas
-  fases): los rayos caen a 1.0, 1.5 y 2.0 s en las posiciones guardadas a 0.0, 0.5 y
-  1.0 s. Exports fuera: `strike_second_gap`, `strike_twice_in_phase_two`; nuevo
-  `strike_bolt_gap`; `strike_telegraph` y `strike_telegraph_phase_two` pasan a 1.0.
+  triple rayo en un solo punto ni repite en fase 2. La secuencia arranca en el
+  **cast pick** (`_pick_cast()`, medio segundo antes del fotograma de impacto): cada
+  `strike_bolt_gap` 0.5 s guarda la X del jugador (clamp a la sala) tres veces (0.0,
+  0.5 y 1.0 s desde el pick) y cada punto se marca con un `LightningStrike` que avisa
+  `strike_telegraph` 1.0 s (ambas fases): los rayos caen a 1.0, 1.5 y 2.0 s desde el
+  pick en las posiciones guardadas. Exports fuera: `strike_second_gap`,
+  `strike_twice_in_phase_two`; nuevo `strike_bolt_gap`; `strike_telegraph` y
+  `strike_telegraph_phase_two` pasan a 1.0.
 - **Un solo rayo por punto** (`spritefusion_lightning.gd`): `play_strike(at, hit_delay,
   seed, strokes = 3, with_clouds = true)`; `LightningStrike` pide `strokes = 1` y
   `with_clouds = false` porque la nube persistente del jefe ya cubre toda la sala (antes
   cada rayo superponia su nube local opaca y tapaba el aviso luminoso global).
 - **Nube**: `_warn_sky()` se refresca al guardar cada uno de los tres puntos y
-  `flash_sky()` destella en cada `struck`. Sin F5.
+  `flash_sky()` destella en cada `struck`.
+
+## Mago de tormenta: optimizacion de rayos y nube (2026-12-17, T-0187 seguimiento)
+
+- **Redibujado acotado** (`spritefusion_lightning.gd`): `_process()` ya no llama a
+  `queue_redraw()` en cada fotograma renderizado; reconstruye comandos como mucho a
+  `REDRAW` = 1/30 s (`_redraw_wait`). La nube `Mode.CLOUD` en reposo baja a
+  `CLOUD_IDLE_REDRAW` = 0.1 s (10 fps: su deriva y respiracion son lentas); con
+  `_cloud_warn > 0`, `_cloud_flash > 0` o arcos activos vuelve a 30 fps, y
+  `warn_sky()` / `flash_sky()` fuerzan redibujado inmediato (`_redraw_wait = 0`).
+- **Nube mas barata por dibujo**: `_draw_storm_clouds()` recorre `_strike_clouds` por
+  capa sin asignar un Dictionary por puff y `_cloud_base_y(x)` lee la geometria base;
+  los arcos por puff bajan de ~17 a ~11 llamadas (rim trasero 4→3 trozos, rim 5→4,
+  interior 2→1).
+- **Particulas**: las estelas solidas de plasma/chispa usan `draw_line` (1 comando)
+  en vez del trazado pixel a pixel `_line` (hasta ~9 `draw_rect` por linea); mismo
+  aspecto al ser colores opacos.
+- **Casteo adelantado**: `_pick_cast()` lanza `_spawn_strike()` al elegir
+  `CAST_STRIKE` (0.5 s antes del fotograma de impacto); `_perform_attack()` deja ese
+  caso como no-op. La nube ya no duplica el aviso al pick. Sin F5.
 - **Pendiente**: F5 en un castillo de bosque rojo para ajustar brillo/velocidad del dash
   y de la nube (sin ejecutar Godot por regla del repo).

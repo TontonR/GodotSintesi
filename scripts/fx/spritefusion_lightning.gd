@@ -56,6 +56,9 @@ const SOOT2 := Color(0.09, 0.071, 0.114)
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const GRAVITY := 1900.0
 const REDRAW := 1.0 / 30.0
+## Idle persistent cloud redraw cadence: its drift and breathing are slow, so
+## it is only rebuilt 10 times a second unless a warning or flash is active.
+const CLOUD_IDLE_REDRAW := 0.1
 const IMPACT_LIFE := 1.6
 const IMPACT_STAR_END := 0.3
 const RAYS := 7
@@ -89,6 +92,9 @@ var _parts: Array[Dictionary] = []
 var _size := 1.0
 var _radius := 14.0
 var _redraw_left := 0.0
+## Draw throttle: canvas commands are rebuilt at REDRAW (or slower for the idle
+## cloud) instead of once per rendered frame.
+var _redraw_wait := 0.0
 var _quality := 1.0
 var _rng := RandomNumberGenerator.new()
 ## Impact: local floor y for bouncing sparks (INF = none).
@@ -259,6 +265,7 @@ func play_storm_sky(half_width: float = CLOUD_HALF) -> void:
 	_mode = Mode.CLOUD
 	_life = INF
 	_age = 0.0
+	_redraw_wait = 0.0
 	_cloud_warn = 0.0
 	_cloud_flash = 0.0
 	_cloud_focus = 0.0
@@ -275,6 +282,7 @@ func warn_sky(world_x: float, seconds: float = 0.3) -> void:
 		return
 	_cloud_warn = maxf(_cloud_warn, seconds)
 	_cloud_focus = world_x - global_position.x
+	_redraw_wait = 0.0
 
 
 ## Flash of the cloud when the bolt lands, around `world_x`.
@@ -283,6 +291,7 @@ func flash_sky(world_x: float) -> void:
 		return
 	_cloud_focus = world_x - global_position.x
 	_cloud_flash = 1.0
+	_redraw_wait = 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -303,7 +312,13 @@ func _process(delta: float) -> void:
 			_process_arc(delta)
 		Mode.CLOUD:
 			_process_cloud(delta)
-	queue_redraw()
+	_redraw_wait -= delta
+	if _redraw_wait <= 0.0:
+		var step := REDRAW
+		if _mode == Mode.CLOUD and _cloud_warn <= 0.0 and _cloud_flash <= 0.0 and _cloud_arcs.is_empty():
+			step = CLOUD_IDLE_REDRAW
+		_redraw_wait = step
+		queue_redraw()
 
 
 func _process_cloud(delta: float) -> void:
@@ -691,8 +706,9 @@ func _draw_particles(back: bool) -> void:
 					continue
 				var unit := vel / sp
 				var length_px := minf(9.0, 1.0 + sp * 0.011)
-				_line(at - unit * length_px, at - unit * length_px * 0.4, SKY if k <= 0.5 else hot)
-				_line(at - unit * length_px * 0.45, at, hot)
+				# Solid width-1 lines: same pixels as `_line`, one command each.
+				draw_line(at - unit * length_px, at - unit * length_px * 0.4, SKY if k <= 0.5 else hot, 1.0, false)
+				draw_line(at - unit * length_px * 0.45, at, hot, 1.0, false)
 				_soft_disc(at, 2.0, hot, 0.25 * k)
 
 
@@ -1114,40 +1130,34 @@ func _draw_storm_clouds(t: float, lit: float, focus_x: float = 0.0, light_base: 
 	_light_reach = maxf(light_reach, 1.0)
 	_light_base = light_base
 	var view := _view_rect_local()
-	var puffs: Array[Dictionary] = []
-	for cloud in _strike_clouds:
-		var ph := float(cloud["phase"])
-		var cx := float(cloud["x"]) + _noise(t * 0.35 + ph, 9.0) * 4.0
-		var cy := float(cloud["y"]) + sin(t * 0.9 + ph) * 1.5
-		var cr := float(cloud["r"]) + sin(t * 1.3 + ph * 2.0) * 1.2
-		var margin := cr + 16.0
-		if cx + margin < view.position.x or cx - margin > view.end.x:
-			continue
-		if cy + margin < view.position.y or cy - margin > view.end.y:
-			continue
-		puffs.append({"x": cx, "y": cy, "r": cr, "layer": int(cloud["layer"])})
 	for layer in 4:
-		for puff in puffs:
-			if int(puff["layer"]) != layer:
+		var body := CLOUD_BACK if layer < 2 else (CLOUD_BODY if layer == 2 else CLOUD_UNDER.darkened(0.3))
+		# The lit cloud tints its whole mass toward the bolt violet, so the
+		# warning reads across the map and not only near the target.
+		if lit > 0.01:
+			body = body.lerp(BOLT, 0.35 * clampf(lit, 0.0, 1.0))
+		for cloud in _strike_clouds:
+			if int(cloud["layer"]) != layer:
 				continue
-			var cx := float(puff["x"])
-			var cy := float(puff["y"])
-			var r := float(puff["r"])
-			var body := CLOUD_BACK if layer < 2 else (CLOUD_BODY if layer == 2 else CLOUD_UNDER.darkened(0.3))
-			# The lit cloud tints its whole mass toward the bolt violet, so the
-			# warning reads across the map and not only near the target.
-			if lit > 0.01:
-				body = body.lerp(BOLT, 0.35 * clampf(lit, 0.0, 1.0))
-			draw_circle(Vector2(cx, cy), r + 2.0, body, true, -1.0, false)
+			var ph := float(cloud["phase"])
+			var cx := float(cloud["x"]) + _noise(t * 0.35 + ph, 9.0) * 4.0
+			var cy := float(cloud["y"]) + sin(t * 0.9 + ph) * 1.5
+			var cr := float(cloud["r"]) + sin(t * 1.3 + ph * 2.0) * 1.2
+			var margin := cr + 16.0
+			if cx + margin < view.position.x or cx - margin > view.end.x:
+				continue
+			if cy + margin < view.position.y or cy - margin > view.end.y:
+				continue
+			draw_circle(Vector2(cx, cy), cr + 2.0, body, true, -1.0, false)
 			if layer < 2:
-				_draw_cloud_back_rim(cx, cy, r, layer, lit)
+				_draw_cloud_back_rim(cx, cy, cr, layer, lit)
 			else:
-				_draw_cloud_rim(cx, cy, r, lit)
+				_draw_cloud_rim(cx, cy, cr, lit)
 				var iy := cy - 8.0 + float(layer % 3) * 2.0
-				_draw_cloud_inner(cx, iy, r * 0.68, lit)
+				_draw_cloud_inner(cx, iy, cr * 0.68, lit)
 	if lit > 0.05:
 		for gx in range(-120, 121, 40):
-			var gy := _cloud_base_y(puffs, _light_cx + float(gx))
+			var gy := _cloud_base_y(_light_cx + float(gx))
 			_glow_circles(Vector2(_light_cx + float(gx), gy - 4.0), 46.0, DEEP, 0.45 * lit * maxf(0.0, 1.0 - absf(float(gx)) / 160.0))
 
 
@@ -1177,7 +1187,7 @@ func _view_rect_local() -> Rect2:
 
 
 func _draw_cloud_back_rim(cx: float, cy: float, r: float, layer: int, lit: float) -> void:
-	var chunks := 4
+	var chunks := 3
 	for c in chunks:
 		var a0 := PI * float(c) / float(chunks)
 		var a1 := PI * float(c + 1) / float(chunks)
@@ -1194,7 +1204,7 @@ func _draw_cloud_back_rim(cx: float, cy: float, r: float, layer: int, lit: float
 
 
 func _draw_cloud_rim(cx: float, cy: float, r: float, lit: float) -> void:
-	var chunks := 5
+	var chunks := 4
 	for c in chunks:
 		var a0 := PI * float(c) / float(chunks)
 		var a1 := PI * float(c + 1) / float(chunks)
@@ -1215,7 +1225,7 @@ func _draw_cloud_rim(cx: float, cy: float, r: float, lit: float) -> void:
 
 
 func _draw_cloud_inner(cx: float, cy: float, r: float, lit: float) -> void:
-	var chunks := 2
+	var chunks := 1
 	for c in chunks:
 		var a0 := 0.2 + (PI - 0.4) * float(c) / float(chunks)
 		var a1 := 0.2 + (PI - 0.4) * float(c + 1) / float(chunks)
@@ -1227,15 +1237,15 @@ func _draw_cloud_inner(cx: float, cy: float, r: float, lit: float) -> void:
 		draw_arc(Vector2(cx, cy), r - 1.0, a0, a1, 4, Color(CLOUD_UNDER, 0.4), 1.0, false)
 
 
-func _cloud_base_y(puffs: Array[Dictionary], x: float) -> float:
+func _cloud_base_y(x: float) -> float:
 	var best := STRIKE_TOP
-	for puff in puffs:
-		if int(puff["layer"]) < 2:
+	for cloud in _strike_clouds:
+		if int(cloud["layer"]) < 2:
 			continue
-		var dx := x - float(puff["x"])
-		var r := float(puff["r"])
+		var dx := x - float(cloud["x"])
+		var r := float(cloud["r"])
 		if absf(dx) < r:
-			best = maxf(best, float(puff["y"]) + sqrt(r * r - dx * dx))
+			best = maxf(best, float(cloud["y"]) + sqrt(r * r - dx * dx))
 	return best
 
 

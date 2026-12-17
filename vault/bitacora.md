@@ -2325,3 +2325,15 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   (`strokes = 1`) y omite su nube local (`with_clouds = false`) para no tapar la nube
   persistente; el aviso luminoso se refresca en cada guardado y destella en cada caída.
 - Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayo-dash-nube`. Sin F5.
+
+## 2026-12-17 · `opencode` · Guardado 0.5 s antes y rendimiento de rayos/nube (T-0187)
+
+- Petición de Ruben: adelantar medio segundo el guardado de cada posición y optimizar los
+  efectos de relámpago, sobre todo la nube persistente, que bajaban el rendimiento.
+- `electric_wizard.gd`: `_spawn_strike()` arranca en `_pick_cast()` (0.5 s antes del
+  fotograma de impacto); `_perform_attack()` deja el caso como no-op.
+- `spritefusion_lightning.gd`: redibujado acotado con `_redraw_wait` a 1/30 s y nube en
+  reposo a 10 fps (`CLOUD_IDLE_REDRAW`), 30 fps con aviso/destello/arcos; nube sin
+  Dictionary por puff y con menos arcos (~17 -> ~11 por puff); estelas de plasma/chispa
+  con `draw_line` en vez de `_line` pixel a pixel.
+- Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayo-dash-nube`. Sin F5.
