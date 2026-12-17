@@ -3,10 +3,11 @@ extends Node2D
 ## Sky strike of the storm wizard (T-0184): one spot on the hall floor warns
 ## with a ring and rising sparks for `telegraph_time` seconds while the storm
 ## cloud of the Sprite Fusion `lightning` recipe's `strike` kind gathers over
-## it; then the triple bolt drops onto the spot, with an impact, ground sparks,
-## scorch mark and crawling arcs. Only the spot hurts (radius 22 px): walking
-## out of the ring is the whole dodge. The warning is drawn in code; the strike
-## is SpriteFusionLightning.
+## one bolt: the wizard's sky strike sequences three of them at three saved
+## spots, each telegraphed by a ring on the hall floor and landing with its own
+## impact, scorch mark and crawling arcs. Only the spot hurts (radius 22 px):
+## walking out of the ring is the whole dodge. The warning is drawn in code; the
+## strike is SpriteFusionLightning.
 
 ## Emitted once the bolt has landed, with how many times it caught the player.
 signal struck(hits: int)
@@ -101,7 +102,9 @@ func _play_strike() -> void:
 		return
 	var strike := SpriteFusionLightning.new()
 	parent.add_child(strike)
-	strike.play_strike(_point, telegraph_time)
+	# One bolt per saved spot: the wizard's cast sequences three of them, and the
+	# persistent sky ceiling already draws the storm cloud.
+	strike.play_strike(_point, telegraph_time, 0, 1, false)
 
 
 # ---------------------------------------------------------------------------

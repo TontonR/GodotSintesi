@@ -2312,3 +2312,16 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   y `flash_sky()`; capas de puffs escaladas al ancho de la sala y luz con foco.
 - Docs (`enemies`, `fx`, `boss-fx-audit`, README de recetas) y vault al día.
   Rama `feat/rayo-dash-nube`. Sin F5.
+
+## 2026-12-17 · `opencode` · Tres rayos en posiciones guardadas (T-0187)
+
+- Petición de Ruben: los tres rayos del rayo del cielo no deben caer en el mismo sitio;
+  guardar la posición del jugador a 0.0, 0.5 y 1.0 s y tirar cada rayo en su posición
+  guardada a 1.0, 1.5 y 2.0 s.
+- `electric_wizard.gd`: `_spawn_strike()` guarda la X tres veces cada `strike_bolt_gap`
+  0.5 s y crea un `LightningStrike` por punto con `strike_telegraph` 1.0 s en ambas
+  fases; fuera `_second_strike()`, `strike_second_gap` y `strike_twice_in_phase_two`.
+- `lightning_strike.gd` / `spritefusion_lightning.gd`: cada rayo usa un solo trazo
+  (`strokes = 1`) y omite su nube local (`with_clouds = false`) para no tapar la nube
+  persistente; el aviso luminoso se refresca en cada guardado y destella en cada caída.
+- Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayo-dash-nube`. Sin F5.

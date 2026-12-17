@@ -332,23 +332,28 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   death. When a sky strike is picked (start of the wind-up) and again when each ring
   spawns, `warn_sky(x, seconds)` makes the whole cloud pulse blue with a brighter glow
   around the target X; `flash_sky(x)` flashes it when the bolt lands (`struck` signal).
-- **Sky strike**: `lightning_strike.gd` (T-0184, replaces the horizontal beam) marks the
-  floor under the player with a ring and rising sparks, clamped to the hall and grounded.
-  The storm ceiling is already glowing; **0.2 s** after the ring appears the Sprite Fusion
-  `lightning.ts` `strike` lands with its own local cloud layer, leader, three thick bolts
-  from the sky (follow-ups at +0.4 s and +0.74 s), an `impact` on the ground at each
-  landing, plasma streaks, smoke, dust, scorch mark and crawling arcs, plus a strong cold
-  white screen flash. **14 damage** once if the player's feet are inside the 22 px spot;
-  guard/parry absorb it through `take_damage_from`. Walking out of the ring is the dodge.
-  In phase 2 the cast strikes **twice**, 0.9 s apart, re-aimed at the player (the cloud
-  warns again before the second ring).
+- **Sky strike (`CAST_STRIKE`, T-0187; `lightning_strike.gd` from T-0184)**: three sky
+  bolts per cast, each landing on a different spot. Every **0.5 s** (`strike_bolt_gap`)
+  the wizard saves the player's current X (clamped to the hall and grounded) and a floor
+  ring with rising sparks locks that spot for **1.0 s** (`strike_telegraph`, both phases);
+  the bolt then lands on the saved spot. So the three rings appear at 0.0, 0.5 and 1.0 s
+  and the bolts fall at **1.0, 1.5 and 2.0 s** at those saved spots (positions from 0.0,
+  0.5 and 1.0 s), 0.5 s apart. Each bolt is a single Sprite Fusion `lightning.ts` `strike`
+  stroke (no local cloud: the persistent storm ceiling above is the cloud, and it pulses
+  again for each spot), with leader, impact on the ground, plasma streaks, smoke, dust,
+  scorch mark and crawling arcs, plus a strong cold white screen flash. **14 damage**
+  once if the player's feet are inside the 22 px spot; guard/parry absorb it through
+  `take_damage_from`. Walking out of the ring before it closes is the dodge; standing
+  still eats the first bolt, running in a straight line keeps you out of every ring.
+  Phase 2 keeps the same three-bolt cast (it only adds a second strike ticket to the pool).
 - **Bolt**: `electric_bolt.gd/.tscn`, one per cast: 0.28 s charge in the hand, 200 px/s,
   **10 damage**, radius 5. A clean hit bursts and applies the shock; guard, parry,
   i-frames and player hits fizzle it **without** the shock.
 - **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with strike,
   chain and dash in the pool (phase 2 adds a second strike ticket). The chain, strike
-  and dash never repeat back to back. `attack_cooldown` 2.4 s. New exports in
-  `@export_group("Dash")`: `dash_damage` 12, `dash_distance` 400, `dash_time` 0.2.
+  and dash never repeat back to back. `attack_cooldown` 2.4 s. New exports:
+  `@export_group("Dash")` `dash_damage` 12, `dash_distance` 400, `dash_time` 0.2;
+  `@export_group("Strike")` `strike_telegraph` 1.0 (phase 2 1.0), `strike_bolt_gap` 0.5.
 - **Aura and death**: a crackling-arcs child of radius 15 world px (scale 0.5 inside the
   ×2 root) freed on death; the death plays four impacts and a chain across the body, with
   no damage.

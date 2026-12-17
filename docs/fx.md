@@ -570,7 +570,22 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   como hija del padre de la arena, centrada en la sala y apoyada en el suelo; vive todo
   el combate y se libera en `_on_death()`. `warn_sky(x, s)` (al elegir `CAST_STRIKE` y
   al crear cada `LightningStrike`) pulsa el brillo de toda la nube con foco en x;
-  `flash_sky(x)` (senal `struck`) la destella al caer el rayo. El `play_strike()` de
-  cada rayo conserva su nube local superpuesta.
+  `flash_sky(x)` (senal `struck`) la destella al caer el rayo.
+
+## Mago de tormenta: tres rayos a posiciones guardadas (2026-12-17, T-0187)
+
+- **Casteo de rayo del cielo** (`electric_wizard.gd`): `CAST_STRIKE` ya no tira un
+  triple rayo en un solo punto ni repite en fase 2. Ahora guarda la X del jugador
+  (clamp a la sala) cada `strike_bolt_gap` 0.5 s tres veces (0.0, 0.5 y 1.0 s) y cada
+  punto se marca con un `LightningStrike` que avisa `strike_telegraph` 1.0 s (ambas
+  fases): los rayos caen a 1.0, 1.5 y 2.0 s en las posiciones guardadas a 0.0, 0.5 y
+  1.0 s. Exports fuera: `strike_second_gap`, `strike_twice_in_phase_two`; nuevo
+  `strike_bolt_gap`; `strike_telegraph` y `strike_telegraph_phase_two` pasan a 1.0.
+- **Un solo rayo por punto** (`spritefusion_lightning.gd`): `play_strike(at, hit_delay,
+  seed, strokes = 3, with_clouds = true)`; `LightningStrike` pide `strokes = 1` y
+  `with_clouds = false` porque la nube persistente del jefe ya cubre toda la sala (antes
+  cada rayo superponia su nube local opaca y tapaba el aviso luminoso global).
+- **Nube**: `_warn_sky()` se refresca al guardar cada uno de los tres puntos y
+  `flash_sky()` destella en cada `struck`. Sin F5.
 - **Pendiente**: F5 en un castillo de bosque rojo para ajustar brillo/velocidad del dash
   y de la nube (sin ejecutar Godot por regla del repo).

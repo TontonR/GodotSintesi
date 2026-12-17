@@ -2,6 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-17 — Mago de tormenta: tres rayos en posiciones guardadas (T-0187)
+
+- `electric_wizard.gd`: `_spawn_strike()` guarda la X del jugador (clamp a la sala) tres
+  veces cada `strike_bolt_gap` 0.5 s (0.0, 0.5, 1.0 s) y crea un `LightningStrike` por
+  punto con `strike_telegraph` 1.0 s (ambas fases), así que los rayos caen a 1.0, 1.5 y
+  2.0 s en esas posiciones guardadas. Fuera `_second_strike()`, `strike_second_gap` y
+  `strike_twice_in_phase_two`; fase 2 mantiene la papeleta extra de `CAST_STRIKE`.
+- `lightning_strike.gd`: el VFX de cada rayo usa `strokes = 1` y `with_clouds = false`.
+- `spritefusion_lightning.gd`: `play_strike(..., strokes = 3, with_clouds = true)`;
+  `_build_strike()` limita los trazos a `_strike_bolts` y la nube local es opcional.
+- Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayo-dash-nube`. Sin F5.
+
 ## 2026-12-17 — Mago de tormenta: dash y nube fija en todo el cielo (T-0186)
 
 - `assets/vfx/spritefusion/movement.ts` (MIT) y `SpriteFusionMovement`

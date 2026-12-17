@@ -100,6 +100,7 @@ var _crackle_next_shock := 0.12
 ## Strike state: the node sits on the ground point it hits.
 var _strike_hit := 0.62
 var _strike_lead := 0.42
+var _strike_bolts := 3
 var _strike_strokes: Array[Dictionary] = []
 var _strike_struck := 0
 var _strike_clouds: Array[Dictionary] = []
@@ -218,7 +219,10 @@ func play_crackle(radius: float = 14.0) -> void:
 ## sky, an impact at the ground, ground sparks, scorch mark and crawling arcs.
 ## The first bolt lands at `hit_delay` seconds; the rest follows 0.4 s and
 ## 0.74 s later. The node frees itself `STRIKE_LIFE` seconds after the first hit.
-func play_strike(at: Vector2, hit_delay: float = 0.62, seed: int = 0) -> void:
+## `strokes` limits the recipe's three bolts (1 = a single bolt with its own
+## impact); `with_clouds = false` skips the local cloud layer when a persistent
+## sky ceiling already covers the arena.
+func play_strike(at: Vector2, hit_delay: float = 0.62, seed: int = 0, strokes: int = 3, with_clouds: bool = true) -> void:
 	if not _vfx_enabled():
 		queue_free()
 		return
@@ -227,6 +231,7 @@ func play_strike(at: Vector2, hit_delay: float = 0.62, seed: int = 0) -> void:
 	_strike_hit = clampf(hit_delay, 0.1, 2.0)
 	_strike_lead = minf(STRIKE_LEAD, _strike_hit - 0.02)
 	_life = _strike_hit + STRIKE_LIFE
+	_strike_bolts = clampi(strokes, 1, 3)
 	_age = 0.0
 	_strike_struck = 0
 	_arcs.clear()
@@ -234,6 +239,9 @@ func play_strike(at: Vector2, hit_delay: float = 0.62, seed: int = 0) -> void:
 	_cloud_arcs.clear()
 	_cloud_arc_timer = 0.0
 	_smoke_timer = 0.0
+	_strike_clouds.clear()
+	if with_clouds:
+		_build_clouds()
 	if seed != 0:
 		_rng.seed = seed
 	_build_strike()
@@ -867,14 +875,14 @@ func _draw_crackle() -> void:
 # ---------------------------------------------------------------------------
 
 func _build_strike() -> void:
-	_build_clouds()
 	_strike_strokes.clear()
 	var specs := [
 		[0.0, 1.0, 18.0, 0.2, 0.75],
 		[STRIKE_GAP, 0.85, -14.0, 0.2, 0.6],
 		[STRIKE_GAP * 1.85, 0.55, 6.0, 0.24, 0.4],
 	]
-	for spec in specs:
+	for i in mini(_strike_bolts, specs.size()):
+		var spec: Array = specs[i]
 		_strike_strokes.append({
 			"t": _strike_hit + float(spec[0]),
 			"k": float(spec[1]),

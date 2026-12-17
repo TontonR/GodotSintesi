@@ -61,5 +61,9 @@ ilumine como aviso cuando el jefe va a lanzar un rayo del cielo.
   tormenta cubre toda la sala durante todo el combate, avisando con luz antes de cada
   rayo del cielo y destellando al caer.
 - Sin F5 ni `--check-only` (regla de no lanzar Godot sin petición).
+- **Seguimiento 2026-12-17 (T-0187)**: el `play_strike()` de cada rayo ya no lleva
+  nube local superpuesta (`with_clouds = false` desde `LightningStrike`) ni triple
+  trazo (`strokes = 1`): la nube persistente es la única nube y cada rayo cae en su
+  propia posición guardada.
 - Pendiente de F5 en un castillo de bosque rojo: ajustar brillo/velocidad del dash y de
   la nube, y confirmar que la nube ancha no pesa en el combate.

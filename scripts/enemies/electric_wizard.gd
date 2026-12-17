@@ -8,9 +8,11 @@ extends basic_wizard
 ##     purple into yellow) and soft electric blood,
 ##   * a chain of 3 electric spots on the floor (4 in the second phase) that
 ##     warns for 0.7 s, then arcs from one to the next and bursts on each spot,
-##   * a sky strike on the player's spot, telegraphed 0.2 s and dodged by
-##     walking out of the floor ring while the cloud gathers (all four kinds of
-##     the Sprite Fusion `lightning` recipe now play: strike, chain, impact and
+##   * a sky strike (T-0187): three bolts, each at the spot where the player
+##     stood 1 s before it lands; every 0.5 s the player's position is saved
+##     and a ring locks it, so 1.0, 1.5 and 2.0 s after the cast the bolts fall
+##     on those saved spots. Walking off the ring is the dodge (all four kinds
+##     of the Sprite Fusion `lightning` recipe play: strike, chain, impact and
 ##     crackle),
 ##   * a storm ceiling covering the whole arena sky for the whole fight
 ##     (`SpriteFusionLightning.play_storm_sky()`); it lights up as the warning
@@ -33,6 +35,8 @@ const CAST_DASH := 9
 
 ## Seconds the dash waits before sliding (the recipe's D0).
 const DASH_LEAD := 0.12
+## Bolts of one sky strike cast (each on a spot saved `strike_bolt_gap` apart).
+const STRIKE_BOLTS := 3
 ## Cool cyan tell of the dash, so it reads apart from the volt and gold tells.
 const DASH_TELL := Color(0.78, 0.94, 1.0)
 
@@ -64,18 +68,16 @@ const VOLT_TELL := Color(0.55, 0.85, 1.0)
 @export var dash_time: float = 0.2
 
 @export_group("Strike")
-## Damage of the sky strike.
+## Damage of each sky bolt.
 @export var strike_damage: int = 14
-## Seconds the floor ring warns before the bolt lands.
-@export var strike_telegraph: float = 0.2
-## Warning in the second phase (same short window, kept as its own knob).
-@export var strike_telegraph_phase_two: float = 0.2
-## Radius (px) of the strike spot.
+## Seconds between a saved spot and the bolt landing on it (ring warning).
+@export var strike_telegraph: float = 1.0
+## Warning in the second phase (same window, kept as its own knob).
+@export var strike_telegraph_phase_two: float = 1.0
+## Radius (px) of each strike spot.
 @export var strike_radius: float = 22.0
-## Seconds between the two strikes of the second phase.
-@export var strike_second_gap: float = 0.9
-## Whether the second phase strikes twice per cast.
-@export var strike_twice_in_phase_two: bool = true
+## Seconds between the three saved spots (and between their bolts).
+@export var strike_bolt_gap: float = 0.5
 
 @export_group("Aura")
 ## Radius (px) of the arcs crawling around the body (0 = none).
@@ -336,16 +338,33 @@ func _strike_warning() -> float:
 	return strike_telegraph_phase_two if _is_phase_two() else strike_telegraph
 
 
-## One sky strike on the spot under the player, clamped to the hall and
-## grounded. `secondary` marks the second strike of the phase, which never
-## schedules a third. LightningStrike owns the ring, the damage and the bolt.
-func _spawn_strike(secondary: bool = false) -> void:
+## Three sky bolts per cast (T-0187): every `strike_bolt_gap` s the player's
+## position is saved and a ring locks it; `strike_telegraph` s later a bolt
+## lands on that saved spot. The spots therefore trail the player by one
+## warning: moving keeps dodging them, standing still eats the first one.
+func _spawn_strike() -> void:
 	if not is_instance_valid(_player):
 		return
 	var parent := get_parent()
 	if parent == null:
 		return
 	var warning := _strike_warning()
+	for i in STRIKE_BOLTS:
+		if i > 0:
+			await get_tree().create_timer(strike_bolt_gap).timeout
+			if not is_instance_valid(self) or _is_dead:
+				return
+		_spawn_strike_spot(warning)
+
+
+## Saves the player's current spot, clamps it to the hall and grounds it:
+## LightningStrike owns the ring, the damage and the bolt.
+func _spawn_strike_spot(warning: float) -> void:
+	if not is_instance_valid(_player):
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
 	var x := _clamp_hall_x(_player.global_position.x)
 	var at := Vector2(x, _ground_y_at(x))
 	_warn_sky(warning + 0.08, x)
@@ -354,22 +373,11 @@ func _spawn_strike(secondary: bool = false) -> void:
 	strike.struck.connect(_on_strike_struck.bind(x))
 	parent.add_child(strike)
 	strike.global_position = Vector2.ZERO
-	if _is_phase_two() and strike_twice_in_phase_two and not secondary:
-		_second_strike(warning)
 
 
 func _on_strike_struck(_hits: int, at_x: float) -> void:
 	if is_instance_valid(_cloud):
 		_cloud.flash_sky(at_x)
-
-
-## Second strike of the phase, 0.9 s after the first ring closes. Aimed again:
-## it re-reads the player, so standing still is not a safe answer.
-func _second_strike(warning: float) -> void:
-	await get_tree().create_timer(warning + strike_second_gap).timeout
-	if not is_instance_valid(self) or _is_dead:
-		return
-	_spawn_strike(true)
 
 
 # ---------------------------------------------------------------------------

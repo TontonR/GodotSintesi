@@ -6,10 +6,10 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 
 | Campo | Valor |
 |---|---|
-| Rama | `feat/rayo-dash-nube` con T-0186 (dash y nube de tormenta del mago eléctrico) sin fusionar; `main` tiene T-0183 y T-0184 fusionados el 2026-12-17 |
-| Árbol | Limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173/T-0186) esperando F5 |
+| Rama | `feat/rayo-dash-nube` con T-0186 (dash y nube de tormenta) y T-0187 (tres rayos en posiciones guardadas) sin fusionar; `main` tiene T-0183 y T-0184 fusionados el 2026-12-17 |
+| Árbol | Limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173/T-0186/T-0187) esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
-| Siguiente paso | F5 del dash y la nube del mago eléctrico (T-0186). Mago de veneno dado por listo por Ruben (T-0176/T-0177/T-0178). Queda F5 de nieve, desierto y cementerio; si cuadra, `cerrado` |
+| Siguiente paso | F5 del dash, la nube y los tres rayos del mago eléctrico (T-0186/T-0187). Mago de veneno dado por listo por Ruben (T-0176/T-0177/T-0178). Queda F5 de nieve, desierto y cementerio; si cuadra, `cerrado` |
 | Ramas | `feat/rayo-dash-nube` pendiente de F5 y fusión; `feat/cesped-bioma-ajustes-calidad` (T-0185) pendiente de fusión. `feat/shop-new-items` sigue en el remoto sin fusionar |
 | Bloqueos | Ninguno |
 
@@ -55,6 +55,7 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-17 | T-0187 | Mago eléctrico: `CAST_STRIKE` guarda la posición del jugador a 0.0, 0.5 y 1.0 s y tira un rayo (14 de daño, 1.0 s de aviso por aro) en cada posición guardada a 1.0, 1.5 y 2.0 s; cada rayo con un solo trazo y sin nube local (la persistente cubre la sala). Sin F5 |
 | 2026-12-17 | T-0186 | Mago eléctrico: dash del recipe `movement` de Sprite Fusion (`SpriteFusionMovement`, `CAST_DASH` 12 de daño con aviso cian y línea fijada) y nube de tormenta persistente en todo el cielo de la sala (`Mode.CLOUD`, aviso luminoso antes de cada rayo del cielo y destello al caer). Sin F5 |
 | 2026-12-16 | T-0183 | Césped de la receta `fireflies` movido a `swaying_grass.gd` (`SwayingGrass`): en todo el mapa, día y noche, z 0, se aparta/aplasta al pasar el jugador; `fireflies.gd` limpio. Sin F5 |
 | 2026-12-16 | T-0184 | Mago eléctrico: portado `lightning.strike` (nubes, líder, triple rayo, chispas, quemadura) en `SpriteFusionLightning` y nuevo `LightningStrike`; fuera el beam horizontal (`electric_beam.gd` borrado y `SpriteFusionEnergy` solo `charge`). Pulido: nube centrada a escala de la receta, rayos con horquillas y trazo grueso, partículas propias, `impact` en cada rayo, aviso de 0.2 s con el rayo visual naciendo con el aro y flash de ceguera reforzado (strike y shock); cadena visible durante el aviso antes del daño y nube en 4 capas sin cortes. Sin F5 |
