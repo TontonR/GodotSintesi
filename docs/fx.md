@@ -419,27 +419,88 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - **Sources**: the free (MIT) `lightning.ts` and `energy.ts` recipes from Sprite Fusion
   (both in `assets/vfx/spritefusion/`), ported to two code-drawn nodes.
 - **`SpriteFusionLightning`** (`scripts/fx/spritefusion_lightning.gd`): `play_arc(from,
-  to)`, `play_chain(points)`, `play_impact(at, size)` and `play_crackle(radius)`. Bolts are
-  midpoint-displacement paths (3 rounds, one fork), re-jagged every 50 ms and drawn in
-  three passes (night-blue halo, deep body, white core every third segment); the impact is
-  a 7-ray star, a dithered opening ring and 64 sparks, halved on low quality; the crackle
-  is the aura the wizard carries (3 arcs every 70 ms). `z_index` 5, above the blood and
-  below the HUD, and every one-shot node frees itself.
+  to)`, `play_chain(points)`, `play_impact(at, size, ground_y)`, `play_crackle(radius)` and
+  `play_strike(at, hit_delay, seed)`. Bolts are midpoint-displacement paths with recursive
+  forks, re-jagged every 33 ms and drawn in three passes (night-blue halo, sky body, white
+  core on the trunk) plus a soft glow; the impact is a 7-bolt star that pops in two frames,
+  a thick dithered ring, shards, lingering dots, crawling arcs, 64 plasma streaks and 5
+  smoke puffs (1.6 s, halved on low quality); the chain hops between floor spots with end
+  discs, sparks, dust, crawls and small scorch marks; the crackle is the aura the wizard
+  carries (2-3 short arcs at 15 fps, plasma and a periodic shock glow). `z_index` 5, above
+  the blood and below the HUD, and every one-shot node frees itself.
 - **`SpriteFusionEnergy`** (`scripts/fx/spritefusion_energy.gd`): `play_charge(seconds)`
-  (orb growing in the hand, arcs and motes closing in) and `play_beam(from, to, seconds,
-  width)` (a jagged polyline in three passes with hot anchors at both ends). One draw call
-  per layer instead of a per-pixel fill: 320 px at 60 fps.
+  (orb growing in the hand, arcs and motes closing in). The horizontal `beam` left this
+  port in T-0184 with `electric_beam.gd`.
 - **Shock** (`FX.shock_screen()`): one rendered frame at `Engine.time_scale = 0` (two
   `process_frame` waits, since the signal fires before the draw), a cold white flash
-  (alpha 0.55) held 0.2 s and faded over 1 s on its own `CanvasLayer` (9), above the red
-  damage flash. It never fights a paused tree or a frozen clock, never stacks (each impact
-  restarts the tween) and does nothing with the lightning toggle off. No DOT and no extra
-  lock: the cost is the hit and the lost half second of reading.
+  (alpha 0.8) held 0.3 s and faded over 1.3 s on its own `CanvasLayer` (9), above the red
+  damage flash. `FX.damage_flash()` takes optional `hold` and `fade` so the strike can keep
+  its own cold flash (alpha 0.6*k, hold 0.06 s, fade 0.55 s) longer. It never fights a
+  paused tree or a frozen clock, never stacks (each impact restarts the tween) and does
+  nothing with the lightning toggle off. No DOT and no extra lock: the cost is the hit and
+  the lost half second of reading.
 - **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
   `[vfx] lightning`, EN/ES). Attacks keep their damage, timing and hit tests with it off;
   only the drawing and the flash go.
 - **Not verified in-engine**: closed without running Godot (repo rule). Parse, shader
   compile and feel are for the F5 inside a red-forest castle.
+
+## Storm sky strike (2026-12-16, T-0184)
+
+- **Strike** (`SpriteFusionLightning.play_strike(at, hit_delay, seed)`): the fourth and
+  last kind of the MIT `lightning` recipe, at the recipe's own scale (sky top 204 px above
+  the ground, bolts 18/-14/6 px off the column). The storm ceiling is three layers of 30
+  billowing puffs centred on the spot (span 600 px), drifting and breathing with noise, a
+  solid dark bank above them, rim and underside arcs that light up blue within 120 px of
+  the strike column, inner underside arcs, soft glow and short arcs flickering inside the
+  cloud until 1 s after the hit. The leader descends over 0.42 s (shorter when `hit_delay`
+  is small), then three thick bolts land at `hit_delay`, +0.4 s and +0.74 s with the
+  recipe's flicker curve and forks. Each landing spawns a `play_impact()` on the ground
+  (first 1.15-1.5x, later 0.85-1.1x), 60 ground plasma streaks (halved on low quality),
+  smoke, dust, a scorch oval that cools to soot over 2.2 s and crawling floor arcs. It
+  shakes the camera (0.5*k, 0.12 s) and calls `damage_flash(cold white, 0.6*k, hold 0.06,
+  fade 0.55)`. FX are skipped with the `Lightning effects` toggle off.
+- **Node** (`lightning_strike.gd`, `LightningStrike`): single floor warning ring with
+  rising sparks for `telegraph_time` (0.2 s in both phases; ring and cloud start together
+  in `_ready()`), feet-based hit test (radius 22 px + 4 px tolerance) and a `struck`
+  signal. The first bolt lands when the ring closes and `_hit_player()` applies the damage
+  (before, the visual was spawned after the hit and arrived one telegraph late). The node
+  frees itself 0.25 s after the hit; the visual frees itself 2.8 s after the first bolt.
+  Replaces `electric_beam.gd` (deleted).
+- **Chain and impact polish**: `chain_nodes.gd` passes `ground_y = 0.0` to its spot
+  impacts so sparks bounce on the floor; `play_chain` detects floor points (same y) and
+  draws hopping arcs instead of straight links.
+- **Beam gone**: `SpriteFusionEnergy` keeps only `charge`; its beam mode and the
+  horizontal ray attack left the storm wizard. The `Lightning effects` toggle still
+  gates every drawing and the flash, never the damage.
+
+## Storm sky strike polish and blindness (2026-12-16, T-0184 follow-up)
+
+- **Scale and cut fix**: the first strike port drew the cloud and sky at twice the
+  recipe's height (`STRIKE_TOP` -408, cloud span -490..+260, radii 24-44), so the cloud
+  sat above the camera (visible top is ~-313 px from the floor). The cloud is now centred
+  on the strike spot with four overlapping layers of round puffs across +/-620 px (20/26/
+  34/30 puffs: upper back mass, lower back mass, main and front) and sits between
+  `floor - 350` and `floor - 120`. The flat ceiling rect that showed a vertical cut on the
+  right is gone; puffs outside the camera rect are culled every frame (`_view_rect_local`)
+  so the cloud covers the whole viewport with soft scalloped edges and stays cheap.
+- **Less stiff lightning**: all bolts use the recipe's recursive forks and thick
+  three-pass stroke plus soft glow; particles are simulated in the node (gravity, drag,
+  floor bounce, streak trails, smoke, dust) instead of square CPUParticles2D dots;
+  impact, chain and crackle follow the web recipe's behaviour and timing.
+- **Chain before damage**: `ChainNodes` starts the chain arcs in `_ready()` together
+  with the rings, so the arcs jump and crawl between the spots during the whole 0.7 s
+  warning (like the poison puddle's bubbles); on discharge the same chain node restarts
+  for 0.45 s and the impacts burst at each spot with the damage.
+- **Timing and aim**: the strike targets the player's current x at cast time, clamped to
+  the hall and grounded, and warns for **0.2 s** (both phases; phase 2 still strikes
+  twice, 0.9 s apart, re-aimed). The cloud appears at cast and the first bolt lands
+  0.2 s later, together with the damage.
+- **Blindness**: strike flash alpha 0.16 -> 0.6 (hold 0.06 s, fade 0.55 s); shock screen
+  alpha 0.55 -> 0.8, hold 0.2 -> 0.3 s, fade 1.0 -> 1.3 s.
+- **Impact on lightning**: every strike landing spawns `play_impact()` on the ground
+  point (star, ring, shards, dots, arcs, plasma, smoke).
+- **Not verified in-engine** (repo rule): F5 inside a red-forest castle.
 
 ## Elemental boss kits (2026-12-12, T-0163 / T-0164 / T-0165)
 
@@ -450,7 +511,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   (lack_hole.gd). Each node checks x.elemental_vfx_enabled() in _draw() only, so the
   damage, the pull and the timings keep working with the effects off.
 - **Robe hue**: the fire and frost wizards reuse storm_robe.gdshader with the destination
-  window moved to orange ( .02-0.09) and pale cyan ( .48-0.55); no new shader.
+  window moved to orange (.02-0.09) and pale cyan (.48-0.55); no new shader.
 - **Toggle**: Settings -> video **Elemental boss effects** (VfxSettings.elemental_enabled,
   [vfx] elemental, EN/ES). One switch covers fire, frost and void.
 

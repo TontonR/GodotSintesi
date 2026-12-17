@@ -2254,3 +2254,45 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - Césped de `fireflies.gd` (T-0182) movido a `scripts/world/swaying_grass.gd` (`SwayingGrass`) y nodo `swaying_grass` en `scenes/game.tscn`: visible en todo el sobremundo, día y noche y en todos los biomas, en z 0 detrás del jugador, con empuje y aplastado por resorte al pasar.
 - `fireflies.gd` limpio de constantes, funciones y comentarios del césped.
 - Docs `docs/fx.md`, `docs/world.md`, ticket T-0183 (resuelto), changelog y estado al día. Rama `feat/cesped-todo-mundo-fisicas`. Sin F5.
+
+## 2026-12-16 · `buffy` · Mago eléctrico: relámpago del cielo y fuera el rayo horizontal (T-0184)
+
+- Rama `feat/mago-electrico-relampago` desde `main`. A petición de Ruben: completar el
+  mago eléctrico con todos los efectos de Sprite Fusion; faltaba el `strike` de
+  `lightning.ts` y el beam horizontal (`energy.beam`) se borra.
+- `scripts/fx/spritefusion_lightning.gd`: modo `STRIKE` + `play_strike(at, hit_delay, seed)`
+  con nube de tormenta, líder, triple rayo, chispas, humo, marca quemada y arcos reptantes.
+- `scripts/enemies/lightning_strike.gd` (`LightningStrike`): aviso 0.7 s (0.6 en fase 2),
+  14 de daño en radio 22 px a los pies, señal `struck` y lanzamiento del rayo.
+- `scripts/enemies/electric_wizard.gd`: `CAST_STRIKE` en vez de `CAST_BEAM`; exports
+  `strike_*` y dos pasadas en fase 2. Borrados `electric_beam.gd/.uid`.
+- `scripts/fx/spritefusion_energy.gd`: solo `charge`; fuera `play_beam`.
+- Docs (`enemies`, `fx`, `boss-fx-audit`, README de recetas) y vault al día. Sin F5.
+
+## 2026-12-16 · `buffy` · Pulido de FX eléctricos del mago de tormenta (T-0184)
+
+- Petición de Ruben: nube mucho mejor, rayos en la posición del jugador con 0.2 s de
+  aviso, FX eléctricos menos tiesos (como en la web), `impact` en los impactos de los
+  rayos y más ceguera (flash).
+- `scripts/fx/spritefusion_lightning.gd`: reescrito con rayos de horquillas recursivas y
+  trazo grueso de 3 pasadas + glow, partículas propias con rebote/estelas/humo/polvo,
+  `impact` de 1.6 s, `chain` con saltos entre puntos del suelo y `crackle` con arcos
+  cortos; nube del `strike` a escala real de la receta, centrada y en 3 capas iluminadas;
+  `play_impact()` con `ground_y` opcional.
+- `scripts/enemies/lightning_strike.gd`: aviso 0.2 s y rayo visual en `_ready()`; el
+  primer rayo cae con el daño. `electric_wizard.gd`: `strike_telegraph` 0.2 s en ambas
+  fases. `chain_nodes.gd`: impactos con rebote en el suelo.
+- `scripts/fx.gd`: flash del `strike` a alfa 0.6·k con 0.06 s de hold y 0.55 s de fade;
+  `shock_screen()` a alfa 0.8, 0.3 s de hold y 1.3 s de fade; `damage_flash()` acepta
+  `hold`/`fade`.
+- Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.
+
+## 2026-12-16 · `buffy` · Cadena visible antes del daño y nube sin cortes (T-0184)
+
+- `scripts/enemies/chain_nodes.gd`: los arcos de la cadena se crean en `_ready()` junto
+  a los aros y se ven saltar entre los puntos durante el aviso de 0.7 s (como las
+  burbujas del charco de veneno); al golpear se relanzan 0.45 s con los impactos.
+- `scripts/fx/spritefusion_lightning.gd`: nube rehecha en 4 capas de puffs redondos
+  (20/26/34/30, ±620 px) con culling de lo que queda fuera de cámara; fuera el
+  rectángulo plano que la cortaba en vertical.
+- Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.

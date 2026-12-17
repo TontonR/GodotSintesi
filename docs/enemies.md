@@ -310,21 +310,27 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   electric yellow (0.95, 0.85, 0.3).
 - **Chain (main attack)**: `chain_nodes.gd` places 3 spots on the floor (4 in phase 2),
   one under the player and the rest to the sides, clamped to the hall and grounded. 0.7 s
-  of ring plus rising sparks, then bolts chain them and every spot bursts. **9 damage per
+  of ring plus rising sparks, and the chain arcs are already jumping between the spots
+  during the whole warning (like the poison puddle's bubbles before the pool opens);
+  when the ring closes the chain flashes again and every spot bursts. **9 damage per
   spot** the player's feet are standing on (radius 16 px); the arcs between spots are
   visual only. Stepping out of the ring is the whole dodge.
-- **Beam**: `electric_beam.gd` draws a dashed line at chest height (`origin.y + 7`) over a
-  **320 px** stretch centred on the player and clamped to the arena, warning 0.7 s. Then
-  `energy.beam` fires 0.3 s: **14 damage once** if the body still crosses the line.
-  Jumping clears it and so does walking out of the stretch. Ground impacts mark both
-  anchors when it starts and when it ends. In phase 2 the warning is 0.6 s and the cast
-  fires **twice**, 0.9 s apart, re-aimed at the player.
+- **Sky strike**: `lightning_strike.gd` (T-0184, replaces the horizontal beam) marks the
+  floor under the player with a ring and rising sparks, clamped to the hall and grounded.
+  The storm cloud and the ring appear together; **0.2 s** later the Sprite Fusion
+  `lightning.ts` `strike` lands: centred cloud ceiling (three layers of puffs, lit rims
+  and inner arcs), leader, three thick bolts from the sky (follow-ups at +0.4 s and
+  +0.74 s), an `impact` on the ground at each landing, plasma streaks, smoke, dust,
+  scorch mark and crawling arcs, plus a strong cold white screen flash. **14 damage** once
+  if the player's feet are inside the 22 px spot; guard/parry absorb it through
+  `take_damage_from`. Walking out of the ring while the cloud gathers is the dodge. In
+  phase 2 the cast strikes **twice**, 0.9 s apart, re-aimed at the player.
 - **Bolt**: `electric_bolt.gd/.tscn`, one per cast: 0.28 s charge in the hand, 200 px/s,
   **10 damage**, radius 5. A clean hit bursts and applies the shock; guard, parry,
   i-frames and player hits fizzle it **without** the shock.
-- **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with beam and
+- **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with strike and
   chain alternating. The chain never repeats back to back, and in phase 2 neither does the
-  beam. `attack_cooldown` 2.4 s.
+  strike. `attack_cooldown` 2.4 s.
 - **Aura and death**: a crackling-arcs child of radius 15 world px (scale 0.5 inside the
   ×2 root) freed on death; the death plays four impacts and a chain across the body, with
   no damage.

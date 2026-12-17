@@ -2,6 +2,42 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Mago eléctrico: cadena visible antes del daño y nube sin cortes (T-0184)
+
+- `chain_nodes.gd`: los arcos de la cadena se lanzan en `_ready()` con los aros y se ven
+  durante todo el aviso de 0.7 s; al hacer daño se relanzan 0.45 s con los impactos.
+- `spritefusion_lightning.gd`: nube en 4 capas de puffs redondos (±620 px) con culling
+  por cámara; fuera el rectángulo que la cortaba en vertical.
+- Docs (`fx`, `enemies`) y vault al día. Sin F5.
+
+## 2026-12-16 — Mago eléctrico: pulido de FX eléctricos, nube e impactos (T-0184)
+
+- `spritefusion_lightning.gd`: rayos con horquillas recursivas y trazo grueso de tres
+  pasadas + glow; partículas propias (gravedad, rebote, estelas, humo, polvo); `impact`
+  de 1.6 s con estrella, esquirlas, anillo, puntos y arcos; `chain` con saltos entre
+  puntos del suelo, discos, chispas y marcas; `crackle` con arcos cortos y glow. Nube del
+  `strike` a escala de la receta y centrada en el punto de impacto, en 3 capas con arcos
+  internos iluminados; cada rayo lanza un `play_impact()` en el suelo.
+- `lightning_strike.gd`: aviso de 0.2 s y rayo visual lanzado en `_ready()` (cae con el
+  cierre del aro y el daño, no un aviso tarde). `electric_wizard.gd`: `strike_telegraph`
+  y de fase 2 a 0.2 s. `chain_nodes.gd`: impactos con rebote en el suelo.
+- `scripts/fx.gd`: `damage_flash()` con `hold`/`fade`; flash del `strike` a 0.6·k con
+  0.06 s de hold y 0.55 s de fade; `shock_screen()` a alfa 0.8, 0.3 s de hold y 1.3 s de
+  fade. Docs (`fx`, `enemies`) y vault al día. Sin F5.
+
+## 2026-12-16 — Mago eléctrico: relámpago del cielo y fuera el rayo horizontal (T-0184)
+
+- `spritefusion_lightning.gd`: portado el kind `strike` de `lightning.ts`
+  (`play_strike(at, hit_delay, seed)`): techo de nubes de tormenta, líder que baja,
+  triple rayo desde el cielo, chispas y humo en el suelo, marca quemada y arcos que
+  reptan. `SpriteFusionEnergy` se queda solo con `charge`.
+- `lightning_strike.gd` (`LightningStrike`, nuevo): aro de aviso en el suelo 0,7 s
+  (0,6 en fase 2), 14 de daño en 22 px a los pies y lanzamiento del rayo.
+- `electric_wizard.gd`: `CAST_STRIKE` sustituye al beam (`_spawn_beam` y
+  `_second_beam` fuera); exports `strike_*` y dos pasadas en fase 2. Borrado
+  `electric_beam.gd/.uid`.
+- Docs (`enemies`, `fx`, `boss-fx-audit`, README de recetas) y vault al día. Sin F5.
+
 ## 2026-12-16 — Césped en todo el mundo con físicas del jugador (T-0183)
 
 - `swaying_grass.gd` (`SwayingGrass`, nodo `swaying_grass` en `game.tscn`): el césped
