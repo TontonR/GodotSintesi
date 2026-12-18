@@ -10,7 +10,7 @@ func _init() -> void:
 	base_attack = 12.0
 	speed_movement = 55.0
 	attack_cooldown = 2.0
-	grab_chance = 0.3
+	grab_chance = 0.15
 
 	idle_animation = &"idle"
 	move_animation = &"walk"

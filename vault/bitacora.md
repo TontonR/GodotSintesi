@@ -2635,3 +2635,11 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   no repetir objetivo en vuelo; impacto sin renovar carga si el objetivo ya la tiene.
 - Recursos, `game_settings.gd` EN/ES, docs (`passives`, `items`, `enemies`, `fx`) y vault.
 - Sin F5.
+
+## 2026-12-18 · `buffy` · QTE de agarre raro (T-0208)
+
+- Petición de Ruben: que los enemigos activen el QTE de agarre solo de vez en cuando
+  (10-20 %).
+- `orc.gd` 0.35 → 0.15; `skeleton.gd`, `slime.gd`, `viking.gd` 0.3 → 0.15.
+- Flujo de `EnemyGrab`, enfriamiento de 8 s y bloqueo inicial de 3.2 s sin cambios.
+  `docs/enemies.md`, ticket T-0208, changelog y estado. Rama `feat/qte-raro`, sin F5.
