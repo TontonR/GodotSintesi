@@ -2543,3 +2543,14 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `_world_parent()` y `_vfx_enabled()`, con salida segura si `_player` no es válido.
 - Rama `fix/storm-passive-parser` en worktree enlazado `.worktree-fix-storm-parser`,
   mergeada en `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 · `buffy` · Objeto exclusivo del boss de veneno: Venom Bloom (T-0202)
+
+- Pasiva `Boss` del Wizard of the Rot (`resources/venom_bloom.tres`, drop 100 %):
+  la estocada que daña a un enemigo lanza una vez por estocada un abanico de veneno
+  de 11,25 m y ±65° (11 partículas); los enemigos del cono reciben 4 dps / 4 s, sin
+  daño directo. Medidas en metros.
+- `VenomBloomPassive.gd`, `PoisonFan` en `scripts/fx/poison_fan.gd`, gancho
+  `on_player_melee_hit` en `PassiveItems`/`PlayerPassives` + `player.gd`, drop en
+  `poison_wizard.tscn`, debug KP2 y textos EN/ES.
+- Docs y vault al día; sin F5.

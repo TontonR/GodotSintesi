@@ -60,6 +60,7 @@ const _DEBUG_PASSIVES: Array[String] = [
 	"res://resources/anillo_vigor.tres",
 	"res://resources/pulso_vampirico.tres",
 	"res://resources/condensador_tormenta.tres",
+	"res://resources/venom_bloom.tres",
 ]
 
 ## Debug loadout: the 11 passives and 3 consumables from T-0054.

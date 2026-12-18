@@ -73,6 +73,11 @@ func trigger_attack_passives(target: Node, base_damage: float) -> float:
 		current_damage = passive.on_player_attack(target, current_damage)
 	return current_damage
 
+## Runs after a melee hit deals damage (after `take_damage`), never for projectiles.
+func trigger_melee_hit_passives(target: Node, step: int, direction: Vector2) -> void:
+	for passive in active_passives:
+		passive.on_player_melee_hit(target, step, direction)
+
 ## Runs when one of the player's projectiles hits, after `trigger_attack_passives`.
 func trigger_projectile_passives(target: Node, base_damage: float) -> float:
 	var current_damage = base_damage
