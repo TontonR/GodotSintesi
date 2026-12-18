@@ -362,6 +362,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   `tint.darkened(1 - GRASS_SHADES[tone])` with `[0.16, 0.24, 0.34, 0.46]`, so the blades
   keep their dark-to-tip ramp in meadow green, red forest, snow, desert sand and cemetery
   purple. Without a world (probes) the recipe `GRASS` greens remain.
+- **Cost (2026-12-18, T-0189)**: the tint is asked per visible tile every frame.
+  `WorldBiomes._biome_counts_at_tile()` used to walk the 257-block transition window on
+  every call, so `_draw()` took ~36 ms/frame in the open world (~34 ms only in tint).
+  Counts are now cached per tile in `_counts_cache` (8192 entries): grass costs ~2.4 ms
+  and a 60-frame probe in Snow went from 20 to ~90 fps.
 - **Player push**: blades near the player's feet (22 px radius, 24 px feet tolerance) part
   away from the body with a damped spring (`PUSH_BEND` 10 px, stiffness 140, damping 16).
   They also flatten up to 40 % while walked through and spring back when the player leaves;

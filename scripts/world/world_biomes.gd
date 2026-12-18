@@ -40,6 +40,10 @@ var _fog_density_cache: Dictionary = {}
 ## Screen filter per block, cached by tile: the filter asks once per frame and
 ## the answer only changes at the seam.
 var _screen_cache: Dictionary = {}
+## Biome counts per tile. Computing them walks the whole transition window
+## (257 blocks), and the grass tint asks for every visible tile every frame
+## (T-0189), so the window is only summed once per block.
+var _counts_cache: Dictionary = {}
 
 
 ## Fog density of the biome at `world_x`, blended over the same transition
@@ -353,10 +357,15 @@ func _transition_half_tiles() -> int:
 
 ## Biome counts in the transition window of a block.
 func _biome_counts_at_tile(tile_x: int) -> Dictionary:
+	if _counts_cache.has(tile_x):
+		return _counts_cache[tile_x]
 	var half := _transition_half_tiles()
 	var counts: Dictionary = {}
 	for i in range(-half, half + 1):
 		_add_biome_count(counts, tile_x + i)
+	if _counts_cache.size() > 8192:
+		_counts_cache.clear()
+	_counts_cache[tile_x] = counts
 	return counts
 
 

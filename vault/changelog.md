@@ -2,6 +2,16 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 - Rendimiento del mundo abierto: caché de conteos de bioma (T-0189)
+
+- Medido en el juego real (ranura 0, Nieve): `swaying_grass.gd::_draw()` costaba
+  36 ms/frame (20 fps); 34 ms eran `_biome_counts_at_tile()` recorriendo las 257
+  casillas de la ventana de transición por cada tile visible y por frame.
+- `world_biomes.gd`: `_biome_counts_at_tile()` cachea los conteos por `tile_x` en
+  `_counts_cache` (tope 8192). Sonda tras el cambio: ~90 fps / 11 ms; el césped cuesta
+  ~2,4 ms. Partículas de nieve ~3 ms, filtro ~0,4 ms, `day_night` ~0,4 ms.
+- `docs/fx.md` y vault al día. Rama `feat/cesped-bioma-rata-suelo`. Sin F5 manual.
+
 ## 2026-12-18 - Césped con color de bioma y rata pegada al suelo (T-0188)
 
 - `world_generator.gd`: `biome_color_at_world_x(world_x, channel = "grass")` expone la

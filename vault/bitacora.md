@@ -2351,3 +2351,15 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   queden en el suelo.
 - `ForestForcePassive.gd`: la instancia se castea a `Node2D`; docs y vault al día.
   Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
+
+## 2026-12-18 — `opencode` — Rendimiento del mundo abierto: caché de conteos de bioma (T-0189)
+
+- Petición de Ruben: el mundo abierto va a ~15 fps y el castillo a 240; mirar qué
+  consume tanto y probarlo en el juego real.
+- Sonda cargando la ranura 0 (Nieve, jugador inmortal): el `_draw()` del césped costaba
+  36 ms de 48; 34 ms eran `WorldBiomes._biome_counts_at_tile()` (257 casillas por
+  consulta × 48 tiles visibles × cada frame).
+- `world_biomes.gd`: caché `_counts_cache` por tile (tope 8192). Medición tras el
+  cambio: 20 -> ~90 fps (11 ms); el césped baja a ~2,4 ms. Resto: partículas de nieve
+  ~3 ms, filtro ~0,4 ms, `day_night` ~0,4 ms. Sonda temporal borrada.
+  Rama `feat/cesped-bioma-rata-suelo`. Sin F5 manual.
