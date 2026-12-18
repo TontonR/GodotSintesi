@@ -2593,3 +2593,12 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - Capturas de opencode con `tools/parry_shot.gd` (1×/2×, cian, ventana, bloqueo y ruta
   real) revisadas. Docs (`fx`, `player`), ticket T-0201, changelog y estado al día. Rama
   `fix/parry-fx-fit`, mergeada en `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 — `buffy` — `fusion/test-ruben` a `main`
+
+- Petición de Ruben: traer primero `origin/main` (PR #19, movimiento y agarres) a
+  `fusion/test-ruben` y después fusionar todo en `main`.
+- Conflictos en `scripts/player.gd` y `scripts/fx.gd` resueltos conservando ambos lados:
+  `_apply_damage` con `attacker_position` y bloqueo por agarre; `fx.parry()` direccional
+  con `text` opcional y hitstop del jugador. `enemy_grab.gd` adapta su llamada a `parry`.
+- Merge en `main` publicado. Sin F5.

@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — `fusion/test-ruben` fusionado en `main` (petición de Ruben)
+
+- `origin/main` (PR #19: movimiento y agarres) entra primero en `fusion/test-ruben`.
+- Conflictos resueltos en `scripts/player.gd` (firma `_apply_damage` con `attacker_position`
+  + bloqueo por agarre) y `scripts/fx.gd` (`parry` con `aim`, `text` y hitstop del jugador).
+- `enemy_grab.gd` pasa el texto de escape como cuarto argumento de `fx.parry()`.
+- `fusion/test-ruben` mergeado en `main` y publicado. Sin F5.
+
 ## 2026-12-18 — Parry: encaje del impacto al sprite del jugador (T-0201)
 
 - Ajuste pedido por Ruben: el impacto se veía demasiado subido y grande respecto al
