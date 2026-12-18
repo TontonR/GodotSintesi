@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="VenomBloomPassive" format=3]
+[gd_resource type="Resource" script_class="VenomBloomPassive" format=3 uid="uid://jvx764giq0k2"]
 
-[ext_resource type="Script" path="res://scripts/collectables/VenomBloomPassive.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/items/iconos/poisonW.png" id="2_icon"]
+[ext_resource type="Script" uid="uid://8frx032suvev" path="res://scripts/collectables/VenomBloomPassive.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dy5gtnbo728ou" path="res://assets/items/iconos/poisonW.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_script")
@@ -12,8 +12,3 @@ description = "When the stab (third combo hit) starts, it releases a wide fan of
 icon = ExtResource("2_icon")
 quality = "Boss"
 value = 500
-reach_m = 9.0
-spread_degrees = 130.0
-particle_count = 11
-poison_dps = 4.0
-poison_seconds = 4.0
