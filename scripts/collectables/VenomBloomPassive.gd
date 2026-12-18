@@ -1,9 +1,10 @@
 class_name VenomBloomPassive
 extends PassiveItems
 ## Boss-exclusive passive dropped by the Wizard of the Rot (T-0202).
-## When the stab (third combo hit) damages an enemy, a wide fan of poison is
-## thrown forward. Every enemy inside the fan gets the poison state, with no
-## direct damage. Distances are authored in metres (1 m = 16 px, the HUD scale).
+## When the stab (third combo hit) starts, a wide fan of poison is thrown
+## forward, whether the stab hits or misses (T-0207). Every enemy inside the
+## fan gets the poison state, with no direct damage. Distances are authored in
+## metres (1 m = 16 px, the HUD scale).
 
 ## World pixels that make one metre on the HUD scale.
 const PIXELS_PER_METER := 16.0
@@ -11,8 +12,8 @@ const PIXELS_PER_METER := 16.0
 const STAB_STEP := 3
 
 @export_group("Venom fan")
-## Fan reach in metres (11.25 m = 180 px).
-@export var reach_m: float = 11.25
+## Fan reach in metres (9 m = 144 px, 20 % less than the old 11.25 m, T-0207).
+@export var reach_m: float = 9.0
 ## Total fan opening in degrees (130 = ±65°).
 @export var spread_degrees: float = 130.0
 ## Number of poison particles drawn in the fan.
@@ -23,46 +24,23 @@ const STAB_STEP := 3
 @export var poison_seconds: float = 4.0
 
 var _player: Node = null
-## One fan per stab, even if the stab hits several enemies.
-var _fan_used: bool = false
 
 
 func on_equip(player: Node) -> void:
 	super.on_equip(player)
 	_player = player
-	_fan_used = false
 
 
 func on_unequip(_player: Node) -> void:
 	_player = null
-	_fan_used = false
 
 
-func on_player_attack_started(player: Node, _step: int, _direction: Vector2) -> void:
+## Every stab throws the fan forward, even if it hits nothing (T-0207).
+func on_player_attack_started(player: Node, step: int, direction: Vector2) -> void:
 	_player = player
-	_fan_used = false
-
-
-## Melee hit only: fires on the first enemy damaged by the stab, and only then.
-func on_player_melee_hit(target: Node, step: int, direction: Vector2) -> void:
-	if step != STAB_STEP or _fan_used or not is_instance_valid(_player):
+	if step != STAB_STEP or not is_instance_valid(player) or not (player is Node2D):
 		return
-	if not (_player is Node2D) or _enemy_of(target) == null:
-		return
-	_fan_used = true
-	_cast_fan(_player as Node2D, direction)
-
-
-## Walks up from a hit box to the enemy that owns it (crates return null).
-func _enemy_of(target: Node) -> Node2D:
-	var node := target
-	for _i in 4:
-		if node == null:
-			return null
-		if node is Node2D and node.is_in_group("enemies") and node.has_method("take_damage"):
-			return node as Node2D
-		node = node.get_parent()
-	return null
+	_cast_fan(player as Node2D, direction)
 
 
 func _cast_fan(player: Node2D, direction: Vector2) -> void:

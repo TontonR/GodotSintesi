@@ -270,13 +270,13 @@ const TRANSLATIONS := {
 	"item.colmillo_lobo.desc": ["Increases attack by 3.", "Aumenta el ataque en 3."],
 	"item.condensador_tormenta.name": ["Storm Capacitor", "Condensador de tormenta"],
 	"item.condensador_tormenta.desc": [
-		"Hits stick a storm charge to the enemy for 6 s. Every 1.5 s, each charge fires a fast bolt (50% of your attack) at the nearest uncharged enemy within 12 m; the hit leaves another charge. When a new charge forms within 10 m of others, a chain hits every charged enemy once for 20% of your attack, doubled on enemies with a charge.",
-		"Los golpes pegan una carga de tormenta al enemigo durante 6 s. Cada 1,5 s, cada carga dispara un proyectil veloz (50 % de tu ataque) al enemigo sin carga más cercano a 12 m; el impacto deja otra carga. Cuando nace una carga a 10 m o menos de otras, una cadena golpea una vez a cada enemigo con carga por un 20 % de tu ataque, el doble en enemigos con carga.",
+		"Hits stick a storm charge to the enemy for 6 s. Every 1 s, each charge fires a fast bolt (50% of your attack) at the nearest uncharged enemy within 12 m; bolts never target an enemy that already carries a charge or that another bolt is flying to. The hit leaves another charge. Every 1 s, charges within 10 m of each other form chains: every charged enemy takes 20% of your attack, doubled while it carries a charge.",
+		"Los golpes pegan una carga de tormenta al enemigo durante 6 s. Cada 1 s, cada carga dispara un proyectil veloz (50 % de tu ataque) al enemigo sin carga más cercano a 12 m; nunca se lanza a un enemigo que ya lleva carga ni a uno al que ya vuela otro proyectil. El impacto deja otra carga. Cada 1 s, las cargas a 10 m o menos forman cadenas: cada enemigo con carga recibe un 20 % de tu ataque, el doble mientras lleva carga.",
 	],
 	"item.venom_bloom.name": ["Venom Bloom", "Floración venenosa"],
 	"item.venom_bloom.desc": [
-		"When the stab (third combo hit) damages an enemy, it releases a wide fan of poison 11.25 m forward (±65°): every enemy inside takes 4 poison per second for 4 s.",
-		"Cuando la estocada (tercer golpe del combo) hace daño a un enemigo, lanza un abanico amplio de veneno 11,25 m hacia delante (±65°): todo enemigo dentro recibe 4 de veneno por segundo durante 4 s.",
+		"When the stab (third combo hit) starts, it releases a wide fan of poison 9 m forward (±65°), hit or miss: every enemy inside takes 4 poison per second for 4 s.",
+		"Cuando empieza la estocada (tercer golpe del combo), lanza un abanico amplio de veneno 9 m hacia delante (±65°), acierte o falle: todo enemigo dentro recibe 4 de veneno por segundo durante 4 s.",
 	],
 	"item.corazon_hierro.name": ["Iron Heart", "Corazón de hierro"],
 	"item.corazon_hierro.desc": [

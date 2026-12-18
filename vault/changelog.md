@@ -13,6 +13,18 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 - Textos EN/ES, `docs/items.md`, `docs/player.md`, `docs/ui.md`, `docs/passives.md` y
   `README.md` al día. Rama `feat/debug-item-picker`, sin F5.
 
+## 2026-12-18 — Ajustes de Venom Bloom y Storm Capacitor (T-0207)
+
+- **Venom Bloom**: el abanico sale al empezar la estocada (tercer golpe), acierte o
+  falle, una vez por estocada. Alcance 11,25 → **9 m** (20 % menos); ±65° y 11 partículas
+  iguales. Ya no usa `on_player_melee_hit()`.
+- **Storm Capacitor**: proyectiles cada **1 s** (antes 1,5 s); nunca apuntan a enemigos
+  con carga ni a un objetivo al que ya vuela otro proyectil; si el objetivo gana una
+  carga en vuelo, el impacto no la renueva. La cadena pulsa cada **1 s**
+  (`chain_interval_seconds`) mientras haya cargas a 10 m o menos.
+- Recursos, textos EN/ES, docs (`passives`, `items`, `enemies`, `fx`) y vault al día.
+  Rama `feat/objetos-boss-ajustes`, mergeada en `fusion/test-ruben`. Sin F5.
+
 ## 2026-12-18 — `fusion/test-ruben` fusionado en `main` (petición de Ruben)
 
 - `origin/main` (PR #19: movimiento y agarres) entra primero en `fusion/test-ruben`.
