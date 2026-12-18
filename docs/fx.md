@@ -467,6 +467,13 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   0.15 s normal-block arc. Player reaction adds the gold body flash, 2-3 px recoil,
   `PARRY!` scale pop, `shake(2.0, 0.13)`, flash 0.26 and a 2-frame hitstop; enemy parry
   keeps cyan at lower shake/flash with no hitstop.
+- **Fit to the character (2026-12-18, T-0201 follow-up)**: the impact is drawn at
+  `size` 0.7 (range 0.4-2.0) and `fx.parry()` sets that size explicitly, so the star, arc,
+  ring and embers match the ~50 px character sprite without covering it. The player
+  anchors parry, block and the window cue at `global_position + PARRY_FX_OFFSET` (0, 2),
+  the torso, instead of the old -26 px point above the sprite; the player `PARRY!` notice
+  moves to -26 px from that new anchor so it stays above the head. Enemy parries keep
+  their own anchor and lighter text. `tools/parry_shot.gd` uses the new anchor.
 - **Cost**: star, guard arc, 14-34 sparks (quality-scaled), shards, ring and embers drawn
   for up to 0.36 s; `GameSettings.particle_scale()` cuts the sparks on low quality.
 - **Review**: `tools/parry_shot.gd` captures gold 1×/2×, cyan enemy, window and block
