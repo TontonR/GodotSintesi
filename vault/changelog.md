@@ -2,6 +2,12 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Sin topes y teleport a 500 m (T-0196)
+
+- `EnemyBase.difficulty_for()`: fuera el tope ×4; el crecimiento compuesto sigue sin límite.
+- `WorldSpawns.enemy_count_multiplier()`: fuera el tope ×3 de enemigos (`enemy_count_max_multiplier` eliminado).
+- Teleport: `distance` 8000 px (500 m); `teleport_forward()` salta al suelo del destino y refresca chunks. Textos EN/ES y docs al día. Sin F5.
+
 ## 2026-12-18 — Dificultad exponencial y más enemigos (T-0194)
 
 - `EnemyBase.difficulty_for()`: `1.06^(km) × 1.25^días × 1.15 noche`, tope 4×.

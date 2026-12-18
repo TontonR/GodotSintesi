@@ -38,7 +38,7 @@ func enemy_count_multiplier(chunk_x: int) -> float:
 	var center_tile := (float(chunk_x) + 0.5) * float(_world.chunk_width_tiles)
 	var meters := _world.meters_at(center_tile * float(WorldGenerator.TILE_SIZE))
 	var distance_difficulty := EnemyBase.difficulty_for(meters, 0, false)
-	return minf(ramp * maxf(distance_difficulty, 1.0), _world.enemy_count_max_multiplier)
+	return ramp * maxf(distance_difficulty, 1.0)
 
 
 ## Enemies of one chunk, in spawn order. Killed ones still consume the RNG and

@@ -31,7 +31,7 @@ _2026-10-20 · 2026-11-13 · branch `feat/skills-and-complex-passives` · 2026-1
 - Bow: left click is always melee. The first enemy hit is passed to `BowPassive.lock_target()`; from then the bow fires at it every 3 s (`fire_interval`) until it dies. Hitting another enemy retargets, and repeated hits on the same enemy keep the cadence. `BowPassive` spawns `player_arrow.tscn`.
 - Trickster's Codex projectiles emit `hit_enemy`; each hit adds `set_temporary_speed_bonus()` +5 % for 3 s, max 3 stacks (+15 %). The multiplier applies in `_physics_process` and expires on its own.
 - `apply_invulnerability(seconds)`: `_apply_damage()` ignores the next hit while `_invulnerability_timer > 0` and consumes the window; `take_damage_from()` also drops knockback/knockup for that hit.
-- `apply_control_lock(seconds)` and `teleport_forward(distance)`: used by `Teleport`; the second one advances in 4 px steps with `test_move`, so it stops before a wall.
+- `apply_control_lock(seconds)` and `teleport_forward(distance)`: used by `Teleport`. Short hops (≤ 96 px) advance in 4 px steps with `test_move` and stop before a wall; long teleports jump to `ground_y_at(target_x)` minus 4 tiles, call `debug_teleport` and `refresh_chunks` so the destination ground exists (T-0196). Inside the castle it keeps the step behaviour.
 - `arm_chain_perpetua(...)`: stores a 20 s charge; the next enemy that removes health is burned, and immobilized if it already had burns.
 - `_apply_damage()` still applies knockback under debug immortality, but not under the invisibility window.
 

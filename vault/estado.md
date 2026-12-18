@@ -55,6 +55,7 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-18 | T-0196 | Dificultad y cantidad de enemigos sin tope; Teleport a 500 m con salto al suelo del destino. Sin F5 |
 | 2026-12-18 | T-0194 | Dificultad exponencial (`1.06^km × 1.25^días × 1.15 noche`, tope 4×) y enemigos por chunk escalados con la dificultad de distancia (tope ×3). Sin F5 |
 | 2026-12-18 | T-0193 | Contador `DAY 1` / `DÍA 1` en el HUD (`UILayer/DayLabel`) con `DayNightCycle.current_day()` y señal `day_changed`. Sin F5 |
 | 2026-12-16 | T-0183 | Césped de la receta `fireflies` movido a `swaying_grass.gd` (`SwayingGrass`): en todo el mapa, día y noche, z 0, se aparta/aplasta al pasar el jugador; `fireflies.gd` limpio. Sin F5 |

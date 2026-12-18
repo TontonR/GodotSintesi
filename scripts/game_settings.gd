@@ -391,8 +391,8 @@ const TRANSLATIONS := {
 	"item.tapoarrabos.desc": ["Increases max stamina by 10.", "Aumenta el aguante máximo en 10."],
 	"item.teleport.name": ["Teleport", "Teletransporte"],
 	"item.teleport.desc": [
-		"After a 0.6-second cast, moves you 96 px forward, stopping before a wall.",
-		"Tras 0,6 segundos de canalización, te desplaza 96 px hacia delante y se detiene ante una pared.",
+		"After a 0.6-second cast, teleports you 500 m forward.",
+		"Tras 0,6 segundos de canalización, te teletransporta 500 m hacia delante.",
 	],
 	"item.tuberculos_cutaneos.name": ["Skin Tubercles", "Tubérculos cutáneos"],
 	"item.tuberculos_cutaneos.desc": [

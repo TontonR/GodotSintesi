@@ -116,13 +116,12 @@ const ITEM_PICKUP_SCENE: PackedScene = preload("res://item_pickup.tscn")
 ## Radius (px) around a merchant where enemies hold their fire (T-0104).
 const SHOP_SAFE_RADIUS := 96.0
 
-## Global spawn difficulty (T-0128, exponential since T-0194): +6% health/damage
-## compounded per 1000 m, +25% compounded per completed day, x1.15 at night,
-## capped at 4x.
+## Global spawn difficulty (T-0128, exponential since T-0194, uncapped since
+## T-0196): +6% health/damage compounded per 1000 m, +25% compounded per
+## completed day, x1.15 at night.
 const DIFFICULTY_PER_1000M := 0.06
 const DIFFICULTY_PER_DAY := 0.25
 const DIFFICULTY_NIGHT := 1.15
-const DIFFICULTY_MAX := 4.0
 
 var health: float = 0.0
 var defence: float = 0.0
@@ -209,7 +208,7 @@ static func difficulty_for(meters: int, days: int, night: bool) -> float:
 	total *= pow(1.0 + DIFFICULTY_PER_DAY, float(maxi(days, 0)))
 	if night:
 		total *= DIFFICULTY_NIGHT
-	return minf(total, DIFFICULTY_MAX)
+	return total
 
 
 ## Reads the run state at spawn: distance, completed days and whether it is
