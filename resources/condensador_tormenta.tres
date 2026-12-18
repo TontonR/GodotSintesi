@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="StormChargePassive" format=3]
+[gd_resource type="Resource" script_class="StormChargePassive" format=3 uid="uid://dyyciy4sbw3b8"]
 
-[ext_resource type="Script" path="res://scripts/collectables/StormChargePassive.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/items/iconos/lightningW.png" id="2_icon"]
+[ext_resource type="Script" uid="uid://carqdscuowf8x" path="res://scripts/collectables/StormChargePassive.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dtr7jmlmkbey" path="res://assets/items/iconos/lightningW.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_script")
@@ -12,13 +12,3 @@ description = "Hits stick a storm charge to the enemy for 6 s. Every 1 s, each c
 icon = ExtResource("2_icon")
 quality = "Boss"
 value = 500
-charge_seconds = 6.0
-fire_interval_seconds = 1.0
-seek_radius_m = 12.0
-projectile_speed_m = 30.0
-projectile_lifetime_seconds = 1.2
-projectile_damage_ratio = 0.5
-chain_damage_ratio = 0.2
-charged_chain_multiplier = 2.0
-chain_range_m = 10.0
-chain_interval_seconds = 1.0
