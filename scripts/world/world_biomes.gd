@@ -37,7 +37,7 @@ var _ambient_density_cache: Dictionary = {}
 ## Blended `fog_density` per tile (T-0146): the fog banks ask once per sample and
 ## the answer only changes at the seam.
 var _fog_density_cache: Dictionary = {}
-## Blended `rain_density` per tile (T-0202), same cache pattern as the fog.
+## Blended `rain_density` per tile (T-0203), same cache pattern as the fog.
 var _rain_density_cache: Dictionary = {}
 ## Screen filter per block, cached by tile: the filter asks once per frame and
 ## the answer only changes at the seam.

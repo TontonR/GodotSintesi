@@ -517,7 +517,7 @@ func fog_density_at_world_x(world_x: float) -> float:
 	return _biomes_or_create().fog_density_at_world_x(world_x)
 
 
-## Rain density of the biome at `world_x`, blended at the seam (T-0202).
+## Rain density of the biome at `world_x`, blended at the seam (T-0203).
 func rain_density_at_world_x(world_x: float) -> float:
 	return _biomes_or_create().rain_density_at_world_x(world_x)
 

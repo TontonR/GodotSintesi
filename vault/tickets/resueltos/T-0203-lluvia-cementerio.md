@@ -1,4 +1,4 @@
-# T-0202 · Lluvia siempre en el cementerio
+# T-0203 · Lluvia siempre en el cementerio
 
 | Campo | Valor |
 |---|---|
@@ -9,7 +9,7 @@
 | Sistema | world / fx |
 | Creado | 2026-12-18 |
 | Actualizado | 2026-12-18 |
-| Relacionado | T-0148 (lluvia ocasional, otro alcance), T-0146 (niebla cementerio) |
+| Relacionado | T-0148 (lluvia ocasional, otro alcance), T-0146 (niebla cementerio), T-0202 (Venom Bloom, usó antes el id) |
 
 ## Problema
 

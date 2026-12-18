@@ -16,6 +16,11 @@ func on_unequip(_player: Node) -> void:
 func on_player_attack(_target: Node, damage: float) -> float:
 	return damage # Returns the modified damage
 
+## Event: a melee hit has dealt damage to a target (after `take_damage`).
+## `step` is the combo step (1–3) and `direction` the facing vector.
+func on_player_melee_hit(_target: Node, _step: int, _direction: Vector2) -> void:
+	pass
+
 ## Event: a player projectile hits the target (after `on_player_attack`).
 ## Only passives that care about range should override it.
 func on_projectile_attack(_target: Node, damage: float) -> float:

@@ -90,7 +90,7 @@ window as the weather, so the mist fades at the seam and only the cemetery shows
 The other four biomes keep `fog_density = 0` (the default). Low graphics quality
 hides the fog; see `fx.md`.
 
-**Rain (2026-12-18, T-0202)**: `rain_density = 1.0` makes it rain always in the
+**Rain (2026-12-18, T-0203)**: `rain_density = 1.0` makes it rain always in the
 cemetery with the Sprite Fusion `rain` recipe (`scripts/world/spritefusion_rain.gd`,
 `SpriteFusionRain`): slanted drops in three depths, rings and droplets on the ground and
 a light mist along the floor. Like the fog it is not an `ambient` value:

@@ -271,6 +271,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working in Low quality — only the drawing
   checks `fx.poison_vfx_enabled()`. The wizard's spore aura is a `CPUParticles2D` child of
   the body, same white-pixel trick as the summons' dark fire.
+- **Venom fan (T-0202)**: `PoisonFan` (`scripts/fx/poison_fan.gd`, created by
+  `VenomBloomPassive`) draws a soft acid wedge, an outer arc and 11 bubble particles
+  (`PoisonBubbleTexture`) flying outward across ±65° up to 11.25 m (180 px), with short
+  trails and fade in 0.5 s. It is skipped when `fx.poison_vfx_enabled()` is false (Low
+  Graphics quality); the poison state on enemies still applies.
 - **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves
   `/tmp/poison_shots/*.png` at 0.1/0.6/0.9/1.4 s (`xvfb-run -a godot --path . --script
   res://tools/poison_shot.gd`). It is how the pool width, the gas density and the band
@@ -405,7 +410,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   ground height (shorter 24 px banks), so it no longer floats over ledges or sinks
   into steps on height changes; the bank height dropped from 44 to 24 px.
 
-## Cemetery rain (2026-12-18, T-0202)
+## Cemetery rain (2026-12-18, T-0203)
 
 - **Effect**: the free (MIT) `rain` recipe from Sprite Fusion
   (https://www.spritefusion.com/pixel-art-vfx/rain, source in
