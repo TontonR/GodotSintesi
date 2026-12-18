@@ -629,3 +629,16 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   caso como no-op. La nube ya no duplica el aviso al pick. Sin F5.
 - **Pendiente**: F5 en un castillo de bosque rojo para ajustar brillo/velocidad del dash
   y de la nube (sin ejecutar Godot por regla del repo).
+
+## Mago de tormenta: rayos más difíciles y cadena tras los rayos (2026-12-18, T-0197)
+
+- **Guardado tardío** (`electric_wizard.gd`): los rayos siguen cayendo a 1.0, 1.5 y 2.0 s
+  desde el pick (`FIRST_BOLT_TIME`) pero la posición del jugador se guarda solo
+  `strike_telegraph` 0.35 s antes de cada rayo (antes 1.0): el primer aro espera
+  `FIRST_BOLT_TIME - warning` y los aros salen a 0.65, 1.15 y 1.65 s.
+- **Cargas y cadena** (`chain_nodes.gd` + `electric_wizard.gd`): cada rayo que cae llama
+  a `_on_strike_struck()` y deja una carga en su punto mediante `ChainNodes.setup_live()`
+  y `add_charge()` (solo aro, chispas y núcleo, sin arcos). Al caer el tercero,
+  `connect_chain()` enlaza las cargas con `play_chain()` y empieza el aviso normal
+  (`chain_telegraph` 0.7 s); luego descarga spots y arcos con `chain_damage` 9. Cargas a
+  menos de 12 px comparten punto. Sin F5.

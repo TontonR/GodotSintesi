@@ -2409,3 +2409,15 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   contacto genérico salta cuerpos inofensivos ahora mismo.
 - Docs (`enemies`, `fx`, `player`) y vault al día. Rama `feat/dash-sin-dano`.
   Sin F5.
+
+## 2026-12-18 — `buffy` — Rayos más difíciles y cadena de cargas (T-0197)
+
+- Petición de Ruben: los 3 rayos son demasiado fáciles de esquivar (guardar posición
+  bastante más posterior) y cada rayo debe dejar una carga que se conecte en cadena
+  cuando acaben los rayos.
+- `electric_wizard.gd`: `strike_telegraph` 0.35 s (ambas fases), primer aro retrasado
+  para mantener 1.0/1.5/2.0 s; `_on_strike_struck()` añade carga y conecta al tercer rayo.
+- `chain_nodes.gd`: modo live `setup_live/add_charge/connect_chain`; sin arcos hasta
+  conectar, luego aviso y descarga normales. T-0195/T-0196 ya estaban cogidos en otra
+  rama, por eso este es T-0197.
+- Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayos-cadena`. Sin F5.

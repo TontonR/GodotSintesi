@@ -9,6 +9,11 @@ extends Node2D
 ## segment); standing on a spot takes only the spot hit. Stepping off the
 ## rings and the line is the dodge. Everything is drawn in code; the damage
 ## keeps working with the VFX off.
+##
+## Live mode (T-0197, sky strike): `setup_live()` starts empty and each
+## `add_charge(point)` leaves one more spot on the floor (no arcs yet);
+## `connect_chain()` then links them and starts the usual warning and
+## discharge.
 
 ## Emitted once the chain has fired, with how many spots caught the player.
 signal zapped(hits: int)
@@ -38,6 +43,13 @@ var _age := 0.0
 var _struck := false
 ## Chain arcs visible during the telegraph and re-triggered on the hit.
 var _chain: SpriteFusionLightning
+## Live charge mode (T-0197): points arrive one by one and only link on
+## `connect_chain()`.
+var _live := false
+var _connected := true
+var _connected_age := 0.0
+## Age at which each point was placed, so its sparks start when it appears.
+var _point_born := PackedFloat32Array()
 
 
 ## Called by the wizard before adding the node: world-space spots on the floor,
@@ -47,21 +59,63 @@ func setup(caster: Node2D, points: PackedVector2Array, hit_damage: int = 9, warn
 	_points = points
 	damage = hit_damage
 	telegraph_time = maxf(warning, 0.1)
+	_live = false
+	_connected = true
+	_connected_age = 0.0
+	_point_born = PackedFloat32Array()
+	for _p in _points:
+		_point_born.append(0.0)
+
+
+## Live charge mode (T-0197): no points yet; the wizard adds charges as the
+## sky bolts land and calls `connect_chain()` when the last one is down.
+func setup_live(caster: Node2D, hit_damage: int = 9, warning: float = 0.7) -> void:
+	_caster = caster
+	_points = PackedVector2Array()
+	_point_born = PackedFloat32Array()
+	damage = hit_damage
+	telegraph_time = maxf(warning, 0.1)
+	_live = true
+	_connected = false
+	_connected_age = 0.0
+
+
+## Adds one charge on the floor (live mode). Charges closer than 12 px share
+## the same spot, so a stacked bolt never multi-hits one point.
+func add_charge(point: Vector2) -> void:
+	if not _live:
+		return
+	for p in _points:
+		if p.distance_to(point) < 12.0:
+			return
+	_points.append(point)
+	_point_born.append(_age)
+
+
+## Links every charge with the chain arcs and starts the warning window.
+func connect_chain() -> void:
+	if not _live or _connected:
+		return
+	_connected = true
+	_connected_age = _age
+	_start_chain(telegraph_time + 0.35)
 
 
 func _ready() -> void:
 	# Above the floor decor, below the enemies and the player.
 	z_index = 4
 	set_process(true)
-	# The arcs are already visible during the whole warning window.
-	_start_chain(telegraph_time + 0.35)
+	# In live mode the arcs wait for `connect_chain()`.
+	if _connected:
+		_start_chain(telegraph_time + 0.35)
 
 
 func _process(delta: float) -> void:
 	_age += delta
-	if not _struck and _age >= telegraph_time:
+	var warn_age := _age - _connected_age
+	if _connected and not _struck and warn_age >= telegraph_time:
 		_strike()
-	if _struck and _age >= telegraph_time + fade_time:
+	if _struck and warn_age >= telegraph_time + fade_time:
 		queue_free()
 		return
 	queue_redraw()
@@ -171,9 +225,16 @@ func _draw() -> void:
 	if _struck:
 		_draw_burns()
 		return
-	var u := clampf(_age / maxf(telegraph_time, 0.01), 0.0, 1.0)
+	var warn_age := _age - _connected_age
+	var u := clampf(warn_age / maxf(telegraph_time, 0.01), 0.0, 1.0)
+	# Charges waiting for the chain read as already lit spots.
+	if not _connected:
+		u = 0.35
 	var pulse := 1.0 + 0.08 * sin(_age * 17.0)
-	for point in _points:
+	for i in _points.size():
+		var point := _points[i]
+		var born := _point_born[i] if i < _point_born.size() else 0.0
+		var local_age := _age - born
 		var at := point - global_position
 		var ring := _ellipse(radius * 0.95 * pulse, radius * 0.42)
 		draw_colored_polygon(ring, Color(MID, 0.08 + 0.14 * u))
@@ -181,9 +242,9 @@ func _draw() -> void:
 		outline.append(ring[0])
 		draw_polyline(outline, Color(LIGHT, 0.35 + 0.55 * u), 1.0 + 1.5 * u, false)
 		# Sparks climbing inside the ring: three per spot, out of phase.
-		for i in 3:
-			var phase := fmod(_age * 1.9 + float(i) / 3.0 + point.x * 0.01, 1.0)
-			var drift := sin(phase * TAU + float(i) * 2.1) * radius * 0.4
+		for j in 3:
+			var phase := fmod(local_age * 1.9 + float(j) / 3.0 + point.x * 0.01, 1.0)
+			var drift := sin(phase * TAU + float(j) * 2.1) * radius * 0.4
 			var spark := Vector2(drift, -phase * 26.0)
 			draw_rect(Rect2((at + spark).round(), Vector2(1.0, 2.0)), Color(CORE, 0.75 * (1.0 - phase)))
 		# Core dot, so a spot reads even with the ring lost behind a sprite.
@@ -191,7 +252,7 @@ func _draw() -> void:
 
 
 func _draw_burns() -> void:
-	var k := clampf((_age - telegraph_time) / maxf(fade_time, 0.01), 0.0, 1.0)
+	var k := clampf(((_age - _connected_age) - telegraph_time) / maxf(fade_time, 0.01), 0.0, 1.0)
 	for point in _points:
 		var at := point - global_position
 		var ring := _ellipse(radius * (1.0 + 0.6 * k), radius * (0.42 + 0.25 * k))

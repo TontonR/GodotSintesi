@@ -2,6 +2,16 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 - Rayos más difíciles y cadena de cargas tras los rayos (T-0197)
+
+- `electric_wizard.gd`: `strike_telegraph` 1.0 -> 0.35 s (ambas fases); la posición se
+  guarda solo 0.35 s antes de cada rayo y el primer aro espera para que sigan cayendo a
+  1.0, 1.5 y 2.0 s desde el pick. Cada rayo que cae deja una carga; al caer el tercero se
+  conectan en cadena.
+- `chain_nodes.gd`: modo live `setup_live()` / `add_charge()` / `connect_chain()`: solo
+  cargas hasta conectar, luego arcos y aviso de `telegraph_time` con descarga normal.
+- Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayos-cadena`. Sin F5.
+
 ## 2026-12-18 - El dash del mago eléctrico no hace daño (T-0195)
 
 - `electric_wizard.gd`: fuera `dash_damage` y el golpe del dash; el cuerpo desliza sin

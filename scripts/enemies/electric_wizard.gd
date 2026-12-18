@@ -9,12 +9,15 @@ extends basic_wizard
 ##   * a chain of 3 electric spots on the floor (4 in the second phase) that
 ##     warns for 0.7 s, then arcs from one to the next and bursts on each spot;
 ##     the arcs between spots hurt too (T-0192), one hit if the feet cross them,
-##   * a sky strike (T-0187): three bolts, each at the spot where the player
-##     stood 1 s before it lands; every 0.5 s the player's position is saved
-##     and a ring locks it, so 1.0, 1.5 and 2.0 s after the cast the bolts fall
-##     on those saved spots. Walking off the ring is the dodge (all four kinds
-##     of the Sprite Fusion `lightning` recipe play: strike, chain, impact and
-##     crackle),
+##   * a sky strike (T-0187, T-0197): three bolts fall at 1.0, 1.5 and 2.0 s
+##     after the cast; the player's position is saved only `strike_telegraph`
+##     (0.35 s) before each bolt, so the ring locks the spot late and there is
+##     little time to walk off it. Each bolt leaves an electric charge on its
+##     spot; when the last one lands the charges link into a chain
+##     (`ChainNodes.setup_live/add_charge/connect_chain`) that warns for
+##     `chain_telegraph` and then discharges like the normal chain (all four
+##     kinds of the Sprite Fusion `lightning` recipe play: strike, chain,
+##     impact and crackle),
 ##   * a storm ceiling covering the whole arena sky for the whole fight
 ##     (`SpriteFusionLightning.play_storm_sky()`); it lights up as the warning
 ##     of a sky strike and flashes when the bolt lands,
@@ -40,6 +43,9 @@ const DASH_LEAD := 0.12
 const STRIKE_BOLTS := 3
 ## Cool cyan tell of the dash, so it reads apart from the volt and gold tells.
 const DASH_TELL := Color(0.78, 0.94, 1.0)
+## Seconds from the cast pick to the first sky bolt: the first ring waits the
+## rest of this so the bolts keep falling at 1.0, 1.5 and 2.0 s (T-0197).
+const FIRST_BOLT_TIME := 1.0
 
 ## Shader that rewrites the violet band of the sprite into yellow.
 const STORM_SHADER := preload("res://resources/shaders/storm_robe.gdshader")
@@ -70,9 +76,10 @@ const VOLT_TELL := Color(0.55, 0.85, 1.0)
 ## Damage of each sky bolt.
 @export var strike_damage: int = 14
 ## Seconds between a saved spot and the bolt landing on it (ring warning).
-@export var strike_telegraph: float = 1.0
+## Short on purpose (T-0197): the position is sampled much later than before.
+@export var strike_telegraph: float = 0.35
 ## Warning in the second phase (same window, kept as its own knob).
-@export var strike_telegraph_phase_two: float = 1.0
+@export var strike_telegraph_phase_two: float = 0.35
 ## Radius (px) of each strike spot.
 @export var strike_radius: float = 22.0
 ## Seconds between the three saved spots (and between their bolts).
@@ -88,6 +95,10 @@ var _last_cast: int = Cast.BURST
 var _crackle: Node2D
 ## Persistent storm ceiling over the whole arena, freed on death.
 var _cloud: SpriteFusionLightning
+## Live charge/chain node of the current sky strike (T-0197).
+var _strike_chain: ChainNodes
+## Bolts of the current sky strike that have already landed.
+var _strike_landed := 0
 ## Dash line locked when the cast is picked, so the wind-up already tells it.
 var _dash_from_x := 0.0
 var _dash_to_x := 0.0
@@ -322,19 +333,26 @@ func _strike_warning() -> float:
 	return strike_telegraph_phase_two if _is_phase_two() else strike_telegraph
 
 
-## Three sky bolts per cast (T-0187): from the cast pick, every
-## `strike_bolt_gap` s the player's position is saved and a ring locks it;
-## `strike_telegraph` s later a bolt lands on that saved spot. Starting at the
-## pick (half a second before the impact frame) advances every saved spot by
-## ~0.5 s. The spots trail the player by one warning: moving keeps dodging
-## them, standing still eats the first one.
+## Three sky bolts per cast (T-0187, T-0197): bolts still land at 1.0, 1.5
+## and 2.0 s after the cast pick, but the player's position is saved much
+## later: only `strike_telegraph` s before each bolt. The first ring waits the
+## rest, so the cast keeps its cadence while the ring leaves far less time to
+## walk off the spot.
 func _spawn_strike() -> void:
 	if not is_instance_valid(_player):
 		return
 	var parent := get_parent()
 	if parent == null:
 		return
+	_strike_chain = null
+	_strike_landed = 0
 	var warning := _strike_warning()
+	var late := maxf(FIRST_BOLT_TIME - warning, 0.0)
+	if late > 0.0:
+		_warn_sky(late + warning + 0.08)
+		await get_tree().create_timer(late).timeout
+		if not is_instance_valid(self) or _is_dead:
+			return
 	for i in STRIKE_BOLTS:
 		if i > 0:
 			await get_tree().create_timer(strike_bolt_gap).timeout
@@ -361,9 +379,34 @@ func _spawn_strike_spot(warning: float) -> void:
 	strike.global_position = Vector2.ZERO
 
 
+## Each bolt leaves a charge where it lands. When the last one is down, the
+## charges link into a chain: the arcs connect them and the usual chain
+## warning and discharge follow.
 func _on_strike_struck(_hits: int, at_x: float) -> void:
 	if is_instance_valid(_cloud):
 		_cloud.flash_sky(at_x)
+	if _is_dead:
+		return
+	_strike_landed += 1
+	var x := _clamp_hall_x(at_x)
+	var at := Vector2(x, _ground_y_at(x))
+	if not is_instance_valid(_strike_chain):
+		_strike_chain = _make_strike_chain()
+	if is_instance_valid(_strike_chain):
+		_strike_chain.add_charge(at)
+		if _strike_landed >= STRIKE_BOLTS:
+			_strike_chain.connect_chain()
+
+
+func _make_strike_chain() -> ChainNodes:
+	var parent := get_parent()
+	if parent == null:
+		return null
+	var chain := ChainNodes.new()
+	chain.setup_live(self, chain_damage, chain_telegraph)
+	parent.add_child(chain)
+	chain.global_position = Vector2.ZERO
+	return chain
 
 
 # ---------------------------------------------------------------------------

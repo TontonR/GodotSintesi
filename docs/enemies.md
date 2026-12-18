@@ -336,22 +336,24 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   death. When a sky strike is picked (start of the wind-up) and again when each ring
   spawns, `warn_sky(x, seconds)` makes the whole cloud pulse blue with a brighter glow
   around the target X; `flash_sky(x)` flashes it when the bolt lands (`struck` signal).
-- **Sky strike (`CAST_STRIKE`, T-0187; `lightning_strike.gd` from T-0184)**: three sky
-  bolts per cast, each landing on a different spot. The sequence starts at the **cast
-  pick** (half a second earlier than the impact frame, T-0187 follow-up): every **0.5 s**
-  (`strike_bolt_gap`) the wizard saves the player's current X (clamped to the hall and
-  grounded) and a floor ring with rising sparks locks that spot for **1.0 s**
-  (`strike_telegraph`, both phases); the bolt then lands on the saved spot. So from the
-  cast pick the rings appear at 0.0, 0.5 and 1.0 s and the bolts fall at **1.0, 1.5 and
-  2.0 s** at those saved spots (positions from 0.0, 0.5 and 1.0 s), 0.5 s apart. Each
-  bolt is a single Sprite Fusion `lightning.ts` `strike`
-  stroke (no local cloud: the persistent storm ceiling above is the cloud, and it pulses
-  again for each spot), with leader, impact on the ground, plasma streaks, smoke, dust,
-  scorch mark and crawling arcs, plus a strong cold white screen flash. **14 damage**
-  once if the player's feet are inside the 22 px spot; guard/parry absorb it through
-  `take_damage_from`. Walking out of the ring before it closes is the dodge; standing
-  still eats the first bolt, running in a straight line keeps you out of every ring.
-  Phase 2 keeps the same three-bolt cast (it only adds a second strike ticket to the pool).
+- **Sky strike (`CAST_STRIKE`, T-0187 and T-0197; `lightning_strike.gd` from T-0184)**:
+  three sky bolts per cast. Bolts still fall at **1.0, 1.5 and 2.0 s** after the cast
+  pick (`FIRST_BOLT_TIME` 1.0, `strike_bolt_gap` 0.5), but the player's current X is now
+  saved **much later** (T-0197): only `strike_telegraph` **0.35 s** before each bolt
+  (both phases), so the rings appear at 0.65, 1.15 and 1.65 s and leave far less time
+  to walk off the spot than the old 1.0 s. Each bolt is a single Sprite Fusion
+  `lightning.ts` `strike` stroke (no local cloud: the persistent storm ceiling above is
+  the cloud, and it pulses again for each spot), with leader, impact on the ground,
+  plasma streaks, smoke, dust, scorch mark and crawling arcs, plus a strong cold white
+  screen flash. **14 damage** once if the player's feet are inside the 22 px spot;
+  guard/parry absorb it through `take_damage_from`. Each landed bolt leaves an electric
+  **charge** on its spot (the chain spot look: ring, sparks, core) through
+  `ChainNodes.setup_live()` / `add_charge()`; when the last bolt is down,
+  `connect_chain()` links the charges into a chain: the arcs appear between them and the
+  usual `chain_telegraph` 0.7 s warning and `chain_damage` 9 discharge follow (spots and
+  arcs, T-0192). Charges closer than 12 px share one spot, so stacked bolts never
+  multi-hit. Phase 2 keeps the same three-bolt cast (it only adds a second strike ticket
+  to the pool).
 - **Bolt**: `electric_bolt.gd/.tscn`, one per cast: 0.28 s charge in the hand, 200 px/s,
   **10 damage**, radius 5. A clean hit bursts and applies the shock; guard, parry,
   i-frames and player hits fizzle it **without** the shock.
@@ -360,7 +362,8 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   and dash never repeat back to back. `attack_cooldown` 2.4 s. New exports:
   `@export_group("Dash")` `dash_distance` 400, `dash_time` 0.2 (the old `dash_damage`
   is gone, T-0195);
-  `@export_group("Strike")` `strike_telegraph` 1.0 (phase 2 1.0), `strike_bolt_gap` 0.5.
+  `@export_group("Strike")` `strike_telegraph` 0.35 (phase 2 0.35, T-0197),
+  `strike_bolt_gap` 0.5.
 - **Aura and death**: a crackling-arcs child of radius 15 world px (scale 0.5 inside the
   ×2 root) freed on death; the death plays four impacts and a chain across the body, with
   no damage.
