@@ -212,7 +212,10 @@ func _find_target(source: Node2D, from_position: Vector2) -> Node2D:
 	var best: Node2D = null
 	var best_distance := INF
 	var limit := maxf(seek_radius_m, 0.0) * PIXELS_PER_METER
-	for node in get_tree().get_nodes_in_group("enemies"):
+	var tree := _scene_tree()
+	if tree == null:
+		return null
+	for node in tree.get_nodes_in_group("enemies"):
 		if node == source or not (node is Node2D) or not _is_enemy_alive(node):
 			continue
 		if _has_charge(node):
@@ -277,7 +280,7 @@ func _prune_bolts() -> void:
 func _world_parent() -> Node:
 	if is_instance_valid(_player) and _player.get_parent() != null:
 		return _player.get_parent()
-	var tree := get_tree()
+	var tree := _scene_tree()
 	return tree.current_scene if tree != null else null
 
 
@@ -296,8 +299,15 @@ func _play_chain(points: PackedVector2Array) -> void:
 		impact.play_impact(point, 0.65)
 
 
+func _scene_tree() -> SceneTree:
+	if is_instance_valid(_player):
+		return _player.get_tree()
+	return null
+
+
 func _vfx_enabled() -> bool:
-	var fx := get_tree().get_first_node_in_group("fx")
+	var tree := _scene_tree()
+	var fx: Node = tree.get_first_node_in_group("fx") if tree != null else null
 	if fx == null or not fx.has_method("lightning_vfx_enabled"):
 		return true
 	return bool(fx.call("lightning_vfx_enabled"))

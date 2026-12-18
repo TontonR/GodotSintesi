@@ -53,3 +53,6 @@ Implementado el 2026-12-18 en la rama `feat/objeto-boss-electricidad` sin abrir 
 pasiva, carga, proyectil, recurso, calidad `Boss` con color en UI, drop del boss,
 debug KP2, textos EN/ES, docs y vault. Queda el F5 de Ruben (drop, cargas, cadenas,
 colores y textos).
+
+- Fix 2026-12-18 (`fix/storm-passive-parser`): `StormChargePassive.gd` ya no llama a
+  `get_tree()` (es `Resource`); obtiene el árbol con `_scene_tree()` desde `_player`.
