@@ -33,6 +33,9 @@ const NIGHT := Color(0.165, 0.106, 0.471)
 const PLASMA_MID := Color(0.498, 0.953, 1.0)
 const PLASMA_DEEP := Color(0.102, 0.722, 0.902)
 ## Storm cloud tones of the strike: back bank, body, underside and rim.
+## `CLOUD_DEEP` is the near-black mass behind the persistent ceiling (T-0198):
+## much darker than every puff tone so the clouds read against it.
+const CLOUD_DEEP := Color(0.008, 0.006, 0.02)
 const CLOUD_BACK := Color(0.043, 0.035, 0.086)
 const CLOUD_BODY := Color(0.059, 0.047, 0.114)
 const CLOUD_UNDER := Color(0.106, 0.086, 0.192)
@@ -1182,13 +1185,15 @@ func _draw_storm_cloud() -> void:
 ## Solid dark cloud mass behind every puff, from far above the world down to
 ## the upper cloud layers and across the whole cloud span plus a margin: no
 ## sky or backdrop is visible through the gaps or above the cloud, whatever
-## the camera position (T-0194).
+## the camera position (T-0194). It uses the near-black `CLOUD_DEEP` and not
+## the puff body tone: with `CLOUD_BACK` the puffs merged into the backing and
+## the cloud shape disappeared (T-0198).
 func _draw_storm_backing() -> void:
 	var left := -_cloud_half - 160.0
 	var right := _cloud_half + 160.0
 	var top := -4096.0
 	var bottom := STRIKE_TOP + 16.0
-	draw_rect(Rect2(left, top, right - left, bottom - top), CLOUD_BACK, true)
+	draw_rect(Rect2(left, top, right - left, bottom - top), CLOUD_DEEP, true)
 
 
 ## Rect of the viewport in local coordinates, with a small margin.

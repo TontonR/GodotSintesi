@@ -2421,3 +2421,11 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   conectar, luego aviso y descarga normales. T-0195/T-0196 ya estaban cogidos en otra
   rama, por eso este es T-0197.
 - Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayos-cadena`. Sin F5.
+
+## 2026-12-18 — `buffy` — Las nubes vuelven a verse (T-0198)
+
+- Ruben: ya no hay nubes. Causa: `_draw_storm_backing()` de T-0194 usaba `CLOUD_BACK`,
+  el mismo tono que el cuerpo de las capas 0 y 1 de puffs; sobre fondo oscuro los puffs
+  se fundían con el fondo.
+- `spritefusion_lightning.gd`: nuevo `CLOUD_DEEP` (0.008, 0.006, 0.02) en el fondo.
+- Docs (`fx`) y vault al día. Rama `fix/nubes-visibles`. Sin F5.

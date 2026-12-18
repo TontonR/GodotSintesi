@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 - Las nubes vuelven a verse sobre el fondo oscuro (T-0198)
+
+- `spritefusion_lightning.gd`: `CLOUD_DEEP` (0.008, 0.006, 0.02) para
+  `_draw_storm_backing()` en vez de `CLOUD_BACK`; los puffs y sus bordes vuelven a leerse
+  contra el fondo casi negro, que sigue tapando todo lo de arriba.
+- Docs (`fx`) y vault al día. Rama `fix/nubes-visibles`. Sin F5.
+
 ## 2026-12-18 - Rayos más difíciles y cadena de cargas tras los rayos (T-0197)
 
 - `electric_wizard.gd`: `strike_telegraph` 1.0 -> 0.35 s (ambas fases); la posición se
