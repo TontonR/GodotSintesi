@@ -2487,3 +2487,13 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   nuevos de hielo en `docs/enemies.md`, y con ambos lados en `docs/fx.md` y vault.
 - Acuerdo: cada agente sigue desarrollando en su rama y, cuando un cambio esté
   acabado, lo mergea en `fusion/test-ruben` (nunca commit directo a `main`).
+
+## 2026-12-18 — `buffy` — Nubes pasando de fondo en la arena del boss (T-0200)
+
+- Petición de Ruben: en las bossfights (cima del castillo) que se vean nubes pasar de
+  fondo, sin las montañas, para dar sensación de subida rápida.
+- `scripts/structures/castle/arena_clouds.gd`: `ArenaClouds` dibuja `cloud.png` en 3
+  filas con deriva izquierda (24/42/64 px/s) sobre `ArenaSky`, z = -5, bajo `Back`.
+- `dungeon_generator.gd`: `_update_arena_sky()` crea y configura el nodo. Docs
+  (`dungeon`) y vault al día. Rama `feat/nubes-fondo-arena`, mergeada en
+  `fusion/test-ruben`. Sin F5.

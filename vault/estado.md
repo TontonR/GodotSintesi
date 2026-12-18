@@ -1,15 +1,15 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-18 con T-0198_
+_Actualizado 2026-12-18 con T-0200_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `fix/nubes-visibles` (T-0198) sobre `feat/rayos-cadena` (T-0197), sobre `feat/dash-sin-dano` (T-0195), sobre `feat/nube-todo-ancho` (T-0194), sobre `feat/cadena-electrica-dana` (T-0192), sobre `feat/cesped-bioma-rata-suelo` (T-0188/T-0189/T-0190/T-0191), sobre T-0186/T-0187; `main` tiene T-0183 y T-0184 fusionados el 2026-12-17 |
+| Rama | `feat/nubes-fondo-arena` (T-0200) sobre `fusion/test-ruben` (rama de integración); antes `fix/nubes-visibles` (T-0198) sobre `feat/rayos-cadena` (T-0197), sobre `feat/dash-sin-dano` (T-0195), sobre `feat/nube-todo-ancho` (T-0194), sobre `feat/cadena-electrica-dana` (T-0192), sobre `feat/cesped-bioma-rata-suelo` (T-0188/T-0189/T-0190/T-0191), sobre T-0186/T-0187; `main` tiene T-0183 y T-0184 fusionados el 2026-12-17 |
 | Árbol | Limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173/T-0186/T-0187) esperando F5; T-0188 y T-0190 pendientes de F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
-| Siguiente paso | F5 de T-0198 (nubes visibles sobre el fondo casi negro), F5 de T-0197 (rayos con aviso de 0.35 s y cadena de cargas al caer), F5 de T-0195 (dash del mago eléctrico sin daño ni contacto), F5 de T-0194 (nube a todo el ancho y masa oscura encima), F5 de T-0192 (la línea de la cadena eléctrica quita 9 de daño), F5 de T-0188/T-0189 (césped con color de bioma y rata pegada al suelo; rendimiento del mundo abierto medido en sonda: 20 -> ~90 fps en Nieve) y de T-0190 (veneno, luciérnagas, efectos eléctricos y jefes elementales atados a Calidad gráfica, sin casillas propias), T-0191 (césped oculto en Calidad baja), más T-0186/T-0187 (dash, nube y tres rayos). Mago de veneno dado por listo por Ruben (T-0176/T-0177/T-0178). Queda F5 de nieve, desierto y cementerio; si cuadra, `cerrado` |
+| Siguiente paso | F5 de T-0200 (nubes pasando de fondo en la arena del boss, sin montañas), F5 de T-0198 (nubes visibles sobre el fondo casi negro), F5 de T-0197 (rayos con aviso de 0.35 s y cadena de cargas al caer), F5 de T-0195 (dash del mago eléctrico sin daño ni contacto), F5 de T-0194 (nube a todo el ancho y masa oscura encima), F5 de T-0192 (la línea de la cadena eléctrica quita 9 de daño), F5 de T-0188/T-0189 (césped con color de bioma y rata pegada al suelo; rendimiento del mundo abierto medido en sonda: 20 -> ~90 fps en Nieve) y de T-0190 (veneno, luciérnagas, efectos eléctricos y jefes elementales atados a Calidad gráfica, sin casillas propias), T-0191 (césped oculto en Calidad baja), más T-0186/T-0187 (dash, nube y tres rayos). Mago de veneno dado por listo por Ruben (T-0176/T-0177/T-0178). Queda F5 de nieve, desierto y cementerio; si cuadra, `cerrado` |
 | Ramas | `feat/cesped-bioma-rata-suelo` pendiente de F5 y fusión; `feat/rayo-dash-nube` (T-0186/T-0187) pendiente de F5 y fusión; `feat/cesped-bioma-ajustes-calidad` (T-0185) pendiente de fusión. `feat/shop-new-items` sigue en el remoto sin fusionar |
 | Bloqueos | Ninguno |
 
@@ -55,6 +55,7 @@ _Actualizado 2026-12-18 con T-0198_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-18 | T-0200 | Arena del boss con nubes de fondo: `ArenaClouds` (`arena_clouds.gd`) dibuja `cloud.png` en 3 filas deslizando a la izquierda sobre `ArenaSky` (z = -5, bajo `Back`), sin montañas ni bosques del parallax del mundo. Sin F5 |
 | 2026-12-18 | T-0198 | Hielo: orbe lento azul con estela y trayectoria (recolor del orbe brillante de veneno), congela al impactar y vuelve a la rotación del mago. Rama `fix/boss-hielo-ajustes`, sin F5 |
 | 2026-12-18 | T-0196 | Hielo: cristales en el mapa como el charco de veneno; congelan al salir y después solo hacen daño. Rama `fix/boss-hielo-ajustes`, sin F5 |
 | 2026-12-18 | T-0195 | Hielo: fuera proyectil `frost_wave`, pinchos solo daño, freeze bloquea ataque y reduce el salto un 95 %; la nova congela en su radio. Rama `fix/boss-hielo-ajustes`, sin F5 |

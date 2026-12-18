@@ -122,8 +122,10 @@ var _exit_emitted := false
 var _bound := false
 var _void_backdrop: Polygon2D
 ## Sky behind the arena floor: it covers the void with the viewport clear color,
-## so no mountain or cloud of the world parallax is visible there.
+## so no mountain or forest of the world parallax is visible there.
 var _sky_backdrop: Polygon2D
+## Drifting clouds drawn over the arena sky (T-0200).
+var _arena_clouds: ArenaClouds
 ## Layout of the floor the player is on, exposed read-only for the headless probe.
 var _layout: Dictionary = {}
 
@@ -472,6 +474,17 @@ func _update_arena_sky(top: float, right: float, pad: float) -> void:
 		Vector2(right, floor_y),
 		Vector2(-pad, floor_y),
 	])
+	# Clouds pass behind the arena (T-0200): same z as ArenaSky, added after it
+	# so they draw over the sky and under Back (-4). The world mountains and
+	# forests stay hidden by the sky.
+	var shift_px := float(_floor_col_shift(arena_index) * TILE_SIZE)
+	var left_x := shift_px + float(rect.position.x) * TILE_SIZE
+	var right_x := shift_px + float(rect.end.x) * TILE_SIZE
+	if _arena_clouds == null:
+		_arena_clouds = ArenaClouds.new()
+		_arena_clouds.name = "ArenaClouds"
+		add_child(_arena_clouds)
+	_arena_clouds.configure(floor_y, left_x, right_x)
 
 
 ## Live sky color from RenderingServer (set by DayNightCycle), falling back to

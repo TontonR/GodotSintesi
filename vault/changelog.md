@@ -2,6 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Nubes pasando de fondo en la arena del boss (T-0200)
+
+- `arena_clouds.gd` (`ArenaClouds`): tres filas de `cloud.png` (24/42/64 px/s hacia la
+  izquierda, opacidades 0.5/0.75/1.0) dibujadas en coordenadas de mundo sobre el cielo
+  de la arena, con margen de 640 px por lado y culling por cámara; z = -5 después de
+  `ArenaSky`, bajo `Back` (-4).
+- `dungeon_generator.gd`: `_update_arena_sky()` crea y configura `ArenaClouds` con el
+  suelo de la arena y los bordes interiores de la sala. Las montañas y bosques del
+  parallax del mundo siguen ocultos por el cielo de la arena.
+- Docs (`dungeon`) y vault al día. Rama `feat/nubes-fondo-arena`, mergeada en
+  `fusion/test-ruben`. Sin F5.
+
 ## 2026-12-18 — Hielo: orbe lento azul con estela y trayectoria (T-0198)
 
 - `frost_orb.gd/.tscn`: proyectil azul recolor del orbe brillante de `poison_orb`
