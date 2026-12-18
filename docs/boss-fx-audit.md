@@ -18,13 +18,15 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 ## Now faithful Sprite Fusion ports
 
 - Ice spikes (`ice_spikes.gd`) — `ice.ts` `spikes` (frost trail, staggered
-  eruption, shard/mist break). Damage and `apply_freeze` untouched.
+  eruption, shard/mist break). Damage and `apply_freeze` untouched (T-0173 fixed
+  the feet-based hit test).
 - Ice nova (`ice_nova.gd`) — `ice.ts` `nova` (core charge, release flare, ring
   bands, hoarfrost crust, dim back crystals). Unblockable hit untouched.
 - Frost bursts on attack/phase break/death (`ice_wizard.gd`) — `ice.ts`
   `crystals` with `shatter` end.
-- Player freeze (`player_freeze.gd`) — `ice.ts` `freeze` (faceted shell, spires,
-  cracks per jump, burst on third hit).
+- Player freeze (`player_freeze.gd`) — `ice.ts` `freeze` (faceted shell shaped
+  like the knight's sprite frame silhouette, spires, cracks per jump, burst on
+  the last of 2-5 random jumps; infinite until broken, T-0173).
 - Ember aura (`fire_wizard.gd`) — `embers.ts` following the wizard.
 - Ember bursts (attack/phase break/death, `fire_wizard.gd`) — `fire.ts` on a
   small box.
@@ -50,8 +52,9 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
   scene keeps `fire_column_scene`, it is just never picked).
 - `wizard_bolt.gd` — Energy bolt + impact (`energy.ts`/`lightning.ts`).
 - `wizard_black_hole.gd` — Black Hole (`black-hole.ts`).
-- `electric_beam.gd`, `electric_bolt.gd`, `chain_nodes.gd`, `electric_wizard`
-  crackle and storm burst — `energy.ts` / `lightning.ts`.
+- `lightning_strike.gd`, `electric_bolt.gd`, `chain_nodes.gd`, `electric_wizard`
+  crackle and storm burst — `lightning.ts` (strike, arc, impact, crackle) and
+  `energy.ts` (charge). The old `electric_beam.gd` was removed in T-0184.
 
 ## Still NOT a Sprite Fusion recipe (reported)
 
@@ -61,10 +64,12 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 - `ember_orb.gd` — custom pixel orb (palette now from `fire.ts`); `fire.ts`
   has no projectile. Out of the fire wizard's rotation since T-0173 (the scene
   still sets `projectile`, it is just never shot).
-- `poison_orb.gd` — custom pixel orb (poison palette); `poison.ts` has no
-  projectile.
-- `poison_cloud.gd` — custom gas lobes; `poison.ts` `cloud` kind is a thrown
-  flask, not a lingering area.
+- `poison_orb.gd` — custom pixel orb (poison palette) plus green trajectory
+  line; `poison.ts` has no projectile.
+- `poison_cloud.gd` — custom gas lobes for the small orb burst; the big orb's
+  6 s cloud uses `SpriteFusionPoison.play_cloud()` (the recipe's `cloud` kind)
+  and hides the lobes with `draw_gas = false`. `PoisonBurst` (expanding ring
+  plus Sprite Fusion recipe bubbles) plays on every orb landing.
 
 ## Notes
 

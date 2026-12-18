@@ -60,7 +60,7 @@ func _try_hit() -> void:
 	if dist <= _front_radius() + 16.0:
 		_hit_done = true
 		if player.has_method("apply_freeze"):
-			player.call("apply_freeze", 1.4, 3)
+			player.call("apply_freeze")
 		if player.has_method("take_damage_from"):
 			var origin := _center
 			if is_instance_valid(_caster):

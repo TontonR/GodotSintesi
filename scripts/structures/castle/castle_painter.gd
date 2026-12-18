@@ -20,10 +20,9 @@ static func paint(
 	row_shift: int = 0,
 	col_shift: int = 0
 ) -> void:
-	# The boss arena is open air: sky behind the room, stone on the flanks (so
-	# the tower keeps the width of a lower floor) and around both doors.
+	# The boss arena is open air: sky behind the room and stone only around both
+	# doors; the side flanks are painted as solid wall cells below.
 	if layout.get("arena", false):
-		_paint_flanks(back, layout, row_shift, col_shift)
 		_paint_door_bricks(back, layout, row_shift, col_shift)
 	else:
 		_paint_backdrop(back, layout, row_shift, col_shift)
@@ -45,27 +44,6 @@ static func _paint_backdrop(
 	for y in range(top + 1, bottom):
 		for x in range(1, width - 1):
 			back.set_cell(Vector2i(x + col_shift, y + row_shift), 0, Tiles.atlas_tile(Tiles.STONE_BODY))
-
-
-## Stone masses on both sides of the arena, outside its frame, up to the width
-## of a normal hall: the room stays open to the sky but does not float. Capped
-## at `floor_top - 5` to match the side walls, and below the floor surface they
-## switch to the floor-block fill so the dark base runs on to both flanks.
-static func _paint_flanks(
-		back: TileMapLayer, layout: Dictionary, row_shift: int, col_shift: int
-) -> void:
-	var floor_top: int = layout["blocks"][0]["rect"].position.y
-	var flank_cap: int = floor_top - 5
-	for rect in layout.get("flanks", []):
-		var rect_i: Rect2i = rect
-		var start_y: int = maxi(rect_i.position.y, flank_cap)
-		for y in range(start_y, rect_i.end.y):
-			var tile := Tiles.STONE_BODY if y <= floor_top else Tiles.SOLID_FILL
-			for x in range(rect_i.position.x, rect_i.end.x):
-				back.set_cell(
-					Vector2i(x + col_shift, y + row_shift), 0,
-					Tiles.atlas_tile(tile)
-				)
 
 
 ## Turret backdrop behind each arena door (entry and exit): a 3-tile-wide
@@ -106,8 +84,9 @@ static func _paint_solid_grid(
 	var is_arena: bool = layout.get("arena", false)
 	var has_ceiling: bool = not is_arena
 	var wall_top: int = top_row
+	var floor_top := -1
 	if is_arena and not layout.get("blocks", []).is_empty():
-		var floor_top: int = layout["blocks"][0]["rect"].position.y
+		floor_top = layout["blocks"][0]["rect"].position.y
 		wall_top = floor_top - 5
 	for x in width:
 		if has_ceiling:
@@ -116,6 +95,19 @@ static func _paint_solid_grid(
 	for y in range(wall_top, bottom_row + 1):
 		solid[Vector2i(0, y)] = true
 		solid[Vector2i(width - 1, y)] = true
+
+	# Arena flanks are solid wall cells: the border continues the frame corner
+	# across their top and outer edge, and their body/base is dark SOLID_FILL.
+	var min_x := 0
+	var max_x := width - 1
+	if is_arena:
+		for rect in layout.get("flanks", []):
+			var flank: Rect2i = rect
+			for y in range(maxi(flank.position.y, wall_top), flank.end.y):
+				for x in range(flank.position.x, flank.end.x):
+					solid[Vector2i(x, y)] = true
+			min_x = mini(min_x, flank.position.x)
+			max_x = maxi(max_x, flank.end.x - 1)
 
 	# Floor blocks
 	for block in layout["blocks"]:
@@ -128,56 +120,64 @@ static func _paint_solid_grid(
 	for cell in solid.keys():
 		var x: int = cell.x
 		var y: int = cell.y
-		var n := _is_solid(solid, x, y - 1, width, top_row, bottom_row)
-		var s := _is_solid(solid, x, y + 1, width, top_row, bottom_row)
-		var w := _is_solid(solid, x - 1, y, width, top_row, bottom_row)
-		var e := _is_solid(solid, x + 1, y, width, top_row, bottom_row)
-
 		var tile := Tiles.SOLID_FILL
-		if not n and not w:
-			tile = Tiles.FLOOR_TOP_LEFT
-		elif not n and not e:
-			tile = Tiles.FLOOR_TOP_RIGHT
-		elif not s and not w:
-			tile = Tiles.FLOOR_BOTTOM_LEFT
-		elif not s and not e:
-			tile = Tiles.FLOOR_BOTTOM_RIGHT
-		elif not n:
-			tile = Tiles.FLOOR_TOP
-		elif not s:
-			tile = Tiles.FLOOR_BOTTOM
-		elif not w:
-			tile = Tiles.FLOOR_LEFT
-		elif not e:
-			tile = Tiles.FLOOR_RIGHT
+		if is_arena and y > floor_top:
+			tile = Tiles.SOLID_FILL
 		else:
-			var nw := _is_solid(solid, x - 1, y - 1, width, top_row, bottom_row)
-			var ne := _is_solid(solid, x + 1, y - 1, width, top_row, bottom_row)
-			var sw := _is_solid(solid, x - 1, y + 1, width, top_row, bottom_row)
-			var se := _is_solid(solid, x + 1, y + 1, width, top_row, bottom_row)
-			if not se:
-				tile = Tiles.FRAME_TOP_LEFT
-			elif not sw:
-				tile = Tiles.FRAME_TOP_RIGHT
-			elif not ne:
-				tile = Tiles.FRAME_BOTTOM_LEFT
-			elif not nw:
-				tile = Tiles.FRAME_BOTTOM_RIGHT
+			var n := _is_solid(solid, x, y - 1, top_row, bottom_row, min_x, max_x, is_arena)
+			var s := _is_solid(solid, x, y + 1, top_row, bottom_row, min_x, max_x, is_arena)
+			var w := _is_solid(solid, x - 1, y, top_row, bottom_row, min_x, max_x, is_arena)
+			var e := _is_solid(solid, x + 1, y, top_row, bottom_row, min_x, max_x, is_arena)
+			if not n and not w:
+				tile = Tiles.FLOOR_TOP_LEFT
+			elif not n and not e:
+				tile = Tiles.FLOOR_TOP_RIGHT
+			elif not s and not w:
+				tile = Tiles.FLOOR_BOTTOM_LEFT
+			elif not s and not e:
+				tile = Tiles.FLOOR_BOTTOM_RIGHT
+			elif not n:
+				tile = Tiles.FLOOR_TOP
+			elif not s:
+				tile = Tiles.FLOOR_BOTTOM
+			elif not w:
+				tile = Tiles.FLOOR_LEFT
+			elif not e:
+				tile = Tiles.FLOOR_RIGHT
+			else:
+				var nw := _is_solid(solid, x - 1, y - 1, top_row, bottom_row, min_x, max_x, is_arena)
+				var ne := _is_solid(solid, x + 1, y - 1, top_row, bottom_row, min_x, max_x, is_arena)
+				var sw := _is_solid(solid, x - 1, y + 1, top_row, bottom_row, min_x, max_x, is_arena)
+				var se := _is_solid(solid, x + 1, y + 1, top_row, bottom_row, min_x, max_x, is_arena)
+				if not se:
+					tile = Tiles.FRAME_TOP_LEFT
+				elif not sw:
+					tile = Tiles.FRAME_TOP_RIGHT
+				elif not ne:
+					tile = Tiles.FRAME_BOTTOM_LEFT
+				elif not nw:
+					tile = Tiles.FRAME_BOTTOM_RIGHT
 
 		walls.set_cell(Vector2i(x + col_shift, y + row_shift), 0, Tiles.atlas_tile(tile))
 
 
-## Out-of-bounds is treated as solid so the outer edge of the hall stays dark.
+## Out-of-bounds is solid above/below so the base stays dark; on normal floors
+## the outer sides are solid too, while the arena flanks expose their outer
+## border to the sky.
 static func _is_solid(
 	solid: Dictionary,
 	x: int,
 	y: int,
-	width: int,
 	top_row: int,
-	bottom_row: int
+	bottom_row: int,
+	min_x: int,
+	max_x: int,
+	open_sides: bool
 ) -> bool:
-	if x < 0 or x >= width or y < top_row or y > bottom_row:
+	if y < top_row or y > bottom_row:
 		return true
+	if x < min_x or x > max_x:
+		return not open_sides
 	return solid.has(Vector2i(x, y))
 
 

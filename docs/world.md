@@ -151,8 +151,9 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
   the tiles next to them (a crate must not seal a gap), the enemies' X and chunk 0 (the
   spawn). Same chunk RNG as the layout, so a seed rebuilds the same crates.
 - `take_damage()` is the entry point the player already uses for non-enemy targets:
-  40 HP, so two 20-damage hits; each hit flashes it and puffs dust. Breaking it drops
-  1–3 coins (the enemies' `coin.tscn`) and emits `broken(id)`.
+  40 HP, so two 20-damage hits; each hit flashes it and puffs dust. Breaking it flips a
+  coin (2026-12-16, T-0181): either 1–3 coins (the enemies' `coin.tscn`) or one random
+  consumable from its pool (`item_pickup.tscn`), never both; it also emits `broken(id)`.
 - Persistence: stable id `b:chunk_x:chunk_y:tile_x` in `_broken_blocks`, saved as
   `broken` next to `defeated`/`collected`; a broken crate is skipped when the chunk is
   rebuilt. Coins dropped at runtime are not persisted, like the enemies' drops.
@@ -163,7 +164,8 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
 
 - `Biome.ambient`: `"none"`, `"leaves"`, `"snow"` (flakes) or `"sand"` (the desert fringe drawn with the ground's own gold, plus a grain puff whenever a covered column is compressed). Meadow has sparse green leaves (density 0.2), red forest has its full autumn rain and snow has flakes.
 - `scripts/world/biome_particles.gd` (`biome_particles` node, `CanvasLayer` layer 5 in `game.tscn`) owns three `SpriteFusionAmbient` effects (see `fx.md`); all stay on and decide the weather tile by tile.
-- **Luciérnagas nocturnas (2026-12-04, T-0147)**: el nodo `fireflies` (`scripts/world/fireflies.gd`, `Node2D` world-space `z_index` 5 en `game.tscn`) no es un `ambient`: es un pool fijo de 26 puntos que sólo se enciende de noche (factor 0..1 de `DayNightCycle.night_factor()`, nuevo) y sobre los biomas de `forest_biomes` (`Red Forest` y `Meadow`), multiplicado por `ambient_amount_at_world_x()`. En el castillo/dungeon `is_unloaded()` lo apaga. Siete píxeles de altura sobre `ground_y_at()` y reciclaje por rect visible; detalles en [`docs/fx.md`](fx.md).
+- **Luciérnagas nocturnas (2026-12-04, T-0147)**: el nodo `fireflies` (`scripts/world/fireflies.gd`, `Node2D` world-space `z_index` 5 en `game.tscn`) no es un `ambient`: es un pool fijo de 26 puntos que sólo se enciende de noche (factor 0..1 de `DayNightCycle.night_factor()`, nuevo) y sobre los biomas de `forest_biomes` (`Red Forest` y `Meadow`), multiplicado por `ambient_amount_at_world_x()`. En el castillo/dungeon `is_unloaded()` lo apaga. Siete píxeles de altura sobre `ground_y_at()` y reciclaje por rect visible. Detalles en [`docs/fx.md`](fx.md).
+- **Césped que se mece en todo el mundo (2026-12-16, T-0183; nació en `fireflies.gd`, T-0182)**: nodo propio `swaying_grass` (`scripts/world/swaying_grass.gd`, `SwayingGrass`, `Node2D` en `game.tscn`, `z_index` 0 detrás del jugador y las entidades). Sale en todo el mapa, de día y de noche y en cualquier bioma; sólo se oculta cuando el castillo/dungeon descarga el mundo (`is_unloaded()`). Mechones procedurales cada 1.6 px de mundo apoyados en `ground_y_at()`; el reproductor los empuja con un resorte amortiguado (`PUSH_RADIUS` 22, `PUSH_BEND` 10) y los aplasta hasta un 40 % al pasar. Detalles en [`docs/fx.md`](fx.md).
 - **`ambient_amount_at_world_x(world_x, ambient)`** (2026-11-26, T-0097): raw share 0..1 of the ±`biome_transition_tiles` window that belongs to that ambient. It is the particle quantity; `ambient_density_at_world_x()` blends the biomes' `ambient_density` over the same window, so leaves and snowflakes fade in and out instead of switching at one tile.
 - **`ambient_share_at_world_x(world_x, ambient)`**: hard 0/1 at `AMBIENT_SHARE_CUTOFF` (0.8) used by the snow blanket. The cap's edge is extended over flat ground until the surface height changes, so it never ends in the middle of a flat run.
 - **`ground_y_at(world_x)`**: already existed for debug travel; the VFX sample it once per 16 px tile every 0.1 s and rest particles on that row, so they land on block steps instead of the screen bottom.

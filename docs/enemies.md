@@ -262,12 +262,24 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Two casts instead of three**: `_pick_cast()` rolls `puddle_chance` (0.4) for the puddle
   and otherwise the orb; `Cast.FIRE` (dark column) never comes out and the scene nulls
   `fire_column_scene`.
-  - **Orb** (`poison_orb.gd/.tscn`): `burst_count = 1`, 140 px/s, **8** direct damage, and it
-    bursts into a `PoisonCloud` (26 px, 2 s, 4 dps, 3 s of poison) on a clean hit, on a wall
-    or after 3.5 s. Guard, parry, i-frames and player hits stop or destroy it and pop it
-    **without** the cloud (`pop()`); drawn in code with a pulsing halo and a gas trail.
-  - **Puddle** (`poison_puddle.gd`, instantiated by code): 0.6 s rune telegraph on the
-    player's spot, then 3 s of pool. Every 0.5 s inside: **2** damage through
+  - **Orb** (`poison_orb.gd/.tscn`, reworked 2026-12-16, T-0174/T-0175): `burst_count = 1`,
+    **140 px/s** horizontal and **420 px/s²** gravity. It launches in a parabola to the
+    player's spawn x at floor level (`_target`, one world ray at launch; `ground_clearance = 0`
+    so it touches the floor), never deals direct damage, and has a 4 px hitbox (×1.65 on big orbs).
+    **20 %** of orbs are big and brighter (hitbox and drawing ×1.65): their landing leaves a
+    **6 s** damaging Sprite Fusion poison `cloud` (`BigCloud`: **58 px**, 8 dps = double the
+    small burst, 0.5 s ticks through `take_damage_from`, 1 s poison per tick) anchored to the
+    floor, drawn at `size` 1.12 on a 360×192 canvas so its gas and bubbles do not clip; its
+    gas emits denser, overlapping puffs with lower, varied per-puff opacity. A small
+    orb opens a **14 px / 0.45 s** burst (`PoisonCloud` with `deals_damage = false`):
+    touching it only applies **1 s of poison** (4 dps), no damage tick. Every
+    landing also spawns `PoisonBurst` (expanding ring plus round bubbles). Any death (landing,
+    contact, guard, parry, player hit) opens the burst; the orb draws a green `Line2D`
+    trajectory following the arc plus halo, gas trail and particles.
+  - **Puddle** (`poison_puddle.gd`, instantiated by code): 1.1 s telegraph with 25 round
+    Sprite Fusion `poison` recipe bubble particles (`PoisonBubbleTexture`, recipe tones) across
+    the spawn zone (no outline rune, no square particles), then 3 s of pool sitting on
+    the floor (`_ground_y_at(x)`, no vertical offset). Every 0.5 s inside: **2** damage through
     `take_damage_from` (so the guard and the parry count), 2 dps / 3 s of poison and a
     **20 % slow** (`player.apply_slow`, renewed each tick so it clears after leaving). Max
     **3** alive (`max_puddles`); the oldest closes early on the fourth. A perfect parry
@@ -298,21 +310,27 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   electric yellow (0.95, 0.85, 0.3).
 - **Chain (main attack)**: `chain_nodes.gd` places 3 spots on the floor (4 in phase 2),
   one under the player and the rest to the sides, clamped to the hall and grounded. 0.7 s
-  of ring plus rising sparks, then bolts chain them and every spot bursts. **9 damage per
+  of ring plus rising sparks, and the chain arcs are already jumping between the spots
+  during the whole warning (like the poison puddle's bubbles before the pool opens);
+  when the ring closes the chain flashes again and every spot bursts. **9 damage per
   spot** the player's feet are standing on (radius 16 px); the arcs between spots are
   visual only. Stepping out of the ring is the whole dodge.
-- **Beam**: `electric_beam.gd` draws a dashed line at chest height (`origin.y + 7`) over a
-  **320 px** stretch centred on the player and clamped to the arena, warning 0.7 s. Then
-  `energy.beam` fires 0.3 s: **14 damage once** if the body still crosses the line.
-  Jumping clears it and so does walking out of the stretch. Ground impacts mark both
-  anchors when it starts and when it ends. In phase 2 the warning is 0.6 s and the cast
-  fires **twice**, 0.9 s apart, re-aimed at the player.
+- **Sky strike**: `lightning_strike.gd` (T-0184, replaces the horizontal beam) marks the
+  floor under the player with a ring and rising sparks, clamped to the hall and grounded.
+  The storm cloud and the ring appear together; **0.2 s** later the Sprite Fusion
+  `lightning.ts` `strike` lands: centred cloud ceiling (three layers of puffs, lit rims
+  and inner arcs), leader, three thick bolts from the sky (follow-ups at +0.4 s and
+  +0.74 s), an `impact` on the ground at each landing, plasma streaks, smoke, dust,
+  scorch mark and crawling arcs, plus a strong cold white screen flash. **14 damage** once
+  if the player's feet are inside the 22 px spot; guard/parry absorb it through
+  `take_damage_from`. Walking out of the ring while the cloud gathers is the dodge. In
+  phase 2 the cast strikes **twice**, 0.9 s apart, re-aimed at the player.
 - **Bolt**: `electric_bolt.gd/.tscn`, one per cast: 0.28 s charge in the hand, 200 px/s,
   **10 damage**, radius 5. A clean hit bursts and applies the shock; guard, parry,
   i-frames and player hits fizzle it **without** the shock.
-- **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with beam and
+- **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with strike and
   chain alternating. The chain never repeats back to back, and in phase 2 neither does the
-  beam. `attack_cooldown` 2.4 s.
+  strike. `attack_cooldown` 2.4 s.
 - **Aura and death**: a crackling-arcs child of radius 15 world px (scale 0.5 inside the
   ×2 root) freed on death; the death plays four impacts and a chain across the body, with
   no damage.
@@ -365,17 +383,22 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   Blood (0.8, 0.95, 1.0).
 - **Ice spikes (main attack)** (`ice_spikes.gd`): 4 floor marks (5 in phase 2), one under
   the player and the rest to the sides, clamped to the hall. 0.75 s warning (0.65 in phase
-  2), then a 0.3 s spike: **9 damage** plus the shared `Player.apply_slow(0.55, 1.2)` if the
-  player's feet are on a mark. Walking out is the dodge. The spike is now drawn as a
-  faceted Sprite Fusion ice crystal (ICE0 palette) with a frost-crust telegraph and a
-  burst of shards on eruption; the toggle is the shared **Elemental boss effects** switch.
-- **Frost nova** (`ice_nova.gd`): charges ~0.8 s at the boss's feet, then releases an
-  expanding ring (reach 200 px) that snaps crystal clusters up along the ground. Anything
-  caught inside the ring takes **18 damage** + slow; the hit is **unblockable** (bypasses
-  guard and parry, not i-frames). Cast ~30 % of the time.
-- **Frost wave** (`frost_wave.gd/.tscn`): slow crescent, 140 px/s, **4 damage** + slow,
+  2), then spike crystals stay up (Sprite Fusion `ice.ts` `spikes`): **9 damage** and
+  `apply_freeze()` if the player's feet (`_feet_offset`) are on a spike base (2026-12-15,
+  T-0173: the old check used the body origin ~27 px above the floor and never hit).
+  Walking out is the dodge; the toggle is the shared **Elemental boss effects** switch.
+- **Frost nova** (`ice_nova.gd`): charges ~0.8 s, then releases an expanding ring (reach
+  200 px) from the arena floor under the boss (T-0173: was the body centre, 20 px up) that
+  snaps crystal clusters up along the ground. Anything caught inside the ring takes
+  **18 damage** + `apply_freeze()`; the hit is **unblockable** (bypasses guard and parry,
+  not i-frames). Cast ~30 % of the time.
+- **Frost wave** (`frost_wave.gd/.tscn`): crescent, 140 px/s, **4 damage** + `apply_freeze()`,
   jumped over.
-- **No freeze**: the slow is the whole control; nothing new touches input or HUD.
+- **Freeze** (`Player.apply_freeze()`, T-0173): locks horizontal movement until the ice
+  breaks; it never times out and every freeze rolls **2-5 jumps** (random), each jump
+  cracks the shell and the last one shatters it. Frozen targets take +40 % damage. The
+  shell (`player_freeze.gd` + `SpriteFusionIce` `freeze`) is built from the knight's
+  current sprite frame silhouette (alpha mask), follows the player and sits on its feet.
 - **Toggle**: the shared **Elemental boss effects** switch.
 
 ## Wizard of the Void (cemetery variant, 2026-12-12, T-0165)

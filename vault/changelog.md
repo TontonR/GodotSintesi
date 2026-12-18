@@ -2,6 +2,147 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-16 — Mago eléctrico: cadena visible antes del daño y nube sin cortes (T-0184)
+
+- `chain_nodes.gd`: los arcos de la cadena se lanzan en `_ready()` con los aros y se ven
+  durante todo el aviso de 0.7 s; al hacer daño se relanzan 0.45 s con los impactos.
+- `spritefusion_lightning.gd`: nube en 4 capas de puffs redondos (±620 px) con culling
+  por cámara; fuera el rectángulo que la cortaba en vertical.
+- Docs (`fx`, `enemies`) y vault al día. Sin F5.
+
+## 2026-12-16 — Mago eléctrico: pulido de FX eléctricos, nube e impactos (T-0184)
+
+- `spritefusion_lightning.gd`: rayos con horquillas recursivas y trazo grueso de tres
+  pasadas + glow; partículas propias (gravedad, rebote, estelas, humo, polvo); `impact`
+  de 1.6 s con estrella, esquirlas, anillo, puntos y arcos; `chain` con saltos entre
+  puntos del suelo, discos, chispas y marcas; `crackle` con arcos cortos y glow. Nube del
+  `strike` a escala de la receta y centrada en el punto de impacto, en 3 capas con arcos
+  internos iluminados; cada rayo lanza un `play_impact()` en el suelo.
+- `lightning_strike.gd`: aviso de 0.2 s y rayo visual lanzado en `_ready()` (cae con el
+  cierre del aro y el daño, no un aviso tarde). `electric_wizard.gd`: `strike_telegraph`
+  y de fase 2 a 0.2 s. `chain_nodes.gd`: impactos con rebote en el suelo.
+- `scripts/fx.gd`: `damage_flash()` con `hold`/`fade`; flash del `strike` a 0.6·k con
+  0.06 s de hold y 0.55 s de fade; `shock_screen()` a alfa 0.8, 0.3 s de hold y 1.3 s de
+  fade. Docs (`fx`, `enemies`) y vault al día. Sin F5.
+
+## 2026-12-16 — Mago eléctrico: relámpago del cielo y fuera el rayo horizontal (T-0184)
+
+- `spritefusion_lightning.gd`: portado el kind `strike` de `lightning.ts`
+  (`play_strike(at, hit_delay, seed)`): techo de nubes de tormenta, líder que baja,
+  triple rayo desde el cielo, chispas y humo en el suelo, marca quemada y arcos que
+  reptan. `SpriteFusionEnergy` se queda solo con `charge`.
+- `lightning_strike.gd` (`LightningStrike`, nuevo): aro de aviso en el suelo 0,7 s
+  (0,6 en fase 2), 14 de daño en 22 px a los pies y lanzamiento del rayo.
+- `electric_wizard.gd`: `CAST_STRIKE` sustituye al beam (`_spawn_beam` y
+  `_second_beam` fuera); exports `strike_*` y dos pasadas en fase 2. Borrado
+  `electric_beam.gd/.uid`.
+- Docs (`enemies`, `fx`, `boss-fx-audit`, README de recetas) y vault al día. Sin F5.
+
+## 2026-12-16 — Césped en todo el mundo con físicas del jugador (T-0183)
+
+- `swaying_grass.gd` (`SwayingGrass`, nodo `swaying_grass` en `game.tscn`): el césped
+  de la receta sale de `Fireflies` a su propio nodo, visible de día y de noche en
+  todos los biomas del mapa (se oculta con `is_unloaded()`), en z 0 detrás del
+  jugador; los mechones se apartan y aplastan con un resorte amortiguado al pasar.
+- `fireflies.gd` sin el césped ni código muerto; `docs/fx.md`, `docs/world.md` y
+  vault al día. Sin F5.
+
+## 2026-12-16 — Césped animado de la receta de luciérnagas (T-0182)
+
+- `fireflies.gd`: portado el `grass` de `assets/vfx/spritefusion/fireflies.ts`
+  (mechones de 2–11 px, 4 tonos, mecido por ruido, suelo real por tile). `GrassLayer`
+  es hijo de `Fireflies` con z absoluto 0 para quedar detrás del jugador/entidades;
+  misma noche, bosques, fade y toggle que las luciérnagas.
+- `docs/fx.md`, `docs/world.md` y T-0182 al día. Sin F5.
+
+## 2026-12-16 — Cajas: o monedas o consumible aleatorio (T-0181)
+
+- `breakable_block.gd`: al romper la caja se lanza una moneda (50/50): o 1–3
+  monedas o un consumible aleatorio del pool (garantizado), nunca ambos; fuera
+  `item_drop_chance`. La tirada de pasivas de la caja sigue aparte.
+- `docs/loot.md`, `docs/world.md` y T-0181 al día. Sin F5.
+
+## 2026-12-16 — Inventario: fuera la línea amarilla de stats (T-0180)
+
+- Inventario: eliminado el `Label` `ItemStats` del panel derecho, `_item_stats` y
+  `_stats_text()` de `inventory_screen.gd`, la variación `ItemStats` del tema y las claves
+  `inv.stat_*` de `game_settings.gd` (mostraban ceros o placeholders como `+%g px/s`).
+- `docs/ui.md` y T-0180 al día. Sin F5.
+
+## 2026-12-16 — Arena: laterales como muros sólidos con borde y base oscura (T-0179)
+
+- `castle_painter.gd`: `_paint_flanks()` eliminado; los flancos son celdas sólidas en la capa
+  `Walls`, autotiladas con el marco: borde superior y exterior continuando la esquina,
+  cuerpo `SOLID_FILL` (25) y base totalmente oscura bajo la línea del suelo.
+- El ladrillo rosa `STONE_BODY` queda solo en los torreones de las puertas y en el fondo de
+  las plantas normales; `build_plain()` ya no registra `SOLID_FILL`.
+- `docs/dungeon.md` y T-0179 al día. Sin F5.
+
+## 2026-12-16 — Veneno: pulir burbujas y nube grande (T-0178)
+
+- `poison_puddle.gd`: burbujas del telegraph 50 → 25; `poison_burst.gd`: 20/32 → 10/16.
+- `poison_orb.gd`: nube grande 20 % menor (radio 58 px, `size` 1.12).
+- `spritefusion_poison.gd`: más puffs de gas (26 en splash, emisión 0.20/frame), `spread`
+  más cerrado, cuatro discos por puff con opacidades más bajas y variadas por `seed`.
+- Docs (`enemies`, `fx`) y T-0178 al día. Sin F5.
+
+## 2026-12-16 — Veneno: burbujas del recipe y orbe al suelo (T-0177)
+
+- `poison_bubble_tex.gd`: burbuja con paleta, anillo y brillo del recipe `poison` de
+  Sprite Fusion; `poison_puddle.gd` y `poison_burst.gd` la usan con rampa sólo alfa.
+- `poison_puddle.gd`: fuera los `poison_tick` (cuadros 2×2) del telegraph; sólo burbujas.
+- `poison_orb.gd`: el orbe apunta al suelo bajo el jugador (`ground_clearance = 0`) y
+  estalla al tocarlo; fuera el `poison_tick` del impacto.
+- Docs (`enemies`, `fx`, `boss-fx-audit`) y T-0177 al día. Sin F5.
+
+## 2026-12-16 — Veneno: burbujas del charco, explosión con expansión y nube de 6 s (T-0176)
+
+- `poison_bubble_tex.gd` + `poison_burst.gd` (nuevos): burbuja pixel-art 9×9 y
+  `PoisonBurst` (anillo expansivo + burbujas one-shot con `visibility_rect` amplio).
+- `poison_puddle.gd`: el telegraph usa burbujas redondas en vez de cuadros 2×2.
+- `poison_orb.gd` + `fx.gd`: cada explosión llama a `fx.poison_burst()`; la nube grande
+  dura 6 s, radio 72 px y tamaño visual 1.4 (doble).
+- `spritefusion_poison.gd`: canvas a 360×192 (offset -180, -176) para que la nube
+  grande no recorte partículas; gotas del splash sin escalar como el recipe.
+- `docs/enemies.md`, `docs/fx.md`, `docs/boss-fx-audit.md` y T-0176 al día. Sin F5.
+
+## 2026-12-16 — Veneno: orbe grande, nube de Sprite Fusion y spawn del charco (T-0175)
+
+- `poison_orb.gd`: hitbox de 4 px (×1.65 en orbes grandes), estallido 8 px antes del
+  suelo con `GroundProbe.cast_down`, 20 % de orbes grandes y más brillantes, nube
+  dañina de 2 s con doble dps (8) y línea verde `Line2D` siguiendo la parábola.
+- `spritefusion_poison.gd` + `fx.gd`: `play_cloud()` / `fx.poison_cloud()` portan el
+  kind `cloud` de `poison.ts` (gas, gotas, burbujas, motas y mancha) para la
+  explosión del orbe grande; `poison_cloud.gd` añade `draw_gas` para no duplicarlo.
+- `poison_puddle.gd`: fuera el anillo brillante del telegraph; ahora partículas y
+  burbujas de veneno repartidas por la zona de spawn.
+- `docs/enemies.md`, `docs/fx.md`, `docs/boss-fx-audit.md` y T-0175 al día. Sin F5.
+
+## 2026-12-16 — Veneno: orbe en parábola y explosión pequeña (T-0174)
+
+- `poison_orb.gd`: el orbe vuela con gravedad hasta la posición del jugador en el lanzamiento,
+  no hace daño directo y al morir (impacto, guardia, parry o golpe) deja una explosión
+  pequeña con `fx.poison_tick()` y un `PoisonCloud` de 14 px / 0.45 s que sólo envenena 1 s.
+- `poison_cloud.gd`: nuevo flag `deals_damage` para nubes que sólo aplican el estado.
+- `poison_wizard.gd`: el charco de veneno nace en el suelo (`_ground_y_at`), sin el offset
+  de -2 px que lo hacía flotar.
+- `docs/enemies.md`, `docs/fx.md` y T-0174 al día. Sin F5.
+
+## 2026-12-15 — Hielo: daño de pinchos, FX al suelo y freeze infinito por saltos (T-0173)
+
+- `ice_spikes.gd`: la prueba de daño usa los pies del jugador (`_feet_offset`) en vez
+  del origen (~27 px sobre el suelo), que con la tolerancia anterior nunca tocaba; un
+  jugador de pie sobre la púa recibe los 9 de daño y el freeze.
+- `ice_wizard.gd`: la nova nace en el suelo (`_ground_y_at`) en vez del centro del
+  cuerpo del mago; ya no flota.
+- `player_freeze.gd` + `spritefusion_ice.gd`: el caparazón usa la silueta real del frame
+  actual del caballero (máscara de alfa en píxeles de mundo) en vez de un rectángulo,
+  sigue al jugador con `follow_target` y estalla al romperse sin desaparecer de golpe.
+- `player.gd`: `apply_freeze()` ya no caduca por tiempo; dura hasta romperlo con 2-5
+  saltos aleatorios (`FREEZE_JUMPS_MIN/MAX`). La nova y `frost_wave.gd` usan el mismo
+  freeze.
+- `docs/enemies.md`, `docs/fx.md`, `docs/boss-fx-audit.md` y ticket T-0173 al día.
+  `--check-only` limpio + probe headless OK; sin F5.
 ## 2026-12-15 — Mago de fuego sin agujero negro y con kit nuevo (T-0173)
 
 - `fire_wizard.gd` con `_pick_cast()`/`_perform_attack()` propios (patrón de `ice_wizard`):

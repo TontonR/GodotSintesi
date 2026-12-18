@@ -86,12 +86,14 @@ var _viking_curse_timer: float = 0.0
 var _slow_factor: float = 1.0
 var _slow_timer: float = 0.0
 # Ice freeze (Sprite Fusion freeze): while frozen, horizontal movement is
-# locked and jumps crack the ice. Each jump reduces `_freeze_hits`; at 0 the
-# player thaws. Attacks deal +40 % while frozen.
+# locked until the ice breaks. Every freeze rolls 2-5 jumps (`_freeze_hits`);
+# each jump cracks the shell and the last one thaws. The shell never times
+# out. Attacks deal +40 % while frozen.
+const FREEZE_JUMPS_MIN := 2
+const FREEZE_JUMPS_MAX := 5
 var _frozen: bool = false
 var _freeze_hits: int = 0
 var _freeze_hits_max: int = 0
-var _freeze_timer: float = 0.0
 var _freeze_vfx: Node2D
 # Horizontal drag from a black hole (T-0165): px/s and remaining seconds.
 var _pull_velocity: float = 0.0
@@ -498,9 +500,6 @@ func _physics_process(delta: float) -> void:
 	_slow_timer = maxf(_slow_timer - delta, 0.0)
 	if _slow_timer <= 0.0:
 		_slow_factor = 1.0
-	_freeze_timer = maxf(_freeze_timer - delta, 0.0)
-	if _frozen and _freeze_timer <= 0.0:
-		_thaw()
 	_pull_timer = maxf(_pull_timer - delta, 0.0)
 	_parry_timer = maxf(_parry_timer - delta, 0.0)
 	_parry_cooldown_timer = maxf(_parry_cooldown_timer - delta, 0.0)
@@ -1104,21 +1103,17 @@ func apply_slow(multiplier: float, seconds: float) -> void:
 	_slow_timer = maxf(_slow_timer, seconds)
 
 
-## Ice freeze (Sprite Fusion freeze): locks horizontal movement; the player
-## must jump `hits` times to crack the ice and thaw. While frozen, incoming
-## damage is increased by 40 %.
-func apply_freeze(seconds: float, hits: int = 3) -> void:
-	if seconds <= 0.0:
-		return
-	hits = maxi(hits, 1)
+## Ice freeze (Sprite Fusion freeze): locks horizontal movement until the
+## player shatters the shell with jumps. The shell holds forever (no timer)
+## and the number of jumps is rolled from 2-5 unless `hits` is given. While
+## frozen, incoming damage is increased by 40 %.
+func apply_freeze(_seconds: float = 0.0, hits: int = 0) -> void:
 	if _frozen:
-		_freeze_timer = maxf(_freeze_timer, seconds)
-		_freeze_hits = maxi(_freeze_hits, hits)
-		if _freeze_vfx and is_instance_valid(_freeze_vfx) and _freeze_vfx.has_method("setup"):
-			_freeze_vfx.call("setup", _freeze_hits)
 		return
+	if hits <= 0:
+		hits = randi_range(FREEZE_JUMPS_MIN, FREEZE_JUMPS_MAX)
+	hits = maxi(hits, 1)
 	_frozen = true
-	_freeze_timer = seconds
 	_freeze_hits = hits
 	_freeze_hits_max = hits
 	_spawn_freeze_vfx()
@@ -1130,17 +1125,10 @@ func _spawn_freeze_vfx() -> void:
 	var vfx: Node2D = load("res://scripts/player_freeze.gd").new()
 	if vfx == null:
 		return
-	vfx.position = Vector2(0.0, -26.0)
 	if vfx.has_method("setup"):
 		vfx.call("setup", _freeze_hits)
 	add_child(vfx)
 	_freeze_vfx = vfx
-
-
-func _remove_freeze_vfx() -> void:
-	if _freeze_vfx and is_instance_valid(_freeze_vfx):
-		_freeze_vfx.queue_free()
-	_freeze_vfx = null
 
 
 func _crack_freeze() -> void:
@@ -1156,8 +1144,9 @@ func _crack_freeze() -> void:
 func _thaw() -> void:
 	_frozen = false
 	_freeze_hits = 0
-	_freeze_timer = 0.0
-	_remove_freeze_vfx()
+	if _freeze_vfx and is_instance_valid(_freeze_vfx) and _freeze_vfx.has_method("shatter"):
+		_freeze_vfx.call("shatter")
+	_freeze_vfx = null
 
 ## Pull of the void wizard's black hole: adds horizontal speed towards `point`
 ## while the hole keeps renewing it. The player can fight it walking away.

@@ -84,6 +84,7 @@ var _released := false
 # freeze state
 var _body: Dictionary = {}
 var _sil_rect := Rect2()
+var _sil_mask := PackedByteArray()
 var _spires: Array[Dictionary] = []
 var _cracks: Array = []
 var _crack_progress := 0.0
@@ -238,27 +239,39 @@ func setup_crystals(ground_point: Vector2, size: float = 1.0, end_mode: String =
 	_init_canvas(Rect2(_x0 - 46.0 * size, ground_point.y - 62.0 * size, 92.0 * size, 78.0 * size))
 
 
-## Ice shell around `body_rect` (world coordinates). Cracks and burst are driven
-## by `crack()` / `thaw()` (manual) so gameplay can keep its jump counter.
-func setup_freeze(body_rect: Rect2, hits: int, seed: int = 3) -> void:
+## Ice shell around `body_rect` (world coordinates). `mask` (optional, size
+## `w * h`) is the silhouette the shell wraps: 1 where the body is. Without it
+## the whole rectangle is filled. Cracks and burst are driven by `crack()` /
+## `thaw()` (manual) so gameplay can keep its jump counter.
+func setup_freeze(body_rect: Rect2, hits: int, seed: int = 3, mask: PackedByteArray = PackedByteArray()) -> void:
 	kind = Kind.FREEZE
 	_manual = true
 	_rng.seed = seed
 	_hits_max = maxi(hits, 1)
 	_hits_left = _hits_max
-	_sil_rect = body_rect
-	_ground_y = body_rect.position.y + body_rect.size.y
 	var sw := maxi(roundi(body_rect.size.x), 4)
 	var sh := maxi(roundi(body_rect.size.y), 4)
+	var rx := int(floor(body_rect.position.x))
+	var ry := int(floor(body_rect.position.y))
+	_sil_rect = Rect2(float(rx), float(ry), float(sw), float(sh))
+	_ground_y = _sil_rect.position.y + _sil_rect.size.y
+	_sil_mask = mask if mask.size() == sw * sh else PackedByteArray()
 	var data := PackedColorArray()
 	data.resize(sw * sh)
-	data.fill(Color(1, 1, 1, 1))
-	var sil := {"x": int(round(body_rect.position.x)), "y": int(round(body_rect.position.y)), "w": sw, "h": sh, "data": data}
+	var filled := false
+	for i in sw * sh:
+		if _sil_mask.is_empty() or _sil_mask[i] != 0:
+			data[i] = Color(1, 1, 1, 1)
+			filled = true
+	if not filled:
+		_sil_mask = PackedByteArray()
+		data.fill(Color(1, 1, 1, 1))
+	var sil := {"x": rx, "y": ry, "w": sw, "h": sh, "data": data}
 	_body = _shell(sil, 3)
 	_grow_spires(_body)
 	_cracks = []
 	_crack_progress = 0.0
-	_init_canvas(Rect2(body_rect.position.x - 30.0, body_rect.position.y - 36.0, body_rect.size.x + 60.0, body_rect.size.y + 70.0))
+	_init_canvas(Rect2(_sil_rect.position.x - 30.0, _sil_rect.position.y - 36.0, _sil_rect.size.x + 60.0, _sil_rect.size.y + 70.0))
 
 
 func follow_target(target: Node2D, offset: Vector2 = Vector2.ZERO) -> void:
@@ -406,7 +419,7 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	if _follow != null and is_instance_valid(_follow):
-		global_position = _origin + (_follow.global_position + _follow_offset)
+		global_position = _follow.global_position + _follow_offset
 	_step_particles(delta)
 	_step_bits(delta)
 	match kind:
@@ -927,13 +940,17 @@ func _draw_freeze() -> void:
 	if _broke:
 		return
 	var lv := float(b["h"]) * (1.0 - _out_cubic(t / 0.45))
-	# Tinted body inside the shell.
-	for y in int(round(_sil_rect.size.y)):
-		for x in int(round(_sil_rect.size.x)):
-			var row := (_sil_rect.position.y + float(y))
-			if row < float(b["y0"]) + lv:
+	# Tinted body inside the shell (only the silhouette pixels).
+	var sil_w := int(round(_sil_rect.size.x))
+	var sil_h := int(round(_sil_rect.size.y))
+	var col := ICE[2].lerp(ICE[3], 0.42)
+	for y in sil_h:
+		var row := (_sil_rect.position.y + float(y))
+		if row < float(b["y0"]) + lv:
+			continue
+		for x in sil_w:
+			if not _sil_mask.is_empty() and _sil_mask[y * sil_w + x] == 0:
 				continue
-			var col := ICE[2].lerp(ICE[3], 0.42)
 			_put(_sil_rect.position.x + float(x), row, col)
 	_draw_body(b, 0.38 if true else 1.0, t >= 0.45 and t < 0.5, lv)
 	for sp in _spires:
@@ -1116,13 +1133,18 @@ func _shell(s: Dictionary, g: int) -> Dictionary:
 	var big := PackedByteArray()
 	big.resize(W * H)
 	big.fill(0)
-	var bottom := 0
+	var data: PackedColorArray = s["data"]
+	var bottom := -1
 	for y in sh:
 		for x in sw:
-			if y > bottom:
+			if data[y * sw + x].a > 0.0 and y > bottom:
 				bottom = y
+	if bottom < 0:
+		bottom = sh - 1
 	for y in sh:
 		for x in sw:
+			if data[y * sw + x].a <= 0.0:
+				continue
 			for dy in range(-g, g + 1):
 				for dx in range(-g, g + 1):
 					if absi(dx) + absi(dy) <= g and y + dy <= bottom:

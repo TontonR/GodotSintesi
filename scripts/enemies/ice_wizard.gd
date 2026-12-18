@@ -150,17 +150,18 @@ func _spawn_spikes() -> void:
 	_spawn_frost_burst(_get_projectile_spawn_position(), 16, 105.0, 0.45, 1.0, 110.0, 7.0)
 
 
-## Spawns the frost nova at the boss's body centre; unblockable ring.
+## Spawns the frost nova on the floor under the boss; unblockable ring.
 func _spawn_nova() -> void:
 	if not is_instance_valid(_player):
 		return
 	var parent := get_parent()
 	if parent == null:
 		return
+	var center := Vector2(global_position.x, _ground_y_at(global_position.x))
 	var nova: Node2D = NOVA_SCRIPT.new()
-	nova.call("setup", self, _body_center(), nova_damage, nova_reach, nova_charge)
+	nova.call("setup", self, center, nova_damage, nova_reach, nova_charge)
 	parent.add_child(nova)
-	nova.global_position = _body_center()
+	nova.global_position = center
 	_spawn_frost_burst(_get_projectile_spawn_position(), 12, 85.0, 0.4, 0.9, 90.0, 5.0)
 
 

@@ -16,12 +16,18 @@ extends Area2D
 @export var tick_seconds: float = 0.5
 ## Seconds the cloud lasts.
 @export var lifetime: float = 4.0
+## Whether each tick also deals `poison_dps * tick_seconds` as a direct hit.
+## Off for the poison orb's burst: it only applies the status.
+@export var deals_damage: bool = true
 ## Whether the cloud poisons the player (the boss's orbs).
 @export var hits_player: bool = false
 ## Whether the cloud poisons enemies (the tubers' one).
 @export var hits_enemies: bool = true
 ## Tone of the drawn gas.
 @export var cloud_color: Color = Color(0.32, 0.62, 0.16, 0.28)
+## Off when another FX already draws the cloud (the big poison orb's Sprite
+## Fusion `cloud` recipe).
+@export var draw_gas: bool = true
 
 ## Gas lobes around the centre (unit offsets, scaled by `radius`), so the cloud
 ## reads as a puff instead of a flat disc.
@@ -57,7 +63,6 @@ func _ready() -> void:
 		collision_mask |= 4
 	if hits_player:
 		collision_mask |= 2
-	monitoring = true
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = radius
@@ -96,6 +101,8 @@ func _physics_process(delta: float) -> void:
 func _dose(body: Node2D, is_player: bool) -> void:
 	if body.has_method("apply_poison"):
 		body.call("apply_poison", poison_dps, poison_seconds)
+	if not deals_damage:
+		return
 	var hit := roundi(poison_dps * tick_seconds)
 	if is_player and body.has_method("take_damage_from"):
 		body.call("take_damage_from", hit, global_position, 0.0, 0.1, 0.0, self)
@@ -105,6 +112,8 @@ func _dose(body: Node2D, is_player: bool) -> void:
 
 
 func _draw() -> void:
+	if not draw_gas:
+		return
 	# Soft halo, then wobbling lobes and rising specks: layered gas instead of a
 	# flat green disc. Cheaper than a texture and reads at any radius.
 	var fade := clampf(1.0 - _age / maxf(lifetime, 0.01), 0.0, 1.0)

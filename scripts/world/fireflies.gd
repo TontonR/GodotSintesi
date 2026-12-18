@@ -10,7 +10,8 @@ extends Node2D
 # that blink, drift in slow curves a few pixels above the ground and keep a
 # short trail. They only exist at night, only over the biomes in
 # `forest_biomes`, fade with the cycle's own night factor and never show inside
-# the castle or the dungeon, where the world generator is unloaded.
+# the castle or the dungeon, where the world generator is unloaded. The
+# recipe's swaying grass left this node in T-0183: see `swaying_grass.gd`.
 #
 # The pool is world space (one node, `_draw()`), so it costs the same as the
 # stars: no particles, no nodes per firefly and nothing to recycle but the

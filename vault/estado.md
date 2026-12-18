@@ -1,15 +1,15 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-15 por `opencode-jorge`_
+_Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `feat/mago-fuego-ataques` (T-0173, `revision`); `main` al día en `89f46e9` |
-| Árbol | limpio. T-0173 (kit nuevo del mago de fuego) committeado y con push; bosses y FX de T-0172 esperando F5 |
+| Rama | `feat/mago-fuego-ataques` (T-0173, `revision`) integrando `main` (T-0183 césped y T-0184 mago eléctrico, 2026-12-17) |
+| Árbol | limpio. T-0173 (kit del mago de fuego) committeado y con push; bosses y FX de T-0172 esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
-| Siguiente paso | F5 de Ruben en un castillo de desierto (mago de fuego con el kit nuevo), nieve y cementerio; si las sensaciones cuadran, `cerrado` |
+| Siguiente paso | F5 de Ruben en castillo de desierto (mago de fuego con el kit nuevo), nieve y cementerio; mago de veneno dado por listo (T-0176/T-0177/T-0178). Si cuadra, `cerrado` |
 | Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` y `feat/mago-fuego-ataques` siguen en el remoto sin fusionar |
 | Bloqueos | Ninguno |
 
@@ -64,6 +64,15 @@ _Actualizado 2026-12-15 por `opencode-jorge`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-16 | T-0183 | Césped de la receta `fireflies` movido a `swaying_grass.gd` (`SwayingGrass`): en todo el mapa, día y noche, z 0, se aparta/aplasta al pasar el jugador; `fireflies.gd` limpio. Sin F5 |
+| 2026-12-16 | T-0184 | Mago eléctrico: portado `lightning.strike` (nubes, líder, triple rayo, chispas, quemadura) en `SpriteFusionLightning` y nuevo `LightningStrike`; fuera el beam horizontal (`electric_beam.gd` borrado y `SpriteFusionEnergy` solo `charge`). Pulido: nube centrada a escala de la receta, rayos con horquillas y trazo grueso, partículas propias, `impact` en cada rayo, aviso de 0.2 s con el rayo visual naciendo con el aro y flash de ceguera reforzado (strike y shock); cadena visible durante el aviso antes del daño y nube en 4 capas sin cortes. Sin F5 |
+| 2026-12-16 | T-0182 | Césped animado de la receta `fireflies` portado a `fireflies.gd`, en capa de fondo (z 0) y con la misma noche/bosque/toggle. Sin F5 |
+| 2026-12-16 | T-0181 | Cajas: al romper, moneda al aire 50/50 entre 1–3 monedas o un consumible aleatorio (nunca ambos). Sin F5 |
+| 2026-12-16 | T-0180 | Inventario: fuera la línea amarilla de stats del panel derecho (`ItemStats`, `_stats_text`, tema y claves `inv.stat_*`). Sin F5 |
+| 2026-12-16 | T-0179 | Arena: laterales como muros sólidos con borde continuando la esquina y base oscura; ladrillo rosa solo en torreones de puertas. Sin F5 |
+| 2026-12-16 | T-0178 | Veneno: burbujas de telegraph/explosión a la mitad, nube grande 20 % menor con más puffs y opacidad más baja y variada. Sin F5 |
+| 2026-12-16 | T-0177 | Veneno: burbujas del recipe `poison` de Sprite Fusion en telegraph y `PoisonBurst` (sin cuadros de `poison_tick`) y orbe que apunta al suelo bajo el jugador. Sin F5 |
+| 2026-12-16 | T-0176 | Veneno: burbujas redondas en el telegraph del charco, `PoisonBurst` expansivo en cada explosión de orbe y nube grande de 6 s y 72 px (doble) sin recortes de canvas. Sin F5 |
 | 2026-12-12 | T-0163 · T-0164 · T-0165 | *Wizard of the Embers/Frost/Void*: boss de desierto, nieve y cementerio, con sus kits de columna/charco, pinchos/onda y agujero negro/runa; toggle elemental en Ajustes |
 | 2026-12-12 | T-0082 | F5 en bloque: 54 tickets en `revision` y 32 en `resuelto` pasan a `cerrado`; roadmap, changelog y estado sincronizados |
 | 2026-12-11 | T-0139 | Los pickups del mundo miden todos 32 px: `_fit_icon_to_world_size()` en `item_pickup.gd` baja los iconos de 32×32 (collar de huesos de *Wolf Fang*, Wolf Claws, Mucus Potion, Sanguine Ruby) que salían al doble de grande. Docs y vault al día. Rama `enemy-changes`, sin F5 |

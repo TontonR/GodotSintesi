@@ -250,15 +250,25 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   (`[vfx] poison` in `user://settings.cfg`); the status keeps ticking with the VFX off.
 - **Ticks**: `fx.poison_tick(pos, damage)` throws a small green bubble burst and the decimal
   number in the acid palette, so it reads apart from the orange burn tick.
-- **Boss hazards (2026-12-04, T-0152; FX 2026-12-06)**: `PoisonOrb` draws itself (a 7 px
-  pixel circle with a hot core, a pulsing halo and a `CPUParticles2D` gas trail) and bursts
-  into a `PoisonCloud` plus `poison_tick()` for the bubbles. A guard, a parry or a player
-  hit pops it without the cloud. `PoisonCloud` is now layered gas (wobbling lobes, a soft
-  halo and rising specks) instead of two flat circles. `PoisonPuddle` draws its own rune
-  ellipse, irregular pool outline and rising bubbles (`CPUParticles2D` with a 2×2 white
-  pixel), and both keep damaging with **Poison effects** off — only the drawing checks
-  `fx.poison_vfx_enabled()`. The wizard's spore aura is a `CPUParticles2D` child of the
-  body, same white-pixel trick as the summons' dark fire.
+- **Boss hazards (2026-12-04, T-0152; FX 2026-12-06; reworked 2026-12-16, T-0174/T-0175)**:
+  `PoisonOrb` draws itself (a 7 px pixel circle with a hot core, a pulsing halo, a
+  `CPUParticles2D` gas trail and a green `Line2D` following the arc) and flies in a gravity
+  arc to the floor under the player's spawn spot (`ground_clearance = 0`, touches the floor).
+  A small orb's death opens a small `PoisonCloud` (`deals_damage = false`, 14 px, 0.45 s); the
+  orb deals 0 direct damage and the burst only applies 1 s of poison. Every orb death also
+  calls `fx.poison_burst(pos, radius, big)`: a `PoisonBurst` node (expanding acid ring +
+  inner ring + one-shot `PoisonBubbleTexture` bubbles drawn with the recipe's tones).
+  The big orb (20 %, brighter and ×1.65) opens a 6 s damaging `PoisonCloud` (`draw_gas =
+  false`, double dps, 58 px) plus `fx.poison_cloud(ground, 6.0, 1.12)`:
+  `SpriteFusionPoison.play_cloud()` ports the Sprite Fusion `poison` recipe's `cloud` kind
+  (ground-hugging gas burst, bubbles, drops, specks and a damp stain, no pool body) on a
+  360×192 canvas (`CANVAS_OFFSET` -180,-176) so it never clips as it rises; cloud gas
+  spawns denser, tighter puffs with four disc layers per puff at lower, varied opacity. `PoisonCloud` keeps layered gas lobes for the small burst.
+  `PoisonPuddle`'s telegraph is `CPUParticles2D` emitting `PoisonBubbleTexture` bubbles (the
+  Sprite Fusion recipe's palette, ring and highlight) across the spawn zone (no ring, no
+  square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working with **Poison effects** off — only the drawing
+  checks `fx.poison_vfx_enabled()`. The wizard's spore aura is a `CPUParticles2D` child of
+  the body, same white-pixel trick as the summons' dark fire.
 - **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves
   `/tmp/poison_shots/*.png` at 0.1/0.6/0.9/1.4 s (`xvfb-run -a godot --path . --script
   res://tools/poison_shot.gd`). It is how the pool width, the gas density and the band
@@ -325,12 +335,33 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   the bottom of the view as fallbacks) inside the camera's visible world rect (the zoom is
   divided out). Anything that leaves the view is re-seeded on the far side, so walking never
   leaves a screen without fireflies and nothing is created or freed.
-- **Cost and toggles**: one `_draw()` with ~26 rects per frame (no particles, no nodes per
-  firefly), count × `density` × `GameSettings.particle_scale()`; **Fireflies at night** in
+- **Swaying grass**: it was born inside `Fireflies` in T-0182 and moved to its own node in
+  T-0183 (`scripts/world/swaying_grass.gd`); see **Swaying grass across the world** below.
+- **Cost and toggles**: one `_draw()` with ~26 rects per frame, count × `density` ×
+  `GameSettings.particle_scale()`; **Fireflies at night** in
   Settings → video (`VfxSettings.fireflies_enabled`, `[vfx] fireflies`, EN/ES).
 - **Review**: `tools/fireflies_shot.gd` runs the cycle, captures `/tmp/fireflies_shots/`
   at night, with the toggle off and back in daytime, and prints the pool, the view and the
   first homes (`xvfb-run -a godot --path . --script res://tools/fireflies_shot.gd`).
+
+## Swaying grass across the world (2026-12-16, T-0183)
+
+- **Effect**: the Sprite Fusion `fireflies` recipe's `grass` layer (MIT, source in
+  `assets/vfx/spritefusion/fireflies.ts`), ported in T-0182 and moved to
+  `scripts/world/swaying_grass.gd` (`SwayingGrass`), the `swaying_grass` node of `game.tscn`.
+  It shows over the whole overworld, day and night and in every biome, and hides only while
+  the castle or dungeon unloads the world (`is_unloaded()`).
+- **Look**: one blade every 1.6 world px (hash jitter), 2–7 px tall (15 % add 4 px), 3 dark
+  green tones with a lighter tip, swaying with `noise(t * 0.7 + x * 0.04, 9) * 1.6 * u²`.
+  It follows the real `ground_y_at()` per tile and draws at `z_index` 0, behind the player
+  and entities. All visible blades (recipe's front 25 % included) draw in that layer, no
+  particles and no stored nodes.
+- **Player push**: blades near the player's feet (22 px radius, 24 px feet tolerance) part
+  away from the body with a damped spring (`PUSH_BEND` 10 px, stiffness 140, damping 16).
+  They also flatten up to 40 % while walked through and spring back when the player leaves;
+  walking faster pushes them harder.
+- **Review**: `tools/fireflies_shot.gd` still captures the night scene; run the game (F5)
+  to see the grass in daylight and to walk through it.
 
 ## Cemetery fog (2026-12-04, T-0146)
 
@@ -388,27 +419,88 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - **Sources**: the free (MIT) `lightning.ts` and `energy.ts` recipes from Sprite Fusion
   (both in `assets/vfx/spritefusion/`), ported to two code-drawn nodes.
 - **`SpriteFusionLightning`** (`scripts/fx/spritefusion_lightning.gd`): `play_arc(from,
-  to)`, `play_chain(points)`, `play_impact(at, size)` and `play_crackle(radius)`. Bolts are
-  midpoint-displacement paths (3 rounds, one fork), re-jagged every 50 ms and drawn in
-  three passes (night-blue halo, deep body, white core every third segment); the impact is
-  a 7-ray star, a dithered opening ring and 64 sparks, halved on low quality; the crackle
-  is the aura the wizard carries (3 arcs every 70 ms). `z_index` 5, above the blood and
-  below the HUD, and every one-shot node frees itself.
+  to)`, `play_chain(points)`, `play_impact(at, size, ground_y)`, `play_crackle(radius)` and
+  `play_strike(at, hit_delay, seed)`. Bolts are midpoint-displacement paths with recursive
+  forks, re-jagged every 33 ms and drawn in three passes (night-blue halo, sky body, white
+  core on the trunk) plus a soft glow; the impact is a 7-bolt star that pops in two frames,
+  a thick dithered ring, shards, lingering dots, crawling arcs, 64 plasma streaks and 5
+  smoke puffs (1.6 s, halved on low quality); the chain hops between floor spots with end
+  discs, sparks, dust, crawls and small scorch marks; the crackle is the aura the wizard
+  carries (2-3 short arcs at 15 fps, plasma and a periodic shock glow). `z_index` 5, above
+  the blood and below the HUD, and every one-shot node frees itself.
 - **`SpriteFusionEnergy`** (`scripts/fx/spritefusion_energy.gd`): `play_charge(seconds)`
-  (orb growing in the hand, arcs and motes closing in) and `play_beam(from, to, seconds,
-  width)` (a jagged polyline in three passes with hot anchors at both ends). One draw call
-  per layer instead of a per-pixel fill: 320 px at 60 fps.
+  (orb growing in the hand, arcs and motes closing in). The horizontal `beam` left this
+  port in T-0184 with `electric_beam.gd`.
 - **Shock** (`FX.shock_screen()`): one rendered frame at `Engine.time_scale = 0` (two
   `process_frame` waits, since the signal fires before the draw), a cold white flash
-  (alpha 0.55) held 0.2 s and faded over 1 s on its own `CanvasLayer` (9), above the red
-  damage flash. It never fights a paused tree or a frozen clock, never stacks (each impact
-  restarts the tween) and does nothing with the lightning toggle off. No DOT and no extra
-  lock: the cost is the hit and the lost half second of reading.
+  (alpha 0.8) held 0.3 s and faded over 1.3 s on its own `CanvasLayer` (9), above the red
+  damage flash. `FX.damage_flash()` takes optional `hold` and `fade` so the strike can keep
+  its own cold flash (alpha 0.6*k, hold 0.06 s, fade 0.55 s) longer. It never fights a
+  paused tree or a frozen clock, never stacks (each impact restarts the tween) and does
+  nothing with the lightning toggle off. No DOT and no extra lock: the cost is the hit and
+  the lost half second of reading.
 - **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
   `[vfx] lightning`, EN/ES). Attacks keep their damage, timing and hit tests with it off;
   only the drawing and the flash go.
 - **Not verified in-engine**: closed without running Godot (repo rule). Parse, shader
   compile and feel are for the F5 inside a red-forest castle.
+
+## Storm sky strike (2026-12-16, T-0184)
+
+- **Strike** (`SpriteFusionLightning.play_strike(at, hit_delay, seed)`): the fourth and
+  last kind of the MIT `lightning` recipe, at the recipe's own scale (sky top 204 px above
+  the ground, bolts 18/-14/6 px off the column). The storm ceiling is three layers of 30
+  billowing puffs centred on the spot (span 600 px), drifting and breathing with noise, a
+  solid dark bank above them, rim and underside arcs that light up blue within 120 px of
+  the strike column, inner underside arcs, soft glow and short arcs flickering inside the
+  cloud until 1 s after the hit. The leader descends over 0.42 s (shorter when `hit_delay`
+  is small), then three thick bolts land at `hit_delay`, +0.4 s and +0.74 s with the
+  recipe's flicker curve and forks. Each landing spawns a `play_impact()` on the ground
+  (first 1.15-1.5x, later 0.85-1.1x), 60 ground plasma streaks (halved on low quality),
+  smoke, dust, a scorch oval that cools to soot over 2.2 s and crawling floor arcs. It
+  shakes the camera (0.5*k, 0.12 s) and calls `damage_flash(cold white, 0.6*k, hold 0.06,
+  fade 0.55)`. FX are skipped with the `Lightning effects` toggle off.
+- **Node** (`lightning_strike.gd`, `LightningStrike`): single floor warning ring with
+  rising sparks for `telegraph_time` (0.2 s in both phases; ring and cloud start together
+  in `_ready()`), feet-based hit test (radius 22 px + 4 px tolerance) and a `struck`
+  signal. The first bolt lands when the ring closes and `_hit_player()` applies the damage
+  (before, the visual was spawned after the hit and arrived one telegraph late). The node
+  frees itself 0.25 s after the hit; the visual frees itself 2.8 s after the first bolt.
+  Replaces `electric_beam.gd` (deleted).
+- **Chain and impact polish**: `chain_nodes.gd` passes `ground_y = 0.0` to its spot
+  impacts so sparks bounce on the floor; `play_chain` detects floor points (same y) and
+  draws hopping arcs instead of straight links.
+- **Beam gone**: `SpriteFusionEnergy` keeps only `charge`; its beam mode and the
+  horizontal ray attack left the storm wizard. The `Lightning effects` toggle still
+  gates every drawing and the flash, never the damage.
+
+## Storm sky strike polish and blindness (2026-12-16, T-0184 follow-up)
+
+- **Scale and cut fix**: the first strike port drew the cloud and sky at twice the
+  recipe's height (`STRIKE_TOP` -408, cloud span -490..+260, radii 24-44), so the cloud
+  sat above the camera (visible top is ~-313 px from the floor). The cloud is now centred
+  on the strike spot with four overlapping layers of round puffs across +/-620 px (20/26/
+  34/30 puffs: upper back mass, lower back mass, main and front) and sits between
+  `floor - 350` and `floor - 120`. The flat ceiling rect that showed a vertical cut on the
+  right is gone; puffs outside the camera rect are culled every frame (`_view_rect_local`)
+  so the cloud covers the whole viewport with soft scalloped edges and stays cheap.
+- **Less stiff lightning**: all bolts use the recipe's recursive forks and thick
+  three-pass stroke plus soft glow; particles are simulated in the node (gravity, drag,
+  floor bounce, streak trails, smoke, dust) instead of square CPUParticles2D dots;
+  impact, chain and crackle follow the web recipe's behaviour and timing.
+- **Chain before damage**: `ChainNodes` starts the chain arcs in `_ready()` together
+  with the rings, so the arcs jump and crawl between the spots during the whole 0.7 s
+  warning (like the poison puddle's bubbles); on discharge the same chain node restarts
+  for 0.45 s and the impacts burst at each spot with the damage.
+- **Timing and aim**: the strike targets the player's current x at cast time, clamped to
+  the hall and grounded, and warns for **0.2 s** (both phases; phase 2 still strikes
+  twice, 0.9 s apart, re-aimed). The cloud appears at cast and the first bolt lands
+  0.2 s later, together with the damage.
+- **Blindness**: strike flash alpha 0.16 -> 0.6 (hold 0.06 s, fade 0.55 s); shock screen
+  alpha 0.55 -> 0.8, hold 0.2 -> 0.3 s, fade 1.0 -> 1.3 s.
+- **Impact on lightning**: every strike landing spawns `play_impact()` on the ground
+  point (star, ring, shards, dots, arcs, plasma, smoke).
+- **Not verified in-engine** (repo rule): F5 inside a red-forest castle.
 
 ## Elemental boss kits (2026-12-12, T-0163 / T-0164 / T-0165)
 
@@ -468,3 +560,15 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   siempre, porque este ataque se mueve y tiene que seguir legible. Daños y
   tiempos intactos. Arreglados 2 bytes NUL que dejaban el fichero como binario
   para git. Sin F5.
+
+## Hielo: pinchos que dañan, FX al suelo y freeze por saltos (2026-12-15, T-0173)
+
+- `ice_spikes.gd`: la prueba de daño usa los pies (`_feet_offset`) en vez del origen
+  del caballero (~27 px sobre el suelo): los pinchos ya pegan (9 de daño + freeze).
+- `ice_wizard.gd`: la nova se centra en `_ground_y_at()` (suelo), no en `_body_center()`.
+- `player_freeze.gd`: el caparazón de `SpriteFusionIce` `freeze` se construye con la
+  silueta alfa del frame actual del `AnimatedSprite2D` (máscara en píxeles de mundo),
+  sigue al jugador con `follow_target()` y estalla al romperse.
+- `player.gd`: `apply_freeze()` no caduca por tiempo; dura hasta romperlo con 2-5
+  saltos aleatorios (`FREEZE_JUMPS_MIN/MAX`). `frost_wave.gd` e `ice_nova.gd` lo usan.
+- `--check-only` limpio + probe headless OK; sin F5.

@@ -8,8 +8,10 @@ extends basic_wizard
 ##     purple into yellow) and soft electric blood,
 ##   * a chain of 3 electric spots on the floor (4 in the second phase) that
 ##     warns for 0.7 s, then arcs from one to the next and bursts on each spot,
-##   * a horizontal beam at chest height, telegraphed 0.7 s (0.6 in phase 2)
-##     and dodged by jumping or walking out of the stretch,
+##   * a sky strike on the player's spot, telegraphed 0.2 s and dodged by
+##     walking out of the floor ring while the cloud gathers (all four kinds of
+##     the Sprite Fusion `lightning` recipe now play: strike, chain, impact and
+##     crackle),
 ##   * a charged bolt as filler, whose clean hit applies the screen shock,
 ##   * the repel nova, kept as it is but read in cyan,
 ##   * no summons at all: no knights, no second wave and no 75 % damage cut.
@@ -19,7 +21,7 @@ extends basic_wizard
 
 ## Casts that are not in the base enum (BURST/FIRE/REPEL).
 const CAST_CHAIN := 7
-const CAST_BEAM := 8
+const CAST_STRIKE := 8
 
 ## Shader that rewrites the violet band of the sprite into yellow.
 const STORM_SHADER := preload("res://resources/shaders/storm_robe.gdshader")
@@ -40,21 +42,19 @@ const VOLT_TELL := Color(0.55, 0.85, 1.0)
 ## px between two spots of the chain.
 @export var chain_spacing: float = 90.0
 
-@export_group("Beam")
-## Damage of the horizontal ray.
-@export var beam_damage: int = 14
-## Seconds the ray warns before firing.
-@export var beam_telegraph: float = 0.7
-## Shorter warning in the second phase.
-@export var beam_telegraph_phase_two: float = 0.6
-## Seconds the ray is on.
-@export var beam_active: float = 0.3
-## Length (px) of the stretch it covers, centred on the player.
-@export var beam_length: float = 320.0
-## Seconds between the two shots of the second phase.
-@export var beam_second_gap: float = 0.9
-## Whether the second phase fires the beam twice per cast.
-@export var beam_twice_in_phase_two: bool = true
+@export_group("Strike")
+## Damage of the sky strike.
+@export var strike_damage: int = 14
+## Seconds the floor ring warns before the bolt lands.
+@export var strike_telegraph: float = 0.2
+## Warning in the second phase (same short window, kept as its own knob).
+@export var strike_telegraph_phase_two: float = 0.2
+## Radius (px) of the strike spot.
+@export var strike_radius: float = 22.0
+## Seconds between the two strikes of the second phase.
+@export var strike_second_gap: float = 0.9
+## Whether the second phase strikes twice per cast.
+@export var strike_twice_in_phase_two: bool = true
 
 @export_group("Aura")
 ## Radius (px) of the arcs crawling around the body (0 = none).
@@ -113,21 +113,21 @@ func _build_crackle() -> void:
 # ---------------------------------------------------------------------------
 
 ## The nova is still the answer to a player glued to the wizard; everything
-## else alternates chain and beam with bolts as filler, and the chain never
-## repeats without a breather.
+## else alternates chain and strike with bolts as filler, and neither the
+## chain nor the strike repeats without a breather.
 func _pick_cast() -> void:
 	if _repel_cd_left <= 0.0 and (_player_is_close() or randf() < repel_chance):
 		_pending_cast = Cast.REPEL
 		attack_animation = &"attack2"
 		_start_repel_tell()
 		return
-	var options: Array[int] = [Cast.BURST, Cast.BURST, CAST_BEAM, CAST_CHAIN]
+	var options: Array[int] = [Cast.BURST, Cast.BURST, CAST_STRIKE, CAST_CHAIN]
 	if _is_phase_two():
-		options.append(CAST_BEAM)
+		options.append(CAST_STRIKE)
 	if _last_cast == CAST_CHAIN:
 		options.erase(CAST_CHAIN)
-	if _last_cast == CAST_BEAM:
-		options.erase(CAST_BEAM)
+	if _last_cast == CAST_STRIKE:
+		options.erase(CAST_STRIKE)
 	_pending_cast = options[randi_range(0, options.size() - 1)]
 	_last_cast = _pending_cast
 	attack_animation = &"attack"
@@ -139,8 +139,8 @@ func _perform_attack() -> void:
 			_repel_player()
 		CAST_CHAIN:
 			_spawn_chain()
-		CAST_BEAM:
-			_spawn_beam()
+		CAST_STRIKE:
+			_spawn_strike()
 		_:
 			_shoot_burst()
 
@@ -150,7 +150,7 @@ func _start_repel_tell() -> void:
 	_set_tell(VOLT_TELL, 0.12)
 
 
-## Second phase: faster beam and a fourth chain spot, nothing else changes.
+## Second phase: a fourth chain spot and a double strike, nothing else changes.
 func _is_phase_two() -> bool:
 	return health <= max_health * summon_below_health_ratio
 
@@ -203,56 +203,36 @@ func _chain_spots() -> PackedVector2Array:
 
 
 # ---------------------------------------------------------------------------
-# Beam
+# Strike
 # ---------------------------------------------------------------------------
 
-## A stretch of the arena at the player's chest height. `secondary` marks the
-## second shot of the phase, which never schedules a third.
-func _spawn_beam(secondary: bool = false) -> void:
+## One sky strike on the spot under the player, clamped to the hall and
+## grounded. `secondary` marks the second strike of the phase, which never
+## schedules a third. LightningStrike owns the ring, the damage and the bolt.
+func _spawn_strike(secondary: bool = false) -> void:
 	if not is_instance_valid(_player):
 		return
 	var parent := get_parent()
 	if parent == null:
 		return
-	var warning := beam_telegraph_phase_two if _is_phase_two() else beam_telegraph
-	var half := beam_length * 0.5
-	var min_x := _clamp_hall_x(-1000000.0)
-	var max_x := _clamp_hall_x(1000000.0)
-	var center := _player.global_position.x
-	var left := clampf(center - half, min_x, max_x)
-	var right := clampf(center + half, min_x, max_x)
-	# Hugging a wall leaves a short stretch: slide it to cover the full length.
-	if right - left < beam_length * 0.45:
-		if center - min_x < max_x - center:
-			left = min_x
-			right = minf(min_x + beam_length, max_x)
-		else:
-			right = max_x
-			left = maxf(max_x - beam_length, min_x)
-	var chest := _player.global_position.y + 7.0
-	var beam := ElectricBeam.new()
-	beam.setup(
-		Vector2(left, _ground_y_at(left)),
-		Vector2(right, _ground_y_at(right)),
-		chest,
-		beam_damage,
-		warning,
-		beam_active,
-		self
-	)
-	parent.add_child(beam)
-	beam.global_position = Vector2.ZERO
-	if _is_phase_two() and beam_twice_in_phase_two and not secondary:
-		_second_beam(warning)
+	var warning := strike_telegraph_phase_two if _is_phase_two() else strike_telegraph
+	var x := _clamp_hall_x(_player.global_position.x)
+	var at := Vector2(x, _ground_y_at(x))
+	var strike := LightningStrike.new()
+	strike.setup(self, at, strike_damage, warning, strike_radius)
+	parent.add_child(strike)
+	strike.global_position = Vector2.ZERO
+	if _is_phase_two() and strike_twice_in_phase_two and not secondary:
+		_second_strike(warning)
 
 
-## Second shot of the phase, 0.9 s after the first window closes. Aimed again:
+## Second strike of the phase, 0.9 s after the first ring closes. Aimed again:
 ## it re-reads the player, so standing still is not a safe answer.
-func _second_beam(warning: float) -> void:
-	await get_tree().create_timer(warning + beam_active + beam_second_gap).timeout
+func _second_strike(warning: float) -> void:
+	await get_tree().create_timer(warning + strike_second_gap).timeout
 	if not is_instance_valid(self) or _is_dead:
 		return
-	_spawn_beam(true)
+	_spawn_strike(true)
 
 
 # ---------------------------------------------------------------------------

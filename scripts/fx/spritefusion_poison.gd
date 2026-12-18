@@ -7,20 +7,23 @@ extends Sprite2D
 # Port of the free (MIT) `poison` effect from Sprite Fusion's VFX library:
 #   https://www.spritefusion.com/pixel-art-vfx/poison
 # The recipe lives in assets/vfx/spritefusion/poison.ts and has three kinds
-# (cloud, puddle, aura). This node is the `puddle`: a green pool that opens on
-# the ground, bubbles that grow and pop, gas puffs that rise and drift, and a
-# handful of specks in the air. The body one is `PoisonAura`.
+# (cloud, puddle, aura). This node ports `puddle` (a green pool that opens on
+# the ground) and `cloud` (play_cloud: a smashed flask of gas, drops and
+# bubbles over a damp ground stain, with no pool body). The body one is
+# `PoisonAura`.
 # Palette and pixel maths are the recipe's (8 acid tones, Bayer dithering for
 # the faded edges), drawn into a small RGBA8 canvas anchored in the world so it
 # never leaves a node tree behind.
 
-const CANVAS_SIZE := Vector2i(224, 144)
+const CANVAS_SIZE := Vector2i(360, 192)
 ## Canvas top-left relative to the pool's ground point: mostly above it.
-const CANVAS_OFFSET := Vector2(-112.0, -104.0)
+const CANVAS_OFFSET := Vector2(-180.0, -176.0)
 ## The pool needs this long to reach its full width (s).
 const GROW := 0.6
 ## Fade after `stop()` (s).
 const DRY := 1.4
+## How long the cloud kind takes to finish dissipating after its life (s).
+const CLOUD_FADE := 0.5
 ## Half width of a pool of `size` 1 (px).
 const BASE_WIDTH := 14.0
 ## Gas puffs alive at once: past this the pool stops smoking.
@@ -46,6 +49,7 @@ const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 var _ground := Vector2.ZERO
 var _time := 0.0
 var _stopped_at := INF
+var _is_cloud := false
 var _rng := RandomNumberGenerator.new()
 var _bubbles: Array[Dictionary] = []
 var _pops: Array[Dictionary] = []
@@ -66,7 +70,19 @@ func _ready() -> void:
 ## Opens the pool on `ground_point` (the feet of the target). Call after adding
 ## the node to the tree. `lifetime <= 0` keeps it until `stop()` is called.
 func play(ground_point: Vector2, lifetime: float = 4.0, pool_size: float = 1.0) -> void:
-	size = pool_size
+	_is_cloud = false
+	_begin(ground_point, lifetime, pool_size)
+
+
+## Opens the recipe `cloud` kind on `ground_point` for `lifetime` seconds
+## (no pool body: a ground-hugging gas burst, bubbles, drops and specks).
+func play_cloud(ground_point: Vector2, lifetime: float = 2.0, cloud_size: float = 0.7) -> void:
+	_is_cloud = true
+	_begin(ground_point, lifetime, cloud_size)
+
+
+func _begin(ground_point: Vector2, lifetime: float, kind_size: float) -> void:
+	size = kind_size
 	_ground = Vector2(roundf(ground_point.x), roundf(ground_point.y))
 	global_position = _ground
 	offset = CANVAS_OFFSET
@@ -96,14 +112,26 @@ func _process(delta: float) -> void:
 	_time += delta
 	_step(delta)
 	_image.fill(Color(0.0, 0.0, 0.0, 0.0))
-	_draw_pool()
+	if _is_cloud:
+		_draw_cloud_ground()
+	else:
+		_draw_pool()
 	_draw_gas()
 	_draw_bubbles()
 	_draw_pops()
 	_draw_drops()
 	_draw_specks()
 	_texture.update(_image)
-	if _time > _stopped_at + DRY + 1.0 and _bubbles.is_empty() and _gas.is_empty():
+	if _is_cloud:
+		if (
+			_time > _stopped_at + CLOUD_FADE
+			and _bubbles.is_empty()
+			and _gas.is_empty()
+			and _drops.is_empty()
+			and _specks.is_empty()
+		):
+			queue_free()
+	elif _time > _stopped_at + DRY + 1.0 and _bubbles.is_empty() and _gas.is_empty():
 		queue_free()
 
 
@@ -116,6 +144,9 @@ func _width() -> float:
 
 ## First hit on the ground: gas, drops and a little camera nudge.
 func _splash() -> void:
+	if _is_cloud:
+		_cloud_splash()
+		return
 	var fx := get_tree().get_first_node_in_group("fx")
 	if fx != null and fx.has_method("shake"):
 		fx.call("shake", 0.25, 0.06)
@@ -142,6 +173,34 @@ func _splash() -> void:
 			true)
 
 
+## Recipe `cloud` impact: the flask breaks into gas, drops and a wider stain.
+func _cloud_splash() -> void:
+	var fx := get_tree().get_first_node_in_group("fx")
+	if fx != null and fx.has_method("shake"):
+		fx.call("shake", 0.35, 0.08)
+	for i in 14:
+		_drops.append({
+			"x": _ground.x + _rng.randf_range(-10.0, 10.0),
+			"y": _ground.y - 4.0,
+			"vx": _rng.randf_range(-200.0, 200.0),
+			"vy": -_rng.randf_range(100.0, 360.0),
+			"life": 1.2,
+			"big": _rng.randf() < 0.4,
+		})
+	for i in 26:
+		var angle := -PI * 0.5 + _rng.randf_range(-1.4, 1.4)
+		var speed := _rng.randf_range(60.0, 220.0)
+		_add_gas(
+			_ground.x + _rng.randf_range(-10.0, 10.0) * size,
+			_ground.y - 16.0,
+			cos(angle) * speed * 1.3 * size,
+			sin(angle) * speed * 0.9 - 30.0,
+			_rng.randf_range(3.0, 5.0) * size,
+			_rng.randf_range(9.0, 17.0) * size,
+			minf(_rng.randf_range(1.4, 2.0), maxf(_stopped_at + CLOUD_FADE - _time, 0.25)),
+			true)
+
+
 func _add_gas(x: float, y: float, vx: float, vy: float, r0: float, r1: float, life: float, hug: bool) -> void:
 	_gas.append({
 		"x": x, "y": y, "vx": vx, "vy": vy,
@@ -153,6 +212,9 @@ func _add_gas(x: float, y: float, vx: float, vy: float, r0: float, r1: float, li
 
 
 func _step(delta: float) -> void:
+	if _is_cloud:
+		_step_cloud(delta)
+		return
 	var live := is_live()
 	var width := _width()
 	# Bubbles keep coming while the pool is alive, faster when it is big.
@@ -183,6 +245,76 @@ func _step(delta: float) -> void:
 			continue
 		_bubbles.remove_at(i)
 		if absf(float(bubble["x"]) - _ground.x) > _width():
+			continue
+		_pop(bubble)
+	for i in range(_pops.size() - 1, -1, -1):
+		if _time - float(_pops[i]["t"]) > 0.1:
+			_pops.remove_at(i)
+	for i in range(_gas.size() - 1, -1, -1):
+		if _time > float(_gas[i]["end"]):
+			_gas.remove_at(i)
+	for i in range(_drops.size() - 1, -1, -1):
+		var drop: Dictionary = _drops[i]
+		drop["life"] = float(drop["life"]) - delta
+		drop["vy"] = float(drop["vy"]) + GRAVITY * 0.9 * delta
+		drop["vx"] = float(drop["vx"]) - float(drop["vx"]) * 0.4 * delta
+		drop["x"] = float(drop["x"]) + float(drop["vx"]) * delta
+		drop["y"] = float(drop["y"]) + float(drop["vy"]) * delta
+		if float(drop["life"]) <= 0.0 or float(drop["y"]) >= _ground.y:
+			_drops.remove_at(i)
+	for i in range(_specks.size() - 1, -1, -1):
+		var speck: Dictionary = _specks[i]
+		speck["life"] = float(speck["life"]) - delta
+		speck["vy"] = float(speck["vy"]) - float(speck["vy"]) * 0.8 * delta
+		speck["vx"] = float(speck["vx"]) - float(speck["vx"]) * 0.8 * delta
+		speck["x"] = float(speck["x"]) + float(speck["vx"]) * delta
+		speck["y"] = float(speck["y"]) + float(speck["vy"]) * delta
+		if float(speck["life"]) <= 0.0:
+			_specks.remove_at(i)
+
+
+## Cloud emission and update: same particle pools as the pool, but spawned
+## over a wide ground-hugging area instead of along a pool surface.
+func _step_cloud(delta: float) -> void:
+	var live := is_live()
+	var spread := 62.0 * size
+	if live and _rng.randf() < 0.20 * 60.0 * delta:
+		_add_gas(
+			_ground.x + _rng.randf_range(-0.8, 0.8) * spread,
+			_ground.y - _rng.randf_range(10.0, 40.0),
+			_rng.randf_range(-50.0, 50.0) * size,
+			-_rng.randf_range(20.0, 90.0) * size,
+			_rng.randf_range(3.0, 5.0) * size,
+			_rng.randf_range(8.0, 16.0) * size,
+			minf(_rng.randf_range(1.2, 2.0), maxf(_stopped_at + CLOUD_FADE - _time, 0.25)),
+			true)
+	if live and _rng.randf() < 0.12 * 60.0 * delta:
+		_bubbles.append({
+			"x": _ground.x + _rng.randf_range(-0.8, 0.8) * spread * 0.8,
+			"y": _ground.y - _rng.randf_range(8.0, 40.0),
+			"t0": _time,
+			"life": _rng.randf_range(0.45, 1.0),
+			"r": _rng.randf_range(1.5, 3.4),
+		})
+	if live and _rng.randf() < 0.05 * 60.0 * delta:
+		_add_speck(
+			_ground.x + _rng.randf_range(-0.8, 0.8) * spread,
+			_ground.y - _rng.randf_range(20.0, 90.0))
+	if live and _rng.randf() < 0.03 * 60.0 * delta:
+		_drops.append({
+			"x": _ground.x + _rng.randf_range(-0.8, 0.8) * spread,
+			"y": _ground.y - _rng.randf_range(20.0, 60.0),
+			"vx": _rng.randf_range(-30.0, 30.0),
+			"vy": _rng.randf_range(10.0, 40.0),
+			"life": 0.9,
+			"big": false,
+		})
+	for i in range(_bubbles.size() - 1, -1, -1):
+		var bubble: Dictionary = _bubbles[i]
+		if _time - float(bubble["t0"]) < float(bubble["life"]):
+			continue
+		_bubbles.remove_at(i)
+		if absf(float(bubble["x"]) - _ground.x) > spread:
 			continue
 		_pop(bubble)
 	for i in range(_pops.size() - 1, -1, -1):
@@ -298,6 +430,22 @@ func _draw_pool() -> void:
 		x += 1.0
 
 
+## Damp stain under the cloud burst: no pool body, only a dithered patch.
+func _draw_cloud_ground() -> void:
+	var k := _smooth(0.0, 0.5, _time) * (1.0 - _smooth(_stopped_at - 0.4, _stopped_at + 0.45, _time))
+	var width := 52.0 * size
+	var cx := _ground.x
+	var cy := _ground.y
+	var x := floorf(cx - width)
+	while x <= cx + width:
+		var d := absf(x - cx) / maxf(0.001, width)
+		if _hashf(roundi(x), 43) * 0.6 + d < k * 1.1:
+			_plot(x, cy, TONES[4] if d < 0.5 else TONES[5], 1.0)
+			if _hashf(roundi(x), 44) < 0.5:
+				_plot(x, cy + 1.0, TONES[6], k)
+		x += 1.0
+
+
 func _surface(x: float, cx: float, cy: float, width: float) -> int:
 	var d := minf(1.0, absf(x + 0.5 - cx) / maxf(1.0, width))
 	return roundi(cy) - roundi(sqrt(1.0 - d * d) * minf(4.0, 1.4 + width * 0.16))
@@ -308,7 +456,7 @@ func _draw_bubbles() -> void:
 		var k := (_time - float(bubble["t0"])) / maxf(0.001, float(bubble["life"]))
 		var r := float(bubble["r"]) * (0.3 + 0.7 * _out_cubic(k * 1.3))
 		var bx := float(bubble["x"])
-		var sy := _surface(bx, _ground.x, _ground.y, _width())
+		var sy: float = float(bubble["y"]) if _is_cloud and bubble.has("y") else _surface(bx, _ground.x, _ground.y, _width())
 		var y := floorf(sy - r)
 		while y <= float(sy):
 			var x := floorf(bx - r - 1.0)
@@ -350,9 +498,13 @@ func _draw_gas() -> void:
 			continue
 		var tone := TONES[4] if _hashf(i, 70) < 0.5 else TONES[3].lerp(TONES[4], 0.4)
 		var colour := tone.lerp(TONES[6], clampf(age / maxf(0.001, life), 0.0, 1.0) * 0.85)
-		_alpha_disc(x, y, r * 1.08, colour, fade * 0.26)
-		_alpha_disc(x + r * 0.05, y + r * 0.08, r * 0.76, colour, fade * 0.34)
-		_alpha_disc(x - r * 0.22, y - r * 0.3, r * 0.48, colour.lerp(TONES[1], 0.22), fade * 0.24)
+		var boost := 1.35 if _is_cloud else 1.0
+		# Each puff keeps its own opacity so the gas reads layered instead of flat.
+		var vary := 0.6 + 0.4 * fmod(float(puff["seed"]), 1.0)
+		_alpha_disc(x, y, r * 1.08, colour, fade * 0.16 * vary * boost)
+		_alpha_disc(x + r * 0.05, y + r * 0.08, r * 0.76, colour, fade * 0.22 * vary * boost)
+		_alpha_disc(x - r * 0.22, y - r * 0.3, r * 0.48, colour.lerp(TONES[1], 0.22), fade * 0.13 * vary * boost)
+		_alpha_disc(x + r * 0.3, y - r * 0.1, r * 0.34, colour, fade * 0.1 * (1.0 - 0.4 * fmod(float(puff["seed"]), 1.0)) * boost)
 
 
 func _draw_drops() -> void:

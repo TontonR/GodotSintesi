@@ -1,8 +1,8 @@
 class_name BreakableBlock
 extends StaticBody2D
-## Breakable crate inside the ruins: a few sword hits break it, it drops coins
-## and sometimes a consumable, and it stays broken for the rest of the run (the
-## generator persists the ids).
+## Breakable crate inside the ruins: a few sword hits break it, it drops either
+## coins or a random consumable (50/50), and it stays broken for the rest of the
+## run (the generator persists the ids).
 
 ## Emitted when it breaks, with the stable id the generator assigned to it.
 signal broken(spawn_id: String)
@@ -28,8 +28,6 @@ const CONSUMABLE_PATHS: Array[String] = [
 @export var coin_min: int = 1
 ## Maximum coins dropped when it breaks.
 @export var coin_max: int = 3
-## Chance (0-1) that it also drops one consumable.
-@export_range(0.0, 1.0, 0.05) var item_drop_chance: float = 0.3
 ## Horizontal spread of the drops, in px.
 @export var drop_spread: float = 8.0
 ## Coin scene; the same collectable the enemies drop.
@@ -40,7 +38,7 @@ const CONSUMABLE_PATHS: Array[String] = [
 @export var item_pool: Array[Items] = []
 ## Collectables it can drop (passives and the like), like the enemies'
 ## `item_drops`: the chances are summed, exactly one row drops and it is picked
-## weighted by its own chance. Independent from the consumable roll.
+## weighted by its own chance. Independent from the coin-flip loot.
 @export var collectible_drops: Array[LootEntry] = []
 
 ## Stable id assigned by the generator (`b:chunk_x:chunk_y:tile_x`).
@@ -58,8 +56,7 @@ func take_damage(amount: float) -> void:
 	_health -= amount
 	if _health <= 0.0:
 		_play_fx("crate_break")
-		_drop_coins()
-		_drop_item()
+		_drop_loot()
 		_drop_collectable()
 		broken.emit(spawn_id)
 		queue_free()
@@ -84,6 +81,14 @@ func _flash() -> void:
 	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.12)
 
 
+## Coin flip: either coins or one random consumable, never both.
+func _drop_loot() -> void:
+	if randf() < 0.5:
+		_drop_coins()
+	else:
+		_drop_item()
+
+
 func _drop_coins() -> void:
 	if coin_scene == null:
 		return
@@ -105,10 +110,8 @@ func _drop_coins() -> void:
 		coin.set_deferred("global_position", drop_position)
 
 
-## One roll for a consumable, independent from the coins (like the enemies).
+## One random consumable from the pool (guaranteed when the coin flip picks it).
 func _drop_item() -> void:
-	if randf() >= item_drop_chance:
-		return
 	var pool := item_pool
 	if pool.is_empty():
 		pool = _default_pool()
