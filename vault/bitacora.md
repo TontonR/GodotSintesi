@@ -2593,3 +2593,13 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - Capturas de opencode con `tools/parry_shot.gd` (1×/2×, cian, ventana, bloqueo y ruta
   real) revisadas. Docs (`fx`, `player`), ticket T-0201, changelog y estado al día. Rama
   `fix/parry-fx-fit`, mergeada en `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 · `buffy` · Dificultad lineal con topes (T-0205)
+
+- Elegidas por Ruben: cantidad de enemigos "Suave" (desde ×0.5, +0.05/trozo, tope ×2.0
+  en el trozo 31) y stats "A" (distancia `1+0.02/km` máx ×2.0; días `1+0.06/día` máx
+  ×1.40; noche ×1.15; tope total ×2.5).
+- `EnemyBase.difficulty_for()` lineal con topes; `WorldSpawns.enemy_count_multiplier()`
+  solo rampa lineal (fuera `1.06^km`); exports y `world_spawner.gd` al día; probe
+  `progression_probe.gd` actualizado; docs (`enemies`, `world`) y vault.
+- Sin F5.
