@@ -79,8 +79,10 @@ func _open_fire() -> void:
 		return
 	_fire = SpriteFusionFire.new()
 	host.add_child(_fire)
-	var patch := Rect2(global_position.x - radius, global_position.y - 12.0, radius * 2.0, 14.0)
-	_fire.play(patch, lifetime, 0.85, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1)
+	# Same treatment as the rain patch (T-0185): a 30 px box and `fire_size`
+	# 1.5, so the coals the shuttle leaves behind actually read.
+	var patch := Rect2(global_position.x - radius, global_position.y - 30.0, radius * 2.0, 32.0)
+	_fire.play(patch, lifetime, 1.5, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1)
 
 
 ## Fades out and frees the node; also used when the parry cuts it short.
