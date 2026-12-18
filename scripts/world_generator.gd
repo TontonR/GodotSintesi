@@ -491,6 +491,12 @@ func biome_at_world_x(world_x: float) -> Biome:
 	return _biomes_or_create().biome_at_world_x(world_x)
 
 
+## Blended biome tint at `world_x` for a channel ("grass", "forest", ...).
+func biome_color_at_world_x(world_x: float, channel: String = "grass") -> Color:
+	var tile_x := floori(world_x / float(TILE_SIZE))
+	return _biomes_or_create().biome_color_at_tile(tile_x, channel)
+
+
 ## Raw share (0..1) of the transition window that belongs to `ambient`.
 func ambient_amount_at_world_x(world_x: float, ambient: String) -> float:
 	return _biomes_or_create().ambient_amount_at_world_x(world_x, ambient)
@@ -509,6 +515,11 @@ func ambient_density_at_world_x(world_x: float, ambient: String) -> float:
 ## Fog density of the biome at `world_x`, blended at the seam (T-0146).
 func fog_density_at_world_x(world_x: float) -> float:
 	return _biomes_or_create().fog_density_at_world_x(world_x)
+
+
+## Rain density of the biome at `world_x`, blended at the seam (T-0203).
+func rain_density_at_world_x(world_x: float) -> float:
+	return _biomes_or_create().rain_density_at_world_x(world_x)
 
 
 ## Open-sky leaf tint of the biome at `world_x`; transparent = autumn palette.

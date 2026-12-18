@@ -13,13 +13,18 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
   (`FIRE_RAMP`, `DARK_FIRE_RAMP`).
 - `embers.ts` — `SpriteFusionEmbers` (`scripts/fx/spritefusion_embers.gd`):
   heat strip, sparks and cinders over an area, optional follow target.
+- `movement.ts` — `SpriteFusionMovement` (`scripts/fx/spritefusion_movement.gd`):
+  `dash` kind for the storm wizard's dash cast (T-0186); `blink` not ported.
 - `fog.ts` — archived source only; no boss effect uses it.
 
 ## Now faithful Sprite Fusion ports
 
 - Ice spikes (`ice_spikes.gd`) — `ice.ts` `spikes` (frost trail, staggered
-  eruption, shard/mist break). Damage and `apply_freeze` untouched (T-0173 fixed
-  the feet-based hit test).
+  eruption, shard/mist break). Feet-based hit test and **damage only, no freeze**
+  (T-0173/T-0195).
+- Ice crystal clusters (`ice_crystal.gd`, T-0196) — `ice.ts` `crystals`
+  (`shatter`) with a code-drawn icy rune telegraph. Eruption freezes, later
+  contact damages only.
 - Ice nova (`ice_nova.gd`) — `ice.ts` `nova` (core charge, release flare, ring
   bands, hoarfrost crust, dim back crystals). Unblockable hit untouched.
 - Frost bursts on attack/phase break/death (`ice_wizard.gd`) — `ice.ts`
@@ -45,17 +50,20 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 - `wizard_black_hole.gd` — Black Hole (`black-hole.ts`).
 - `lightning_strike.gd`, `electric_bolt.gd`, `chain_nodes.gd`, `electric_wizard`
   crackle and storm burst — `lightning.ts` (strike, arc, impact, crackle) and
-  `energy.ts` (charge). The old `electric_beam.gd` was removed in T-0184.
+  `energy.ts` (charge). The old `electric_beam.gd` was removed in T-0184. The
+  electric wizard's persistent sky ceiling is `SpriteFusionLightning.play_storm_sky()`
+  (Mode.CLOUD); its dash is `SpriteFusionMovement` (`movement.ts`, T-0186).
 
 ## Still NOT a Sprite Fusion recipe (reported)
 
 - `summon_portal.gd` — custom tear/rim/sparks; no recipe covers a gateway.
-- `frost_wave.gd` — custom crescent projectile; the ice recipe has no flying
-  wave.
 - `ember_orb.gd` — custom pixel orb (palette now from `fire.ts`); `fire.ts`
   has no projectile.
 - `poison_orb.gd` — custom pixel orb (poison palette) plus green trajectory
   line; `poison.ts` has no projectile.
+- `frost_orb.gd` (T-0198) — custom pixel orb (blue recolor of `poison_orb`'s
+  glowing orb) plus blue particle trail and trajectory line; `ice.ts` has no
+  projectile.
 - `poison_cloud.gd` — custom gas lobes for the small orb burst; the big orb's
   6 s cloud uses `SpriteFusionPoison.play_cloud()` (the recipe's `cloud` kind)
   and hides the lobes with `draw_gas = false`. `PoisonBurst` (expanding ring

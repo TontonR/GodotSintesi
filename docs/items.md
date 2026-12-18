@@ -1,6 +1,14 @@
 # Items and inventory — catalog
 
-_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 2026-12-11 · 12 consumables + 46 passives, no skills, no weapons_
+_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 2026-12-11 · 2026-12-18 · 12 consumables + 48 passives, no skills, no weapons_
+
+## Quality (2026-12-18, T-0199)
+
+- `Items.quality` accepts `Normal`, `Rare` and the new boss-exclusive **`Boss`**.
+- `Boss` has its own cyan (`Items.quality_color()`); the inventory preview (`ItemName`)
+  and the pickup tooltip paint the item name with it. Other qualities keep the theme colour.
+- `resources/condensador_tormenta.tres` (Storm Capacitor) is the first `Boss` item;
+  `resources/venom_bloom.tres` (Venom Bloom, T-0202) is the second.
 
 ## Names and descriptions in EN/ES (2026-12-11, T-0166)
 
@@ -55,7 +63,7 @@ They are used up when used with 1/2/3.
 | Vigorizing Pie | `esencia_vital` | +40 health, +40 stamina | Heals and restores stamina | assigned icon |
 | Mucus Potion | `pocion_mocos` | jump ×1.3 (60 s) | +1 permanent mucus level | assigned icon |
 | Cloak of Invisibility | `capa_inv` | 2 s | The next hit received is ignored | assigned icon |
-| Teleport | `teleport` | 96 px, 0.6 s cast | Moves forward, stops before a wall | assigned icon |
+| Teleport | `teleport` | 500 m, 0.6 s cast | Teleports forward to the ground | assigned icon |
 | Life Sentence | `cadena_perpetua` | 20 s armed | Burns the next enemy that hits; immobilizes it if already burning | assigned icon |
 
 ### Consumable icons (2026-11-13 · extended 2026-11-17)
@@ -78,7 +86,7 @@ fields changed.
 | `teleport` | `assets/items/iconos/swirlW.png` |
 | `cadena_perpetua` | `assets/items/item1197.png` |
 
-## Passives dropped by enemies (27)
+## Passives dropped by enemies (28)
 
 Each enemy has its own `item_drops` table; see “Drops”.
 
@@ -126,7 +134,7 @@ Each enemy has its own `item_drops` table; see “Drops”.
 | Basic Bow | `arco_basico` | 5 damage, one arrow every 3 s | First melee hit locks a target; the bow fires at it automatically | assigned icon |
 | Hunter's Cloak | `capa_caza` | +10 max health, +5 max stamina | Flat bonus | assigned icon |
 | Ranged Mastery | `maestria_distancia` | Projectile hits while outside the enemy's `attack_range`: +15 % | Distance bonus | assigned icon |
-| Forest's Might | `fuerza_bosque` | rat every 7 s, 8 s, 5 % attack + 3 per bite | Runs along the floor to the nearest enemy and bites it once per enemy; white rat drops a coin 1 % of the time | assigned icon |
+| Forest's Might | `fuerza_bosque` | rat every 7 s, 8 s, 5 % attack + 3 per bite | Grounded rat: runs along the floor, climbs 1-tile steps like the player and bites once per enemy; white rat drops a coin 1 % of the time | assigned icon |
 
 ### Skeleton (3)
 
@@ -143,7 +151,7 @@ Each enemy has its own `item_drops` table; see “Drops”.
 | Trickster's Codex | `codice_bromista` | 3 jumps, 5 % attack per projectile, +5 % speed per hit | Projectiles on next attack; speed stacks last 3 s, max +15 % | assigned icon |
 | Wandering Soul | `alma_pena` | +10 % damage | Against targets with any DOT | assigned icon |
 | Cloak of Invisibility | `capa_inv` | 2 s | The next hit received is ignored | assigned icon |
-| Teleport | `teleport` | 96 px, 0.6 s cast | Moves forward, stops before a wall | assigned icon |
+| Teleport | `teleport` | 500 m, 0.6 s cast | Teleports forward to the ground | assigned icon |
 
 ### Demon (2 passives + 1 consumable)
 
@@ -152,6 +160,18 @@ Each enemy has its own `item_drops` table; see “Drops”.
 | Ashes of Suffering | `cenizas_sufrimiento` | 20 % attack/s (min 1 dps), 5 s, max 5 | Every hit applies a burn | assigned icon |
 | Sorrow | `pena` | +25 % special burn | Triggers above 3 normal burns, outside the limit | assigned icon |
 | Life Sentence | `cadena_perpetua` | 20 s armed | Burns next attacker; immobilizes if already burning | assigned icon |
+
+### Wizard of the Storm (1 passive, Boss exclusive)
+
+| Name | `.tres` | Stats | Passive / effect | State |
+| --- | --- | --- | --- | --- |
+| Storm Capacitor | `condensador_tormenta` | Quality `Boss`, drop 100 % | Hits stick a storm charge (6 s, one per enemy). Every 1.5 s each charge fires a fast bolt (50 % of attack, 30 m/s) at the nearest uncharged enemy within 12 m; the hit leaves another charge. A new charge within 10 m forms a chain once: each charged enemy takes 20 % of attack, doubled (40 %) while charged. Ranges in metres (16 px = 1 m) | assigned icon (`iconos/lightningW.png`) |
+
+### Wizard of the Rot (1 passive, Boss exclusive)
+
+| Name | `.tres` | Stats | Passive / effect | State |
+| --- | --- | --- | --- | --- |
+| Venom Bloom | `venom_bloom` | Quality `Boss`, drop 100 % | The stab (third combo hit), when it damages an enemy, releases a wide fan of poison forward: 11.25 m, ±65°, 11 particles, once per stab. Enemies inside get 4 poison/s for 4 s (no direct damage). Reach in metres (16 px = 1 m) | assigned icon (`iconos/poisonW.png`) |
 
 ## Other passives (19)
 
@@ -235,7 +255,7 @@ All are unique and none repeats an icon already used by another `.tres`.
 
 ## Base fields (`Items`)
 
-`id`, `item_name`, `description` (multiline), `icon`, `quality` (`Normal` / `Rare`),
+`id`, `item_name`, `description` (multiline), `icon`, `quality` (`Normal` / `Rare` / `Boss`),
 `max_stack` 99, `value`. Consumables add `heal_amount`, `stamina_amount` and `duration`.
 
 ## Pending

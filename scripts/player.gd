@@ -32,6 +32,9 @@ signal jumped
 const MAX_MOVE_PX_PER_FRAME := 16.0
 ## Shared UI theme for the HUD nodes this script builds when the scene lacks them.
 const UI_THEME := preload("res://resources/ui/game_theme.tres")
+## Anchor for the parry/block FX: the player origin sits at the torso, while the
+## old -26 px point floated above the sprite.
+const PARRY_FX_OFFSET := Vector2(0.0, 2.0)
 
 ## Poison status (T-0145): it refreshes instead of stacking, ticks once per
 ## second, ignores guard and shows "POISONED" in the HUD.
@@ -91,6 +94,8 @@ var _slow_timer: float = 0.0
 # out. Attacks deal +40 % while frozen.
 const FREEZE_JUMPS_MIN := 2
 const FREEZE_JUMPS_MAX := 5
+## Fraction of jump velocity kept while frozen: the knight hops inside the block.
+const FREEZE_JUMP_FACTOR := 0.05
 var _frozen: bool = false
 var _freeze_hits: int = 0
 var _freeze_hits_max: int = 0
@@ -220,6 +225,8 @@ var _combo_timer: float = 0.0
 var _parry_timer: float = 0.0
 # Cooldown that prevents re-arming the parry window by spamming guard.
 var _parry_cooldown_timer: float = 0.0
+# Brief visual reaction (sprite flash + recoil) of a perfect parry.
+var _parry_react_tween: Tween
 # Invisibility cloak: ignores hits while this is above zero.
 var _invulnerability_timer: float = 0.0
 # Attack button debounce between `_input` and `_unhandled_input`.
@@ -634,7 +641,7 @@ func _physics_process(delta: float) -> void:
 			_coyote_timer = maxf(_coyote_timer - delta, 0.0)
 
 		if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
-			velocity.y = jump_velocity * _jump_bonus_factor
+			velocity.y = jump_velocity * _jump_bonus_factor * (FREEZE_JUMP_FACTOR if _frozen else 1.0)
 			_jump_buffer_timer = 0.0
 			_coyote_timer = 0.0
 			_dust_at(_feet_offset(), 4, 0.7)
@@ -678,7 +685,7 @@ func _physics_process(delta: float) -> void:
 # COMBAT AND DAMAGE
 # ==============================================================================
 func _try_attack() -> void:
-	if _is_dead or _is_attacking:
+	if _is_dead or _is_attacking or _frozen:
 		return
 	# Combo passive hook (projectiles, empowered hits...).
 	if passives:
@@ -745,6 +752,10 @@ func is_attacking_now() -> bool:
 
 func is_running_now() -> bool:
 	return _is_running
+
+
+func is_frozen_now() -> bool:
+	return _frozen
 
 
 func hurt_rect() -> Rect2:
@@ -834,6 +845,11 @@ func _deal_damage(target: Node) -> void:
 				parent.take_damage(final_damage, critical)
 			else:
 				parent.take_damage(final_damage)
+	# Melee-only hit notification (Venom Bloom and other on-hit passives).
+	if passives != null:
+		passives.trigger_melee_hit_passives(
+			target, _active_hitbox + 1, Vector2(1.0 if _facing_right else -1.0, 0.0)
+		)
 
 
 func take_damage(amount: int) -> void:
@@ -860,7 +876,7 @@ func take_damage_from(
 	# If guard (or parry) or the cloak stops the hit, there is no knockback.
 	# Debug immortality does not change knockback: it still applies.
 	var invulnerable := _invulnerability_timer > 0.0
-	var applied := _apply_damage(amount, from_front, attacker, unblockable)
+	var applied := _apply_damage(amount, from_front, attacker, unblockable, attacker_position)
 	if not applied and ((from_front and _is_guarding) or invulnerable):
 		return false
 	var away := signf(global_position.x - attacker_position.x)
@@ -996,7 +1012,7 @@ func _update_body_contact(delta: float) -> void:
 			continue
 		# Enemies that already hurt with their own hitbox (wolf) must not take
 		# a second contact hit on top of it.
-		if enemy.uses_custom_contact_damage():
+		if enemy.uses_custom_contact_damage() or enemy.is_harmless_contact():
 			continue
 		var id := enemy.get_instance_id()
 		if _contact_cooldowns.has(id):
@@ -1008,24 +1024,34 @@ func _update_body_contact(delta: float) -> void:
 
 ## Applies damage and returns true only if the hit actually removed health (guard
 ## and parry return false so the attacker does not push the player).
-func _apply_damage(amount: int, from_front: bool, attacker: Node = null, unblockable: bool = false) -> bool:
+func _apply_damage(
+	amount: int,
+	from_front: bool,
+	attacker: Node = null,
+	unblockable: bool = false,
+	attacker_position: Vector2 = Vector2.INF
+) -> bool:
 	if _is_dead or immortal or (is_grabbed() and attacker != _grabber):
 		return false
 	if _is_guarding and from_front and not unblockable:
+		var aim := _parry_aim(attacker_position, attacker)
+		var fx := _fx()
 		# Parry: the hit lands inside the perfect guard window.
 		if _parry_timer > 0.0:
 			_parry_timer = 0.0
 			_parry_cooldown_timer = parry_cooldown
 			# Parrying returns stamina: keeps guard alive and rewards timing.
 			restore_stamina(parry_stamina_refund)
-			var fx := _fx()
 			if fx:
-				fx.call("parry", global_position + Vector2(0.0, -26.0))
+				fx.call("parry", global_position + PARRY_FX_OFFSET, Color.TRANSPARENT, aim)
+			_play_parry_react(aim)
 			if attacker != null:
 				parried.emit(attacker)
 		else:
 			# Normal block (not a perfect parry): costs a share of max stamina.
 			spend_stamina(max_stamina * guard_block_stamina_fraction)
+			if fx:
+				fx.call("block", global_position + PARRY_FX_OFFSET, Color.TRANSPARENT, aim)
 			if stamina <= 0.0:
 				_is_guarding = false
 				_parry_timer = 0.0
@@ -1078,24 +1104,37 @@ func apply_control_lock(seconds: float) -> void:
 	_control_lock_timer = maxf(_control_lock_timer, seconds)
 
 
-## Moves forward in small steps, stopping before a wall.
+## Teleport item (T-0196): short hops stop before a wall; long teleports
+## jump to the destination's ground and stream the chunks there first.
 func teleport_forward(distance: float) -> void:
 	if _is_dead:
 		return
 	var direction := 1.0 if _facing_right else -1.0
-	var remaining := maxf(distance, 0.0)
-	var step := 4.0
-	while remaining > 0.0:
-		var motion := Vector2(direction * minf(step, remaining), 0.0)
-		if test_move(global_transform, motion):
-			break
-		global_position += motion
-		remaining -= step
-	velocity = Vector2.ZERO
-	_visual_step_offset = 0.0
-	sprite_pivot.position.y = 0.0
-	_cam_y = NAN
-	_update_camera()
+	var total := maxf(distance, 0.0)
+	var root := get_parent()
+	var dungeon := root.get_node_or_null("DungeonLayer") if root != null else null
+	var world := root.get_node_or_null("map") if root != null else null
+	var in_dungeon := dungeon != null and dungeon.has_method("is_inside") and bool(dungeon.call("is_inside"))
+	if total <= 96.0 or in_dungeon or world == null or not world.has_method("ground_y_at"):
+		var remaining := total
+		var step := 4.0
+		while remaining > 0.0:
+			var motion := Vector2(direction * minf(step, remaining), 0.0)
+			if test_move(global_transform, motion):
+				break
+			global_position += motion
+			remaining -= step
+		velocity = Vector2.ZERO
+		_visual_step_offset = 0.0
+		sprite_pivot.position.y = 0.0
+		_cam_y = NAN
+		_update_camera()
+		return
+	var target_x := global_position.x + direction * total
+	var target_y := float(world.call("ground_y_at", target_x)) - 4.0 * 16.0
+	debug_teleport(Vector2(target_x - global_position.x, target_y - global_position.y))
+	if world.has_method("refresh_chunks"):
+		world.call("refresh_chunks")
 
 
 ## Life sentence: stores the effect that will hit the next enemy attacker.
@@ -1209,10 +1248,11 @@ func apply_slow(multiplier: float, seconds: float) -> void:
 	_slow_timer = maxf(_slow_timer, seconds)
 
 
-## Ice freeze (Sprite Fusion freeze): locks horizontal movement until the
-## player shatters the shell with jumps. The shell holds forever (no timer)
-## and the number of jumps is rolled from 2-5 unless `hits` is given. While
-## frozen, incoming damage is increased by 40 %.
+## Ice freeze (Sprite Fusion freeze): locks horizontal movement and attacks
+## until the player shatters the shell with jumps. The shell holds forever
+## (no timer) and the number of jumps is rolled from 2-5 unless `hits` is
+## given; while frozen every jump keeps only 5 % of its force. Frozen targets
+## take 40 % more damage.
 func apply_freeze(_seconds: float = 0.0, hits: int = 0) -> void:
 	if _frozen:
 		return
@@ -1794,11 +1834,41 @@ func _update_coins_ui() -> void:
 		coins_label.text = str(current_coins)
 
 
-## Subtle notice that the parry window is open (golden sparks).
+## Direction from the player to the blow (rad) for the parry FX, falling back
+## to the facing direction when the attacker has no usable position.
+func _parry_aim(attacker_position: Vector2, attacker: Node) -> float:
+	var origin := attacker_position
+	if origin == Vector2.INF:
+		if is_instance_valid(attacker) and attacker is Node2D:
+			origin = (attacker as Node2D).global_position
+	if origin != Vector2.INF:
+		var delta := origin - global_position
+		if delta.length_squared() >= 1.0:
+			return delta.angle()
+	return 0.0 if _facing_right else PI
+
+
+## Visual reaction to a perfect parry: a two-frame gold flash on the sprite
+## and a small recoil away from the blow, without touching physics or velocity.
+func _play_parry_react(aim: float) -> void:
+	if _parry_react_tween and _parry_react_tween.is_valid():
+		_parry_react_tween.kill()
+	var away_x := -cos(aim)
+	var local_x := away_x * (1.0 if _facing_right else -1.0)
+	animated_sprite.modulate = Color(1.0, 0.96, 0.78)
+	sprite_pivot.position.x = local_x * 3.0
+	_parry_react_tween = create_tween()
+	_parry_react_tween.set_parallel(true)
+	_parry_react_tween.tween_property(animated_sprite, "modulate", Color.WHITE, 0.12)
+	_parry_react_tween.tween_property(sprite_pivot, "position:x", 0.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Notice that the parry window is open: a guard arc that lasts the real window.
 func _parry_ready_cue() -> void:
 	var fx := _fx()
 	if fx:
-		fx.call("parry_ready", global_position + Vector2(0.0, -26.0))
+		var aim := 0.0 if _facing_right else PI
+		fx.call("parry_ready", global_position + PARRY_FX_OFFSET, Color.TRANSPARENT, aim, parry_window)
 
 
 ## Stats panel on the left; translucent and only built when the export is on.

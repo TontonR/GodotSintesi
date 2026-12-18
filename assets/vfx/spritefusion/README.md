@@ -2,11 +2,12 @@
 
 Free, open source (MIT) pixel-art effects from Sprite Fusion's VFX library.
 The `.ts` files are the original recipes; Godot ports them: ambient weather
-goes through `scripts/world/spritefusion_ambient.gd`, combat VFX through the
+goes through `scripts/world/spritefusion_ambient.gd`, `spritefusion_fog.gd`
+and `spritefusion_rain.gd`, combat VFX through the
 effect that uses them (`dark_fire_column.gd` for the energy orb,
-`wizard_bolt.gd` for the energy bolt, and `spritefusion_lightning.gd` /
-`spritefusion_energy.gd` for the storm wizard's strike, arcs, impacts,
-crackle and charge).
+`wizard_bolt.gd` for the energy bolt, `spritefusion_movement.gd` for the
+storm wizard's dash and `spritefusion_lightning.gd` / `spritefusion_energy.gd`
+for the storm wizard's sky cloud, strike, arcs, impacts, crackle and charge).
 
 | Effect | Page | ZIP |
 |---|---|---|
@@ -25,6 +26,8 @@ crackle and charge).
 | Fire | https://www.spritefusion.com/pixel-art-vfx/fire | https://www.spritefusion.com/downloads/pixel-art-vfx/fire.zip |
 | Embers | https://www.spritefusion.com/pixel-art-vfx/embers | https://www.spritefusion.com/downloads/pixel-art-vfx/embers.zip |
 | Fog | https://www.spritefusion.com/pixel-art-vfx/fog | https://www.spritefusion.com/downloads/pixel-art-vfx/fog.zip |
+| Rain | https://www.spritefusion.com/pixel-art-vfx/rain | https://www.spritefusion.com/downloads/pixel-art-vfx/rain.zip |
+| Movement | https://www.spritefusion.com/pixel-art-vfx/movement | https://www.spritefusion.com/downloads/pixel-art-vfx/movement.zip |
 
 License: MIT, free for commercial use (see `LICENSE`). The MCP/API channel was
 not used: the ZIPs are public downloads and the library endpoints need an

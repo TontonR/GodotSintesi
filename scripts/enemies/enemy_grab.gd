@@ -185,7 +185,7 @@ func _on_prompt_finished(escaped: bool) -> void:
 	player.end_grab()
 	_fx("parry", [
 		player.global_position + Vector2(_side * -16.0, -14.0), Color.TRANSPARENT,
-		GameSettings.get_instance().tr_key("grab.free"),
+		INF, GameSettings.get_instance().tr_key("grab.free"),
 	])
 	player.velocity = Vector2(_side * 110.0, -150.0)
 	_recover(escape_stun, PUSH_SECONDS)

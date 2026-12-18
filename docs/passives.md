@@ -1,6 +1,6 @@
 # Passives — `PlayerPassives` and catalog
 
-_2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12 · 2026-11-19 · 2026-12-04_
+_2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12 · 2026-11-19 · 2026-12-04 · 2026-12-18_
 
 ## What it does and where it lives
 
@@ -8,7 +8,9 @@ _2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12 · 2026-11-19 · 2026-12-0
   is the base of every passive; `scripts/collectables/player_passive.gd`
   (`class_name PlayerPassives`, `Node` child of the player) stores the equipped ones.
 - A passive is a `Resource` in `resources/*.tres` with `passive_id`, `item_name`,
-  `description`, `icon`, `quality` (`Normal` / `Rare`) and its own effect fields.
+  `description`, `icon`, `quality` (`Normal` / `Rare` / `Boss`) and its own effect fields.
+  `Boss` is the exclusive tier (T-0199): `Items.quality_color()` paints the item name in
+  electric cyan in the inventory preview and the pickup tooltip.
 - Collectables **do not take inventory slots**: touching the pickup calls
   `on_pickup()` → `PlayerPassives.add_passive()`. Duplicates are refused by instance,
   `resource_path` or `passive_id`, so an enemy never drops one the player already has
@@ -17,8 +19,8 @@ _2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12 · 2026-11-19 · 2026-12-0
   The design name for these items is **coleccionable** (code keeps `PassiveItems`): each
   one grants exactly one passive ability, either always-on or conditional — e.g.
   `tapoarrabos` always adds stats, `garras_lobo` only below 30 % health.
-- Catalog totals (2026-12-04): **58 items = 46 passives + 12 consumables**. The
-  consumables are listed in [`docs/items.md`](items.md); this file covers the 46 passives.
+- Catalog totals (2026-12-18): **60 items = 48 passives + 12 consumables**. The
+  consumables are listed in [`docs/items.md`](items.md); this file covers the 48 passives.
 
 ## Hooks
 
@@ -28,6 +30,7 @@ _2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12 · 2026-11-19 · 2026-12-0
 |---|---|
 | `on_equip(player)` / `on_unequip(player)` | Added / removed |
 | `on_player_attack(target, damage) -> float` | Damage pipeline; each passive returns the modified value |
+| `on_player_melee_hit(target, step, direction)` | A melee hit has dealt damage (`take_damage` already ran); **never** for projectiles. `step` is the combo step (1–3) |
 | `on_projectile_attack(target, damage) -> float` | Player projectile hit, **after** `on_player_attack`; ranged-only passives override it |
 | `on_player_take_damage(amount, attacker) -> float` | Incoming damage pipeline |
 | `on_player_attack_started(player, step, direction)` | Start of each attack (`step` 1–3 of the combo) |
@@ -60,7 +63,7 @@ passive says so.
   Vengeance) are read by the stats panel, which paints Crit. chance **red** while it sits
   above the base `crit_chance`. Speed shows the temporary bonus too.
 
-## Catalog (46 passives)
+## Catalog (48 passives)
 
 Each enemy's table lives in its scene (`item_drops`); chances and the roll rules are in
 [`docs/loot.md`](loot.md). All icons are assigned (the old "missing texture" note is gone).
@@ -113,7 +116,7 @@ subtracted in `player._apply_damage()`.
 | Basic Bow | 5 damage, one arrow every 3 s at the locked target | Normal |
 | Hunter's Cloak | +10 max health, +5 max stamina | Normal |
 | Ranged Mastery | +15 % projectile damage while outside the enemy's `attack_range` | Normal |
-| Forest's Might | A rat every 7 s for 8 s: runs along the floor to the nearest enemy, bites once for 5 % of attack + 3 and goes for the next; white rat has 1 % chance to drop a coin | Normal |
+| Forest's Might | A grounded rat every 7 s for 8 s: runs along the floor and climbs 1-tile steps like the player, bites once for 5 % of attack + 3 and goes for the next; white rat has 1 % chance to drop a coin | Normal |
 
 ### Skeleton (3)
 
@@ -136,6 +139,36 @@ subtracted in `player._apply_damage()`.
 |---|---|---|
 | Ashes of Suffering | Every hit applies a burn: 20 % of damage/s (min 1 dps), 5 s, max 5 | Normal |
 | Sorrow | +25 % special burn, triggered above three normal burns (outside the limit) | Rare |
+
+### Wizard of the Storm (1, Boss exclusive)
+
+| Passive | Effect | Quality |
+|---|---|---|
+| Storm Capacitor | Hits stick a storm charge (6 s, one per enemy). Every 1.5 s each charge fires a bolt (50 % of attack, 30 m/s) at the nearest uncharged enemy within 12 m; the hit leaves another charge. A new charge within 10 m of others forms a chain once: every charged enemy takes 20 % of attack as chain damage, doubled while it carries a charge | Boss |
+
+`StormChargePassive` (`scripts/collectables/StormChargePassive.gd`) drives the kit:
+`StormCharge` (`storm_charge.gd`) is the top-level child that follows each enemy and
+plays the crackle, `StormChargeBolt` (`storm_charge_bolt.gd`) is the swept fast bolt.
+All ranges and speeds are exported in **metres** (`PIXELS_PER_METER = 16`, the HUD scale)
+and converted to world pixels. One charge per enemy, renewed by a new hit; chains only
+form at creation, never tick. Requires no player slot and drops only from the electric
+boss (100 %, filtered out if already owned). In Low **Graphics quality** the damage and
+timings stay; the crackle/chain/impact drawing is skipped (High only, T-0190).
+
+### Wizard of the Rot (1, Boss exclusive)
+
+| Passive | Effect | Quality |
+|---|---|---|
+| Venom Bloom | When the stab (third combo hit) damages an enemy, it releases a wide poison fan: 11.25 m forward, ±65°, 11 particles; every enemy inside gets 4 poison/s for 4 s (no direct damage). Once per stab | Boss |
+
+`VenomBloomPassive` (`scripts/collectables/VenomBloomPassive.gd`) uses the new
+`on_player_melee_hit()` hook: the fan only fires when the stab actually deals damage, and
+once per stab even if it hits several enemies. Enemies inside the cone are filtered by
+distance and angle and get the existing poison state (`EnemyBase.apply_poison`, no direct
+hit). The visual is `PoisonFan` (`scripts/fx/poison_fan.gd`: acid wedge, outer arc and the
+Sprite Fusion poison bubbles), skipped in Low Graphics quality while poison still applies.
+Reach is exported in **metres** (`PIXELS_PER_METER = 16`: 11.25 m = 180 px). Drops only
+from the poison boss (100 %, filtered out if already owned).
 
 ### Neutral (19, no drop assigned yet)
 
@@ -166,7 +199,7 @@ They are in the debug list (`KP2`) and can be added to any `item_drops`.
 ## Adding a passive
 
 1. New script if the effect is new (extend `PassiveItems`, override the hook).
-2. New `.tres` with `passive_id`, text, icon and quality.
+2. New `.tres` with `passive_id`, text, icon and quality (`Normal`, `Rare` or `Boss`).
 3. Add it to an enemy's `item_drops` (`LootEntry` with its `drop_chance`) or to the debug
    list `_DEBUG_PASSIVES` in `scenes/inventory/inventory.gd`.
 4. If it has art state or timers, reset them in `on_equip` and clean them in `on_unequip`.

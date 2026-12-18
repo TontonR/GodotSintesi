@@ -63,6 +63,10 @@ extends Resource
 ## Low ground fog of `SpriteFusionFog` (0 = none, 1 = dense). Independent from
 ## `ambient`, so the cemetery keeps its leaves and gets mist on top.
 @export_range(0.0, 1.0, 0.05) var fog_density: float = 0.0
+## Slanted rain of `SpriteFusionRain` (0 = none, 1 = full recipe pool).
+## Independent from `ambient` and `fog_density`, so the cemetery keeps its
+## purple leaves and mist and gets rain on top.
+@export_range(0.0, 1.0, 0.05) var rain_density: float = 0.0
 ## Full-screen filter of the biome: RGB multiplies the frame and alpha is the
 ## strength (0 = no filter). It is drawn under the HUD, so text keeps its colour.
 @export var screen_tint: Color = Color(1, 1, 1, 0)

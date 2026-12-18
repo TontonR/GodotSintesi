@@ -1,16 +1,16 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
+_Actualizado 2026-12-18 con T-0204 (ajustes de hielo), T-0203 (lluvia cementerio), T-0202 (Venom Bloom) y el encaje del parry de T-0201 sobre T-0200, T-0199 y T-0198_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `main` con T-0183 (césped en todo el mundo) y T-0184 (mago eléctrico) fusionados el 2026-12-17 |
-| Árbol | limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173) esperando F5 |
+| Rama | `fusion/test-ruben` (rama de integración: T-0204 hielo (orbe único 60 px/s, nova 1,8 s, chispas de cristal, arena nevada), T-0203 lluvia cementerio, T-0202 Venom Bloom, T-0201 parry, T-0200 nubes arena, T-0199 Storm Capacitor, hielo T-0195/0196/0198, HUD/dificultad T-0193/0194/0196, tormenta T-0186/0187/0192/0194/0195/0197/0198, césped T-0188..0191); `main` tiene todo `fusion/test-ruben` fusionado el 2026-12-18 (incluido el PR #19 de movimiento y agarres) |
+| Árbol | Limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173/T-0186/T-0187) esperando F5; T-0188 y T-0190 pendientes de F5; T-0202 Venom Bloom sin F5; T-0203 lluvia cementerio sin F5; T-0204 ajustes de hielo y arena nevada sin F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
-| Siguiente paso | Mago de veneno dado por listo por Ruben (T-0176/T-0177/T-0178). Queda F5 de nieve, desierto y cementerio; si cuadra, `cerrado` |
-| Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` sigue en el remoto sin fusionar |
+| Siguiente paso | F5 de T-0204 (ajustes del boss de hielo: orbe único lento, nova 1,8 s, cristal con partículas, arena nevada con nevada fuerte), F5 de T-0203 (lluvia siempre en el cementerio, sin Godot), F5 de T-0202 (Venom Bloom: abanico de veneno 11,25 m ±65° solo en estocada que daña; drop 100 % del Wizard of the Rot), F5 de T-0201 (parry: impacto dorado/cian ya encajado al sprite con size 0.7 y ancla +2 px, ventana y bloqueo, hitstop), F5 de T-0200 (nubes pasando de fondo en la arena del boss, sin montañas), F5 de T-0198 (nubes visibles sobre el fondo casi negro), F5 de T-0197 (rayos con aviso de 0.35 s y cadena de cargas al caer), F5 de T-0195 (dash del mago eléctrico sin daño ni contacto), F5 de T-0194 (nube a todo el ancho y masa oscura encima), F5 de T-0192 (la línea de la cadena eléctrica quita 9 de daño), F5 de T-0188/T-0189 (césped con color de bioma y rata pegada al suelo; rendimiento del mundo abierto medido en sonda: 20 -> ~90 fps en Nieve) y de T-0190 (veneno, luciérnagas, efectos eléctricos y jefes elementales atados a Calidad gráfica, sin casillas propias), T-0191 (césped oculto en Calidad baja), más T-0186/T-0187 (dash, nube y tres rayos). Mago de veneno dado por listo por Ruben (T-0176/T-0177/T-0178). Queda F5 de nieve, desierto y cementerio; si cuadra, `cerrado` |
+| Ramas | **Checkout principal fijo en `fusion/test-ruben`** (Ruben prueba ahí; los agentes desarrollan en worktrees `.worktree-<slug>/` y mergean lo acabado en `fusion/test-ruben`, sin cambiar de rama la carpeta principal). `feat/cesped-bioma-rata-suelo` pendiente de F5 y fusión; `feat/rayo-dash-nube` (T-0186/T-0187) pendiente de F5 y fusión; `feat/cesped-bioma-ajustes-calidad` (T-0185) pendiente de fusión. `feat/shop-new-items` sigue en el remoto sin fusionar; `feat/parry-vfx` (T-0201) mergeada en `fusion/test-ruben`; `feat/lluvia-cementerio` (T-0203) mergeada en `fusion/test-ruben`; `feat/hielo-ajustes-ruben` (T-0204) mergeada en `fusion/test-ruben`; `fix/parry-fx-fit` (T-0201) mergeada en `fusion/test-ruben` |
 | Bloqueos | Ninguno |
 
 > **T-0163 · T-0164 · T-0165 implementados (`opencode-jorge`, 2026-12-12)**: fuego sin
@@ -46,7 +46,7 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 |---|---|---|
 | `humano-ruben` | F5 de los bosses nuevos y decisiones de diseño | — |
 | `opencode-jorge` | Integración de `enemy-changes` hecha; T-0163/64/65 y T-0138/T-0139 esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `docs/*`, `vault/*` |
-| `buffy` | T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/structures/castle/`, `assets/map/`, `docs/dungeon.md` |
+| `buffy` | T-0203 lluvia siempre en el cementerio (`feat/lluvia-cementerio`); pendientes T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/world/`, `resources/world/biomes/`, `docs/fx.md`, `docs/biomes.md`, `docs/world.md` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.
@@ -55,6 +55,30 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-18 | T-0201 | Encaje del parry al sprite del jugador (ajuste pedido por Ruben, cierre del trabajo de opencode): `SpriteFusionParry.size` 0.7, ancla `PARRY_FX_OFFSET (0, 2)` para parry/bloqueo/aviso y `PARRY!` a -26 del ancla; capturas con `tools/parry_shot.gd`. Sin F5 |
+| 2026-12-18 | T-0204 | Ajustes del boss de hielo y arena nevada: un solo orbe lento (60 px/s), nova con 1,8 s de carga, aviso del cristal con partículas de hielo (sin círculo), `ArenaSnow` + nevada fuerte (170 copos) en la arena del castillo de nieve. Rama `feat/hielo-ajustes-ruben`, sin F5 |
+| 2026-12-18 | T-0203 | Lluvia siempre en el cementerio con `SpriteFusionRain` (receta `rain` MIT): tres profundidades, anillos y gotitas en el suelo, niebla baja y densidad de bioma `rain_density` 1.0 mezclada en la transición; capa `rain` en `BiomeParticles`, oculta en castillo y reducida en calidad Baja. Sin F5 |
+| 2026-12-18 | T-0202 | Venom Bloom, pasiva exclusiva `Boss` del Wizard of the Rot: la estocada que daña a un enemigo lanza una vez por estocada un abanico de veneno de 11,25 m y ±65° (11 partículas); los enemigos del cono reciben 4 dps / 4 s, sin daño directo. Gancho melee nuevo, `PoisonFan`, drop 100 %, debug KP2 y textos EN/ES. Rama `feat/objeto-boss-veneno`, sin F5 |
+| 2026-12-18 | T-0201 | Parry direccional con `SpriteFusionParry` + `ParryCue`: ventana de 0.2 s visible, bloqueo normal apagado, `PARRY!` con pop, destello/retroceso del jugador y hitstop de 2 frames solo en jugador; enemigo cian más ligero. Revisado con `tools/parry_shot.gd`. Sin F5 |
+| 2026-12-18 | T-0199 | Storm Capacitor, pasiva exclusiva `Boss` del Wizard of the Storm: cargas especiales que disparan proyectiles a enemigos cercanos y cadenas al nacer; calidad `Boss` con color cian en inventario/tooltip y drop 100 %. Rama `feat/objeto-boss-electricidad`, sin F5 |
+| 2026-12-18 | T-0200 | Arena del boss con nubes de fondo: `ArenaClouds` (`arena_clouds.gd`) dibuja `cloud.png` en 3 filas deslizando a la izquierda sobre `ArenaSky` (z = -5, bajo `Back`), sin montañas ni bosques del parallax del mundo. Sin F5 |
+| 2026-12-18 | T-0198 | Hielo: orbe lento azul con estela y trayectoria (recolor del orbe brillante de veneno), congela al impactar y vuelve a la rotación del mago. Rama `fix/boss-hielo-ajustes`, sin F5 |
+| 2026-12-18 | T-0196 | Hielo: cristales en el mapa como el charco de veneno; congelan al salir y después solo hacen daño. Rama `fix/boss-hielo-ajustes`, sin F5 |
+| 2026-12-18 | T-0195 | Hielo: fuera proyectil `frost_wave`, pinchos solo daño, freeze bloquea ataque y reduce el salto un 95 %; la nova congela en su radio. Rama `fix/boss-hielo-ajustes`, sin F5 |
+| 2026-12-18 | T-0196 | Dificultad y cantidad de enemigos sin tope; Teleport a 500 m con salto al suelo del destino. Sin F5 |
+| 2026-12-18 | T-0194 | Dificultad exponencial (`1.06^km × 1.25^días × 1.15 noche`, tope 4×) y enemigos por chunk escalados con la dificultad de distancia (tope ×3). Sin F5 |
+| 2026-12-18 | T-0193 | Contador `DAY 1` / `DÍA 1` en el HUD (`UILayer/DayLabel`) con `DayNightCycle.current_day()` y señal `day_changed`. Sin F5 |
+| 2026-12-18 | T-0198 | Nubes visibles otra vez: `_draw_storm_backing()` usa `CLOUD_DEEP` casi negro en vez de `CLOUD_BACK` (el tono de los puffs), que hacía que la nube pareciera desaparecer. Sin F5 |
+| 2026-12-18 | T-0197 | Rayos del *Wizard of the Storm*: `strike_telegraph` 0.35 s (posición guardada más tarde, rayos siguen a 1.0/1.5/2.0 s) y cada rayo deja una carga en `ChainNodes` live que se conecta en cadena al caer el tercero (`setup_live/add_charge/connect_chain`). Sin F5 |
+| 2026-12-18 | T-0195 | Dash del *Wizard of the Storm* sin daño: fuera `dash_damage` y el golpe directo; `is_harmless_contact()` evita el daño de contacto del cuerpo mientras desliza (`player._update_body_contact()`). Sin F5 |
+| 2026-12-18 | T-0194 | Nube del *Wizard of the Storm*: medio ancho de sala + 700 px (cubre todo el eje horizontal) y masa `CLOUD_BACK` opaca detrás/encima de los puffs (`_draw_storm_backing()`) para que no se vea nada arriba ni por los huecos. Sin F5 |
+| 2026-12-18 | T-0192 | La cadena eléctrica del *Wizard of the Storm* daña también por los arcos: pies a ≤8 px de la línea entre puntos = 9 de daño, un golpe por descarga y sin doble golpe si pisa un punto (`chain_nodes.gd`). Sin F5 |
+| 2026-12-18 | T-0191 | El césped animado (`swaying_grass.gd`) se oculta en Calidad gráfica Baja y vuelve en Alta, sin gastar `_draw()`. Sin F5 |
+| 2026-12-18 | T-0190 | Efectos opcionales atados a Calidad gráfica: veneno, luciérnagas de noche, eléctricos y jefes elementales se dibujan solo en Alta y se ocultan en Baja; se quitan sus 4 casillas, claves de VfxSettings, traducciones y setters. Sin F5 |
+| 2026-12-18 | T-0189 | Rendimiento del mundo abierto: `WorldBiomes._biome_counts_at_tile()` cachea los conteos por tile (`_counts_cache`); el tinte del césped pasa de 34 ms a casi nada por frame. Sonda: 20 -> ~90 fps en Nieve. Sin F5 manual |
+| 2026-12-18 | T-0188 | Césped animado con el color del bioma (`WorldGenerator.biome_color_at_world_x` + `GRASS_SHADES` en `swaying_grass.gd`) y rata de Forest's Might en `CharacterBody2D` con gravedad y salto automático de escalones de 16 px, apoyada en el suelo y sin volar (`FEET_OFFSET` 16). Sin F5 |
+| 2026-12-17 | T-0187 | Mago eléctrico: `CAST_STRIKE` arranca en el cast pick (0.5 s antes) y guarda la posición del jugador a 0.0, 0.5 y 1.0 s; tira un rayo (14 de daño, 1.0 s de aviso por aro) en cada posición guardada a 1.0, 1.5 y 2.0 s; cada rayo con un solo trazo y sin nube local. Redibujado acotado a 30 fps (nube en reposo a 10 fps), nube con menos arcos y sin Dictionary por puff, estelas de plasma con `draw_line`. Sin F5 |
+| 2026-12-17 | T-0186 | Mago eléctrico: dash del recipe `movement` de Sprite Fusion (`SpriteFusionMovement`, `CAST_DASH` 12 de daño con aviso cian y línea fijada) y nube de tormenta persistente en todo el cielo de la sala (`Mode.CLOUD`, aviso luminoso antes de cada rayo del cielo y destello al caer). Sin F5 |
 | 2026-12-16 | T-0183 | Césped de la receta `fireflies` movido a `swaying_grass.gd` (`SwayingGrass`): en todo el mapa, día y noche, z 0, se aparta/aplasta al pasar el jugador; `fireflies.gd` limpio. Sin F5 |
 | 2026-12-16 | T-0184 | Mago eléctrico: portado `lightning.strike` (nubes, líder, triple rayo, chispas, quemadura) en `SpriteFusionLightning` y nuevo `LightningStrike`; fuera el beam horizontal (`electric_beam.gd` borrado y `SpriteFusionEnergy` solo `charge`). Pulido: nube centrada a escala de la receta, rayos con horquillas y trazo grueso, partículas propias, `impact` en cada rayo, aviso de 0.2 s con el rayo visual naciendo con el aro y flash de ceguera reforzado (strike y shock); cadena visible durante el aviso antes del daño y nube en 4 capas sin cortes. Sin F5 |
 | 2026-12-16 | T-0182 | Césped animado de la receta `fireflies` portado a `fireflies.gd`, en capa de fondo (z 0) y con la misma noche/bosque/toggle. Sin F5 |

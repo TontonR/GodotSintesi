@@ -18,6 +18,9 @@ const DEATH_SCREEN_SCENE := "res://scenes/ui/death_screen.tscn"
 ## Seconds between music context checks (biome, night, castle, boss).
 const MUSIC_CHECK_SECONDS := 1.0
 
+## Shared HUD theme for labels created in code.
+const UI_THEME := preload("res://resources/ui/game_theme.tres")
+
 ## Biome display name -> theme prefix. A biome without an entry keeps the
 ## meadow theme.
 const BIOME_MUSIC := {
@@ -29,10 +32,19 @@ const BIOME_MUSIC := {
 }
 
 var _music_timer := 0.0
+var _day_label: Label
 
 
 func _ready() -> void:
 	_ensure_death_screen()
+	_ensure_day_label()
+	var cycle := get_node_or_null("day_night")
+	if cycle != null and cycle.has_signal("day_changed"):
+		cycle.connect("day_changed", _on_day_changed)
+	var settings := GameSettings.get_instance()
+	if not settings.language_changed.is_connected(_update_day_label):
+		settings.language_changed.connect(_update_day_label)
+	_update_day_label()
 	var player_node := get_node_or_null("player")
 	if player_node and player_node.has_signal("died"):
 		player_node.connect("died", _on_player_died)
@@ -128,6 +140,47 @@ func _process(delta: float) -> void:
 	var text := "%d m" % int(world.call("meters_at", position.x))
 	if label.text != text:
 		label.text = text
+
+
+## Top-center day counter, left of the meter panel: `DAY 1` / `DÍA 1`.
+## Created in code because the open editor can drop hand-added HUD nodes.
+func _ensure_day_label() -> void:
+	var ui := get_node_or_null("UILayer") as CanvasLayer
+	if ui == null:
+		return
+	var label := ui.get_node_or_null("DayLabel") as Label
+	if label == null:
+		label = Label.new()
+		label.name = "DayLabel"
+		ui.add_child(label)
+	label.anchors_preset = Control.PRESET_CENTER_TOP
+	label.anchor_left = 0.5
+	label.anchor_right = 0.5
+	label.offset_left = -154.0
+	label.offset_top = 4.0
+	label.offset_right = -54.0
+	label.offset_bottom = 23.0
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.theme = UI_THEME
+	label.theme_type_variation = &"HudMeter"
+	_day_label = label
+
+
+func _on_day_changed(_day: int) -> void:
+	_update_day_label()
+
+
+func _update_day_label() -> void:
+	if _day_label == null:
+		return
+	var cycle := get_node_or_null("day_night")
+	var day := 1
+	if cycle != null and cycle.has_method("current_day"):
+		day = int(cycle.call("current_day"))
+	var settings := GameSettings.get_instance()
+	_day_label.text = settings.tr_key("hud.day") % day
 
 
 ## Picks the theme every second: boss or castle inside the dungeon, cemetery,

@@ -10,12 +10,15 @@ extends Node2D
 ##     dots, crawling arcs, plasma and smoke (1.6 s);
 ##   * `crackle`: short arcs crawling around a body while it is alive;
 ##   * `strike` (T-0184): storm ceiling, leader, triple bolt from the sky,
-##     impact at the ground, ground sparks, scorch mark and crawling arcs.
+##     impact at the ground, ground sparks, scorch mark and crawling arcs;
+##   * `sky` (T-0186): the persistent storm ceiling that spans the whole arena
+##     (one node owned by the storm wizard), with `warn_sky()` / `flash_sky()`
+##     so the whole cloud lights up before a sky strike.
 ## The palette is the recipe's white-to-night-blue VOLT ramp on purpose: the
 ## boss's robe is yellow, but its lightning stays white-blue so it never reads
 ## as the gold of the UI or the parry flash.
 
-enum Mode { ARC, CHAIN, IMPACT, CRACKLE, STRIKE }
+enum Mode { ARC, CHAIN, IMPACT, CRACKLE, STRIKE, CLOUD }
 enum PartKind { PLASMA, SPARK, SMOKE, DUST }
 
 ## The recipe's `VOLT` ramp, hot to cold.
@@ -30,6 +33,9 @@ const NIGHT := Color(0.165, 0.106, 0.471)
 const PLASMA_MID := Color(0.498, 0.953, 1.0)
 const PLASMA_DEEP := Color(0.102, 0.722, 0.902)
 ## Storm cloud tones of the strike: back bank, body, underside and rim.
+## `CLOUD_DEEP` is the near-black mass behind the persistent ceiling (T-0198):
+## much darker than every puff tone so the clouds read against it.
+const CLOUD_DEEP := Color(0.008, 0.006, 0.02)
 const CLOUD_BACK := Color(0.043, 0.035, 0.086)
 const CLOUD_BODY := Color(0.059, 0.047, 0.114)
 const CLOUD_UNDER := Color(0.106, 0.086, 0.192)
@@ -53,6 +59,9 @@ const SOOT2 := Color(0.09, 0.071, 0.114)
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const GRAVITY := 1900.0
 const REDRAW := 1.0 / 30.0
+## Idle persistent cloud redraw cadence: its drift and breathing are slow, so
+## it is only rebuilt 10 times a second unless a warning or flash is active.
+const CLOUD_IDLE_REDRAW := 0.1
 const IMPACT_LIFE := 1.6
 const IMPACT_STAR_END := 0.3
 const RAYS := 7
@@ -86,6 +95,9 @@ var _parts: Array[Dictionary] = []
 var _size := 1.0
 var _radius := 14.0
 var _redraw_left := 0.0
+## Draw throttle: canvas commands are rebuilt at REDRAW (or slower for the idle
+## cloud) instead of once per rendered frame.
+var _redraw_wait := 0.0
 var _quality := 1.0
 var _rng := RandomNumberGenerator.new()
 ## Impact: local floor y for bouncing sparks (INF = none).
@@ -97,12 +109,22 @@ var _crackle_next_shock := 0.12
 ## Strike state: the node sits on the ground point it hits.
 var _strike_hit := 0.62
 var _strike_lead := 0.42
+var _strike_bolts := 3
 var _strike_strokes: Array[Dictionary] = []
 var _strike_struck := 0
 var _strike_clouds: Array[Dictionary] = []
 var _cloud_arcs: Array[Dictionary] = []
 var _cloud_arc_timer := 0.0
 var _smoke_timer := 0.0
+## Persistent sky cloud (T-0186): half width, warning timer, strike flash,
+## focus X of the warning and the lighting falloff used while drawing puffs.
+var _cloud_half := CLOUD_HALF
+var _cloud_warn := 0.0
+var _cloud_flash := 0.0
+var _cloud_focus := 0.0
+var _light_cx := 0.0
+var _light_reach := 120.0
+var _light_base := 0.0
 
 
 func _ready() -> void:
@@ -206,7 +228,10 @@ func play_crackle(radius: float = 14.0) -> void:
 ## sky, an impact at the ground, ground sparks, scorch mark and crawling arcs.
 ## The first bolt lands at `hit_delay` seconds; the rest follows 0.4 s and
 ## 0.74 s later. The node frees itself `STRIKE_LIFE` seconds after the first hit.
-func play_strike(at: Vector2, hit_delay: float = 0.62, seed: int = 0) -> void:
+## `strokes` limits the recipe's three bolts (1 = a single bolt with its own
+## impact); `with_clouds = false` skips the local cloud layer when a persistent
+## sky ceiling already covers the arena.
+func play_strike(at: Vector2, hit_delay: float = 0.62, seed: int = 0, strokes: int = 3, with_clouds: bool = true) -> void:
 	if not _vfx_enabled():
 		queue_free()
 		return
@@ -215,6 +240,7 @@ func play_strike(at: Vector2, hit_delay: float = 0.62, seed: int = 0) -> void:
 	_strike_hit = clampf(hit_delay, 0.1, 2.0)
 	_strike_lead = minf(STRIKE_LEAD, _strike_hit - 0.02)
 	_life = _strike_hit + STRIKE_LIFE
+	_strike_bolts = clampi(strokes, 1, 3)
 	_age = 0.0
 	_strike_struck = 0
 	_arcs.clear()
@@ -222,10 +248,55 @@ func play_strike(at: Vector2, hit_delay: float = 0.62, seed: int = 0) -> void:
 	_cloud_arcs.clear()
 	_cloud_arc_timer = 0.0
 	_smoke_timer = 0.0
+	_strike_clouds.clear()
+	if with_clouds:
+		_build_clouds()
 	if seed != 0:
 		_rng.seed = seed
 	_build_strike()
 	queue_redraw()
+
+
+## Persistent storm ceiling from `half_width` px either side of this node.
+## Place the node at (hall centre, ground floor Y): puffs sit around STRIKE_TOP
+## above the floor and a solid dark backing fills everything above the cloud,
+## so no sky shows through gaps or above it (T-0194). It never frees itself;
+## the wizard frees it on death. Only puffs inside the camera are drawn, so a
+## cloud wider than the view stays cheap.
+func play_storm_sky(half_width: float = CLOUD_HALF) -> void:
+	if not _vfx_enabled():
+		queue_free()
+		return
+	_mode = Mode.CLOUD
+	_life = INF
+	_age = 0.0
+	_redraw_wait = 0.0
+	_cloud_warn = 0.0
+	_cloud_flash = 0.0
+	_cloud_focus = 0.0
+	_cloud_arcs.clear()
+	_cloud_arc_timer = 0.0
+	_strike_clouds.clear()
+	_build_clouds(half_width)
+	queue_redraw()
+
+
+## Lights the whole storm ceiling for `seconds`, brightest around `world_x`.
+func warn_sky(world_x: float, seconds: float = 0.3) -> void:
+	if _mode != Mode.CLOUD:
+		return
+	_cloud_warn = maxf(_cloud_warn, seconds)
+	_cloud_focus = world_x - global_position.x
+	_redraw_wait = 0.0
+
+
+## Flash of the cloud when the bolt lands, around `world_x`.
+func flash_sky(world_x: float) -> void:
+	if _mode != Mode.CLOUD:
+		return
+	_cloud_focus = world_x - global_position.x
+	_cloud_flash = 1.0
+	_redraw_wait = 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -244,7 +315,21 @@ func _process(delta: float) -> void:
 			_process_crackle(delta)
 		Mode.ARC, Mode.CHAIN:
 			_process_arc(delta)
-	queue_redraw()
+		Mode.CLOUD:
+			_process_cloud(delta)
+	_redraw_wait -= delta
+	if _redraw_wait <= 0.0:
+		var step := REDRAW
+		if _mode == Mode.CLOUD and _cloud_warn <= 0.0 and _cloud_flash <= 0.0 and _cloud_arcs.is_empty():
+			step = CLOUD_IDLE_REDRAW
+		_redraw_wait = step
+		queue_redraw()
+
+
+func _process_cloud(delta: float) -> void:
+	_cloud_warn = maxf(_cloud_warn - delta, 0.0)
+	_cloud_flash = maxf(_cloud_flash - delta * 2.6, 0.0)
+	_update_cloud_arcs(delta)
 
 
 func _process_impact() -> void:
@@ -626,8 +711,9 @@ func _draw_particles(back: bool) -> void:
 					continue
 				var unit := vel / sp
 				var length_px := minf(9.0, 1.0 + sp * 0.011)
-				_line(at - unit * length_px, at - unit * length_px * 0.4, SKY if k <= 0.5 else hot)
-				_line(at - unit * length_px * 0.45, at, hot)
+				# Solid width-1 lines: same pixels as `_line`, one command each.
+				draw_line(at - unit * length_px, at - unit * length_px * 0.4, SKY if k <= 0.5 else hot, 1.0, false)
+				draw_line(at - unit * length_px * 0.45, at, hot, 1.0, false)
 				_soft_disc(at, 2.0, hot, 0.25 * k)
 
 
@@ -643,6 +729,8 @@ func _draw() -> void:
 			_draw_crackle()
 		Mode.STRIKE:
 			_draw_strike()
+		Mode.CLOUD:
+			_draw_storm_cloud()
 		Mode.ARC, Mode.CHAIN:
 			_draw_arc_chain()
 
@@ -808,14 +896,14 @@ func _draw_crackle() -> void:
 # ---------------------------------------------------------------------------
 
 func _build_strike() -> void:
-	_build_clouds()
 	_strike_strokes.clear()
 	var specs := [
 		[0.0, 1.0, 18.0, 0.2, 0.75],
 		[STRIKE_GAP, 0.85, -14.0, 0.2, 0.6],
 		[STRIKE_GAP * 1.85, 0.55, 6.0, 0.24, 0.4],
 	]
-	for spec in specs:
+	for i in mini(_strike_bolts, specs.size()):
+		var spec: Array = specs[i]
 		_strike_strokes.append({
 			"t": _strike_hit + float(spec[0]),
 			"k": float(spec[1]),
@@ -823,21 +911,25 @@ func _build_strike() -> void:
 		})
 
 
-func _build_clouds() -> void:
+func _build_clouds(half_span: float = CLOUD_HALF) -> void:
 	_strike_clouds.clear()
+	_cloud_half = maxf(half_span, 200.0)
+	var density := _cloud_half / CLOUD_HALF
 	# Four overlapping layers, all round puffs: upper back mass (covers the top
 	# of the screen), lower back mass, billowing main layer and the front edge.
-	_add_cloud_layer(0, 20, 104.0, 140.0, STRIKE_TOP - 104.0, STRIKE_TOP - 64.0, 10.0)
-	_add_cloud_layer(1, 26, 54.0, 80.0, STRIKE_TOP - 24.0, STRIKE_TOP + 4.0, 12.0)
-	_add_cloud_layer(2, 34, 26.0, 44.0, STRIKE_TOP + 16.0, STRIKE_TOP + 40.0, 10.0)
-	_add_cloud_layer(3, 30, 16.0, 28.0, STRIKE_TOP + 36.0, STRIKE_TOP + 56.0, 8.0)
+	# Counts grow with the half width so the persistent arena cloud keeps the
+	# same overlap density instead of leaving gaps on the wider map.
+	_add_cloud_layer(0, maxi(roundi(20.0 * density), 12), 104.0, 140.0, STRIKE_TOP - 104.0, STRIKE_TOP - 64.0, 10.0)
+	_add_cloud_layer(1, maxi(roundi(26.0 * density), 16), 54.0, 80.0, STRIKE_TOP - 24.0, STRIKE_TOP + 4.0, 12.0)
+	_add_cloud_layer(2, maxi(roundi(34.0 * density), 20), 26.0, 44.0, STRIKE_TOP + 16.0, STRIKE_TOP + 40.0, 10.0)
+	_add_cloud_layer(3, maxi(roundi(30.0 * density), 18), 16.0, 28.0, STRIKE_TOP + 36.0, STRIKE_TOP + 56.0, 8.0)
 
 
 func _add_cloud_layer(layer: int, count: int, r_min: float, r_max: float, y_min: float, y_max: float, jitter: float) -> void:
 	for i in count:
 		var fx := float(i) / float(maxi(count - 1, 1))
 		var h := float(layer * 100 + i)
-		var x := lerpf(-CLOUD_HALF, CLOUD_HALF, fx) + (_hash(h, 1.0) - 0.5) * jitter * 2.0
+		var x := lerpf(-_cloud_half, _cloud_half, fx) + (_hash(h, 1.0) - 0.5) * jitter * 2.0
 		var y := lerpf(y_min, y_max, _hash(h, 2.0))
 		var r := lerpf(r_min, r_max, _hash(h, 3.0))
 		_strike_clouds.append({
@@ -850,10 +942,16 @@ func _add_cloud_layer(layer: int, count: int, r_min: float, r_max: float, y_min:
 
 
 func _update_cloud_arcs(delta: float) -> void:
+	var active := _age < _strike_hit + 1.0
+	if _mode == Mode.CLOUD:
+		active = _cloud_warn > 0.0 or _cloud_flash > 0.0
 	_cloud_arc_timer -= delta
-	if _age < _strike_hit + 1.0 and _cloud_arc_timer <= 0.0:
-		_cloud_arc_timer = _rng.randf_range(0.05, 0.14)
-		var x0 := _rng.randf_range(-CLOUD_HALF * 0.8, CLOUD_HALF * 0.8)
+	if active and _cloud_arc_timer <= 0.0:
+		_cloud_arc_timer = _rng.randf_range(0.05, 0.14) if _mode == Mode.STRIKE else _rng.randf_range(0.03, 0.08)
+		var half := _cloud_half * 0.8
+		var x0 := _rng.randf_range(-half, half)
+		if _mode == Mode.CLOUD:
+			x0 = clampf(_cloud_focus + _rng.randf_range(-220.0, 220.0), -_cloud_half * 0.85, _cloud_half * 0.85)
 		var y0 := STRIKE_TOP + _rng.randf_range(8.0, 46.0)
 		var angle := _rng.randf_range(0.25, PI - 0.25)
 		var length_px := _rng.randf_range(16.0, 52.0)
@@ -1030,41 +1128,72 @@ func _draw_leader(paths: Array, reach: float) -> void:
 ## breathe, lit rims and underside arcs near the strike column, and inner arcs
 ## that give the cloud volume. Only puffs inside the camera are drawn: the
 ## cloud is wider than the viewport so its edges never cut on screen.
-func _draw_storm_clouds(t: float, lit: float) -> void:
+func _draw_storm_clouds(t: float, lit: float, focus_x: float = 0.0, light_base: float = 0.0, light_reach: float = 120.0) -> void:
 	if _strike_clouds.is_empty():
 		return
+	_light_cx = focus_x
+	_light_reach = maxf(light_reach, 1.0)
+	_light_base = light_base
 	var view := _view_rect_local()
-	var puffs: Array[Dictionary] = []
-	for cloud in _strike_clouds:
-		var ph := float(cloud["phase"])
-		var cx := float(cloud["x"]) + _noise(t * 0.35 + ph, 9.0) * 4.0
-		var cy := float(cloud["y"]) + sin(t * 0.9 + ph) * 1.5
-		var cr := float(cloud["r"]) + sin(t * 1.3 + ph * 2.0) * 1.2
-		var margin := cr + 16.0
-		if cx + margin < view.position.x or cx - margin > view.end.x:
-			continue
-		if cy + margin < view.position.y or cy - margin > view.end.y:
-			continue
-		puffs.append({"x": cx, "y": cy, "r": cr, "layer": int(cloud["layer"])})
 	for layer in 4:
-		for puff in puffs:
-			if int(puff["layer"]) != layer:
+		var body := CLOUD_BACK if layer < 2 else (CLOUD_BODY if layer == 2 else CLOUD_UNDER.darkened(0.3))
+		# The lit cloud tints its whole mass toward the bolt violet, so the
+		# warning reads across the map and not only near the target.
+		if lit > 0.01:
+			body = body.lerp(BOLT, 0.35 * clampf(lit, 0.0, 1.0))
+		for cloud in _strike_clouds:
+			if int(cloud["layer"]) != layer:
 				continue
-			var cx := float(puff["x"])
-			var cy := float(puff["y"])
-			var r := float(puff["r"])
-			var body := CLOUD_BACK if layer < 2 else (CLOUD_BODY if layer == 2 else CLOUD_UNDER.darkened(0.3))
-			draw_circle(Vector2(cx, cy), r + 2.0, body, true, -1.0, false)
+			var ph := float(cloud["phase"])
+			var cx := float(cloud["x"]) + _noise(t * 0.35 + ph, 9.0) * 4.0
+			var cy := float(cloud["y"]) + sin(t * 0.9 + ph) * 1.5
+			var cr := float(cloud["r"]) + sin(t * 1.3 + ph * 2.0) * 1.2
+			var margin := cr + 16.0
+			if cx + margin < view.position.x or cx - margin > view.end.x:
+				continue
+			if cy + margin < view.position.y or cy - margin > view.end.y:
+				continue
+			draw_circle(Vector2(cx, cy), cr + 2.0, body, true, -1.0, false)
 			if layer < 2:
-				_draw_cloud_back_rim(cx, cy, r, layer, lit)
+				_draw_cloud_back_rim(cx, cy, cr, layer, lit)
 			else:
-				_draw_cloud_rim(cx, cy, r, lit)
+				_draw_cloud_rim(cx, cy, cr, lit)
 				var iy := cy - 8.0 + float(layer % 3) * 2.0
-				_draw_cloud_inner(cx, iy, r * 0.68, lit)
+				_draw_cloud_inner(cx, iy, cr * 0.68, lit)
 	if lit > 0.05:
 		for gx in range(-120, 121, 40):
-			var gy := _cloud_base_y(puffs, float(gx))
-			_glow_circles(Vector2(float(gx), gy - 4.0), 46.0, DEEP, 0.45 * lit * maxf(0.0, 1.0 - absf(float(gx)) / 160.0))
+			var gy := _cloud_base_y(_light_cx + float(gx))
+			_glow_circles(Vector2(_light_cx + float(gx), gy - 4.0), 46.0, DEEP, 0.45 * lit * maxf(0.0, 1.0 - absf(float(gx)) / 160.0))
+
+
+## Persistent storm ceiling: always drawn, breathes on its own and lights up
+## during a sky-strike warning (pulsing) or when a bolt lands (short flash).
+func _draw_storm_cloud() -> void:
+	_draw_storm_backing()
+	var lit := 0.0
+	if _cloud_warn > 0.0:
+		lit = 0.62 + 0.28 * sin(_age * 17.0)
+	if _cloud_flash > 0.0:
+		lit = maxf(lit, _cloud_flash * (0.75 + 0.25 * sin(_age * 55.0)))
+	_draw_storm_clouds(_age, lit, _cloud_focus, 0.4, 420.0)
+	for arc in _cloud_arcs:
+		var ck := 1.0 - (_age - float(arc["t"])) / float(arc["life"])
+		if ck > 0.0:
+			_stroke_bolt(arc["paths"], ck * 0.9, 0.6, 0.5)
+
+
+## Solid dark cloud mass behind every puff, from far above the world down to
+## the upper cloud layers and across the whole cloud span plus a margin: no
+## sky or backdrop is visible through the gaps or above the cloud, whatever
+## the camera position (T-0194). It uses the near-black `CLOUD_DEEP` and not
+## the puff body tone: with `CLOUD_BACK` the puffs merged into the backing and
+## the cloud shape disappeared (T-0198).
+func _draw_storm_backing() -> void:
+	var left := -_cloud_half - 160.0
+	var right := _cloud_half + 160.0
+	var top := -4096.0
+	var bottom := STRIKE_TOP + 16.0
+	draw_rect(Rect2(left, top, right - left, bottom - top), CLOUD_DEEP, true)
 
 
 ## Rect of the viewport in local coordinates, with a small margin.
@@ -1078,13 +1207,13 @@ func _view_rect_local() -> Rect2:
 
 
 func _draw_cloud_back_rim(cx: float, cy: float, r: float, layer: int, lit: float) -> void:
-	var chunks := 4
+	var chunks := 3
 	for c in chunks:
 		var a0 := PI * float(c) / float(chunks)
 		var a1 := PI * float(c + 1) / float(chunks)
 		var mid_a := (a0 + a1) * 0.5
 		var mx := cx + cos(mid_a) * r
-		var l := lit * maxf(0.0, 1.0 - absf(mx) / 120.0)
+		var l := lit * maxf(_light_base, 1.0 - absf(mx - _light_cx) / _light_reach)
 		var rim_col := CLOUD_RIM
 		if l > 0.55:
 			rim_col = SKY
@@ -1095,13 +1224,13 @@ func _draw_cloud_back_rim(cx: float, cy: float, r: float, layer: int, lit: float
 
 
 func _draw_cloud_rim(cx: float, cy: float, r: float, lit: float) -> void:
-	var chunks := 5
+	var chunks := 4
 	for c in chunks:
 		var a0 := PI * float(c) / float(chunks)
 		var a1 := PI * float(c + 1) / float(chunks)
 		var mid_a := (a0 + a1) * 0.5
 		var mx := cx + cos(mid_a) * r
-		var l := lit * maxf(0.0, 1.0 - absf(mx) / 120.0)
+		var l := lit * maxf(_light_base, 1.0 - absf(mx - _light_cx) / _light_reach)
 		var rim_col := CLOUD_RIM
 		if l > 0.55:
 			rim_col = SKY
@@ -1116,27 +1245,27 @@ func _draw_cloud_rim(cx: float, cy: float, r: float, lit: float) -> void:
 
 
 func _draw_cloud_inner(cx: float, cy: float, r: float, lit: float) -> void:
-	var chunks := 2
+	var chunks := 1
 	for c in chunks:
 		var a0 := 0.2 + (PI - 0.4) * float(c) / float(chunks)
 		var a1 := 0.2 + (PI - 0.4) * float(c + 1) / float(chunks)
 		var mid_a := (a0 + a1) * 0.5
 		var mx := cx + cos(mid_a) * r
-		var l := lit * maxf(0.0, 1.0 - absf(mx) / 120.0)
+		var l := lit * maxf(_light_base, 1.0 - absf(mx - _light_cx) / _light_reach)
 		var col := BOLT if l > 0.4 else CLOUD_UNDER
 		draw_arc(Vector2(cx, cy), r, a0, a1, 4, Color(col, 0.9), 1.0, false)
 		draw_arc(Vector2(cx, cy), r - 1.0, a0, a1, 4, Color(CLOUD_UNDER, 0.4), 1.0, false)
 
 
-func _cloud_base_y(puffs: Array[Dictionary], x: float) -> float:
+func _cloud_base_y(x: float) -> float:
 	var best := STRIKE_TOP
-	for puff in puffs:
-		if int(puff["layer"]) < 2:
+	for cloud in _strike_clouds:
+		if int(cloud["layer"]) < 2:
 			continue
-		var dx := x - float(puff["x"])
-		var r := float(puff["r"])
+		var dx := x - float(cloud["x"])
+		var r := float(cloud["r"])
 		if absf(dx) < r:
-			best = maxf(best, float(puff["y"]) + sqrt(r * r - dx * dx))
+			best = maxf(best, float(cloud["y"]) + sqrt(r * r - dx * dx))
 	return best
 
 

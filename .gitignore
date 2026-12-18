@@ -19,3 +19,6 @@ __pycache__/
 node_modules/
 package.json
 package-lock.json
+
+# Linked worktrees agents use to develop without touching Ruben's checkout
+.worktree-*/

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="VenomBloomPassive" format=3]
+
+[ext_resource type="Script" path="res://scripts/collectables/VenomBloomPassive.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/iconos/poisonW.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+passive_id = "venom_bloom"
+id = "venom_bloom"
+item_name = "Venom Bloom"
+description = "When the stab (third combo hit) damages an enemy, it releases a wide fan of poison 11.25 m forward (±65°): every enemy inside takes 4 poison per second for 4 s."
+icon = ExtResource("2_icon")
+quality = "Boss"
+value = 500
+reach_m = 11.25
+spread_degrees = 130.0
+particle_count = 11
+poison_dps = 4.0
+poison_seconds = 4.0

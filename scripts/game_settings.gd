@@ -73,10 +73,6 @@ const TRANSLATIONS := {
 	"settings.sfx": ["SFX volume", "Volumen de efectos"],
 	"settings.leaves": ["Leaf particles", "Partículas de hojas"],
 	"settings.physics": ["Enhanced VFX physics", "Físicas VFX mejoradas"],
-	"settings.poison": ["Poison effects", "Efectos de veneno"],
-	"settings.fireflies": ["Fireflies at night", "Luciérnagas de noche"],
-	"settings.lightning": ["Lightning effects", "Efectos eléctricos"],
-	"settings.elemental": ["Elemental boss effects", "Efectos de jefes elementales"],
 	"settings.debug_tools": ["Debug tools", "Herramientas de desarrollo"],
 	"settings.controls": ["Controls", "Controles"],
 	"settings.reset_keys": ["Reset keys", "Restaurar teclas"],
@@ -140,6 +136,7 @@ const TRANSLATIONS := {
 	"prompt.exit": ["F: exit", "F: salir"],
 	"prompt.shop": ["F: shop", "F: tienda"],
 	"hud.page": ["Page %d/%d", "Página %d/%d"],
+	"hud.day": ["DAY %d", "DÍA %d"],
 	"hud.inventory_full": ["Inventory full", "Inventario lleno"],
 	"hud.cannot_pickup": ["Cannot pick it up", "No se puede recoger"],
 	"stats.damage": ["Damage", "Daño"],
@@ -264,6 +261,16 @@ const TRANSLATIONS := {
 	],
 	"item.colmillo_lobo.name": ["Wolf Fang", "Colmillo de lobo"],
 	"item.colmillo_lobo.desc": ["Increases attack by 3.", "Aumenta el ataque en 3."],
+	"item.condensador_tormenta.name": ["Storm Capacitor", "Condensador de tormenta"],
+	"item.condensador_tormenta.desc": [
+		"Hits stick a storm charge to the enemy for 6 s. Every 1.5 s, each charge fires a fast bolt (50% of your attack) at the nearest uncharged enemy within 12 m; the hit leaves another charge. When a new charge forms within 10 m of others, a chain hits every charged enemy once for 20% of your attack, doubled on enemies with a charge.",
+		"Los golpes pegan una carga de tormenta al enemigo durante 6 s. Cada 1,5 s, cada carga dispara un proyectil veloz (50 % de tu ataque) al enemigo sin carga más cercano a 12 m; el impacto deja otra carga. Cuando nace una carga a 10 m o menos de otras, una cadena golpea una vez a cada enemigo con carga por un 20 % de tu ataque, el doble en enemigos con carga.",
+	],
+	"item.venom_bloom.name": ["Venom Bloom", "Floración venenosa"],
+	"item.venom_bloom.desc": [
+		"When the stab (third combo hit) damages an enemy, it releases a wide fan of poison 11.25 m forward (±65°): every enemy inside takes 4 poison per second for 4 s.",
+		"Cuando la estocada (tercer golpe del combo) hace daño a un enemigo, lanza un abanico amplio de veneno 11,25 m hacia delante (±65°): todo enemigo dentro recibe 4 de veneno por segundo durante 4 s.",
+	],
 	"item.corazon_hierro.name": ["Iron Heart", "Corazón de hierro"],
 	"item.corazon_hierro.desc": [
 		"Increases your max health by 25 and heals you for the same amount.",
@@ -396,8 +403,8 @@ const TRANSLATIONS := {
 	"item.tapoarrabos.desc": ["Increases max stamina by 10.", "Aumenta el aguante máximo en 10."],
 	"item.teleport.name": ["Teleport", "Teletransporte"],
 	"item.teleport.desc": [
-		"After a 0.6-second cast, moves you 96 px forward, stopping before a wall.",
-		"Tras 0,6 segundos de canalización, te desplaza 96 px hacia delante y se detiene ante una pared.",
+		"After a 0.6-second cast, teleports you 500 m forward.",
+		"Tras 0,6 segundos de canalización, te teletransporta 500 m hacia delante.",
 	],
 	"item.tuberculos_cutaneos.name": ["Skin Tubercles", "Tubérculos cutáneos"],
 	"item.tuberculos_cutaneos.desc": [

@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Visual check of the fireflies (T-0147): the player under a night cycle, one
-## capture by night, one with the VFX toggle off and one back in daytime.
+## capture by night in High quality, one in Low (hidden) and one back in daytime.
 ## Run with: xvfb-run -a godot --path . --script res://tools/fireflies_shot.gd
 
 ## The game's own scale: 1 art pixel = 1 world pixel, the viewport upscales it.
@@ -65,16 +65,14 @@ func _run() -> void:
 		var fly: Dictionary = pool[index]
 		print("fly ", index, " home ", fly["home"], " at ", flies.call("_position_of", fly))
 
-	var settings := root.get_node_or_null("VfxSettings")
-	if settings != null:
-		settings.call("set_fireflies_enabled", false)
+	var settings := GameSettings.get_instance()
+	settings.set_quality(GameSettings.Quality.LOW)
 	for _i in 40:
 		await physics_frame
-	await _shot("02_toggle_off")
-	print("off visible ", flies.visible)
+	await _shot("02_low_quality")
+	print("low visible ", flies.visible)
 
-	if settings != null:
-		settings.call("set_fireflies_enabled", true)
+	settings.set_quality(GameSettings.Quality.HIGH)
 	# Daytime: a long day restarts the cycle from 0.
 	cycle.set("day_duration", 1000.0)
 	cycle.set("_elapsed", 0.0)

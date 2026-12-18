@@ -36,7 +36,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   [`docs/loot.md`](loot.md).
 - Difficulty: `health_multiplier` 1.35 and `attack_multiplier` 1.25 are applied in
   `_ready()`, after the children's `_init()` and the scene overrides.
-- **Global spawn difficulty (2026-12-03, T-0128):** `EnemyBase.difficulty_for(meters, days, night)` returns `1 + 0.02 × meters/1000 + 0.15 × days + 0.15 × night`, capped at **2.5×**. `_ready()` freezes it in `difficulty_multiplier` and multiplies health and attack; speed and loot are untouched. Enemies already alive never rescale. Distance comes from `WorldGenerator.meters_at(global_position.x)`, days from `DayNightCycle.days_elapsed()`; outside `game.tscn` it falls back to 1.0. The debug overlay shows the current `diff X.XXx`.
+- **Global spawn difficulty (2026-12-03, T-0128; exponential and uncapped since 2026-12-18, T-0194/T-0196):** `EnemyBase.difficulty_for(meters, days, night)` returns `1.06^(meters/1000) × 1.25^days × (1.15 if night else 1)`, with **no cap**. `_ready()` freezes it in `difficulty_multiplier` and multiplies health and attack; speed and loot are untouched. Enemies already alive never rescale. Distance comes from `WorldGenerator.meters_at(global_position.x)`, days from `DayNightCycle.days_elapsed()`; outside `game.tscn` it falls back to 1.0. Enemy count per chunk also grows with the distance part of this difficulty (`WorldSpawns.enemy_count_multiplier`, no cap, T-0194/T-0196). The debug overlay shows the current `diff X.XXx`.
 - `take_damage(amount, critical = false)` announces criticals to `fx.enemy_hit()`. Any
   override (skeleton) must repeat that signature and pass `critical` to `super`, or the
   scene won't parse.
@@ -143,9 +143,12 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   + `move_and_slide`), the dash speed is capped by `roll_max_speed`, and `take_damage()`
   returns early — the tumble is i-frames. Burns ignore all of it because
   `_apply_dot_damage()` never goes through `take_damage()`.
-- **Parry colour**: `fx.parry()` and `fx.parry_ready()` took an optional `tint`
+- **Parry colour**: `fx.parry()`, `fx.parry_ready()` and `fx.block()` take an optional `tint`
   (`Color.TRANSPARENT` = default), so the player's gold is untouched and the warrior
-  passes `no_honour_warrior.PARRY_TINT = Color(0.45, 0.85, 1.0)` (ice cyan).
+  passes `no_honour_warrior.PARRY_TINT = Color(0.45, 0.85, 1.0)` (ice cyan). T-0201 aims
+  the return arc at the player, shortens the window pulse to `minf(parry_window, 0.22)`
+  and keeps the enemy parry lighter (`PARRY!` 10 px, `shake(0.9, 0.1)`, flash 0.12, no
+  hitstop).
 - **Viking chill (2026-12-01)**: `viking._deal_damage_to()` compares the player's health
   before/after `super` — a guard, parry or i-frame leaves it untouched, so nothing
   refreshes — and then calls `player.apply_viking_curse()`. That sets
@@ -307,6 +310,11 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   No `_dress_in_dark_fire`: slimes carry no dark fire.
 - **Death**: a last spore burst and every living puddle closed, then the base corpse
   animation (and its summons die with it).
+- **Exclusive loot (2026-12-18, T-0202)**: `poison_wizard.tscn` has `item_drops` with
+  **Venom Bloom** (`resources/venom_bloom.tres`) at **100 %**. A `Boss`-quality passive:
+  when the stab (third combo hit) damages an enemy, a wide poison fan (11.25 m, ±65°) goes
+  forward once per stab and poisons every enemy inside (4 dps, 4 s, no direct damage). Full
+  rules in [`docs/passives.md`](passives.md).
 
 ## Wizard of the Storm (red-forest variant, 2026-12-10, T-0161)
 
@@ -330,30 +338,67 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   of ring plus rising sparks, and the chain arcs are already jumping between the spots
   during the whole warning (like the poison puddle's bubbles before the pool opens);
   when the ring closes the chain flashes again and every spot bursts. **9 damage per
-  spot** the player's feet are standing on (radius 16 px); the arcs between spots are
-  visual only. Stepping out of the ring is the whole dodge.
-- **Sky strike**: `lightning_strike.gd` (T-0184, replaces the horizontal beam) marks the
-  floor under the player with a ring and rising sparks, clamped to the hall and grounded.
-  The storm cloud and the ring appear together; **0.2 s** later the Sprite Fusion
-  `lightning.ts` `strike` lands: centred cloud ceiling (three layers of puffs, lit rims
-  and inner arcs), leader, three thick bolts from the sky (follow-ups at +0.4 s and
-  +0.74 s), an `impact` on the ground at each landing, plasma streaks, smoke, dust,
-  scorch mark and crawling arcs, plus a strong cold white screen flash. **14 damage** once
-  if the player's feet are inside the 22 px spot; guard/parry absorb it through
-  `take_damage_from`. Walking out of the ring while the cloud gathers is the dodge. In
-  phase 2 the cast strikes **twice**, 0.9 s apart, re-aimed at the player.
+  spot** the player's feet are standing on (radius 16 px); the **arcs between spots also
+  hurt** (T-0192): the feet within `arc_half_width` 8 px of any link take one arc hit of
+  the same 9 damage (no double hit if a spot already caught the player). Stepping off
+  the rings and the line is the dodge.
+- **Dash (`CAST_DASH`, T-0186)**: when the cast is picked the wizard locks a line across
+  the flat floor toward the player (away if the wall leaves under 64 px), faces it and
+  gets a cool cyan `DASH_TELL`. After the 0.4 s wind-up the Sprite Fusion `movement`
+  recipe's `dash` plays (`spritefusion_movement.gd`): 0.12 s beat, then a 0.2 s slide
+  eased with `1 - (1-u)^1.6`, up to `dash_distance` 400 px clamped to the hall. It is
+  **only a reposition** (T-0195): it deals no damage and, while sliding,
+  `is_harmless_contact()` returns `true` so crossing its body does not apply the
+  player's generic body-contact hit either. The VFX adds a 12x30 wave afterimage trail,
+  friction lines, floor ring, dust, smoke, sparks, skid mark and blue motion glow, and
+  shakes the camera slightly at the stop. Never repeats back to back.
+- **Persistent storm ceiling (T-0186)**: `SpriteFusionLightning.play_storm_sky()` is
+  spawned once in `_ready()` as a sibling under the arena contents, centred on the hall
+  and grounded, with puffs spanning half the hall + 700 px each side (the whole hall
+  plus the viewport and margin, T-0194) and culled per camera like the strike cloud; a
+  solid dark backing fills the area behind and above the puffs (T-0194), so the cloud
+  covers everything horizontally and nothing shows above it. It stays visible for the whole fight and is freed on
+  death. When a sky strike is picked (start of the wind-up) and again when each ring
+  spawns, `warn_sky(x, seconds)` makes the whole cloud pulse blue with a brighter glow
+  around the target X; `flash_sky(x)` flashes it when the bolt lands (`struck` signal).
+- **Sky strike (`CAST_STRIKE`, T-0187 and T-0197; `lightning_strike.gd` from T-0184)**:
+  three sky bolts per cast. Bolts still fall at **1.0, 1.5 and 2.0 s** after the cast
+  pick (`FIRST_BOLT_TIME` 1.0, `strike_bolt_gap` 0.5), but the player's current X is now
+  saved **much later** (T-0197): only `strike_telegraph` **0.35 s** before each bolt
+  (both phases), so the rings appear at 0.65, 1.15 and 1.65 s and leave far less time
+  to walk off the spot than the old 1.0 s. Each bolt is a single Sprite Fusion
+  `lightning.ts` `strike` stroke (no local cloud: the persistent storm ceiling above is
+  the cloud, and it pulses again for each spot), with leader, impact on the ground,
+  plasma streaks, smoke, dust, scorch mark and crawling arcs, plus a strong cold white
+  screen flash. **14 damage** once if the player's feet are inside the 22 px spot;
+  guard/parry absorb it through `take_damage_from`. Each landed bolt leaves an electric
+  **charge** on its spot (the chain spot look: ring, sparks, core) through
+  `ChainNodes.setup_live()` / `add_charge()`; when the last bolt is down,
+  `connect_chain()` links the charges into a chain: the arcs appear between them and the
+  usual `chain_telegraph` 0.7 s warning and `chain_damage` 9 discharge follow (spots and
+  arcs, T-0192). Charges closer than 12 px share one spot, so stacked bolts never
+  multi-hit. Phase 2 keeps the same three-bolt cast (it only adds a second strike ticket
+  to the pool).
 - **Bolt**: `electric_bolt.gd/.tscn`, one per cast: 0.28 s charge in the hand, 200 px/s,
   **10 damage**, radius 5. A clean hit bursts and applies the shock; guard, parry,
   i-frames and player hits fizzle it **without** the shock.
-- **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with strike and
-  chain alternating. The chain never repeats back to back, and in phase 2 neither does the
-  strike. `attack_cooldown` 2.4 s.
+- **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with strike,
+  chain and dash in the pool (phase 2 adds a second strike ticket). The chain, strike
+  and dash never repeat back to back. `attack_cooldown` 2.4 s. New exports:
+  `@export_group("Dash")` `dash_distance` 400, `dash_time` 0.2 (the old `dash_damage`
+  is gone, T-0195);
+  `@export_group("Strike")` `strike_telegraph` 0.35 (phase 2 0.35, T-0197),
+  `strike_bolt_gap` 0.5.
 - **Aura and death**: a crackling-arcs child of radius 15 world px (scale 0.5 inside the
   ×2 root) freed on death; the death plays four impacts and a chain across the body, with
   no damage.
-- **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
-  `[vfx] lightning`). With it off every attack keeps its damage and timing; the drawing
-  and the screen flash go with it.
+- **Quality**: follows **Graphics quality** (`fx.lightning_vfx_enabled()`, High only,
+  T-0190; the old **Lightning effects** switch is gone). In Low every attack keeps its
+  damage and timing; the drawing and the screen flash go.
+- **Exclusive loot (2026-12-18, T-0199)**: `electric_wizard.tscn` has `item_drops` with
+  **Storm Capacitor** (`resources/condensador_tormenta.tres`) at **100 %**. It is a
+  `Boss`-quality passive: hits stick storm charges that fire fast bolts to nearby uncharged
+  enemies and chain once between nearby charges. Full rules in [`docs/passives.md`](passives.md).
 
 ## Wizard of the Embers (desert variant, 2026-12-12, T-0163)
 
@@ -375,36 +420,61 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   0.45 s tick). Guard, parry and player hits destroy the orb with no coals.
 - **Damage is direct; there is no burn status on the player** (design option B in the
   ticket): fire is the column and the coals, not a DoT state.
-- **Toggle**: Settings → video **Elemental boss effects** (`VfxSettings.elemental_enabled`)
-  skips the drawing, never the damage.
+- **Quality**: follows **Graphics quality** (High draws the fire, frost and void kits,
+  Low hides them; T-0190; the old **Elemental boss effects** switch is gone), never the
+  damage.
 
 ## Wizard of the Frost (snow variant, 2026-12-12, T-0164)
 
 - **Who**: `scenes/enemies/ice_wizard.tscn` / `scripts/enemies/ice_wizard.gd`
   (`ice_wizard`), inheriting `bad_faith_wizard`. A **Snow** castle picks it.
 - **Inherited untouched**: HP 750, phase break, teleport, portal/save, the cyan repel nova.
-- **No summons**: no knights, no 75 % cut, `Cast.FIRE` cannot come out.
+- **No summons**: no knights, no second wave, no 75 % cut and no dark fire column.
+  The casts are the crystals, the frost orb, the spikes, the nova and the inherited repel.
 - **Pale cyan robe**: `storm_robe.gdshader` with the destination window at `0.48–0.55`.
   Blood (0.8, 0.95, 1.0).
-- **Ice spikes (main attack)** (`ice_spikes.gd`): 4 floor marks (5 in phase 2), one under
-  the player and the rest to the sides, clamped to the hall. 0.75 s warning (0.65 in phase
-  2), then spike crystals stay up (Sprite Fusion `ice.ts` `spikes`): **9 damage** and
-  `apply_freeze()` if the player's feet (`_feet_offset`) are on a spike base (2026-12-15,
-  T-0173: the old check used the body origin ~27 px above the floor and never hit).
-  Walking out is the dodge; the toggle is the shared **Elemental boss effects** switch.
-- **Frost nova** (`ice_nova.gd`): charges ~0.8 s, then releases an expanding ring (reach
+- **Frost orb** (`scenes/enemies/frost_orb.tscn` / `scripts/enemies/frost_orb.gd`,
+  `FrostOrb`, T-0198; tuned T-0204): **one** straight, very slow projectile at **60 px/s**
+  (was 140 px/s; `burst_count = 1` is forced in `_shoot_burst()` and the scene), a blue
+  recolor of the poison wizard's glowing pixel orb with halo, blue particle trail and a
+  `Line2D` trajectory behind it. On hit it applies `apply_freeze()` and **4 damage** through
+  `take_damage_from`; guard, parry and player hits destroy it, and it fades after 6.0 s
+  (longer life keeps its reach at 60 px/s). Cast **~20 %** of the time (`orb_chance`).
+  The old `frost_wave` crescent stays deleted.
+- **Crystal clusters** (`ice_crystal.gd`, T-0196; telegraph T-0204): dropped on the player's spot like the
+  poison wizard's puddles, one cast **~35 %** of the time. **Ice sparkles mark the spot** for 1.1 s
+  (no ring or circle since T-0204: `TelegraphSparkles`, 30 rising four-point star particles in
+  white/pale-cyan, skipped in Low Graphics quality), then a
+  Sprite Fusion `ice.ts` `crystals` cluster erupts and stays 3 s. Anyone standing on it when
+  it erupts gets `apply_freeze()`; afterward contact only deals **2 damage per 0.5 s**
+  (`take_damage_from`, guard/parry count). Max **3** alive (`max_crystals`), oldest closes
+  early on the fourth; a perfect parry shatters it early and death closes them all.
+- **Ice spikes** (`ice_spikes.gd`): 4 floor marks (5 in phase 2), one under the player and
+  the rest to the sides, clamped to the hall. 0.75 s warning (0.65 in phase 2), then spike
+  crystals stay up (Sprite Fusion `ice.ts` `spikes`): **9 damage** if the player's feet
+  (`_feet_offset`) are on a spike base (2026-12-15, T-0173: the old check used the body origin
+  ~27 px above the floor and never hit). Spikes and their crystals **never freeze** (T-0195);
+  crystal clusters only freeze at eruption, never on later contact. Walking out is the
+  dodge; the drawing follows **Graphics quality** (T-0190).
+- **Frost nova** (`ice_nova.gd`): charges **1.8 s** (T-0204: was 0.8 s), then releases an expanding ring (reach
   200 px) from the arena floor under the boss (T-0173: was the body centre, 20 px up) that
-  snaps crystal clusters up along the ground. Anything caught inside the ring takes
+  snaps crystal clusters up along the ground. Anything inside the explosion radius takes
   **18 damage** + `apply_freeze()`; the hit is **unblockable** (bypasses guard and parry,
-  not i-frames). Cast ~30 % of the time.
-- **Frost wave** (`frost_wave.gd/.tscn`): crescent, 140 px/s, **4 damage** + `apply_freeze()`,
-  jumped over.
-- **Freeze** (`Player.apply_freeze()`, T-0173): locks horizontal movement until the ice
-  breaks; it never times out and every freeze rolls **2-5 jumps** (random), each jump
-  cracks the shell and the last one shatters it. Frozen targets take +40 % damage. The
-  shell (`player_freeze.gd` + `SpriteFusionIce` `freeze`) is built from the knight's
-  current sprite frame silhouette (alpha mask), follows the player and sits on its feet.
-- **Toggle**: the shared **Elemental boss effects** switch.
+  not i-frames). Cast **~25 %** of the time; the nova, a crystal's eruption and the frost
+  orb are the freeze sources, and spikes take the remaining ~20 %.
+- **Freeze** (`Player.apply_freeze()`, T-0173/T-0195): locks horizontal movement **and
+  attacking** (melee and bow) until the ice breaks; it never times out and every freeze
+  rolls **2-5 jumps** (random). While frozen, jump velocity is reduced **95 %**
+  (`FREEZE_JUMP_FACTOR` 0.05) so the knight hops inside the block; each jump cracks the
+  shell and the last one shatters it. Frozen targets take +40 % damage. The shell
+  (`player_freeze.gd` + `SpriteFusionIce` `freeze`) is built from the knight's current
+  sprite frame silhouette (alpha mask), follows the player and sits on its feet.
+- **Snow arena (T-0204)**: in the snow castle, `ArenaSnow` (`scripts/structures/castle/arena_snow.gd`)
+  draws a white snow blanket (drifts, clumps, icicles and sparkles) over the arena floor,
+  side-mass tops and door turret battlements, and the arena atmosphere becomes **heavy
+  snowfall** (170 flakes instead of 28, bigger and with wind). Both follow
+  `elemental_vfx_enabled()` only where they draw; gameplay is unchanged.
+- **Quality**: drawn only in High graphics quality (T-0190).
 
 ## Wizard of the Void (cemetery variant, 2026-12-12, T-0165)
 
@@ -423,7 +493,7 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Dark fire column** (`Cast.FIRE`): kept exactly as the base wizard's, so the kit keeps
   Jorge's full rotation; the old static rune (`black_hole.gd`) is gone.
 - **Bolt fan**: 2 bolts over 30° instead of 3, paying for the hole. Repel nova kept.
-- **Toggle**: the shared **Elemental boss effects** switch.
+- **Quality**: drawn only in High graphics quality (T-0190).
 
 ## Debug training dummy (2026-11-19)
 
@@ -470,9 +540,12 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   + `move_and_slide`), the dash speed is capped by `roll_max_speed`, and `take_damage()`
   returns early — the tumble is i-frames. Burns ignore all of it because
   `_apply_dot_damage()` never goes through `take_damage()`.
-- **Parry colour**: `fx.parry()` and `fx.parry_ready()` took an optional `tint`
+- **Parry colour**: `fx.parry()`, `fx.parry_ready()` and `fx.block()` take an optional `tint`
   (`Color.TRANSPARENT` = default), so the player's gold is untouched and the warrior
-  passes `no_honour_warrior.PARRY_TINT = Color(0.45, 0.85, 1.0)` (ice cyan).
+  passes `no_honour_warrior.PARRY_TINT = Color(0.45, 0.85, 1.0)` (ice cyan). T-0201 aims
+  the return arc at the player, shortens the window pulse to `minf(parry_window, 0.22)`
+  and keeps the enemy parry lighter (`PARRY!` 10 px, `shake(0.9, 0.1)`, flash 0.12, no
+  hitstop).
 - **Viking chill (2026-12-01)**: `viking._deal_damage_to()` compares the player's health
   before/after `super` — a guard, parry or i-frame leaves it untouched, so nothing
   refreshes — and then calls `player.apply_viking_curse()`. That sets

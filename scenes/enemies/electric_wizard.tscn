@@ -1,11 +1,19 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/bad_faith_wizard.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/enemies/electric_wizard.gd" id="2_script"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/electric_bolt.tscn" id="3_bolt"]
+[ext_resource type="Script" path="res://scripts/resources/loot_entry.gd" id="4_loot"]
+[ext_resource type="Resource" path="res://resources/condensador_tormenta.tres" id="5_condensador"]
+
+[sub_resource type="Resource" id="LootEntry_electric_wizard_condensador"]
+script = ExtResource("4_loot")
+item = ExtResource("5_condensador")
+drop_chance = 1.0
 
 [node name="ElectricWizard" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+item_drops = Array[ExtResource("4_loot")]([SubResource("LootEntry_electric_wizard_condensador")])
 projectile = ExtResource("3_bolt")
 burst_count = 1
 burst_spread_deg = 0.0

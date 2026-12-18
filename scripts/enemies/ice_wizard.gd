@@ -7,22 +7,32 @@ extends basic_wizard
 ##   * a pale cyan robe through `storm_robe.gdshader` with the hue window moved
 ##     to cyan, and pale blood,
 ##   * four floor marks (five in the second phase) that warn and then raise an
-##     ice spike: damage plus the shared `apply_slow()`,
-##   * a slow frost wave as filler that chills without much damage,
-##   * the repel nova, kept as it is but read in pale cyan,
-##   * no summons at all: no knights, no second wave and no 75 % damage cut.
+##     ice spike: damage only, spikes never freeze,
+##   * telegraphed crystal clusters dropped on the player like the poison
+##     wizard's puddles: their eruption freezes whoever stands on the spot,
+##     then the crystals only deal contact damage,
+##   * a slow blue frost orb (a recolor of the poison wizard's glowing orb)
+##     that leaves a particle trail and a trajectory line and freezes on hit,
+##   * the unblockable frost nova, which damages and freezes anything its
+##     expanding ring reaches,
+##   * no summons at all: no knights, no second wave, no 75 % damage cut and
+##     no frost wave.
 ##
 ## Every attack is telegraphed and dodgeable: nothing here hurts on its own.
-## There is no freeze: the slow is the whole crowd control.
+## Only the nova, a crystal's eruption and the frost orb freeze.
 
 ## Cast that raises the spikes. The base enum only has BURST/FIRE/REPEL.
 const CAST_SPIKES := 7
 ## Cast that releases the frost nova (unblockable).
 const CAST_NOVA := 8
+## Cast that drops a crystal cluster on the player.
+const CAST_CRYSTAL := 9
 ## Preloaded so the boss never depends on the global class cache.
 const NOVA_SCRIPT := preload("res://scripts/enemies/ice_nova.gd")
 ## Preloaded so the boss never depends on the global class cache.
 const SPIKES_SCRIPT := preload("res://scripts/enemies/ice_spikes.gd")
+## Preloaded so the boss never depends on the global class cache.
+const CRYSTAL_SCRIPT := preload("res://scripts/enemies/ice_crystal.gd")
 
 ## Shader that rewrites the violet band of the sprite into pale cyan.
 const FROST_SHADER := preload("res://resources/shaders/storm_robe.gdshader")
@@ -39,8 +49,8 @@ const ICE_DEEP := Color(0.25, 0.65, 0.95)
 @export var nova_damage: int = 18
 ## Radius of the nova ring (px).
 @export var nova_reach: float = 200.0
-## Seconds the nova charges before release.
-@export var nova_charge: float = 0.8
+## Seconds the nova charges before release (1.8 s since T-0204).
+@export var nova_charge: float = 1.8
 
 @export_group("Spikes")
 ## Marks raised in the first phase.
@@ -56,6 +66,24 @@ const ICE_DEEP := Color(0.25, 0.65, 0.95)
 ## px between two marks.
 @export var spike_spacing: float = 74.0
 
+@export_group("Frost orb")
+## Chance a normal roll throws the slow freezing frost orb.
+@export var orb_chance: float = 0.2
+
+@export_group("Crystals")
+## Crystal clusters that may be alive at once; the oldest shatters early when
+## a fourth one would spawn.
+@export var max_crystals: int = 3
+## Chance a normal roll drops a crystal cluster on the player.
+@export var crystal_chance: float = 0.35
+## Chance a normal roll releases the frost nova.
+@export var nova_chance: float = 0.25
+## Damage of one contact tick of a crystal cluster.
+@export var crystal_damage: int = 2
+
+## Clusters this wizard still owns, oldest first.
+var _crystals: Array[Node2D] = []
+
 
 
 func _init() -> void:
@@ -63,7 +91,8 @@ func _init() -> void:
 	music_theme = "boss"
 	blood_color = FROST_BLOOD
 	projectile_damage = 4.0
-	projectile_speed = 140.0
+	# Single slow frost orb (T-0204): one per cast, 60 px/s instead of 140.
+	projectile_speed = 60.0
 	attack_impact_delay = 0.6
 	burst_count = 1
 	burst_spread_deg = 0.0
@@ -108,12 +137,14 @@ func _pick_cast() -> void:
 		_start_repel_tell()
 		return
 	var r := randf()
-	if r < 0.3:
-		_pending_cast = CAST_NOVA
-	elif r < 0.65:
-		_pending_cast = CAST_SPIKES
-	else:
+	if r < crystal_chance:
+		_pending_cast = CAST_CRYSTAL
+	elif r < crystal_chance + orb_chance:
 		_pending_cast = Cast.BURST
+	elif r < crystal_chance + orb_chance + nova_chance:
+		_pending_cast = CAST_NOVA
+	else:
+		_pending_cast = CAST_SPIKES
 	attack_animation = &"attack"
 
 
@@ -121,21 +152,59 @@ func _perform_attack() -> void:
 	match _pending_cast:
 		Cast.REPEL:
 			_repel_player()
-		CAST_SPIKES:
-			_spawn_spikes()
+		CAST_CRYSTAL:
+			_spawn_crystal()
 		CAST_NOVA:
 			_spawn_nova()
-		_:
+		Cast.BURST:
 			_shoot_burst()
+		_:
+			_spawn_spikes()
 
 
+## One straight slow frost orb from the staff; the base fires `projectile`.
+## Forces a single orb even if the inherited scene ever overrides the burst.
 func _shoot_burst() -> void:
+	burst_count = 1
+	burst_spread_deg = 0.0
 	super()
 	_spawn_frost_burst(_get_projectile_spawn_position(), 12, 85.0, 0.4, 0.9, 90.0, 5.0)
 
 
+## Marks the player's spot and drops a crystal cluster there, on the hall
+## floor. Ownership is a plain list, pruned on every call, so a freed crystal
+## can never block the next one.
+func _spawn_crystal() -> void:
+	if not is_instance_valid(_player):
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	_prune_crystals()
+	while _crystals.size() >= max_crystals:
+		var oldest := _crystals[0]
+		_crystals.remove_at(0)
+		if is_instance_valid(oldest) and oldest.has_method("close_early"):
+			oldest.call("close_early")
+	var crystal: Node2D = CRYSTAL_SCRIPT.new()
+	crystal.call("setup", self, crystal_damage)
+	parent.add_child(crystal)
+	crystal.global_position = Vector2(
+		_player.global_position.x,
+		_ground_y_at(_player.global_position.x)
+	)
+	_crystals.append(crystal)
+
+
+func _prune_crystals() -> void:
+	for i in range(_crystals.size() - 1, -1, -1):
+		var crystal := _crystals[i]
+		if not is_instance_valid(crystal) or crystal.is_queued_for_deletion():
+			_crystals.remove_at(i)
+
+
 ## One mark under the player and the rest to its sides, all grounded and clamped
-## inside the hall. `IceSpikes` owns the warning, the damage and the slow.
+## inside the hall. `IceSpikes` owns the warning and the damage (never freeze).
 func _spawn_spikes() -> void:
 	if not is_instance_valid(_player):
 		return
@@ -179,6 +248,10 @@ func _phase_break() -> void:
 ## Frost shatter burst before the death animation plays.
 func _on_death() -> void:
 	_spawn_frost_burst(_body_center(), 30, 165.0, 0.6, 1.35, 160.0, 10.0)
+	for crystal in _crystals:
+		if is_instance_valid(crystal) and crystal.has_method("close_early"):
+			crystal.call("close_early")
+	_crystals.clear()
 	_shake(1.8, 0.14)
 	super()
 

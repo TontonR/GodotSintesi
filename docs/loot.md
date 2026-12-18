@@ -1,6 +1,6 @@
 # Loot — coins, item drops and pickups
 
-_2026-11-09 · 2026-11-12 · 2026-11-13 · 2026-12-03 · 2026-12-04_
+_2026-11-09 · 2026-11-12 · 2026-11-13 · 2026-12-03 · 2026-12-04 · 2026-12-18_
 
 ## Where it lives
 
@@ -78,6 +78,8 @@ _2026-11-09 · 2026-11-12 · 2026-11-13 · 2026-12-03 · 2026-12-04_
 | Skeleton | Flail 10 %, Vengeance 10 %, Skull 10 % | 30 % |
 | Ghost | Trickster's Codex 10 %, Wandering Soul 10 %, Cloak of Invisibility 10 %, Teleport 10 % | 40 % |
 | Demon | Ashes of Suffering 10 %, Sorrow 10 %, Life Sentence 10 % | 30 % |
+| Wizard of the Storm (electric boss) | Storm Capacitor 100 % | 100 % |
+| Wizard of the Rot (poison boss) | Venom Bloom 100 % | 100 % |
 
 The items themselves (stats, effects, quality) are catalogued in
 [`docs/passives.md`](passives.md) and [`docs/items.md`](items.md).
@@ -152,4 +154,7 @@ The items themselves (stats, effects, quality) are catalogued in
 - Don't use `loot_table`: the field is `item_drops`, and an empty array is valid.
 - **Empty tables are real** (2026-12-04): `viking`, `no_honour_warrior`, `bad_faith_wizard`
   and `training_dummy` ship with no `item_drops`, so they only roll the base coin chance (the
-  dummy rolls nothing). The boss's exclusive loot is still pending (T-0081/T-0084).
+  dummy rolls nothing). **Exception (2026-12-18, T-0199):** the Red Forest variant
+  `electric_wizard.tscn` (Wizard of the Storm) drops `Storm Capacitor` at 100 %; the base
+  purple wizard and the other boss variants still wait for their exclusive loot
+  (T-0081/T-0084).

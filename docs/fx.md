@@ -14,8 +14,9 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - To hook more effects: `fx.enemy_hit()`, `fx.enemy_death()`, `fx.player_hit()`, `fx.coin_pickup()`, `fx.item_pickup()`, `fx.heal()`, `fx.dust()`, `fx.shake()`. Consumers look up the node through the `fx` group.
 - Dust: the player emits it at `_feet_offset()` (bottom half of its hitbox, 27 px below the origin), so it comes out at ground level when jumping, landing and running, with its own gravity (240) to stay down. The color is no longer fixed: `dust()` asks for the biome at that X from `WorldGenerator.biome_at_world_x()` and uses its `grass_color` lightened by 35 % (green in meadow, reddish in red forest, whitish in snow); without a generator it falls back to the previous toasted gray.
 - Crates (`scripts/world/breakable_block.gd`): `fx.crate_hit(pos)` throws 6 wood splinters (streak texture aligned to velocity) plus a little dust on every sword hit. `fx.crate_break(pos)` creates a `SpriteFusionCrate` (see below) and adds `shake(1.2, 0.09)`. Both receive the crate's center (`global_position + (8,-8)`) and are called through the `fx` group with `has_method`, so a crate still works without the node.
-- Parry: `fx.parry()` fires the Sprite Fusion `impact` clash (see the last section) plus a floating `PARRY!`, `shake(1.2, 0.1)` and a warm flash at alpha 0.16. It is triggered by the player when the just-raised guard stops a frontal hit (`parry_window`, 0.2 s, with a 0.3 s cooldown), and by the no-honour warrior with its ice-cyan tint.
-- Window-open notice: `fx.parry_ready()` releases 4 small gold sparks with no text or shake, to read the timing (it keeps the old `_burst`, not the impact).
+- Parry: `fx.parry(pos, tint, aim)` fires the Sprite Fusion `impact` clash with directional guard arc, rejection streaks and lingering embers (`SpriteFusionParry.play(pos, aim)`); `aim` points from the guard to the attacker. Player: gold, `PARRY!` popping at 12 px, `shake(2.0, 0.13)`, warm flash 0.26 and a 2-frame hitstop (`_hit_stop(2)`, guarded against pause and already frozen clock). No-honour warrior: cyan tint, smaller `PARRY!` at 10 px, `shake(0.9, 0.1)`, flash 0.12 and no hitstop. Player reaction is a gold sprite flash (`animated_sprite.modulate`) and 2-3 px recoil on `sprite_pivot.position.x`; the hit itself is unchanged (`parry_window` 0.2 s, `parry_cooldown` 0.3 s, refund 30, `parried`).
+- Window-open notice: `fx.parry_ready(pos, tint, aim, duration)` draws a persistent directional guard arc closing over the real window (player 0.2 s; no-honour warrior `minf(parry_window, 0.22)`), no text, shake or flash.
+- Normal block: `fx.block(pos, tint, aim)` draws a short muted steel arc and sparks (0.15 s) with no text, shake or flash, so a perfect parry reads apart from a plain block.
 - Critical: `fx.enemy_hit(pos, damage, critical)` with `critical = true` switches to 14 gold sparks + 6 white, a 12 px amber number and `shake(1.0, 0.06)`. `_number()` accepts an optional font size (9 by default).
 - Burn tick: `fx.burn_tick(pos, damage)` throws 3 small embers and a decimal orange number. `EnemyBase._apply_dot_damage()` calls it every 1 s, so burn damage is visible even though the sprite does not flash.
 - Enemy death: since 2026-11-26 the burrito comes from `scripts/fx/spritefusion_blood.gd` (see the blood bullet below) plus a light spark burst and `shake(1.4, 0.12)`. `_burst()` still accepts `gravity`, `radius`, `spread` and `align_to_velocity` for the other effects.
@@ -246,8 +247,9 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   and gas).
 - **Who draws what**: `fx.poison_pool(ground, lifetime, size)` creates the pool (world space,
   `z_index` 3, under the slash's 4); the aura is created by the poisoned body so it moves
-  with it. Both check `fx.poison_vfx_enabled()`, which reads `VfxSettings.poison_enabled`
-  (`[vfx] poison` in `user://settings.cfg`); the status keeps ticking with the VFX off.
+  with it. Both check `fx.poison_vfx_enabled()`, true only in High graphics quality
+  (T-0190; the old `VfxSettings.poison_enabled` switch is gone); the status keeps
+  ticking in Low.
 - **Ticks**: `fx.poison_tick(pos, damage)` throws a small green bubble burst and the decimal
   number in the acid palette, so it reads apart from the orange burn tick.
 - **Boss hazards (2026-12-04, T-0152; FX 2026-12-06; reworked 2026-12-16, T-0174/T-0175)**:
@@ -266,9 +268,22 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   spawns denser, tighter puffs with four disc layers per puff at lower, varied opacity. `PoisonCloud` keeps layered gas lobes for the small burst.
   `PoisonPuddle`'s telegraph is `CPUParticles2D` emitting `PoisonBubbleTexture` bubbles (the
   Sprite Fusion recipe's palette, ring and highlight) across the spawn zone (no ring, no
-  square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working with **Poison effects** off — only the drawing
+  square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working in Low quality — only the drawing
   checks `fx.poison_vfx_enabled()`. The wizard's spore aura is a `CPUParticles2D` child of
   the body, same white-pixel trick as the summons' dark fire.
+- **Ice crystal telegraph and snow arena (T-0204)**: the crystal cluster of the frost
+  wizard no longer draws a floor ring; `IceCrystal` emits `TelegraphSparkles` (30
+  `CPUParticles2D` star sparkles in white/pale cyan rising from the spot) during the
+  1.1 s warning, stopped when the crystals erupt or a parry closes it. In the snow castle
+  the arena gets `ArenaSnow` (white drifts, clumps, icicles and sparkles over the floor and
+  ledges, static `_draw` at z = -1) and a heavy snowfall particle emitter (170 flakes,
+  wind and stronger fall). Both skip drawing when `elemental_vfx_enabled()` is false (Low
+  Graphics quality).
+- **Venom fan (T-0202)**: `PoisonFan` (`scripts/fx/poison_fan.gd`, created by
+  `VenomBloomPassive`) draws a soft acid wedge, an outer arc and 11 bubble particles
+  (`PoisonBubbleTexture`) flying outward across ±65° up to 11.25 m (180 px), with short
+  trails and fade in 0.5 s. It is skipped when `fx.poison_vfx_enabled()` is false (Low
+  Graphics quality); the poison state on enemies still applies.
 - **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves
   `/tmp/poison_shots/*.png` at 0.1/0.6/0.9/1.4 s (`xvfb-run -a godot --path . --script
   res://tools/poison_shot.gd`). It is how the pool width, the gas density and the band
@@ -337,11 +352,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   leaves a screen without fireflies and nothing is created or freed.
 - **Swaying grass**: it was born inside `Fireflies` in T-0182 and moved to its own node in
   T-0183 (`scripts/world/swaying_grass.gd`); see **Swaying grass across the world** below.
-- **Cost and toggles**: one `_draw()` with ~26 rects per frame, count × `density` ×
-  `GameSettings.particle_scale()`; **Fireflies at night** in
-  Settings → video (`VfxSettings.fireflies_enabled`, `[vfx] fireflies`, EN/ES).
+- **Cost and quality**: one `_draw()` with ~26 rects per frame, count × `density`;
+  follows **Graphics quality** (High draws them, Low fades them out, T-0190; the old
+  **Fireflies at night** switch is gone).
 - **Review**: `tools/fireflies_shot.gd` runs the cycle, captures `/tmp/fireflies_shots/`
-  at night, with the toggle off and back in daytime, and prints the pool, the view and the
+  at night, in Low quality and back in daytime, and prints the pool, the view and the
   first homes (`xvfb-run -a godot --path . --script res://tools/fireflies_shot.gd`).
 
 ## Swaying grass across the world (2026-12-16, T-0183)
@@ -356,6 +371,20 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   It follows the real `ground_y_at()` per tile and draws at `z_index` 0, behind the player
   and entities. All visible blades (recipe's front 25 % included) draw in that layer, no
   particles and no stored nodes.
+- **Biome tint (2026-12-18, T-0188)**: each tile asks
+  `WorldGenerator.biome_color_at_world_x(x, "grass")` (the same blended
+  `Biome.grass_color` as the ground) and builds the four blade tones as
+  `tint.darkened(1 - GRASS_SHADES[tone])` with `[0.16, 0.24, 0.34, 0.46]`, so the blades
+  keep their dark-to-tip ramp in meadow green, red forest, snow, desert sand and cemetery
+  purple. Without a world (probes) the recipe `GRASS` greens remain.
+- **Cost (2026-12-18, T-0189)**: the tint is asked per visible tile every frame.
+  `WorldBiomes._biome_counts_at_tile()` used to walk the 257-block transition window on
+  every call, so `_draw()` took ~36 ms/frame in the open world (~34 ms only in tint).
+  Counts are now cached per tile in `_counts_cache` (8192 entries): grass costs ~2.4 ms
+  and a 60-frame probe in Snow went from 20 to ~90 fps.
+- **Quality (2026-12-18, T-0191)**: `swaying_grass` follows Graphics quality like the
+  other ambient FX: in Low it hides itself, clears the bent blades and skips `_draw()`;
+  switching back to High shows it again in the next frame.
 - **Player push**: blades near the player's feet (22 px radius, 24 px feet tolerance) part
   away from the body with a damped spring (`PUSH_BEND` 10 px, stiffness 140, damping 16).
   They also flatten up to 40 % while walked through and spring back when the player leaves;
@@ -389,6 +418,38 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   ground height (shorter 24 px banks), so it no longer floats over ledges or sinks
   into steps on height changes; the bank height dropped from 44 to 24 px.
 
+## Cemetery rain (2026-12-18, T-0203)
+
+- **Effect**: the free (MIT) `rain` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/rain, source in
+  `assets/vfx/spritefusion/rain.ts`), ported to `scripts/world/spritefusion_rain.gd`
+  (`SpriteFusionRain`). Slanted drops fall in three depths, splash into short crowns and
+  rings on the wet ground, throw little droplets and leave a light mist along the floor.
+  The recipe palette and counts are unchanged: 230 far, 120 mid and 34 near drops,
+  speeds 760/1050/1450 px/s with the -0.22 slant; the far layer evaporates above the
+  ground, the near layer always splashes and the mid layer rolls 60 %. One world pixel is
+  one recipe pixel in the 768x432 viewport (2 screen px at the 1536x864 window).
+- **Always in the cemetery**: `Biome.rain_density` (0 = none, 1 = full pool) is 1.0 in
+  `cementerio.tres` and 0 in the other four biomes. `WorldBiomes.rain_density_at_world_x()`
+  blends it over the same ±`biome_transition_tiles` window as fog and ambient, through
+  `WorldGenerator.rain_density_at_world_x()`; `SpriteFusionRain` thins its pool per column
+  with a fixed per-drop roll, so the rain fades at the seam and never falls outside the
+  cemetery. It is independent from `ambient` and `fog_density`: the cemetery keeps its
+  purple leaves and mist. Day or night does not matter, and the layer is hidden inside
+  the castle/dungeon with `biome_particles`.
+- **World space and ground**: fifth emitter in `BiomeParticles` (`node rain`, after
+  `fog`), drawn with one `_draw()` in world coordinates. The visible rect is refreshed
+  every 0.1 s; ground is cached per 16 px tile via `ground_y_at()` (bottom of the view
+  fallback). Entering the rain or a teleport (> 768 px) re-scatters the pool in the new
+  view, and ground splashes follow each column's real surface instead of the screen
+  bottom. Outside the rain the node skips updates and ground queries.
+- **Quality**: follows Graphics quality (T-0101). Low keeps half the drops (per-drop
+  roll) and a thinner mist; it does not remove the rain. There is no own Settings
+  checkbox, like the fog and the other ambient layers.
+- **Review**: not run in Godot yet (no F5). Check in the cemetery that rain fills the
+  view over the purple leaves and fog, fades at the biome seam, never enters the castle,
+  and still falls (sparser) in Low quality.
+
 ## Parry impact (2026-12-04, T-0153)
 
 - **Effect**: the free (MIT) `impact` recipe from Sprite Fusion
@@ -404,15 +465,28 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   this frame rate is a single blink, so the parry holds it **4 frames**, thinning out; its
   ring is drawn thick against a 2× pixel grid, so at one world pixel it is now **1 px and
   ember-coloured** and closes at 0.16 s, otherwise it read as a bubble around the player.
-- **Colour**: `tint` (transparent = default) rebuilds the recipe's six tones from it, exactly
-  like the old bursts did: gold for the player, ice cyan (`no_honour_warrior.PARRY_TINT`)
-  for the enemy. `PARRY!`, `shake(1.2, 0.1)` and the warm flash at 0.16 are unchanged;
-  `parry_ready()` keeps its small `_burst`.
-- **Cost**: ~50 pixels of star, a ~100-pixel ring and 18 sparks drawn for 0.3 s;
-  `GameSettings.particle_scale()` cuts the sparks on low quality.
-- **Review**: `tools/parry_shot.gd` fires the parry on the real player (gold at 1×, cyan and
-  2×) and saves `/tmp/parry_*.png`; `xvfb-run -a godot --path . --rendering-driver opengl3
-  --script res://tools/parry_shot.gd`. It is how the star hold and the ring were tuned.
+- **Colour**: `tint` (transparent = default) rebuilds the recipe's six tones from it:
+  gold for the player, ice cyan (`no_honour_warrior.PARRY_TINT`) for the enemy.
+- **Directional parry layers (2026-12-18, T-0201)**: `SpriteFusionParry.play(pos, aim)`
+  now aligns a larger star, a ~90° guard arc in front (`0.22 s`), rejection streaks
+  thrown along the blow, a wider ring (`0.20 s`), longer spark trails and lingering embers
+  with `aim`; `fx.parry()`/`parry_ready()`/`block()` pass the real attacker direction.
+  `ParryCue` (`scripts/fx/parry_cue.gd`) handles the persistent window arc and the muted
+  0.15 s normal-block arc. Player reaction adds the gold body flash, 2-3 px recoil,
+  `PARRY!` scale pop, `shake(2.0, 0.13)`, flash 0.26 and a 2-frame hitstop; enemy parry
+  keeps cyan at lower shake/flash with no hitstop.
+- **Fit to the character (2026-12-18, T-0201 follow-up)**: the impact is drawn at
+  `size` 0.7 (range 0.4-2.0) and `fx.parry()` sets that size explicitly, so the star, arc,
+  ring and embers match the ~50 px character sprite without covering it. The player
+  anchors parry, block and the window cue at `global_position + PARRY_FX_OFFSET` (0, 2),
+  the torso, instead of the old -26 px point above the sprite; the player `PARRY!` notice
+  moves to -26 px from that new anchor so it stays above the head. Enemy parries keep
+  their own anchor and lighter text. `tools/parry_shot.gd` uses the new anchor.
+- **Cost**: star, guard arc, 14-34 sparks (quality-scaled), shards, ring and embers drawn
+  for up to 0.36 s; `GameSettings.particle_scale()` cuts the sparks on low quality.
+- **Review**: `tools/parry_shot.gd` captures gold 1×/2×, cyan enemy, window and block
+  sequences to `/tmp/parry_*.png` and runs a guard-path check (health, stamina, FX calls);
+  `xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/parry_shot.gd`.
 
 ## Storm lightning, energy and the electric shock (2026-12-10, T-0161)
 
@@ -437,11 +511,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   damage flash. `FX.damage_flash()` takes optional `hold` and `fade` so the strike can keep
   its own cold flash (alpha 0.6*k, hold 0.06 s, fade 0.55 s) longer. It never fights a
   paused tree or a frozen clock, never stacks (each impact restarts the tween) and does
-  nothing with the lightning toggle off. No DOT and no extra lock: the cost is the hit and
+  nothing in Low graphics quality. No DOT and no extra lock: the cost is the hit and
   the lost half second of reading.
-- **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
-  `[vfx] lightning`, EN/ES). Attacks keep their damage, timing and hit tests with it off;
-  only the drawing and the flash go.
+- **Quality**: follows **Graphics quality** (T-0190; the old **Lightning effects**
+  switch is gone). High draws it, Low hides it; attacks keep their damage, timing and
+  hit tests in Low, only the drawing and the flash go.
 - **Not verified in-engine**: closed without running Godot (repo rule). Parse, shader
   compile and feel are for the F5 inside a red-forest castle.
 
@@ -459,7 +533,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   (first 1.15-1.5x, later 0.85-1.1x), 60 ground plasma streaks (halved on low quality),
   smoke, dust, a scorch oval that cools to soot over 2.2 s and crawling floor arcs. It
   shakes the camera (0.5*k, 0.12 s) and calls `damage_flash(cold white, 0.6*k, hold 0.06,
-  fade 0.55)`. FX are skipped with the `Lightning effects` toggle off.
+  fade 0.55)`. FX are skipped in Low graphics quality.
 - **Node** (`lightning_strike.gd`, `LightningStrike`): single floor warning ring with
   rising sparks for `telegraph_time` (0.2 s in both phases; ring and cloud start together
   in `_ready()`), feet-based hit test (radius 22 px + 4 px tolerance) and a `struck`
@@ -471,8 +545,8 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   impacts so sparks bounce on the floor; `play_chain` detects floor points (same y) and
   draws hopping arcs instead of straight links.
 - **Beam gone**: `SpriteFusionEnergy` keeps only `charge`; its beam mode and the
-  horizontal ray attack left the storm wizard. The `Lightning effects` toggle still
-  gates every drawing and the flash, never the damage.
+  horizontal ray attack left the storm wizard. Graphics quality still gates every
+  drawing and the flash (Low hides them; T-0190), never the damage.
 
 ## Storm sky strike polish and blindness (2026-12-16, T-0184 follow-up)
 
@@ -512,16 +586,17 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   damage, the pull and the timings keep working with the effects off.
 - **Robe hue**: the fire and frost wizards reuse storm_robe.gdshader with the destination
   window moved to orange (.02-0.09) and pale cyan (.48-0.55); no new shader.
-- **Toggle**: Settings -> video **Elemental boss effects** (VfxSettings.elemental_enabled,
-  [vfx] elemental, EN/ES). One switch covers fire, frost and void.
+- **Quality**: follows **Graphics quality** (High draws the fire, frost and void kits,
+  Low hides them; T-0190; the old **Elemental boss effects** switch is gone).
 
 
 ## Boss FX — recetas de Sprite Fusion (2026-12-15, T-0172)
 
 - **Hielo** (`ice.ts`, MIT -> `SpriteFusionIce`): `ice_spikes.gd` usa `spikes`;
-  `ice_nova.gd` usa `nova` (carga, anillo, escarcha y cristales); las ráfagas de
-  `ice_wizard.gd` usan `crystals` con final `shatter`; `player_freeze.gd` usa
-  `freeze` (caparazón facetado, pinchos, grietas por salto y estallido al tercero).
+  `ice_nova.gd` usa `nova` (carga, anillo, escarcha y cristales); `ice_crystal.gd`
+  y las ráfagas de `ice_wizard.gd` usan `crystals` con final `shatter`;
+  `player_freeze.gd` usa `freeze` (caparazón facetado, pinchos, grietas por salto
+  y estallido al tercero).
 - **Fuego** (`fire.ts`, `embers.ts`, MIT -> `SpriteFusionFire`, `SpriteFusionEmbers`):
   aura del mago con `embers` siguiéndolo; ráfagas, charco de brasas
   (`ember_puddle.gd`) y fuego oscuro de los caballeros (`basic_wizard.gd`) con
@@ -533,7 +608,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   ×2 de la raíz no duplique píxeles; se omite el buffer de luz como en los ports
   de veneno y sangre. Todos los daños, tiempos, parry y toggles quedan igual.
 - Sin receta de Sprite Fusion (documentados en `docs/boss-fx-audit.md`):
-  `summon_portal.gd`, `frost_wave.gd`, `ember_orb.gd`, `poison_orb.gd` y
+  `summon_portal.gd`, `ember_orb.gd`, `poison_orb.gd` y
   `poison_cloud.gd`. `--check-only` limpio y probe headless OK; sin F5.
 
 ## Hielo: pinchos que dañan, FX al suelo y freeze por saltos (2026-12-15, T-0173)
@@ -545,5 +620,120 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   silueta alfa del frame actual del `AnimatedSprite2D` (máscara en píxeles de mundo),
   sigue al jugador con `follow_target()` y estalla al romperse.
 - `player.gd`: `apply_freeze()` no caduca por tiempo; dura hasta romperlo con 2-5
-  saltos aleatorios (`FREEZE_JUMPS_MIN/MAX`). `frost_wave.gd` e `ice_nova.gd` lo usan.
+  saltos aleatorios (`FREEZE_JUMPS_MIN/MAX`). `ice_nova.gd` lo usa.
 - `--check-only` limpio + probe headless OK; sin F5.
+
+## Hielo: sin proyectil, pinchos sin freeze y salto reducido (2026-12-18, T-0195)
+
+- `ice_wizard.gd/.tscn`: fuera la onda de escarcha (`frost_wave.gd/.tscn/.uid` borrados);
+  la rotación queda nova (~30 %) o pinchos, más el repel heredado.
+- `ice_spikes.gd`: los pinchos y sus cristales solo dañan; ya no llaman a `apply_freeze()`.
+- `ice_nova.gd`: el radio de la explosión sigue congelando al jugador alcanzado.
+- `player.gd`: `_frozen` bloquea `_try_attack()` (melee y pases de ataque); el salto
+  conserva solo `FREEZE_JUMP_FACTOR` 0.05 (95 % menos) mientras está congelado y sigue
+  rompiendo el caparazón con 2-5 saltos. `is_frozen_now()` expone el estado.
+- `BowPassive.gd`: no dispara flechas mientras el jugador está congelado.
+
+## Hielo: cristales en el mapa con congelación al salir (2026-12-18, T-0196)
+
+- `ice_crystal.gd`: runa dibujada 1.1 s, luego `SpriteFusionIce.setup_crystals(..., "shatter", 2.5)`
+  durante 3 s. Al abrir congela con `apply_freeze()` si el jugador está dentro; después
+  solo aplica daño de contacto (2 cada 0.5 s) por `take_damage_from`. Máximo 3 activos,
+  el más viejo se rompe antes; parry perfecto lo rompe antes y la muerte del mago los cierra.
+- `ice_wizard.gd`: nuevo cast `CAST_CRYSTAL` (~40 %, nova ~30 %, pinchos el resto);
+  `_spawn_crystal()` lo coloca en el suelo bajo el jugador como el charco de veneno.
+- `--check-only` y probe headless no ejecutados en esta tarea; sin F5.
+
+## Hielo: orbe lento azul con estela y trayectoria (2026-12-18, T-0198)
+
+- `frost_orb.gd/.tscn`: `FrostOrb` recolor azul del orbe de píxeles con halo de
+  `poison_orb.gd` (paleta `CORE`/`BODY`/`RIM`/`TRAIL` azul), con estela
+  `CPUParticles2D` azul y línea `Line2D` de trayectoria. Vuelo recto lento a 60 px/s (T-0204; era 140),
+  **4 de daño** + `apply_freeze()` al impactar; guardia, parry y golpes del jugador lo
+  rompen y caduca a los 3,5 s. El dibujo y la estela respetan el toggle elemental.
+- `ice_wizard.gd/.tscn`: vuelve `projectile = frost_orb.tscn` (un solo orbe por disparo,
+  `burst_count = 1`, `burst_spread_deg = 0`). Rotación: cristales ~35 %, orbe ~20 %,
+  nova ~25 %, pinchos el resto (~20 %), más el repel heredado. `frost_wave` sigue borrado.
+- Sin comandos de Godot ni F5 en esta tarea.
+## Mago de tormenta: dash y nube fija en todo el cielo (2026-12-17, T-0186)
+
+- **Fuente**: `movement.ts` (MIT, `https://www.spritefusion.com/pixel-art-vfx/movement`),
+  ahora en `assets/vfx/spritefusion/`. Solo se porta `dash`; `blink` queda sin usar.
+- **`SpriteFusionMovement`** (`scripts/fx/spritefusion_movement.gd`): `play_dash(from_x,
+  to_x, ground_y, seconds)`. Traza en pixeles de mundo (`PX` 2, `top_level` para no
+  heredar el x2 del jefe): espera 0.12 s (`D0`), desliza con `1 - (1-u)^1.6`, deja
+  fantasmas de la silueta de la receta (12x30, cada 44 px, 0.4 s), 4 lineas de friccion
+  cada 1/30 s (0.2 s), polvo y humo al salir y al frenar, chispas de derrape, marca de
+  neumon en el suelo, elipse+aro de salida (D0..D0+0.08 s) y glow azul de movimiento.
+  Se libera 1.2 s despues del final; solo se dibuja en calidad gráfica alta (T-0190).
+- **Jefe** (`electric_wizard.gd`): `CAST_DASH` (9) en el pool (no repite seguido). Al
+  elegir cast fija la linea hacia el jugador (o hacia el otro lado si la pared deja
+  <64 px), mira hacia ella y tinte cian `DASH_TELL`; a los 0.4 s de wind-up arranca
+  `_spawn_dash()` y el cuerpo avanza con la misma curva, clamp a la sala. No daña
+  (T-0195): es solo reposicionamiento, y mientras desliza `is_harmless_contact()` evita
+  tambien el golpe de contacto del cuerpo del jefe.
+- **Nube persistente** (`spritefusion_lightning.gd`): `play_storm_sky(half_width)` usa
+  el modo `CLOUD` y reutiliza las 4 capas de puffs con culling por camara y arcos
+  internos. `_draw_storm_backing()` (T-0194) pinta una masa solida detras de los puffs,
+  desde muy arriba hasta las capas altas y de lado a lado de la nube, para que no se vea
+  cielo por los huecos ni por encima; el jefe la pide con medio ancho de sala + 700 px,
+  asi que cubre todo el eje horizontal en cualquier posicion de camara. Desde T-0198 usa
+  el tono casi negro `CLOUD_DEEP` (0.008, 0.006, 0.02) y no `CLOUD_BACK` (el cuerpo de
+  los puffs): con el mismo tono, los puffs se fundian con el fondo y la nube parecia
+  desaparecer. El jefe la crea en `_ready()`
+  como hija del padre de la arena, centrada en la sala y apoyada en el suelo; vive todo
+  el combate y se libera en `_on_death()`. `warn_sky(x, s)` (al elegir `CAST_STRIKE` y
+  al crear cada `LightningStrike`) pulsa el brillo de toda la nube con foco en x;
+  `flash_sky(x)` (senal `struck`) la destella al caer el rayo.
+
+## Mago de tormenta: tres rayos a posiciones guardadas (2026-12-17, T-0187)
+
+- **Casteo de rayo del cielo** (`electric_wizard.gd`): `CAST_STRIKE` ya no tira un
+  triple rayo en un solo punto ni repite en fase 2. La secuencia arranca en el
+  **cast pick** (`_pick_cast()`, medio segundo antes del fotograma de impacto): cada
+  `strike_bolt_gap` 0.5 s guarda la X del jugador (clamp a la sala) tres veces (0.0,
+  0.5 y 1.0 s desde el pick) y cada punto se marca con un `LightningStrike` que avisa
+  `strike_telegraph` 1.0 s (ambas fases): los rayos caen a 1.0, 1.5 y 2.0 s desde el
+  pick en las posiciones guardadas. Exports fuera: `strike_second_gap`,
+  `strike_twice_in_phase_two`; nuevo `strike_bolt_gap`; `strike_telegraph` y
+  `strike_telegraph_phase_two` pasan a 1.0.
+- **Un solo rayo por punto** (`spritefusion_lightning.gd`): `play_strike(at, hit_delay,
+  seed, strokes = 3, with_clouds = true)`; `LightningStrike` pide `strokes = 1` y
+  `with_clouds = false` porque la nube persistente del jefe ya cubre toda la sala (antes
+  cada rayo superponia su nube local opaca y tapaba el aviso luminoso global).
+- **Nube**: `_warn_sky()` se refresca al guardar cada uno de los tres puntos y
+  `flash_sky()` destella en cada `struck`.
+
+## Mago de tormenta: optimizacion de rayos y nube (2026-12-17, T-0187 seguimiento)
+
+- **Redibujado acotado** (`spritefusion_lightning.gd`): `_process()` ya no llama a
+  `queue_redraw()` en cada fotograma renderizado; reconstruye comandos como mucho a
+  `REDRAW` = 1/30 s (`_redraw_wait`). La nube `Mode.CLOUD` en reposo baja a
+  `CLOUD_IDLE_REDRAW` = 0.1 s (10 fps: su deriva y respiracion son lentas); con
+  `_cloud_warn > 0`, `_cloud_flash > 0` o arcos activos vuelve a 30 fps, y
+  `warn_sky()` / `flash_sky()` fuerzan redibujado inmediato (`_redraw_wait = 0`).
+- **Nube mas barata por dibujo**: `_draw_storm_clouds()` recorre `_strike_clouds` por
+  capa sin asignar un Dictionary por puff y `_cloud_base_y(x)` lee la geometria base;
+  los arcos por puff bajan de ~17 a ~11 llamadas (rim trasero 4→3 trozos, rim 5→4,
+  interior 2→1).
+- **Particulas**: las estelas solidas de plasma/chispa usan `draw_line` (1 comando)
+  en vez del trazado pixel a pixel `_line` (hasta ~9 `draw_rect` por linea); mismo
+  aspecto al ser colores opacos.
+- **Casteo adelantado**: `_pick_cast()` lanza `_spawn_strike()` al elegir
+  `CAST_STRIKE` (0.5 s antes del fotograma de impacto); `_perform_attack()` deja ese
+  caso como no-op. La nube ya no duplica el aviso al pick. Sin F5.
+- **Pendiente**: F5 en un castillo de bosque rojo para ajustar brillo/velocidad del dash
+  y de la nube (sin ejecutar Godot por regla del repo).
+
+## Mago de tormenta: rayos más difíciles y cadena tras los rayos (2026-12-18, T-0197)
+
+- **Guardado tardío** (`electric_wizard.gd`): los rayos siguen cayendo a 1.0, 1.5 y 2.0 s
+  desde el pick (`FIRST_BOLT_TIME`) pero la posición del jugador se guarda solo
+  `strike_telegraph` 0.35 s antes de cada rayo (antes 1.0): el primer aro espera
+  `FIRST_BOLT_TIME - warning` y los aros salen a 0.65, 1.15 y 1.65 s.
+- **Cargas y cadena** (`chain_nodes.gd` + `electric_wizard.gd`): cada rayo que cae llama
+  a `_on_strike_struck()` y deja una carga en su punto mediante `ChainNodes.setup_live()`
+  y `add_charge()` (solo aro, chispas y núcleo, sin arcos). Al caer el tercero,
+  `connect_chain()` enlaza las cargas con `play_chain()` y empieza el aviso normal
+  (`chain_telegraph` 0.7 s); luego descarga spots y arcos con `chain_damage` 9. Cargas a
+  menos de 12 px comparten punto. Sin F5.

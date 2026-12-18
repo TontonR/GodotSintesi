@@ -140,58 +140,6 @@ metadata/locale_key = "settings.physics"
 [node name="Physics" type="CheckButton" parent="Margin/Content/Columns/Video/PhysicsRow"]
 layout_mode = 2
 
-[node name="PoisonRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="PoisonLabel" type="Label" parent="Margin/Content/Columns/Video/PoisonRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Poison effects"
-metadata/locale_key = "settings.poison"
-
-[node name="Poison" type="CheckButton" parent="Margin/Content/Columns/Video/PoisonRow"]
-layout_mode = 2
-
-[node name="FirefliesRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="FirefliesLabel" type="Label" parent="Margin/Content/Columns/Video/FirefliesRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Fireflies at night"
-metadata/locale_key = "settings.fireflies"
-
-[node name="Fireflies" type="CheckButton" parent="Margin/Content/Columns/Video/FirefliesRow"]
-layout_mode = 2
-
-[node name="LightningRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="LightningLabel" type="Label" parent="Margin/Content/Columns/Video/LightningRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Lightning effects"
-metadata/locale_key = "settings.lightning"
-
-[node name="Lightning" type="CheckButton" parent="Margin/Content/Columns/Video/LightningRow"]
-layout_mode = 2
-
-[node name="ElementalRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="ElementalLabel" type="Label" parent="Margin/Content/Columns/Video/ElementalRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Elemental boss effects"
-metadata/locale_key = "settings.elemental"
-
-[node name="Elemental" type="CheckButton" parent="Margin/Content/Columns/Video/ElementalRow"]
-layout_mode = 2
-
 [node name="DebugRow" type="HBoxContainer" parent="Margin/Content/Columns/Video"]
 layout_mode = 2
 theme_override_constants/separation = 10

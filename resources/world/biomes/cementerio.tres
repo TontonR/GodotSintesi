@@ -26,6 +26,7 @@ ambient = "leaves"
 ambient_density = 0.35
 ambient_leaf_color = Color(0.5, 0.38, 0.62, 1)
 fog_density = 0.55
+rain_density = 1.0
 spawn_weight = 0.15
 min_distance_tiles = 3072
 terrain_amplitude_multiplier = 0.9

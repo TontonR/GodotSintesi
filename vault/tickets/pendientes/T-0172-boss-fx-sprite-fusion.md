@@ -40,5 +40,5 @@ cuatro modos de hielo, fuego normal/oscuro con follow y embers: OK. Sin F5.
 ## Pendiente
 
 F5 de Ruben para el visto bueno visual. FX que siguen sin receta propia:
-`summon_portal.gd`, `frost_wave.gd`, `ember_orb.gd`, `poison_orb.gd` y
+`summon_portal.gd`, `ember_orb.gd`, `poison_orb.gd` y
 `poison_cloud.gd`.

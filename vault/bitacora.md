@@ -2296,3 +2296,309 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   (20/26/34/30, ±620 px) con culling de lo que queda fuera de cámara; fuera el
   rectángulo plano que la cortaba en vertical.
 - Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.
+
+## 2026-12-18 · `buffy` · Contador de día en el HUD (T-0193)
+- Añadido `UILayer/DayLabel` (`DAY 1` / `DÍA 1`) con `DayNightCycle.current_day()` y señal `day_changed`.
+- Ficheros: `scripts/world/day_night.gd`, `scripts/game.gd`, `scripts/game_settings.gd`, `docs/ui.md`, `docs/world.md`, `vault/`.
+
+## 2026-12-18 · `opencode` · Hielo: sin proyectil, pinchos sin freeze y salto reducido (T-0195)
+
+- Petición de Ruben: quitar la onda de escarcha del mago de hielo; los pinchos no deben
+  congelar; el freeze debe bloquear también el ataque y, mientras dura, el salto conserva
+  solo un 5 % de fuerza (se sigue rompiendo el bloque con 2-5 saltos); la nova sigue
+  congelando si su radio alcanza al jugador.
+- `ice_wizard.gd/.tscn`: fuera `projectile` y el cast de ráfaga; borrados
+  `frost_wave.gd/.uid` y `frost_wave.tscn`. Rotación: nova (~30 %), pinchos, repel.
+- `ice_spikes.gd`: solo daño; fuera `apply_freeze()`.
+- `player.gd`: `_frozen` bloquea `_try_attack()`; salto con `FREEZE_JUMP_FACTOR` 0.05;
+  `is_frozen_now()`. `BowPassive.gd`: no dispara congelado.
+- Docs (`enemies`, `player`, `fx`, `boss-fx-audit`) y vault al día. Rama
+  `fix/boss-hielo-ajustes`. Sin F5.
+
+## 2026-12-18 · `opencode` · Hielo: cristales en el mapa con congelación al salir (T-0196)
+
+- Petición de Ruben: que el mago de hielo siembre cristales por el mapa como el charco de
+  veneno; la congelación se da al salir y, si luego te chocas, solo hace daño.
+- `scripts/enemies/ice_crystal.gd`: runa 1.1 s, `SpriteFusionIce.setup_crystals` 3 s,
+  máximo 3 (el más viejo se rompe antes), parry y muerte lo rompen. Al abrir congela si el
+  jugador está dentro; después ticks de 2 cada 0.5 s solo con daño.
+- `scripts/enemies/ice_wizard.gd`: `CAST_CRYSTAL` (~40 %), nova (~30 %), pinchos; cría en
+  el suelo bajo el jugador con `_ground_y_at()`.
+- Docs (`enemies`, `fx`, `boss-fx-audit`) y vault al día. Rama `fix/boss-hielo-ajustes`.
+  Sin F5.
+
+## 2026-12-18 · `opencode` · Hielo: orbe lento azul con estela y trayectoria (T-0198)
+
+- Petición de Ruben: cambiar el proyectil lento que congela para que deje trayectoria y
+  sea prácticamente un recolor del proyectil brillante del mago de veneno, pero azul y lento.
+- `scripts/enemies/frost_orb.gd` + `scenes/enemies/frost_orb.tscn`: `FrostOrb`, recolor
+  azul del orbe de píxeles con halo de `poison_orb` (`CORE`/`BODY`/`RIM`), estela
+  `CPUParticles2D` azul y `Line2D` de trayectoria; vuelo recto lento (140 px/s), 4 de daño
+  + `apply_freeze()` al impactar, se destruye con golpes/guardia/parry y caduca a los 3,5 s.
+- `scripts/enemies/ice_wizard.gd` + `scenes/enemies/ice_wizard.tscn`: vuelve `projectile`
+  (un orbe, `burst_count = 1`, `burst_spread_deg = 0`) a la rotación (~20 %; cristales ~35 %,
+  nova ~25 %, pinchos resto); `frost_wave` sigue borrado.
+- Docs (`enemies`, `fx`, `boss-fx-audit`) y vault al día. Rama `fix/boss-hielo-ajustes`. Sin F5.
+## 2026-12-18 · `buffy` · Dificultad exponencial y más enemigos (T-0194)
+- `EnemyBase.difficulty_for()`: `1.06^(km) × 1.25^días × 1.15 noche`, tope 4×.
+- `WorldSpawns.enemy_count_multiplier()`: ramp × dificultad de distancia, tope ×3.
+- Ficheros: `scripts/enemies/enemy_base.gd`, `scripts/world/world_spawns.gd`, `scripts/world_generator.gd`, `tools/progression_probe.gd`, `docs/`, `vault/`.
+
+## 2026-12-18 · `buffy` · Sin topes y teleport a 500 m (T-0196)
+- Dificultad y enemigos sin tope; Teleport a 8000 px con salto al suelo del destino.
+- Ficheros: `scripts/enemies/enemy_base.gd`, `scripts/world/world_spawns.gd`, `scripts/world_generator.gd`, `scripts/player.gd`, `scripts/collectables/TeleportConsumable.gd`, `resources/teleport.tres`, `scripts/game_settings.gd`, `tools/progression_probe.gd`, `docs/`, `vault/`.
+## 2026-12-17 · `opencode` · Dash y nube fija del mago de tormenta (T-0186)
+
+- Petición de Ruben: añadir el dash del recipe `movement` de Sprite Fusion al boss de
+  rayo, hacer que la nube ocupe todo el cielo de la arena y que se ilumine como aviso
+  antes de un rayo del cielo.
+- `assets/vfx/spritefusion/movement.ts` (MIT) y `scripts/fx/spritefusion_movement.gd`:
+  portado solo `dash` con `play_dash(from_x, to_x, ground_y, seconds)`; fantasmas 12×30,
+  líneas de fricción, polvo/humo/chispas, marca de suelo, aro de salida y glow azul.
+- `scripts/enemies/electric_wizard.gd`: `CAST_DASH` (no repite seguido) con `dash_damage`
+  12, `dash_distance` 400, `dash_time` 0.2, tinte cian `DASH_TELL` y línea fijada al
+  elegir cast; nube persistente en `_ready()` y liberada en `_on_death()`.
+- `scripts/fx/spritefusion_lightning.gd`: `Mode.CLOUD`, `play_storm_sky()`, `warn_sky()`
+  y `flash_sky()`; capas de puffs escaladas al ancho de la sala y luz con foco.
+- Docs (`enemies`, `fx`, `boss-fx-audit`, README de recetas) y vault al día.
+  Rama `feat/rayo-dash-nube`. Sin F5.
+
+## 2026-12-17 · `opencode` · Tres rayos en posiciones guardadas (T-0187)
+
+- Petición de Ruben: los tres rayos del rayo del cielo no deben caer en el mismo sitio;
+  guardar la posición del jugador a 0.0, 0.5 y 1.0 s y tirar cada rayo en su posición
+  guardada a 1.0, 1.5 y 2.0 s.
+- `electric_wizard.gd`: `_spawn_strike()` guarda la X tres veces cada `strike_bolt_gap`
+  0.5 s y crea un `LightningStrike` por punto con `strike_telegraph` 1.0 s en ambas
+  fases; fuera `_second_strike()`, `strike_second_gap` y `strike_twice_in_phase_two`.
+- `lightning_strike.gd` / `spritefusion_lightning.gd`: cada rayo usa un solo trazo
+  (`strokes = 1`) y omite su nube local (`with_clouds = false`) para no tapar la nube
+  persistente; el aviso luminoso se refresca en cada guardado y destella en cada caída.
+- Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayo-dash-nube`. Sin F5.
+
+## 2026-12-17 · `opencode` · Guardado 0.5 s antes y rendimiento de rayos/nube (T-0187)
+
+- Petición de Ruben: adelantar medio segundo el guardado de cada posición y optimizar los
+  efectos de relámpago, sobre todo la nube persistente, que bajaban el rendimiento.
+- `electric_wizard.gd`: `_spawn_strike()` arranca en `_pick_cast()` (0.5 s antes del
+  fotograma de impacto); `_perform_attack()` deja el caso como no-op.
+- `spritefusion_lightning.gd`: redibujado acotado con `_redraw_wait` a 1/30 s y nube en
+  reposo a 10 fps (`CLOUD_IDLE_REDRAW`), 30 fps con aviso/destello/arcos; nube sin
+  Dictionary por puff y con menos arcos (~17 -> ~11 por puff); estelas de plasma/chispa
+  con `draw_line` en vez de `_line` pixel a pixel.
+- Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayo-dash-nube`. Sin F5.
+
+## 2026-12-18 — `opencode` — Césped con color de bioma y rata pegada al suelo (T-0188)
+
+- Petición de Ruben: el césped animado sigue sin cambiar de color según el bioma y la
+  rata de Forest's Might vuela en vez de ir por el suelo con el salto automático.
+- `world_generator.gd` / `swaying_grass.gd`: se trae el tinte de T-0185 (no estaba en
+  esta rama); cada tile consulta `biome_color_at_world_x(x, "grass")` y aplica la rampa
+  `GRASS_SHADES` sobre el color del bioma.
+- `forest_rat.gd`: `CharacterBody2D` con gravedad, máscara solo contra el mundo y
+  `Area2D` hija para morder; corre hacia la X del enemigo y sube escalones de 16 px con
+  `_try_step_up()` como el jugador. `FEET_OFFSET` corregido a 16 para que las patas
+  queden en el suelo.
+- `ForestForcePassive.gd`: la instancia se castea a `Node2D`; docs y vault al día.
+  Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
+
+## 2026-12-18 — `opencode` — Rendimiento del mundo abierto: caché de conteos de bioma (T-0189)
+
+- Petición de Ruben: el mundo abierto va a ~15 fps y el castillo a 240; mirar qué
+  consume tanto y probarlo en el juego real.
+- Sonda cargando la ranura 0 (Nieve, jugador inmortal): el `_draw()` del césped costaba
+  36 ms de 48; 34 ms eran `WorldBiomes._biome_counts_at_tile()` (257 casillas por
+  consulta × 48 tiles visibles × cada frame).
+- `world_biomes.gd`: caché `_counts_cache` por tile (tope 8192). Medición tras el
+  cambio: 20 -> ~90 fps (11 ms); el césped baja a ~2,4 ms. Resto: partículas de nieve
+  ~3 ms, filtro ~0,4 ms, `day_night` ~0,4 ms. Sonda temporal borrada.
+  Rama `feat/cesped-bioma-rata-suelo`. Sin F5 manual.
+
+## 2026-12-18 — `opencode` — Efectos opcionales atados a la calidad gráfica (T-0190)
+
+- Petición de Ruben: efectos de veneno, luciérnagas de noche, eléctricos y de jefes
+  elementales sin casillas propias; todos a la vez con Calidad gráfica.
+- `vfx_settings.gd`: fuera las 4 claves y setters. `fx.gd`: `_high_quality_fx()`
+  (HIGH) para veneno, rayos y kits elementales. `fireflies.gd`: sólo en calidad alta.
+- `settings_panel.gd/.tscn`: fuera las 4 filas; `game_settings.gd`: fuera sus textos.
+  `tools/fireflies_shot.gd`: alterna calidad baja/alta. Docs (`ui`, `fx`, `enemies`)
+  y vault al día. Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
+
+## 2026-12-18 — `opencode` — Césped animado oculto en calidad baja (T-0191)
+
+- Petición de Ruben: que el césped animado también desaparezca con los gráficos en Bajo.
+- `swaying_grass.gd`: `_process()` consulta `GameSettings.quality` y oculta el nodo en
+  LOW; limpia `_bend` y sale antes de `queue_redraw()`. En Alta vuelve solo.
+- `docs/fx.md` y vault al día. Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
+
+## 2026-12-18 — `buffy` — La cadena eléctrica daña por la línea (T-0192)
+
+- Petición de Ruben: en la cadena del boss eléctrico, no solo los puntos, también la
+  electricidad que los une debe hacer daño.
+- `chain_nodes.gd`: `arc_half_width` 8 px; en `_hit_player()` un golpe extra de
+  `damage` si los pies cruzan un segmento y ningún punto los alcanzó. Sin doble golpe.
+- `electric_wizard.gd` y `docs/enemies.md` al día. Rama `feat/cadena-electrica-dana`.
+  Sin F5.
+
+## 2026-12-18 — `buffy` — La nube de tormenta cubre todo el ancho y tapa lo de encima (T-0194)
+
+- Petición de Ruben: que la nube cubra absolutamente todo en horizontal y que arriba
+  de ella no se vea nada.
+- `electric_wizard.gd`: medio ancho de la nube = medio ancho de sala + 700 px.
+- `spritefusion_lightning.gd`: `_draw_storm_backing()`, masa `CLOUD_BACK` opaca detrás
+  y por encima de los puffs en `Mode.CLOUD`.
+- `docs/fx.md`, `docs/enemies.md` y vault al día. Rama `feat/nube-todo-ancho`.
+  Sin F5.
+
+## 2026-12-18 — `buffy` — El dash del mago eléctrico no hace daño (T-0195)
+
+- Petición de Ruben: el dash del boss eléctrico es solo reposicionamiento; sin daño
+  directo ni de contacto.
+- `electric_wizard.gd`: fuera `dash_damage` y `_hit_player_with_dash()`; añade
+  `is_harmless_contact()` con `_dash_active`. `enemy_base.gd` + `player.gd`: el
+  contacto genérico salta cuerpos inofensivos ahora mismo.
+- Docs (`enemies`, `fx`, `player`) y vault al día. Rama `feat/dash-sin-dano`.
+  Sin F5.
+
+## 2026-12-18 — `buffy` — Rayos más difíciles y cadena de cargas (T-0197)
+
+- Petición de Ruben: los 3 rayos son demasiado fáciles de esquivar (guardar posición
+  bastante más posterior) y cada rayo debe dejar una carga que se conecte en cadena
+  cuando acaben los rayos.
+- `electric_wizard.gd`: `strike_telegraph` 0.35 s (ambas fases), primer aro retrasado
+  para mantener 1.0/1.5/2.0 s; `_on_strike_struck()` añade carga y conecta al tercer rayo.
+- `chain_nodes.gd`: modo live `setup_live/add_charge/connect_chain`; sin arcos hasta
+  conectar, luego aviso y descarga normales. T-0195/T-0196 ya estaban cogidos en otra
+  rama, por eso este es T-0197.
+- Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayos-cadena`. Sin F5.
+
+## 2026-12-18 — `buffy` — Las nubes vuelven a verse (T-0198)
+
+- Ruben: ya no hay nubes. Causa: `_draw_storm_backing()` de T-0194 usaba `CLOUD_BACK`,
+  el mismo tono que el cuerpo de las capas 0 y 1 de puffs; sobre fondo oscuro los puffs
+  se fundían con el fondo.
+- `spritefusion_lightning.gd`: nuevo `CLOUD_DEEP` (0.008, 0.006, 0.02) en el fondo.
+- Docs (`fx`) y vault al día. Rama `fix/nubes-visibles`. Sin F5.
+
+## 2026-12-18 — `buffy` — Rama de fusión para pruebas de Ruben
+
+- Nueva rama `fusion/test-ruben` (sin tocar `main`) que une `fix/boss-hielo-ajustes`,
+  `feat/dia-hud` y `fix/nubes-visibles`; conflictos resueltos a favor de los cambios
+  nuevos de hielo en `docs/enemies.md`, y con ambos lados en `docs/fx.md` y vault.
+- Acuerdo: cada agente sigue desarrollando en su rama y, cuando un cambio esté
+  acabado, lo mergea en `fusion/test-ruben` (nunca commit directo a `main`).
+
+## 2026-12-18 · `buffy` · Objeto exclusivo del boss eléctrico: Storm Capacitor (T-0199)
+
+- Nueva pasiva `StormChargePassive` + `StormCharge` + `StormChargeBolt` y recurso
+  `resources/condensador_tormenta.tres`: cargas especiales que se pegan al enemigo
+  golpeado, buscan al enemigo sin carga más cercano a 12 m, disparan un proyectil a
+  30 m/s (50 % del ataque) que deja otra carga y forman una cadena al nacer cerca de
+  otras cargas (20 % del ataque una vez, el doble con carga). Medidas en metros (16 px).
+- Calidad nueva `Boss` en `Items.quality` con color cian en inventario y tooltip;
+  `electric_wizard.tscn` suelta Storm Capacitor al 100 %; debug KP2; textos EN/ES.
+- Docs (`passives`, `items`, `enemies`, `loot`, `ui`) y vault al día. Rama
+  `feat/objeto-boss-electricidad` (commit `aee8059`) mergeada en `fusion/test-ruben`
+  (conflictos de docs/vault resueltos conservando ambos lados). Sin F5.
+## 2026-12-18 — `buffy` — Nubes pasando de fondo en la arena del boss (T-0200)
+
+- Petición de Ruben: en las bossfights (cima del castillo) que se vean nubes pasar de
+  fondo, sin las montañas, para dar sensación de subida rápida.
+- `scripts/structures/castle/arena_clouds.gd`: `ArenaClouds` dibuja `cloud.png` en 3
+  filas con deriva izquierda (24/42/64 px/s) sobre `ArenaSky`, z = -5, bajo `Back`.
+- `dungeon_generator.gd`: `_update_arena_sky()` crea y configura el nodo. Docs
+  (`dungeon`) y vault al día. Rama `feat/nubes-fondo-arena`, mergeada en
+  `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 · `opencode` · Parry con impacto direccional, aviso y bloqueo (T-0201)
+
+- Petición de Ruben: el FX del parry es soso; investigación exhaustiva y plan completo +
+  hitstop de 2 frames. El id T-0199 ya estaba cogido en `fusion/test-ruben` (Storm
+  Capacitor), así que el ticket es **T-0201**.
+- Implementado: `SpriteFusionParry` direccional, `ParryCue` (ventana de 0.2 s y bloqueo
+  normal), `fx.parry/parry_ready/block`, reacción del jugador (destello dorado y
+  retroceso de 2-3 px) y aviso cian del guerrero apuntado al jugador.
+- Revisado con `tools/parry_shot.gd` (capturas 1×/2×/cian/ventana/bloqueo y comprobación
+  de la ruta real de guardia). Contratos intactos: daño, 0.2 s de ventana, 0.3 s de
+  cooldown, 30 de estamina y señal `parried`. Sin F5.
+- Rama `feat/parry-vfx` (commit `7a647ae`) mergeada en `fusion/test-ruben`; conflictos de
+  docs/vault resueltos conservando ambos lados y `resources/teleport.tres` conserva el
+  teleport de 500 m de la rama de fusión.
+
+## 2026-12-18 — `buffy` — El checkout principal se queda fijo en `fusion/test-ruben`
+
+- Petición de Ruben: en su carpeta del proyecto siempre la rama de integración
+  (`fusion/test-ruben`) para poder testear; los agentes desarrollan aparte y mergean.
+- Regla escrita en `AGENTS.md` y `vault/README.md`: los agentes trabajan en worktrees
+  enlazados (`.worktree-<slug>/`, añadido a `.gitignore`) y nunca cambian la rama ni
+  dejan cambios en la carpeta principal; lo acabado se mergea en `fusion/test-ruben`.
+- `vault/estado.md` actualizado con la norma. Sin F5.
+
+## 2026-12-18 · `opencode` · Fix parser de StormChargePassive (T-0199)
+
+- Error reportado: `Function "get_tree()" not found in base self` en
+  `StormChargePassive.gd`. La pasiva extiende `Collectable` → `Items` → `Resource`, donde
+  `get_tree()` no existe.
+- Añadido `_scene_tree()` desde `_player.get_tree()` y usado en `_find_target()`,
+  `_world_parent()` y `_vfx_enabled()`, con salida segura si `_player` no es válido.
+- Rama `fix/storm-passive-parser` en worktree enlazado `.worktree-fix-storm-parser`,
+  mergeada en `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 · `buffy` · Objeto exclusivo del boss de veneno: Venom Bloom (T-0202)
+
+- Pasiva `Boss` del Wizard of the Rot (`resources/venom_bloom.tres`, drop 100 %):
+  la estocada que daña a un enemigo lanza una vez por estocada un abanico de veneno
+  de 11,25 m y ±65° (11 partículas); los enemigos del cono reciben 4 dps / 4 s, sin
+  daño directo. Medidas en metros.
+- `VenomBloomPassive.gd`, `PoisonFan` en `scripts/fx/poison_fan.gd`, gancho
+  `on_player_melee_hit` en `PassiveItems`/`PlayerPassives` + `player.gd`, drop en
+  `poison_wizard.tscn`, debug KP2 y textos EN/ES.
+- Docs y vault al día; sin F5.
+
+## 2026-12-18 — `buffy` — Lluvia siempre en el cementerio (T-0203)
+
+- Petición de Ruben: que en el cementerio llueva siempre con la receta `rain` de Sprite
+  Fusion (https://www.spritefusion.com/pixel-art-vfx/rain). T-0202 ya estaba cogido por
+  Venom Bloom, así que el ticket es **T-0203**.
+- `assets/vfx/spritefusion/rain.ts` (MIT) guardada y portada a
+  `scripts/world/spritefusion_rain.gd` (`SpriteFusionRain`): gotas inclinadas en tres
+  profundidades, coronas/anillos en el suelo, gotitas y niebla baja, en world space y
+  siguiendo `ground_y_at()` por tile.
+- `Biome.rain_density` nuevo (cementerio 1.0, resto 0), mezclado en la transición en
+  `WorldBiomes.rain_density_at_world_x()` y `WorldGenerator.rain_density_at_world_x()`.
+- `BiomeParticles` crea el quinto emisor `rain`; se oculta con el clima en el castillo y
+  la calidad Baja reduce gotas y niebla sin apagarlo.
+- Docs (`fx`, `biomes`, `world`), README de recetas y vault al día. Rama
+  `feat/lluvia-cementerio`, mergeada en `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 · `buffy` · Ajustes del boss de hielo y arena nevada (T-0204)
+
+- Orbe de hielo: uno solo por ataque (`burst_count = 1` forzado en `_shoot_burst()` y en
+  `ice_wizard.tscn`) y mucho más lento (140 → 60 px/s; `frost_orb.gd` dura 6 s).
+- Nova de hielo: carga de 0.8 → 1.8 s (`nova_charge` / `charge_time`).
+- Cristal: fuera el círculo de aviso; `TelegraphSparkles` (30 estrellas de hielo) marca
+  la zona durante 1.1 s, se apaga al erupcionar o con parry y respeta Calidad gráfica.
+- Arena del boss de hielo: `ArenaSnow` (manta de nieve en suelo, masas laterales y
+  almenas de puertas) y nevada fuerte en `_spawn_arena_atmosphere()` (170 copos).
+- Docs (`enemies`, `fx`, `dungeon`) y vault al día; sin F5.
+
+## 2026-12-18 — `buffy` — Cierre del ajuste de parry de opencode (T-0201)
+
+- Se continúa el trabajo exportado de opencode en `fix/parry-fx-fit`: el efecto de parry
+  estaba demasiado subido y grande respecto al sprite del jugador.
+- `SpriteFusionParry.size` 1.0 → 0.7 (rango 0.4–2.0) y `fx.parry()` lo fija en 0.7.
+- `player.gd`: `PARRY_FX_OFFSET = (0, 2)` para parry, bloqueo y aviso de ventana (antes
+  -26 px, por encima del sprite); `PARRY!` pasa a -26 px desde el ancla para quedar sobre
+  la cabeza. `tools/parry_shot.gd` alineado con el nuevo ancla.
+- Capturas de opencode con `tools/parry_shot.gd` (1×/2×, cian, ventana, bloqueo y ruta
+  real) revisadas. Docs (`fx`, `player`), ticket T-0201, changelog y estado al día. Rama
+  `fix/parry-fx-fit`, mergeada en `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 — `buffy` — `fusion/test-ruben` a `main`
+
+- Petición de Ruben: traer primero `origin/main` (PR #19, movimiento y agarres) a
+  `fusion/test-ruben` y después fusionar todo en `main`.
+- Conflictos en `scripts/player.gd` y `scripts/fx.gd` resueltos conservando ambos lados:
+  `_apply_damage` con `attacker_position` y bloqueo por agarre; `fx.parry()` direccional
+  con `text` opcional y hitstop del jugador. `enemy_grab.gd` adapta su llamada a `parry`.
+- Merge en `main` publicado. Sin F5.
