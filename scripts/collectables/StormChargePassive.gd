@@ -5,7 +5,7 @@ extends PassiveItems
 ## nearest enemy without a charge and, when it finds one, fires a fast bolt
 ## from its own position; the bolt damages that enemy and leaves another charge.
 ## Bolts fire every second and never target an enemy that already carries a
-## charge (or that another bolt is already flying to, T-0206). Every second,
+## charge (or that another bolt is already flying to, T-0207). Every second,
 ## charges within range link into chains that damage every charged enemy once.
 ## Every distance and speed is authored in metres (1 m = 16 px, the same scale
 ## the HUD uses for the distance counter).
@@ -18,7 +18,7 @@ const CHARGE_OFFSET := Vector2(0.0, -22.0)
 @export_group("Storm charge")
 ## Seconds a charge stays stuck to its enemy. Hitting it again renews the timer.
 @export var charge_seconds: float = 6.0
-## Seconds between bolts from the same charge (1 s since T-0206).
+## Seconds between bolts from the same charge (1 s since T-0207).
 @export var fire_interval_seconds: float = 1.0
 ## Search radius, in metres, for an enemy without a charge.
 @export var seek_radius_m: float = 12.0
@@ -34,7 +34,7 @@ const CHARGE_OFFSET := Vector2(0.0, -22.0)
 @export var charged_chain_multiplier: float = 2.0
 ## Distance, in metres, between two charges that links them in a chain.
 @export var chain_range_m: float = 10.0
-## Seconds between chain pulses while there are linked charges (1 s since T-0206).
+## Seconds between chain pulses while there are linked charges (1 s since T-0207).
 @export var chain_interval_seconds: float = 1.0
 
 var _player: Node = null
@@ -42,7 +42,7 @@ var _player: Node = null
 var _charges: Dictionary = {}
 ## Bolts in flight, kept so unequipping the passive cleans them up.
 var _bolts: Array[StormChargeBolt] = []
-## Seconds until the next periodic chain pulse (T-0206).
+## Seconds until the next periodic chain pulse (T-0207).
 var _chain_timer: float = 0.0
 
 
@@ -149,7 +149,7 @@ func _remove_charge(id: int) -> void:
 	charge.queue_free()
 
 
-## Periodic chain pulse (T-0206): every `chain_interval_seconds`, the charges
+## Periodic chain pulse (T-0207): every `chain_interval_seconds`, the charges
 ## inside `chain_range_m` of each other are grouped into connected chains. Each
 ## chain with two or more charges is drawn and every enemy in it takes the chain
 ## damage once, doubled because it carries a charge.

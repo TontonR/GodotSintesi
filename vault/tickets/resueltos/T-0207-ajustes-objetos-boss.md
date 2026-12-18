@@ -1,4 +1,4 @@
-# T-0206 · Ajustes de Venom Bloom y Storm Capacitor
+# T-0207 · Ajustes de Venom Bloom y Storm Capacitor
 
 - **Estado:** `revision`
 - **Dueño:** `buffy`

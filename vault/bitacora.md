@@ -2611,7 +2611,7 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `progression_probe.gd` actualizado; docs (`enemies`, `world`) y vault.
 - Sin F5.
 
-## 2026-12-18 · `buffy` · Ajustes de Venom Bloom y Storm Capacitor (T-0206)
+## 2026-12-18 · `buffy` · Ajustes de Venom Bloom y Storm Capacitor (T-0207)
 
 - Petición de Ruben: Venom Bloom se activa siempre (no al golpear) con 20 % menos de
   área; Storm Capacitor lanza proyectiles cada segundo sin apuntar a enemigos con carga,

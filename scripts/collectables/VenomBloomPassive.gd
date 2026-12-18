@@ -2,7 +2,7 @@ class_name VenomBloomPassive
 extends PassiveItems
 ## Boss-exclusive passive dropped by the Wizard of the Rot (T-0202).
 ## When the stab (third combo hit) starts, a wide fan of poison is thrown
-## forward, whether the stab hits or misses (T-0206). Every enemy inside the
+## forward, whether the stab hits or misses (T-0207). Every enemy inside the
 ## fan gets the poison state, with no direct damage. Distances are authored in
 ## metres (1 m = 16 px, the HUD scale).
 
@@ -12,7 +12,7 @@ const PIXELS_PER_METER := 16.0
 const STAB_STEP := 3
 
 @export_group("Venom fan")
-## Fan reach in metres (9 m = 144 px, 20 % less than the old 11.25 m, T-0206).
+## Fan reach in metres (9 m = 144 px, 20 % less than the old 11.25 m, T-0207).
 @export var reach_m: float = 9.0
 ## Total fan opening in degrees (130 = ±65°).
 @export var spread_degrees: float = 130.0
@@ -35,7 +35,7 @@ func on_unequip(_player: Node) -> void:
 	_player = null
 
 
-## Every stab throws the fan forward, even if it hits nothing (T-0206).
+## Every stab throws the fan forward, even if it hits nothing (T-0207).
 func on_player_attack_started(player: Node, step: int, direction: Vector2) -> void:
 	_player = player
 	if step != STAB_STEP or not is_instance_valid(player) or not (player is Node2D):

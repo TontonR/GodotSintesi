@@ -20,12 +20,12 @@ _Item · pasiva · `Boss` · 2026-12-18_
 
 - **Carga especial**: se pega al enemigo golpeado (melee o proyectiles del jugador), lo
   sigue y dura 6 s; volver a golpearlo renueva el tiempo. Máximo una por enemigo.
-- **Búsqueda y disparo**: cada 1 s (T-0206) la carga busca al enemigo vivo sin carga más
+- **Búsqueda y disparo**: cada 1 s (T-0207) la carga busca al enemigo vivo sin carga más
   cercano a 12 m y le lanza un proyectil a 30 m/s; al impactar hace 50 % del ataque y deja
   otra carga (si no lo mata). Nunca apunta a un enemigo que ya lleva carga ni a uno al que
   ya vuela otro proyectil; si el objetivo recibe una carga mientras el proyectil vuela,
   el impacto hace daño pero no renueva ni aplica carga.
-- **Cadena**: cada 1 s (T-0206), las cargas a 10 m o menos entre sí forman cadenas
+- **Cadena**: cada 1 s (T-0207), las cargas a 10 m o menos entre sí forman cadenas
   (prácticamente permanente). Golpea una vez a cada enemigo enlazado con el 20 % del
   ataque, el doble (40 %) por llevar carga.
 - **Medidas en metros**: 1 m = 16 px (escala del HUD); las constantes se exportan en metros

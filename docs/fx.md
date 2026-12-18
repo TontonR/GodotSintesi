@@ -281,7 +281,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   Graphics quality).
 - **Venom fan (T-0202)**: `PoisonFan` (`scripts/fx/poison_fan.gd`, created by
   `VenomBloomPassive`) draws a soft acid wedge, an outer arc and 11 bubble particles
-  (`PoisonBubbleTexture`) flying outward across ±65° up to 9 m (144 px, T-0206), with
+  (`PoisonBubbleTexture`) flying outward across ±65° up to 9 m (144 px, T-0207), with
   short trails and fade in 0.5 s. It is skipped when `fx.poison_vfx_enabled()` is false (Low
   Graphics quality); the poison state on enemies still applies.
 - **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves

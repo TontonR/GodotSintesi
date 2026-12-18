@@ -2,7 +2,7 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
-## 2026-12-18 — Ajustes de Venom Bloom y Storm Capacitor (T-0206)
+## 2026-12-18 — Ajustes de Venom Bloom y Storm Capacitor (T-0207)
 
 - **Venom Bloom**: el abanico sale al empezar la estocada (tercer golpe), acierte o
   falle, una vez por estocada. Alcance 11,25 → **9 m** (20 % menos); ±65° y 11 partículas

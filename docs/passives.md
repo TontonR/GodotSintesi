@@ -153,7 +153,7 @@ All ranges and speeds are exported in **metres** (`PIXELS_PER_METER = 16`, the H
 and converted to world pixels. One charge per enemy, renewed by a new hit. Bolts fire
 every second and skip enemies with a charge or already targeted by a flying bolt; a bolt
 that lands on an enemy charged mid-flight deals damage but does not refresh the charge.
-Chains pulse every second while linked charges exist (T-0206). Requires no player slot and drops only from the electric
+Chains pulse every second while linked charges exist (T-0207). Requires no player slot and drops only from the electric
 boss (100 %, filtered out if already owned). In Low **Graphics quality** the damage and
 timings stay; the crackle/chain/impact drawing is skipped (High only, T-0190).
 
@@ -165,7 +165,7 @@ timings stay; the crackle/chain/impact drawing is skipped (High only, T-0190).
 
 `VenomBloomPassive` (`scripts/collectables/VenomBloomPassive.gd`) uses the
 `on_player_attack_started()` hook: the fan fires on every stab (third combo hit) as soon
-as the attack starts, whether it hits or misses (T-0206). Enemies inside the cone are
+as the attack starts, whether it hits or misses (T-0207). Enemies inside the cone are
 filtered by distance and angle and get the existing poison state (`EnemyBase.apply_poison`,
 no direct hit). The visual is `PoisonFan` (`scripts/fx/poison_fan.gd`: acid wedge, outer
 arc and the Sprite Fusion poison bubbles), skipped in Low Graphics quality while poison

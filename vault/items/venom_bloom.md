@@ -19,9 +19,9 @@ _Item · pasiva · `Boss` · 2026-12-18_
 > When the stab (third combo hit) starts, it releases a wide fan of poison 9 m forward (±65°), hit or miss: every enemy inside takes 4 poison per second for 4 s.
 
 - **Solo estocada** (tercer golpe del combo). El abanico sale **siempre** al empezar la
-  estocada, acierte o falle (T-0206); una vez por estocada.
+  estocada, acierte o falle (T-0207); una vez por estocada.
 - **Abanico**: 11 partículas de veneno hacia delante, 9 m de alcance (20 % menos que
-  los 11,25 m anteriores, T-0206) y ±65° de apertura (130° en total). El alcance se
+  los 11,25 m anteriores, T-0207) y ±65° de apertura (130° en total). El alcance se
   exporta en **metros** (1 m = 16 px, escala del HUD).
 - **Efecto**: todo enemigo dentro del cono recibe el estado de veneno existente
   (`EnemyBase.apply_poison`): 4 de daño por segundo durante 4 s. Sin daño directo.
