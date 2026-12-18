@@ -1730,7 +1730,6 @@ Formato de entrada:
 
 - `SpriteFusionAmbient` detecta la transición intacta → aplastada (`_sand_destroyed`) por columna donde `_cover_at()` es verdadero y genera `SandGrain` (máx. 40) justo en la columna destruida. Sin emitir desde entidades ni fuera del desierto. Sin F5.
 
-
 ## 2026-12-04 · `fusion-ruben-forge` · Arena más densa/lenta, spawns y sangre por enemigo
 
 - Arena FX: 3 granos por columna (`SAND_GRAIN_MAX = 180`), `SAND_PRINT_LIFE = 18.0` y `SAND_PRINT_FADE = 8.0`.
@@ -2206,7 +2205,6 @@ Formato de entrada:
 - Ficheros: `scripts/enemies/`, `scenes/enemies/`, `scripts/structures/castle/dungeon_generator.gd`, `scripts/world/dungeon_layer.gd`, `scripts/debug_tools.gd`, `scripts/player.gd`, `scripts/collectables/`, `resources/`, `assets/items/`, `assets/vfx/spritefusion/`, `docs/*`, `vault/*`.
 - Verificado con `--check-only`; sin F5 (el `.png` nuevo de Mucus Potion se importa al abrir el editor).
 
-
 ## 2026-12-15 — `buffy` — T-0172 FX de bosses con Sprite Fusion
 Toca `scripts/fx/spritefusion_{ice,fire,embers}.gd`, `scripts/enemies/{ice_spikes,ice_nova,ice_wizard,fire_wizard,ember_puddle,ember_orb,basic_wizard,poison_wizard,poison_puddle,void_wizard}.gd`, `scripts/player_freeze.gd`, `assets/vfx/spritefusion/*.ts`, `docs/{fx,boss-fx-audit}.md` y vault. Commit en `fix/boss-vacio-agujero-jorge`.
 
@@ -2602,3 +2600,13 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `_apply_damage` con `attacker_position` y bloqueo por agarre; `fx.parry()` direccional
   con `text` opcional y hitstop del jugador. `enemy_grab.gd` adapta su llamada a `parry`.
 - Merge en `main` publicado. Sin F5.
+
+## 2026-12-18 · `buffy` · Dificultad lineal con topes (T-0205)
+
+- Elegidas por Ruben: cantidad de enemigos "Suave" (desde ×0.5, +0.05/trozo, tope ×2.0
+  en el trozo 31) y stats "A" (distancia `1+0.02/km` máx ×2.0; días `1+0.06/día` máx
+  ×1.40; noche ×1.15; tope total ×2.5).
+- `EnemyBase.difficulty_for()` lineal con topes; `WorldSpawns.enemy_count_multiplier()`
+  solo rampa lineal (fuera `1.06^km`); exports y `world_spawner.gd` al día; probe
+  `progression_probe.gd` actualizado; docs (`enemies`, `world`) y vault.
+- Sin F5.

@@ -10,6 +10,19 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 - `enemy_grab.gd` pasa el texto de escape como cuarto argumento de `fx.parry()`.
 - `fusion/test-ruben` mergeado en `main` y publicado. Sin F5.
 
+## 2026-12-18 — Dificultad lineal con topes (T-0205)
+
+- **Cantidad de enemigos** (`WorldSpawns.enemy_count_multiplier`): lineal desde ×0.5,
+  +0.05 por trozo (`enemy_ramp_per_chunk`) y tope ×2.0 (`enemy_ramp_max_multiplier`),
+  alcanzado en el trozo 31 (~8 km). Fuera la multiplicación por `1.06^(km)`.
+- **Salud y daño** (`EnemyBase.difficulty_for`): `min(1 + 0.02×km, 2.0) ×
+  min(1 + 0.06×días, 1.40) × (1.15 noche)`, con **tope total ×2.5**; antes era
+  `1.06^(km) × 1.25^días × 1.15` sin tope.
+- `world_generator.gd`/`world_spawner.gd`: rampa por defecto 0.05 y tope 2.0.
+- `tools/progression_probe.gd` actualizado a la nueva fórmula y tope.
+- Docs (`enemies`, `world`) y vault al día. Rama `feat/dificultad-lineal-topes`,
+  mergeada en `fusion/test-ruben`. Sin F5.
+
 ## 2026-12-18 — Parry: encaje del impacto al sprite del jugador (T-0201)
 
 - Ajuste pedido por Ruben: el impacto se veía demasiado subido y grande respecto al
