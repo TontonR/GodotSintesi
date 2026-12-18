@@ -359,9 +359,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Aura and death**: a crackling-arcs child of radius 15 world px (scale 0.5 inside the
   ×2 root) freed on death; the death plays four impacts and a chain across the body, with
   no damage.
-- **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
-  `[vfx] lightning`). With it off every attack keeps its damage and timing; the drawing
-  and the screen flash go with it.
+- **Quality**: follows **Graphics quality** (`fx.lightning_vfx_enabled()`, High only,
+  T-0190; the old **Lightning effects** switch is gone). In Low every attack keeps its
+  damage and timing; the drawing and the screen flash go.
 
 ## Wizard of the Embers (desert variant, 2026-12-12, T-0163)
 
@@ -383,8 +383,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   0.45 s tick). Guard, parry and player hits destroy the orb with no coals.
 - **Damage is direct; there is no burn status on the player** (design option B in the
   ticket): fire is the column and the coals, not a DoT state.
-- **Toggle**: Settings → video **Elemental boss effects** (`VfxSettings.elemental_enabled`)
-  skips the drawing, never the damage.
+- **Quality**: follows **Graphics quality** (High draws the fire, frost and void kits,
+  Low hides them; T-0190; the old **Elemental boss effects** switch is gone), never the
+  damage.
 
 ## Wizard of the Frost (snow variant, 2026-12-12, T-0164)
 
@@ -399,7 +400,7 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   2), then spike crystals stay up (Sprite Fusion `ice.ts` `spikes`): **9 damage** and
   `apply_freeze()` if the player's feet (`_feet_offset`) are on a spike base (2026-12-15,
   T-0173: the old check used the body origin ~27 px above the floor and never hit).
-  Walking out is the dodge; the toggle is the shared **Elemental boss effects** switch.
+  Walking out is the dodge; the drawing follows the shared **Graphics quality** (T-0190).
 - **Frost nova** (`ice_nova.gd`): charges ~0.8 s, then releases an expanding ring (reach
   200 px) from the arena floor under the boss (T-0173: was the body centre, 20 px up) that
   snaps crystal clusters up along the ground. Anything caught inside the ring takes
@@ -412,7 +413,7 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   cracks the shell and the last one shatters it. Frozen targets take +40 % damage. The
   shell (`player_freeze.gd` + `SpriteFusionIce` `freeze`) is built from the knight's
   current sprite frame silhouette (alpha mask), follows the player and sits on its feet.
-- **Toggle**: the shared **Elemental boss effects** switch.
+- **Quality**: drawn only in High graphics quality (T-0190).
 
 ## Wizard of the Void (cemetery variant, 2026-12-12, T-0165)
 
@@ -431,7 +432,7 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Dark fire column** (`Cast.FIRE`): kept exactly as the base wizard's, so the kit keeps
   Jorge's full rotation; the old static rune (`black_hole.gd`) is gone.
 - **Bolt fan**: 2 bolts over 30° instead of 3, paying for the hole. Repel nova kept.
-- **Toggle**: the shared **Elemental boss effects** switch.
+- **Quality**: drawn only in High graphics quality (T-0190).
 
 ## Debug training dummy (2026-11-19)
 

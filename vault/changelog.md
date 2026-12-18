@@ -2,6 +2,19 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 - Efectos opcionales atados a la calidad gráfica (T-0190)
+
+- Petición de Ruben: los ajustes de efectos de veneno, luciérnagas de noche, efectos
+  eléctricos y efectos de jefes elementales no deben ser casillas aparte; se activan y
+  desactivan todos a la vez con Calidad gráfica (Alta los dibuja, Baja los oculta).
+- `vfx_settings.gd`: fuera las 4 propiedades, setters y claves `[vfx]`; quedan hojas y
+  físicas VFX. `fx.gd`: `_high_quality_fx()` alimenta `poison/lightning/elemental_vfx_enabled()`.
+  `fireflies.gd`: sólo visibles en calidad alta (consulta la calidad cada frame).
+- `settings_panel.gd/.tscn`: fuera las 4 filas y callbacks; `game_settings.gd`: fuera sus
+  claves de traducción. `tools/fireflies_shot.gd`: alterna calidad baja/alta.
+- Docs (`ui`, `fx`, `enemies`) y vault al día. Rama `feat/cesped-bioma-rata-suelo`.
+  Sin F5.
+
 ## 2026-12-18 - Rendimiento del mundo abierto: caché de conteos de bioma (T-0189)
 
 - Medido en el juego real (ranura 0, Nieve): `swaying_grass.gd::_draw()` costaba

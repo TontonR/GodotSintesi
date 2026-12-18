@@ -246,8 +246,9 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   and gas).
 - **Who draws what**: `fx.poison_pool(ground, lifetime, size)` creates the pool (world space,
   `z_index` 3, under the slash's 4); the aura is created by the poisoned body so it moves
-  with it. Both check `fx.poison_vfx_enabled()`, which reads `VfxSettings.poison_enabled`
-  (`[vfx] poison` in `user://settings.cfg`); the status keeps ticking with the VFX off.
+  with it. Both check `fx.poison_vfx_enabled()`, true only in High graphics quality
+  (T-0190; the old `VfxSettings.poison_enabled` switch is gone); the status keeps
+  ticking in Low.
 - **Ticks**: `fx.poison_tick(pos, damage)` throws a small green bubble burst and the decimal
   number in the acid palette, so it reads apart from the orange burn tick.
 - **Boss hazards (2026-12-04, T-0152; FX 2026-12-06; reworked 2026-12-16, T-0174/T-0175)**:
@@ -266,7 +267,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   spawns denser, tighter puffs with four disc layers per puff at lower, varied opacity. `PoisonCloud` keeps layered gas lobes for the small burst.
   `PoisonPuddle`'s telegraph is `CPUParticles2D` emitting `PoisonBubbleTexture` bubbles (the
   Sprite Fusion recipe's palette, ring and highlight) across the spawn zone (no ring, no
-  square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working with **Poison effects** off — only the drawing
+  square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working in Low quality — only the drawing
   checks `fx.poison_vfx_enabled()`. The wizard's spore aura is a `CPUParticles2D` child of
   the body, same white-pixel trick as the summons' dark fire.
 - **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves
@@ -337,11 +338,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   leaves a screen without fireflies and nothing is created or freed.
 - **Swaying grass**: it was born inside `Fireflies` in T-0182 and moved to its own node in
   T-0183 (`scripts/world/swaying_grass.gd`); see **Swaying grass across the world** below.
-- **Cost and toggles**: one `_draw()` with ~26 rects per frame, count × `density` ×
-  `GameSettings.particle_scale()`; **Fireflies at night** in
-  Settings → video (`VfxSettings.fireflies_enabled`, `[vfx] fireflies`, EN/ES).
+- **Cost and quality**: one `_draw()` with ~26 rects per frame, count × `density`;
+  follows **Graphics quality** (High draws them, Low fades them out, T-0190; the old
+  **Fireflies at night** switch is gone).
 - **Review**: `tools/fireflies_shot.gd` runs the cycle, captures `/tmp/fireflies_shots/`
-  at night, with the toggle off and back in daytime, and prints the pool, the view and the
+  at night, in Low quality and back in daytime, and prints the pool, the view and the
   first homes (`xvfb-run -a godot --path . --script res://tools/fireflies_shot.gd`).
 
 ## Swaying grass across the world (2026-12-16, T-0183)
@@ -448,11 +449,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   damage flash. `FX.damage_flash()` takes optional `hold` and `fade` so the strike can keep
   its own cold flash (alpha 0.6*k, hold 0.06 s, fade 0.55 s) longer. It never fights a
   paused tree or a frozen clock, never stacks (each impact restarts the tween) and does
-  nothing with the lightning toggle off. No DOT and no extra lock: the cost is the hit and
+  nothing in Low graphics quality. No DOT and no extra lock: the cost is the hit and
   the lost half second of reading.
-- **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
-  `[vfx] lightning`, EN/ES). Attacks keep their damage, timing and hit tests with it off;
-  only the drawing and the flash go.
+- **Quality**: follows **Graphics quality** (T-0190; the old **Lightning effects**
+  switch is gone). High draws it, Low hides it; attacks keep their damage, timing and
+  hit tests in Low, only the drawing and the flash go.
 - **Not verified in-engine**: closed without running Godot (repo rule). Parse, shader
   compile and feel are for the F5 inside a red-forest castle.
 
@@ -470,7 +471,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   (first 1.15-1.5x, later 0.85-1.1x), 60 ground plasma streaks (halved on low quality),
   smoke, dust, a scorch oval that cools to soot over 2.2 s and crawling floor arcs. It
   shakes the camera (0.5*k, 0.12 s) and calls `damage_flash(cold white, 0.6*k, hold 0.06,
-  fade 0.55)`. FX are skipped with the `Lightning effects` toggle off.
+  fade 0.55)`. FX are skipped in Low graphics quality.
 - **Node** (`lightning_strike.gd`, `LightningStrike`): single floor warning ring with
   rising sparks for `telegraph_time` (0.2 s in both phases; ring and cloud start together
   in `_ready()`), feet-based hit test (radius 22 px + 4 px tolerance) and a `struck`
@@ -482,8 +483,8 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   impacts so sparks bounce on the floor; `play_chain` detects floor points (same y) and
   draws hopping arcs instead of straight links.
 - **Beam gone**: `SpriteFusionEnergy` keeps only `charge`; its beam mode and the
-  horizontal ray attack left the storm wizard. The `Lightning effects` toggle still
-  gates every drawing and the flash, never the damage.
+  horizontal ray attack left the storm wizard. Graphics quality still gates every
+  drawing and the flash (Low hides them; T-0190), never the damage.
 
 ## Storm sky strike polish and blindness (2026-12-16, T-0184 follow-up)
 
@@ -523,8 +524,8 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   damage, the pull and the timings keep working with the effects off.
 - **Robe hue**: the fire and frost wizards reuse storm_robe.gdshader with the destination
   window moved to orange (.02-0.09) and pale cyan (.48-0.55); no new shader.
-- **Toggle**: Settings -> video **Elemental boss effects** (VfxSettings.elemental_enabled,
-  [vfx] elemental, EN/ES). One switch covers fire, frost and void.
+- **Quality**: follows **Graphics quality** (High draws the fire, frost and void kits,
+  Low hides them; T-0190; the old **Elemental boss effects** switch is gone).
 
 
 ## Boss FX — recetas de Sprite Fusion (2026-12-15, T-0172)
@@ -569,7 +570,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   fantasmas de la silueta de la receta (12x30, cada 44 px, 0.4 s), 4 lineas de friccion
   cada 1/30 s (0.2 s), polvo y humo al salir y al frenar, chispas de derrape, marca de
   neumon en el suelo, elipse+aro de salida (D0..D0+0.08 s) y glow azul de movimiento.
-  Se libera 1.2 s despues del final; respeta el toggle **Lightning effects**.
+  Se libera 1.2 s despues del final; solo se dibuja en calidad gráfica alta (T-0190).
 - **Jefe** (`electric_wizard.gd`): `CAST_DASH` (9) en el pool (no repite seguido). Al
   elegir cast fija la linea hacia el jugador (o hacia el otro lado si la pared deja
   <64 px), mira hacia ella y tinte cian `DASH_TELL`; a los 0.4 s de wind-up arranca

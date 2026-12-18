@@ -2363,3 +2363,13 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   cambio: 20 -> ~90 fps (11 ms); el césped baja a ~2,4 ms. Resto: partículas de nieve
   ~3 ms, filtro ~0,4 ms, `day_night` ~0,4 ms. Sonda temporal borrada.
   Rama `feat/cesped-bioma-rata-suelo`. Sin F5 manual.
+
+## 2026-12-18 — `opencode` — Efectos opcionales atados a la calidad gráfica (T-0190)
+
+- Petición de Ruben: efectos de veneno, luciérnagas de noche, eléctricos y de jefes
+  elementales sin casillas propias; todos a la vez con Calidad gráfica.
+- `vfx_settings.gd`: fuera las 4 claves y setters. `fx.gd`: `_high_quality_fx()`
+  (HIGH) para veneno, rayos y kits elementales. `fireflies.gd`: sólo en calidad alta.
+- `settings_panel.gd/.tscn`: fuera las 4 filas; `game_settings.gd`: fuera sus textos.
+  `tools/fireflies_shot.gd`: alterna calidad baja/alta. Docs (`ui`, `fx`, `enemies`)
+  y vault al día. Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
