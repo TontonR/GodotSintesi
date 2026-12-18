@@ -329,8 +329,10 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   stop. Never repeats back to back.
 - **Persistent storm ceiling (T-0186)**: `SpriteFusionLightning.play_storm_sky()` is
   spawned once in `_ready()` as a sibling under the arena contents, centred on the hall
-  and grounded, with puffs spanning the whole hall width + 80 px margin and culled per
-  camera like the strike cloud. It stays visible for the whole fight and is freed on
+  and grounded, with puffs spanning half the hall + 700 px each side (the whole hall
+  plus the viewport and margin, T-0194) and culled per camera like the strike cloud; a
+  solid dark backing fills the area behind and above the puffs (T-0194), so the cloud
+  covers everything horizontally and nothing shows above it. It stays visible for the whole fight and is freed on
   death. When a sky strike is picked (start of the wind-up) and again when each ring
   spawns, `warn_sky(x, seconds)` makes the whole cloud pulse blue with a brighter glow
   around the target X; `flash_sky(x)` flashes it when the bolt lands (`struck` signal).

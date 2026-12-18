@@ -1,15 +1,15 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-18 con T-0192_
+_Actualizado 2026-12-18 con T-0194_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `feat/cadena-electrica-dana` (T-0192) sobre `feat/cesped-bioma-rata-suelo` (T-0188/T-0189/T-0190/T-0191), sobre T-0186/T-0187; `main` tiene T-0183 y T-0184 fusionados el 2026-12-17 |
+| Rama | `feat/nube-todo-ancho` (T-0194) sobre `feat/cadena-electrica-dana` (T-0192), sobre `feat/cesped-bioma-rata-suelo` (T-0188/T-0189/T-0190/T-0191), sobre T-0186/T-0187; `main` tiene T-0183 y T-0184 fusionados el 2026-12-17 |
 | Árbol | Limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173/T-0186/T-0187) esperando F5; T-0188 y T-0190 pendientes de F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
-| Siguiente paso | F5 de T-0192 (la línea de la cadena eléctrica quita 9 de daño), F5 de T-0188/T-0189 (césped con color de bioma y rata pegada al suelo; rendimiento del mundo abierto medido en sonda: 20 -> ~90 fps en Nieve) y de T-0190 (veneno, luciérnagas, efectos eléctricos y jefes elementales atados a Calidad gráfica, sin casillas propias), T-0191 (césped oculto en Calidad baja), más T-0186/T-0187 (dash, nube y tres rayos). Mago de veneno dado por listo por Ruben (T-0176/T-0177/T-0178). Queda F5 de nieve, desierto y cementerio; si cuadra, `cerrado` |
+| Siguiente paso | F5 de T-0194 (nube a todo el ancho y masa oscura encima), F5 de T-0192 (la línea de la cadena eléctrica quita 9 de daño), F5 de T-0188/T-0189 (césped con color de bioma y rata pegada al suelo; rendimiento del mundo abierto medido en sonda: 20 -> ~90 fps en Nieve) y de T-0190 (veneno, luciérnagas, efectos eléctricos y jefes elementales atados a Calidad gráfica, sin casillas propias), T-0191 (césped oculto en Calidad baja), más T-0186/T-0187 (dash, nube y tres rayos). Mago de veneno dado por listo por Ruben (T-0176/T-0177/T-0178). Queda F5 de nieve, desierto y cementerio; si cuadra, `cerrado` |
 | Ramas | `feat/cesped-bioma-rata-suelo` pendiente de F5 y fusión; `feat/rayo-dash-nube` (T-0186/T-0187) pendiente de F5 y fusión; `feat/cesped-bioma-ajustes-calidad` (T-0185) pendiente de fusión. `feat/shop-new-items` sigue en el remoto sin fusionar |
 | Bloqueos | Ninguno |
 
@@ -55,6 +55,7 @@ _Actualizado 2026-12-18 con T-0192_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-18 | T-0194 | Nube del *Wizard of the Storm*: medio ancho de sala + 700 px (cubre todo el eje horizontal) y masa `CLOUD_BACK` opaca detrás/encima de los puffs (`_draw_storm_backing()`) para que no se vea nada arriba ni por los huecos. Sin F5 |
 | 2026-12-18 | T-0192 | La cadena eléctrica del *Wizard of the Storm* daña también por los arcos: pies a ≤8 px de la línea entre puntos = 9 de daño, un golpe por descarga y sin doble golpe si pisa un punto (`chain_nodes.gd`). Sin F5 |
 | 2026-12-18 | T-0191 | El césped animado (`swaying_grass.gd`) se oculta en Calidad gráfica Baja y vuelve en Alta, sin gastar `_draw()`. Sin F5 |
 | 2026-12-18 | T-0190 | Efectos opcionales atados a Calidad gráfica: veneno, luciérnagas de noche, eléctricos y jefes elementales se dibujan solo en Alta y se ocultan en Baja; se quitan sus 4 casillas, claves de VfxSettings, traducciones y setters. Sin F5 |

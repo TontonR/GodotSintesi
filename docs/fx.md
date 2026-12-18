@@ -580,8 +580,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   `_spawn_dash()` y el cuerpo avanza con la misma curva, clamp a la sala. Daña 12 una
   vez si `hurt_rect()` cruza al jugador; esquivar es salir de la linea o saltar.
 - **Nube persistente** (`spritefusion_lightning.gd`): `play_storm_sky(half_width)` usa
-  el modo `CLOUD` y reutiliza las 4 capas de puffs (densidad proporcional al ancho de
-  la sala + 80 px), culling por camara y arcos internos. El jefe la crea en `_ready()`
+  el modo `CLOUD` y reutiliza las 4 capas de puffs con culling por camara y arcos
+  internos. `_draw_storm_backing()` (T-0194) pinta una masa oscura solida detras de
+  los puffs, desde muy arriba hasta las capas altas y de lado a lado de la nube, para
+  que no se vea cielo por los huecos ni por encima; el jefe la pide con medio ancho de
+  sala + 700 px, asi que cubre todo el eje horizontal en cualquier posicion de camara. El jefe la crea en `_ready()`
   como hija del padre de la arena, centrada en la sala y apoyada en el suelo; vive todo
   el combate y se libera en `_on_death()`. `warn_sky(x, s)` (al elegir `CAST_STRIKE` y
   al crear cada `LightningStrike`) pulsa el brillo de toda la nube con foco en x;

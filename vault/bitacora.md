@@ -2389,3 +2389,13 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `damage` si los pies cruzan un segmento y ningún punto los alcanzó. Sin doble golpe.
 - `electric_wizard.gd` y `docs/enemies.md` al día. Rama `feat/cadena-electrica-dana`.
   Sin F5.
+
+## 2026-12-18 — `buffy` — La nube de tormenta cubre todo el ancho y tapa lo de encima (T-0194)
+
+- Petición de Ruben: que la nube cubra absolutamente todo en horizontal y que arriba
+  de ella no se vea nada.
+- `electric_wizard.gd`: medio ancho de la nube = medio ancho de sala + 700 px.
+- `spritefusion_lightning.gd`: `_draw_storm_backing()`, masa `CLOUD_BACK` opaca detrás
+  y por encima de los puffs en `Mode.CLOUD`.
+- `docs/fx.md`, `docs/enemies.md` y vault al día. Rama `feat/nube-todo-ancho`.
+  Sin F5.

@@ -410,7 +410,9 @@ func _ensure_sky_cloud() -> bool:
 	if dungeon != null and dungeon.has_method("clamp_x_to_hall"):
 		left = float(dungeon.call("clamp_x_to_hall", -1.0e12, 0.0))
 		right = float(dungeon.call("clamp_x_to_hall", 1.0e12, 0.0))
-	var half := maxf((right - left) * 0.5, 620.0) + 80.0
+	# Wide enough that the cloud never ends inside the view: the half hall plus
+	# the whole viewport half, the camera X offset and a puff-radius margin.
+	var half := maxf((right - left) * 0.5, 620.0) + 700.0
 	_cloud = SpriteFusionLightning.new()
 	_cloud.name = "StormSkyCloud"
 	parent.add_child(_cloud)

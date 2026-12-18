@@ -256,8 +256,10 @@ func play_strike(at: Vector2, hit_delay: float = 0.62, seed: int = 0, strokes: i
 
 ## Persistent storm ceiling from `half_width` px either side of this node.
 ## Place the node at (hall centre, ground floor Y): puffs sit around STRIKE_TOP
-## above the floor. It never frees itself; the wizard frees it on death. Only
-## puffs inside the camera are drawn, so a cloud wider than the view stays cheap.
+## above the floor and a solid dark backing fills everything above the cloud,
+## so no sky shows through gaps or above it (T-0194). It never frees itself;
+## the wizard frees it on death. Only puffs inside the camera are drawn, so a
+## cloud wider than the view stays cheap.
 func play_storm_sky(half_width: float = CLOUD_HALF) -> void:
 	if not _vfx_enabled():
 		queue_free()
@@ -1164,6 +1166,7 @@ func _draw_storm_clouds(t: float, lit: float, focus_x: float = 0.0, light_base: 
 ## Persistent storm ceiling: always drawn, breathes on its own and lights up
 ## during a sky-strike warning (pulsing) or when a bolt lands (short flash).
 func _draw_storm_cloud() -> void:
+	_draw_storm_backing()
 	var lit := 0.0
 	if _cloud_warn > 0.0:
 		lit = 0.62 + 0.28 * sin(_age * 17.0)
@@ -1174,6 +1177,18 @@ func _draw_storm_cloud() -> void:
 		var ck := 1.0 - (_age - float(arc["t"])) / float(arc["life"])
 		if ck > 0.0:
 			_stroke_bolt(arc["paths"], ck * 0.9, 0.6, 0.5)
+
+
+## Solid dark cloud mass behind every puff, from far above the world down to
+## the upper cloud layers and across the whole cloud span plus a margin: no
+## sky or backdrop is visible through the gaps or above the cloud, whatever
+## the camera position (T-0194).
+func _draw_storm_backing() -> void:
+	var left := -_cloud_half - 160.0
+	var right := _cloud_half + 160.0
+	var top := -4096.0
+	var bottom := STRIKE_TOP + 16.0
+	draw_rect(Rect2(left, top, right - left, bottom - top), CLOUD_BACK, true)
 
 
 ## Rect of the viewport in local coordinates, with a small margin.

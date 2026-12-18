@@ -2,6 +2,15 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 - La nube de tormenta cubre todo el ancho y tapa lo de encima (T-0194)
+
+- `electric_wizard.gd`: `_ensure_sky_cloud()` amplía el medio ancho de la nube a
+  medio ancho de sala + 700 px (viewport, offset de cámara y radio de puff incluidos).
+- `spritefusion_lightning.gd`: `_draw_storm_backing()` pinta masa oscura `CLOUD_BACK`
+  opaca detrás y encima de los puffs en `Mode.CLOUD`; no se ve cielo por huecos ni por
+  arriba de la nube.
+- Docs (`fx`, `enemies`) y vault al día. Rama `feat/nube-todo-ancho`. Sin F5.
+
 ## 2026-12-18 - La cadena eléctrica daña también por la línea (T-0192)
 
 - `chain_nodes.gd`: la descarga de la cadena del *Wizard of the Storm* quita 9 de daño
