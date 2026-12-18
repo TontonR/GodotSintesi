@@ -3,8 +3,8 @@ extends Consumable
 ## Teleport: casts for a moment, then moves the player forward.
 
 @export_group("Teleport")
-## Forward distance in px.
-@export var distance: float = 96.0
+## Forward distance in px (8000 px = 500 m / 500 tiles).
+@export var distance: float = 8000.0
 ## Cast time before the movement (s).
 @export var cast_time: float = 0.6
 

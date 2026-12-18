@@ -2339,3 +2339,11 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   (un orbe, `burst_count = 1`, `burst_spread_deg = 0`) a la rotación (~20 %; cristales ~35 %,
   nova ~25 %, pinchos resto); `frost_wave` sigue borrado.
 - Docs (`enemies`, `fx`, `boss-fx-audit`) y vault al día. Rama `fix/boss-hielo-ajustes`. Sin F5.
+## 2026-12-18 · `buffy` · Dificultad exponencial y más enemigos (T-0194)
+- `EnemyBase.difficulty_for()`: `1.06^(km) × 1.25^días × 1.15 noche`, tope 4×.
+- `WorldSpawns.enemy_count_multiplier()`: ramp × dificultad de distancia, tope ×3.
+- Ficheros: `scripts/enemies/enemy_base.gd`, `scripts/world/world_spawns.gd`, `scripts/world_generator.gd`, `tools/progression_probe.gd`, `docs/`, `vault/`.
+
+## 2026-12-18 · `buffy` · Sin topes y teleport a 500 m (T-0196)
+- Dificultad y enemigos sin tope; Teleport a 8000 px con salto al suelo del destino.
+- Ficheros: `scripts/enemies/enemy_base.gd`, `scripts/world/world_spawns.gd`, `scripts/world_generator.gd`, `scripts/player.gd`, `scripts/collectables/TeleportConsumable.gd`, `resources/teleport.tres`, `scripts/game_settings.gd`, `tools/progression_probe.gd`, `docs/`, `vault/`.

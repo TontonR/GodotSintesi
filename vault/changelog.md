@@ -30,6 +30,18 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   (`FREEZE_JUMP_FACTOR`) mientras está congelado y sigue rompiendo el bloque con 2-5
   saltos. `is_frozen_now()` expone el estado; `BowPassive.gd` no dispara congelado.
 - `ice_nova.gd` mantiene `apply_freeze()` en su radio. Docs y vault al día. Sin F5.
+## 2026-12-18 — Sin topes y teleport a 500 m (T-0196)
+
+- `EnemyBase.difficulty_for()`: fuera el tope ×4; el crecimiento compuesto sigue sin límite.
+- `WorldSpawns.enemy_count_multiplier()`: fuera el tope ×3 de enemigos (`enemy_count_max_multiplier` eliminado).
+- Teleport: `distance` 8000 px (500 m); `teleport_forward()` salta al suelo del destino y refresca chunks. Textos EN/ES y docs al día. Sin F5.
+
+## 2026-12-18 — Dificultad exponencial y más enemigos (T-0194)
+
+- `EnemyBase.difficulty_for()`: `1.06^(km) × 1.25^días × 1.15 noche`, tope 4×.
+- `WorldSpawns.enemy_count_multiplier()`: el ramp por chunk se multiplica por la
+  dificultad de distancia y se limita a ×3 (`enemy_count_max_multiplier`).
+- Docs (`enemies`, `world`) y probe de progresión al día. Sin F5.
 
 ## 2026-12-18 — Contador de día en el HUD (T-0193)
 

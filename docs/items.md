@@ -55,7 +55,7 @@ They are used up when used with 1/2/3.
 | Vigorizing Pie | `esencia_vital` | +40 health, +40 stamina | Heals and restores stamina | assigned icon |
 | Mucus Potion | `pocion_mocos` | jump ×1.3 (60 s) | +1 permanent mucus level | assigned icon |
 | Cloak of Invisibility | `capa_inv` | 2 s | The next hit received is ignored | assigned icon |
-| Teleport | `teleport` | 96 px, 0.6 s cast | Moves forward, stops before a wall | assigned icon |
+| Teleport | `teleport` | 500 m, 0.6 s cast | Teleports forward to the ground | assigned icon |
 | Life Sentence | `cadena_perpetua` | 20 s armed | Burns the next enemy that hits; immobilizes it if already burning | assigned icon |
 
 ### Consumable icons (2026-11-13 · extended 2026-11-17)
@@ -143,7 +143,7 @@ Each enemy has its own `item_drops` table; see “Drops”.
 | Trickster's Codex | `codice_bromista` | 3 jumps, 5 % attack per projectile, +5 % speed per hit | Projectiles on next attack; speed stacks last 3 s, max +15 % | assigned icon |
 | Wandering Soul | `alma_pena` | +10 % damage | Against targets with any DOT | assigned icon |
 | Cloak of Invisibility | `capa_inv` | 2 s | The next hit received is ignored | assigned icon |
-| Teleport | `teleport` | 96 px, 0.6 s cast | Moves forward, stops before a wall | assigned icon |
+| Teleport | `teleport` | 500 m, 0.6 s cast | Teleports forward to the ground | assigned icon |
 
 ### Demon (2 passives + 1 consumable)
 

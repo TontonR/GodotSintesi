@@ -978,24 +978,37 @@ func apply_control_lock(seconds: float) -> void:
 	_control_lock_timer = maxf(_control_lock_timer, seconds)
 
 
-## Moves forward in small steps, stopping before a wall.
+## Teleport item (T-0196): short hops stop before a wall; long teleports
+## jump to the destination's ground and stream the chunks there first.
 func teleport_forward(distance: float) -> void:
 	if _is_dead:
 		return
 	var direction := 1.0 if _facing_right else -1.0
-	var remaining := maxf(distance, 0.0)
-	var step := 4.0
-	while remaining > 0.0:
-		var motion := Vector2(direction * minf(step, remaining), 0.0)
-		if test_move(global_transform, motion):
-			break
-		global_position += motion
-		remaining -= step
-	velocity = Vector2.ZERO
-	_visual_step_offset = 0.0
-	sprite_pivot.position.y = 0.0
-	_cam_y = NAN
-	_update_camera()
+	var total := maxf(distance, 0.0)
+	var root := get_parent()
+	var dungeon := root.get_node_or_null("DungeonLayer") if root != null else null
+	var world := root.get_node_or_null("map") if root != null else null
+	var in_dungeon := dungeon != null and dungeon.has_method("is_inside") and bool(dungeon.call("is_inside"))
+	if total <= 96.0 or in_dungeon or world == null or not world.has_method("ground_y_at"):
+		var remaining := total
+		var step := 4.0
+		while remaining > 0.0:
+			var motion := Vector2(direction * minf(step, remaining), 0.0)
+			if test_move(global_transform, motion):
+				break
+			global_position += motion
+			remaining -= step
+		velocity = Vector2.ZERO
+		_visual_step_offset = 0.0
+		sprite_pivot.position.y = 0.0
+		_cam_y = NAN
+		_update_camera()
+		return
+	var target_x := global_position.x + direction * total
+	var target_y := float(world.call("ground_y_at", target_x)) - 4.0 * 16.0
+	debug_teleport(Vector2(target_x - global_position.x, target_y - global_position.y))
+	if world.has_method("refresh_chunks"):
+		world.call("refresh_chunks")
 
 
 ## Life sentence: stores the effect that will hit the next enemy attacker.
