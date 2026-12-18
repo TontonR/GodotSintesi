@@ -356,6 +356,12 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   It follows the real `ground_y_at()` per tile and draws at `z_index` 0, behind the player
   and entities. All visible blades (recipe's front 25 % included) draw in that layer, no
   particles and no stored nodes.
+- **Biome tint (2026-12-18, T-0188)**: each tile asks
+  `WorldGenerator.biome_color_at_world_x(x, "grass")` (the same blended
+  `Biome.grass_color` as the ground) and builds the four blade tones as
+  `tint.darkened(1 - GRASS_SHADES[tone])` with `[0.16, 0.24, 0.34, 0.46]`, so the blades
+  keep their dark-to-tip ramp in meadow green, red forest, snow, desert sand and cemetery
+  purple. Without a world (probes) the recipe `GRASS` greens remain.
 - **Player push**: blades near the player's feet (22 px radius, 24 px feet tolerance) part
   away from the body with a damped spring (`PUSH_BEND` 10 px, stiffness 140, damping 16).
   They also flatten up to 40 % while walked through and spring back when the player leaves;

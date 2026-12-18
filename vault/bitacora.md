@@ -2337,3 +2337,17 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   Dictionary por puff y con menos arcos (~17 -> ~11 por puff); estelas de plasma/chispa
   con `draw_line` en vez de `_line` pixel a pixel.
 - Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayo-dash-nube`. Sin F5.
+
+## 2026-12-18 — `opencode` — Césped con color de bioma y rata pegada al suelo (T-0188)
+
+- Petición de Ruben: el césped animado sigue sin cambiar de color según el bioma y la
+  rata de Forest's Might vuela en vez de ir por el suelo con el salto automático.
+- `world_generator.gd` / `swaying_grass.gd`: se trae el tinte de T-0185 (no estaba en
+  esta rama); cada tile consulta `biome_color_at_world_x(x, "grass")` y aplica la rampa
+  `GRASS_SHADES` sobre el color del bioma.
+- `forest_rat.gd`: `CharacterBody2D` con gravedad, máscara solo contra el mundo y
+  `Area2D` hija para morder; corre hacia la X del enemigo y sube escalones de 16 px con
+  `_try_step_up()` como el jugador. `FEET_OFFSET` corregido a 16 para que las patas
+  queden en el suelo.
+- `ForestForcePassive.gd`: la instancia se castea a `Node2D`; docs y vault al día.
+  Rama `feat/cesped-bioma-rata-suelo`. Sin F5.

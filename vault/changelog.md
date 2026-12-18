@@ -2,6 +2,21 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 - Césped con color de bioma y rata pegada al suelo (T-0188)
+
+- `world_generator.gd`: `biome_color_at_world_x(world_x, channel = "grass")` expone la
+  mezcla de `Biome.grass_color` que ya pinta el suelo.
+- `swaying_grass.gd`: los cuatro tonos salen del tinte del bioma
+  (`tint.darkened(1 - GRASS_SHADES[tone])`, sombras `[0.16, 0.24, 0.34, 0.46]`); sin
+  mundo quedan los verdes de la receta. El césped cambia de color en cada bioma.
+- `forest_rat.gd`: `Area2D` -> `CharacterBody2D` con gravedad, colisión solo con el
+  mundo y `Area2D` hija para morder (máscara 12, como antes). Corre hacia la X del enemigo y sube
+  escalones de 16 px con `_try_step_up()`; ya no vuela. `FEET_OFFSET` 31 -> 16 para que
+  las patas caigan en el origen (suelo).
+- `ForestForcePassive.gd`: castea la instancia a `Node2D`.
+- Docs (`fx`, `items`, `passives`), `vault/items/fuerza_bosque.md` y vault al día.
+  Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
+
 ## 2026-12-17 - Mago de tormenta: guardado 0.5 s antes y optimización de rayos/nube (T-0187)
 
 - `electric_wizard.gd`: `_spawn_strike()` arranca en `_pick_cast()` al elegir

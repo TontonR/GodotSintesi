@@ -24,12 +24,14 @@ altura del suelo. Corre hasta el enemigo vivo más cercano del grupo `enemies`, 
 **una vez**, lo apunta como ya mordido y sigue hacia el siguiente hasta agotar su vida.
 No se puede dañar y ya no bloquea proyectiles.
 
-- **Suelo**: `forest_rat.gd` mantiene el ratón sobre la superficie real con
-  `GroundProbe.rest_surface()` (±20 px), así abraza la pendiente en vez de cortar una
-  colina o hundirse en ella; más lejos de 20 px (bordes, escalones, un enemigo arriba)
-  sigue la línea recta al objetivo. El sprite se desplaza `FEET_OFFSET` (31 px) hacia
-  arriba: en la hoja las patas tocan la última fila, así que caen sobre el origen del
-  nodo, que es el suelo.
+- **Suelo**: `forest_rat.gd` es un `CharacterBody2D` con gravedad y colisión solo contra
+  el mundo (capa 1): nunca vuela hacia la Y del enemigo. Corre en horizontal hacia la
+  posición X del objetivo, se apoya en el suelo real y sube escalones de 1 tile (16 px)
+  con `_try_step_up()`, igual que el jugador y los enemigos de suelo; los muros más altos
+  lo paran. El sprite se desplaza `FEET_OFFSET` (16 px = media hoja de 32 px) hacia
+  arriba: las patas tocan la última fila (y 31) y caen sobre el origen del nodo, que es
+  el suelo. El área de mordisco es un `Area2D` hijo (máscara 12: enemigos y fantasmas) y
+no se puede dañar.
 - **Animación**: ciclo de 4 frames a 8 fps (`WALK_FPS`) avanzado a mano desde
   `_physics_process` (el mismo tick que mueve la rata), solo mientras corre; `flip_h`
   según el sentido (la hoja mira a la derecha).
@@ -66,5 +68,7 @@ No se puede dañar y ya no bloquea proyectiles.
 - [x] F5 #1 (2026-12-11): las patas caían 31 px bajo el suelo y la cadencia real era
       `interval + lifetime`; corregido con `FEET_OFFSET`, `SPAWN_OFFSET` a la altura del
       suelo, cadencia independiente (`interval = 7`) y ciclos de animación a mano.
-- [ ] F5 #2: la rata camina sobre el suelo, corre de verdad, varias ratas seguidas y el
-      mordisco único por enemigo.
+- [x] Petición 2026-12-18 (T-0188): rata apoyada en el suelo (sin volar) con gravedad,
+      `CharacterBody2D` y salto automático de escalones de 16 px como el jugador.
+- [ ] F5 #2: la rata camina sobre el suelo, sube escalones, corre de verdad, varias ratas
+      seguidas y el mordisco único por enemigo.
