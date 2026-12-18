@@ -64,3 +64,10 @@ bloqueo normal no tiene ningún FX, así que el parry no contrasta con bloquear.
 - Revisado con `tools/parry_shot.gd` (dorado 1×/2×, cian, ventana, bloqueo y ruta real de
   guardia: vida intacta en parry/bloqueo, estamina 100→60 en bloqueo, 4 FX creados).
   Docs (`fx`, `player`, `enemies`) y vault al día. Sin F5.
+- Ajuste de encaje (2026-12-18, continuación del trabajo de opencode): el impacto estaba
+  demasiado subido y grande respecto al sprite del jugador. `SpriteFusionParry.size`
+  pasa de 1.0 a 0.7 y `fx.parry()` lo fija en 0.7; el jugador ancla parry, bloqueo y aviso
+  de ventana en `PARRY_FX_OFFSET = (0, 2)` (antes -26 px, por encima del sprite) y `PARRY!`
+  queda a -26 px del nuevo ancla para seguir sobre la cabeza; `tools/parry_shot.gd` usa el
+  mismo ancla. Capturas de opencode con `tools/parry_shot.gd` (1×/2×, cian, ventana,
+  bloqueo y ruta real de guardia) revisadas; sin F5.

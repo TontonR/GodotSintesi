@@ -2581,3 +2581,15 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - Arena del boss de hielo: `ArenaSnow` (manta de nieve en suelo, masas laterales y
   almenas de puertas) y nevada fuerte en `_spawn_arena_atmosphere()` (170 copos).
 - Docs (`enemies`, `fx`, `dungeon`) y vault al día; sin F5.
+
+## 2026-12-18 — `buffy` — Cierre del ajuste de parry de opencode (T-0201)
+
+- Se continúa el trabajo exportado de opencode en `fix/parry-fx-fit`: el efecto de parry
+  estaba demasiado subido y grande respecto al sprite del jugador.
+- `SpriteFusionParry.size` 1.0 → 0.7 (rango 0.4–2.0) y `fx.parry()` lo fija en 0.7.
+- `player.gd`: `PARRY_FX_OFFSET = (0, 2)` para parry, bloqueo y aviso de ventana (antes
+  -26 px, por encima del sprite); `PARRY!` pasa a -26 px desde el ancla para quedar sobre
+  la cabeza. `tools/parry_shot.gd` alineado con el nuevo ancla.
+- Capturas de opencode con `tools/parry_shot.gd` (1×/2×, cian, ventana, bloqueo y ruta
+  real) revisadas. Docs (`fx`, `player`), ticket T-0201, changelog y estado al día. Rama
+  `fix/parry-fx-fit`, mergeada en `fusion/test-ruben`. Sin F5.

@@ -2,6 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Parry: encaje del impacto al sprite del jugador (T-0201)
+
+- Ajuste pedido por Ruben: el impacto se veía demasiado subido y grande respecto al
+  sprite del jugador. `SpriteFusionParry.size` 1.0 → 0.7 (rango 0.4–2.0) y `fx.parry()`
+  lo fija en 0.7; estrella, arco, anillo y brasas guardan la proporción del personaje.
+- `player.gd`: `PARRY_FX_OFFSET = (0, 2)` para parry, bloqueo y aviso de ventana (antes
+  -26 px, por encima del sprite); el `PARRY!` del jugador pasa a -26 px desde el ancla y
+  `tools/parry_shot.gd` se alinea con el nuevo punto.
+- Capturas de `tools/parry_shot.gd` (1×/2×, cian, ventana, bloqueo y ruta real) revisadas
+  por el agente opencode. Docs (`fx`, `player`), ticket T-0201, estado y bitácora al día.
+  Rama `fix/parry-fx-fit`, mergeada en `fusion/test-ruben`. Sin F5.
+
 ## 2026-12-18 — Ajustes del boss de hielo y arena nevada (T-0204)
 
 - `ice_wizard.gd`: orbe único (140 → **60 px/s**, `burst_count = 1` forzado en

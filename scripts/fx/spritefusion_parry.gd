@@ -49,7 +49,8 @@ const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 ## `fx.parry()` passes its own `tint`, so an enemy parry keeps its own colour.
 @export var tint: Color = Color.TRANSPARENT
 ## Scales spikes, shards, ring, sparks and the pop, like the recipe's `size`.
-@export_range(0.5, 2.0, 0.1) var size: float = 1.0
+## 0.7 matches the impact to the ~50 px character sprite without covering it.
+@export_range(0.4, 2.0, 0.1) var size: float = 0.7
 
 var _time := 0.0
 var _angle := 0.0
