@@ -2636,7 +2636,7 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - Recursos, `game_settings.gd` EN/ES, docs (`passives`, `items`, `enemies`, `fx`) y vault.
 - Sin F5.
 
-## 2026-12-18 · `buffy` · FX de veneno de Venom Bloom según Sprite Fusion (T-0208)
+## 2026-12-18 · `buffy` · FX de veneno de Venom Bloom según Sprite Fusion (T-0209)
 
 - Petición de Ruben: los FX de veneno son solo burbujas; acercarlos al de la página de
   Sprite Fusion (sobre todo Venom Bloom) y quitar el marcador que indica adónde va el veneno.
@@ -2645,5 +2645,5 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   brillo y pop, gotas con gravedad, motas; 8 tonos y Bayer.
 - `PoisonFan` reescrito como canvas RGBA8 con esos elementos; fuera cuña, arco y
   `PoisonBubbleTexture`. Sigue con 9 m, ±65°, 11 burbujas, 4 dps / 4 s y toggles de VFX.
-- Docs (`fx`, `passives`), vault (`items/venom_bloom`, ticket T-0208, changelog, estado).
+- Docs (`fx`, `passives`), vault (`items/venom_bloom`, ticket T-0209, changelog, estado).
 - Sin F5.

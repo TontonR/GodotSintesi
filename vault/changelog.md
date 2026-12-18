@@ -2,7 +2,7 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
-## 2026-12-18 — FX de veneno de Venom Bloom según Sprite Fusion (T-0208)
+## 2026-12-18 — FX de veneno de Venom Bloom según Sprite Fusion (T-0209)
 
 - `PoisonFan` rehecho con el aspecto de la receta `poison` de Sprite Fusion (gas tóxico
   dibujado como humo en capas, burbujas pixel con aro/brillo/pop, gotas con gravedad y

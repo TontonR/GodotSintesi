@@ -1,6 +1,6 @@
 class_name PoisonFan
 extends Node2D
-## Forward fan of poison for Venom Bloom (T-0202, reworked in T-0208 to follow
+## Forward fan of poison for Venom Bloom (T-0202, reworked in T-0209 to follow
 ## the Sprite Fusion `poison` recipe look, assets/vfx/spritefusion/poison.ts):
 ## rolling sickly-green gas puffs drawn like smoke, pixel bubbles with rings and
 ## pops, acid drops and glowing specks across the opening. There is no wedge or

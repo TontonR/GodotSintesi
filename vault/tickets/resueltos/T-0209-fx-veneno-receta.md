@@ -1,4 +1,4 @@
-# T-0208 · FX de veneno de Venom Bloom según la receta de Sprite Fusion
+# T-0209 · FX de veneno de Venom Bloom según la receta de Sprite Fusion
 
 - **Estado:** `revision`
 - **Dueño:** `buffy`

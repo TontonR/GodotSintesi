@@ -167,7 +167,7 @@ timings stay; the crackle/chain/impact drawing is skipped (High only, T-0190).
 `on_player_attack_started()` hook: the fan fires on every stab (third combo hit) as soon
 as the attack starts, whether it hits or misses (T-0207). Enemies inside the cone are
 filtered by distance and angle and get the existing poison state (`EnemyBase.apply_poison`,
-no direct hit). The visual is `PoisonFan` (`scripts/fx/poison_fan.gd`, reworked T-0208):
+no direct hit). The visual is `PoisonFan` (`scripts/fx/poison_fan.gd`, reworked T-0209):
 a Sprite Fusion `poison`-style wave of rolling gas puffs, pixel bubbles with pops, acid
 drops and glowing specks, with no wedge/arc marker; skipped in Low Graphics quality while
 poison still applies. Reach is exported in **metres** (`PIXELS_PER_METER = 16`: 9 m = 144 px,
