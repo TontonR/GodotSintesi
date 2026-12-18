@@ -45,7 +45,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 
 ## Grabs (2026-12-16)
 
-`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on.
+`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on. Since T-0208 the four grabbers (orc, skeleton, viking, slime) roll **`grab_chance = 0.15`** (15 % per attack opportunity), down from 0.3–0.35; the first 3.2 s (`grab_cooldown × 0.4`) never grab, so a fight cannot open with a QTE.
 
 | Enemy | Move | Escape (`GrabPrompt.Kind`) | Failing |
 |---|---|---|---|

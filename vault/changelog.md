@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — QTE de agarre raro (T-0208)
+
+- `grab_chance` 0.35 (orc) y 0.3 (skeleton, slime, viking) → **0.15** en los cuatro
+  enemigos que agarran: 15 % por oportunidad de ataque, con el enfriamiento de 8 s y los
+  3.2 s iniciales sin agarre intactos. `docs/enemies.md` actualizado. Rama `feat/qte-raro`,
+  sin F5.
+
 ## 2026-12-18 — KP . abre el selector de objetos debug (T-0206)
 
 - `DebugItemPicker` (`scenes/inventory/debug_item_picker.gd`): panel en pausa con todos
