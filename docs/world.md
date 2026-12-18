@@ -1,6 +1,6 @@
 # World — procedural chunk generation
 
-_2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-19 · 2026-11-24 · 2026-11-26 · 2026-12-01 · 2026-12-03 · 2026-12-04_
+_2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-18 · 2026-11-19 · 2026-11-24 · 2026-11-26 · 2026-12-01 · 2026-12-03 · 2026-12-04 · 2026-12-18_
 
 ## What it does and where it lives
 
@@ -202,7 +202,7 @@ _2026-10-23 · 2026-10-25 · 2026-11-05 · 2026-11-10 · 2026-11-12 · 2026-11-1
 - Stars: `StarField` (inner class) in a `CanvasLayer` with `layer = -1`, below the world; fixed `star_size` px points, fixed seed 20261103, upper limit 90% of the screen. `star_count` 110; its alpha is the night factor.
 - Mountains: the `../mountains` node receives `modulate` = white → `mountain_night_tint` (`Color(0.33, 0.36, 0.52)`), noticeably darker at night. The rest of the parallax doesn't change.
 - Veil: black `ColorRect` in a `CanvasLayer` with `layer = 9` (above the biome filter and weather, **below** the HUD at 10), alpha `night_veil_alpha` = 0.18 (18%) scaled by the night; the HUD keeps its brightness. `mouse_filter` set to `IGNORE` so it doesn't block clicks. **2026-12-03 (T-0126):** raised from 0.1 to 0.18 and moved below the HUD (it was at 11 and darkened it).
-- All values are `@export`: they are changed from the scene without touching code. The clock is `fmod` over `_process`, so it isn't saved between runs. `days_elapsed()` counts completed cycles (T-0128) and is used by the enemy spawn difficulty; it also resets with the run.
+- All values are `@export`: they are changed from the scene without touching code. The clock is `fmod` over `_process`, so it isn't saved between runs. `days_elapsed()` counts completed cycles (T-0128) and is used by the enemy spawn difficulty; it also resets with the run. `current_day()` returns `days_elapsed() + 1` (1-based) and `day_changed(day)` fires when a cycle completes; `Game._ensure_day_label()` shows it in the HUD (T-0193).
 
 ## Initial fall and loading screen (2026-11-03, rewritten)
 

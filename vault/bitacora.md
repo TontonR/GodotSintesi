@@ -2296,3 +2296,7 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   (20/26/34/30, ±620 px) con culling de lo que queda fuera de cámara; fuera el
   rectángulo plano que la cortaba en vertical.
 - Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.
+
+## 2026-12-18 · `buffy` · Contador de día en el HUD (T-0193)
+- Añadido `UILayer/DayLabel` (`DAY 1` / `DÍA 1`) con `DayNightCycle.current_day()` y señal `day_changed`.
+- Ficheros: `scripts/world/day_night.gd`, `scripts/game.gd`, `scripts/game_settings.gd`, `docs/ui.md`, `docs/world.md`, `vault/`.

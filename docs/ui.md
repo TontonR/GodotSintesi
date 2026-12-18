@@ -1,6 +1,6 @@
 # UI — HUD, passive grid and inventory screen
 
-_2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-03 · 2026-12-04 · 2026-12-11_
+_2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-11-06 · 2026-11-10 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-03 · 2026-12-04 · 2026-12-11 · 2026-12-18_
 
 ## One theme for every screen (2026-12-04, T-0143)
 
@@ -70,6 +70,14 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 - Top-center `Label` (centered anchors on X, y 6…26, 16 px, white with shadow) with the blocks traveled: `0 m` at the spawn.
 - `Game._process()` reads the player's X and asks `WorldGenerator.meters_at(x)`: the spawn is `safe_start_tiles` (50) × 16 + 8, so the walk starts at 0 and negative values mean the player went behind the spawn (the left barrier).
 - The text is only rewritten when the block changes, and it lives in `UILayer`, so it is hidden with the HUD during the initial fall. **2026-12-03 (T-0127):** the code and `meters_at()` existed but the `UILayer/Meters` node was missing from `game.tscn` (the editor can drop hand-added nodes), so nothing was drawn; the `Label` is back at top-center (120×20, 16 px, shadow, y 6). Headless probe: +160 px shows `10 m`.
+
+## Day counter (`UILayer/DayLabel`, 2026-12-18, T-0193)
+
+- `Game._ensure_day_label()` creates a `HudMeter` `Label` left of the meter panel
+  (anchored center-top, x −154…−54, y 4…23, right-aligned, `mouse_filter = IGNORE`). It reads
+  `DAY 1` / `DÍA 1` and advances with each completed day/night cycle (480 s = 5 min day +
+  3 min night). Text comes from `hud.day` in `GameSettings.TRANSLATIONS` and refreshes on
+  `DayNightCycle.day_changed` and `language_changed`.
 
 ## Inventory screen (`scenes/inventory/inventory_screen.tscn` · `scenes/inventory/inventory_screen.gd`)
 

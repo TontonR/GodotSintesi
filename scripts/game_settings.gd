@@ -140,6 +140,7 @@ const TRANSLATIONS := {
 	"prompt.exit": ["F: exit", "F: salir"],
 	"prompt.shop": ["F: shop", "F: tienda"],
 	"hud.page": ["Page %d/%d", "Página %d/%d"],
+	"hud.day": ["DAY %d", "DÍA %d"],
 	"hud.inventory_full": ["Inventory full", "Inventario lleno"],
 	"hud.cannot_pickup": ["Cannot pick it up", "No se puede recoger"],
 	"stats.damage": ["Damage", "Daño"],

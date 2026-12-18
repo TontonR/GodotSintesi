@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Contador de día en el HUD (T-0193)
+
+- `DayNightCycle`: señal `day_changed(day)` y `current_day()` (1-based, empieza en 1).
+- HUD: `UILayer/DayLabel` a la izquierda del contador de metros, `HudMeter`, clave
+  `hud.day` (`DAY %d` / `DÍA %d`), se refresca al cambiar de día y de idioma.
+- Docs (`ui`, `world`) y vault al día. Sin F5.
+
 ## 2026-12-16 — Mago eléctrico: cadena visible antes del daño y nube sin cortes (T-0184)
 
 - `chain_nodes.gd`: los arcos de la cadena se lanzan en `_ready()` con los aros y se ven

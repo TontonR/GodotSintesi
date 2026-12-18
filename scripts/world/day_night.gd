@@ -1,6 +1,9 @@
 class_name DayNightCycle
 extends Node
 
+## Emitted when a new day starts; `day` is 1-based (first day = 1).
+signal day_changed(day: int)
+
 # ==============================================================================
 # DAY / NIGHT CYCLE
 # ==============================================================================
@@ -80,6 +83,7 @@ func _process(delta: float) -> void:
 	var next := _elapsed + delta
 	if next >= cycle:
 		_days += int(next / cycle)
+		day_changed.emit(_days + 1)
 	_elapsed = fmod(next, cycle)
 	_apply_state(_night_factor_at(_elapsed))
 
@@ -116,6 +120,11 @@ func night_factor() -> float:
 ## Full day/night cycles completed since the run started (0 on the first day).
 func days_elapsed() -> int:
 	return _days
+
+
+## Current day of the run, 1-based (1 on the first day).
+func current_day() -> int:
+	return _days + 1
 
 
 func _apply_state(night: float) -> void:
