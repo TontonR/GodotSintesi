@@ -312,9 +312,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   animation (and its summons die with it).
 - **Exclusive loot (2026-12-18, T-0202)**: `poison_wizard.tscn` has `item_drops` with
   **Venom Bloom** (`resources/venom_bloom.tres`) at **100 %**. A `Boss`-quality passive:
-  when the stab (third combo hit) damages an enemy, a wide poison fan (11.25 m, ±65°) goes
-  forward once per stab and poisons every enemy inside (4 dps, 4 s, no direct damage). Full
-  rules in [`docs/passives.md`](passives.md).
+  when the stab (third combo hit) starts, a wide poison fan (9 m, ±65°) goes forward once
+  per stab, hit or miss (T-0206), and poisons every enemy inside (4 dps, 4 s, no direct
+  damage). Full rules in [`docs/passives.md`](passives.md).
 
 ## Wizard of the Storm (red-forest variant, 2026-12-10, T-0161)
 
@@ -397,8 +397,10 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   damage and timing; the drawing and the screen flash go.
 - **Exclusive loot (2026-12-18, T-0199)**: `electric_wizard.tscn` has `item_drops` with
   **Storm Capacitor** (`resources/condensador_tormenta.tres`) at **100 %**. It is a
-  `Boss`-quality passive: hits stick storm charges that fire fast bolts to nearby uncharged
-  enemies and chain once between nearby charges. Full rules in [`docs/passives.md`](passives.md).
+  `Boss`-quality passive: hits stick storm charges that fire fast bolts every second to
+  nearby uncharged enemies (never to charged ones or to a target another bolt is flying
+  to) and form chains every second between nearby charges (T-0206). Full rules in
+  [`docs/passives.md`](passives.md).
 
 ## Wizard of the Embers (desert variant, 2026-12-12, T-0163)
 

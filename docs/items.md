@@ -165,13 +165,13 @@ Each enemy has its own `item_drops` table; see “Drops”.
 
 | Name | `.tres` | Stats | Passive / effect | State |
 | --- | --- | --- | --- | --- |
-| Storm Capacitor | `condensador_tormenta` | Quality `Boss`, drop 100 % | Hits stick a storm charge (6 s, one per enemy). Every 1.5 s each charge fires a fast bolt (50 % of attack, 30 m/s) at the nearest uncharged enemy within 12 m; the hit leaves another charge. A new charge within 10 m forms a chain once: each charged enemy takes 20 % of attack, doubled (40 %) while charged. Ranges in metres (16 px = 1 m) | assigned icon (`iconos/lightningW.png`) |
+| Storm Capacitor | `condensador_tormenta` | Quality `Boss`, drop 100 % | Hits stick a storm charge (6 s, one per enemy). Every 1 s each charge fires a fast bolt (50 % of attack, 30 m/s) at the nearest uncharged enemy within 12 m that no other bolt is flying to; bolts never target an enemy that already carries a charge, and the hit leaves another charge. Every 1 s, charges within 10 m of each other form chains: each charged enemy takes 20 % of attack, doubled (40 %) while charged. Ranges in metres (16 px = 1 m) | assigned icon (`iconos/lightningW.png`) |
 
 ### Wizard of the Rot (1 passive, Boss exclusive)
 
 | Name | `.tres` | Stats | Passive / effect | State |
 | --- | --- | --- | --- | --- |
-| Venom Bloom | `venom_bloom` | Quality `Boss`, drop 100 % | The stab (third combo hit), when it damages an enemy, releases a wide fan of poison forward: 11.25 m, ±65°, 11 particles, once per stab. Enemies inside get 4 poison/s for 4 s (no direct damage). Reach in metres (16 px = 1 m) | assigned icon (`iconos/poisonW.png`) |
+| Venom Bloom | `venom_bloom` | Quality `Boss`, drop 100 % | When the stab (third combo hit) starts, it releases a wide fan of poison forward: 9 m, ±65°, 11 particles, once per stab, hit or miss. Enemies inside get 4 poison/s for 4 s (no direct damage). Reach in metres (16 px = 1 m) | assigned icon (`iconos/poisonW.png`) |
 
 ## Other passives (19)
 

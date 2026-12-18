@@ -144,14 +144,16 @@ subtracted in `player._apply_damage()`.
 
 | Passive | Effect | Quality |
 |---|---|---|
-| Storm Capacitor | Hits stick a storm charge (6 s, one per enemy). Every 1.5 s each charge fires a bolt (50 % of attack, 30 m/s) at the nearest uncharged enemy within 12 m; the hit leaves another charge. A new charge within 10 m of others forms a chain once: every charged enemy takes 20 % of attack as chain damage, doubled while it carries a charge | Boss |
+| Storm Capacitor | Hits stick a storm charge (6 s, one per enemy). Every 1 s each charge fires a bolt (50 % of attack, 30 m/s) at the nearest uncharged enemy within 12 m that no other bolt is flying to; bolts never target an enemy that already carries a charge, and the hit leaves another charge. Every 1 s, charges within 10 m of each other form chains: every charged enemy takes 20 % of attack as chain damage, doubled while it carries a charge | Boss |
 
 `StormChargePassive` (`scripts/collectables/StormChargePassive.gd`) drives the kit:
 `StormCharge` (`storm_charge.gd`) is the top-level child that follows each enemy and
 plays the crackle, `StormChargeBolt` (`storm_charge_bolt.gd`) is the swept fast bolt.
 All ranges and speeds are exported in **metres** (`PIXELS_PER_METER = 16`, the HUD scale)
-and converted to world pixels. One charge per enemy, renewed by a new hit; chains only
-form at creation, never tick. Requires no player slot and drops only from the electric
+and converted to world pixels. One charge per enemy, renewed by a new hit. Bolts fire
+every second and skip enemies with a charge or already targeted by a flying bolt; a bolt
+that lands on an enemy charged mid-flight deals damage but does not refresh the charge.
+Chains pulse every second while linked charges exist (T-0206). Requires no player slot and drops only from the electric
 boss (100 %, filtered out if already owned). In Low **Graphics quality** the damage and
 timings stay; the crackle/chain/impact drawing is skipped (High only, T-0190).
 
@@ -159,15 +161,16 @@ timings stay; the crackle/chain/impact drawing is skipped (High only, T-0190).
 
 | Passive | Effect | Quality |
 |---|---|---|
-| Venom Bloom | When the stab (third combo hit) damages an enemy, it releases a wide poison fan: 11.25 m forward, ±65°, 11 particles; every enemy inside gets 4 poison/s for 4 s (no direct damage). Once per stab | Boss |
+| Venom Bloom | When the stab (third combo hit) starts, it releases a wide poison fan: 9 m forward, ±65°, 11 particles; every enemy inside gets 4 poison/s for 4 s (no direct damage). Once per stab, hit or miss | Boss |
 
-`VenomBloomPassive` (`scripts/collectables/VenomBloomPassive.gd`) uses the new
-`on_player_melee_hit()` hook: the fan only fires when the stab actually deals damage, and
-once per stab even if it hits several enemies. Enemies inside the cone are filtered by
-distance and angle and get the existing poison state (`EnemyBase.apply_poison`, no direct
-hit). The visual is `PoisonFan` (`scripts/fx/poison_fan.gd`: acid wedge, outer arc and the
-Sprite Fusion poison bubbles), skipped in Low Graphics quality while poison still applies.
-Reach is exported in **metres** (`PIXELS_PER_METER = 16`: 11.25 m = 180 px). Drops only
+`VenomBloomPassive` (`scripts/collectables/VenomBloomPassive.gd`) uses the
+`on_player_attack_started()` hook: the fan fires on every stab (third combo hit) as soon
+as the attack starts, whether it hits or misses (T-0206). Enemies inside the cone are
+filtered by distance and angle and get the existing poison state (`EnemyBase.apply_poison`,
+no direct hit). The visual is `PoisonFan` (`scripts/fx/poison_fan.gd`: acid wedge, outer
+arc and the Sprite Fusion poison bubbles), skipped in Low Graphics quality while poison
+still applies. Reach is exported in **metres** (`PIXELS_PER_METER = 16`: 9 m = 144 px,
+20 % less than the old 11.25 m). Drops only
 from the poison boss (100 %, filtered out if already owned).
 
 ### Neutral (19, no drop assigned yet)

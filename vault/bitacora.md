@@ -2610,3 +2610,16 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   solo rampa lineal (fuera `1.06^km`); exports y `world_spawner.gd` al día; probe
   `progression_probe.gd` actualizado; docs (`enemies`, `world`) y vault.
 - Sin F5.
+
+## 2026-12-18 · `buffy` · Ajustes de Venom Bloom y Storm Capacitor (T-0206)
+
+- Petición de Ruben: Venom Bloom se activa siempre (no al golpear) con 20 % menos de
+  área; Storm Capacitor lanza proyectiles cada segundo sin apuntar a enemigos con carga,
+  y la cadena aparece cada segundo (prácticamente permanente).
+- `VenomBloomPassive`: abanico en `on_player_attack_started()` (toda estocada, acierte o
+  falle), alcance 11,25 → 9 m; fuera `_fan_used` y `on_player_melee_hit()`.
+- `StormChargePassive`: `fire_interval_seconds` 1.0; `chain_interval_seconds` 1.0 con
+  `_trigger_chains()` por grupos conexos; `_is_target_reserved()` con `bolt.target` para
+  no repetir objetivo en vuelo; impacto sin renovar carga si el objetivo ya la tiene.
+- Recursos, `game_settings.gd` EN/ES, docs (`passives`, `items`, `enemies`, `fx`) y vault.
+- Sin F5.

@@ -20,6 +20,9 @@ var direction: Vector2 = Vector2.RIGHT
 var speed: float = 480.0
 var damage: float = 10.0
 var lifetime: float = 1.2
+## Enemy this bolt was aimed at; the passive reserves it so no other charge
+## fires at the same uncharged enemy while this bolt flies (T-0206).
+var target: Node2D = null
 
 var _source: Node2D = null
 var _spent := false
