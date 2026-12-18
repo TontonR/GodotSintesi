@@ -1,15 +1,15 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
+_Actualizado 2026-12-18 con el pack de FX de parry (T-0201) en `feat/parry-vfx`_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `main` con T-0183 (césped en todo el mundo) y T-0184 (mago eléctrico) fusionados el 2026-12-17 |
+| Rama | `feat/parry-vfx` con T-0201 (FX de parry direccional, aviso de ventana y bloqueo); `main` con T-0183/T-0184 |
 | Árbol | limpio. Bosses nuevos y FX con recetas de Sprite Fusion (T-0172/T-0173) esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
-| Siguiente paso | Mago de veneno dado por listo por Ruben (T-0176/T-0177/T-0178). Queda F5 de nieve, desierto y cementerio; si cuadra, `cerrado` |
+| Siguiente paso | F5 del parry (impacto dorado/cian, ventana y bloqueo) y del resto de la cola de pruebas; T-0201 pendiente de integrar en `fusion/test-ruben` |
 | Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` sigue en el remoto sin fusionar |
 | Bloqueos | Ninguno |
 
@@ -44,6 +44,7 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 
 | Agente | Trabajando en | Ficheros que toca |
 |---|---|---|
+| 2026-12-18 | T-0201 | Parry direccional con `SpriteFusionParry` + `ParryCue`: ventana de 0.2 s visible, bloqueo normal apagado, `PARRY!` con pop, destello/retroceso del jugador y hitstop de 2 frames solo en jugador; enemigo cian más ligero. Revisado con `tools/parry_shot.gd`. Sin F5 |
 | `humano-ruben` | F5 de los bosses nuevos y decisiones de diseño | — |
 | `opencode-jorge` | Integración de `enemy-changes` hecha; T-0163/64/65 y T-0138/T-0139 esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `docs/*`, `vault/*` |
 | `buffy` | T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/structures/castle/`, `assets/map/`, `docs/dungeon.md` |

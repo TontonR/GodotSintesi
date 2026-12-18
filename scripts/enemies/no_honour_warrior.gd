@@ -158,11 +158,22 @@ func _end_roll() -> void:
 
 
 ## Parry FX at the same height as the hit flash (`scripts/fx.gd`), tinted ice
-## cyan so the cue never looks like the player's own golden window.
+## cyan so the cue never looks like the player's own golden window. Both cues
+## aim at the player; the shield cue is a short pulse inside the 0.7 s raise
+## (the warrior can keep walking, so the cue must not trail behind it).
 func _parry_fx(cue: StringName) -> void:
 	var fx := _fx()
 	if fx:
-		fx.call(cue, global_position + Vector2(0.0, -20.0), PARRY_TINT)
+		var aim := 0.0
+		if is_instance_valid(_player):
+			var delta := _player.global_position - global_position
+			if delta.length_squared() >= 1.0:
+				aim = delta.angle()
+		var at := global_position + Vector2(0.0, -20.0)
+		if cue == &"parry_ready":
+			fx.call(cue, at, PARRY_TINT, aim, minf(parry_window, 0.22))
+		else:
+			fx.call(cue, at, PARRY_TINT, aim)
 
 
 ## Drops the body collider (the corpse no longer blocks) and plays `death`

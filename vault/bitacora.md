@@ -2296,3 +2296,23 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   (20/26/34/30, ±620 px) con culling de lo que queda fuera de cámara; fuera el
   rectángulo plano que la cortaba en vertical.
 - Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.
+
+## 2026-12-18 · `opencode` · Parry: impacto direccional, aviso de ventana y bloqueo (T-0199)
+
+- Petición de Ruben: el FX del parry es soso; investigación exhaustiva y plan para un buen resultado.
+- Alcance elegido: pack completo + hitstop de 2 frames, con capturas automáticas mediante `tools/parry_shot.gd` (autorizadas).
+- Ficheros: `scripts/fx/spritefusion_parry.gd`, `scripts/fx/parry_cue.gd` (nuevo), `scripts/fx.gd`,
+  `scripts/player.gd`, `scripts/enemies/no_honour_warrior.gd`, `tools/parry_shot.gd`, docs y vault.
+- Rama `feat/parry-vfx`; sin tocar daño, ventana, cooldown ni stamina.
+
+- Nota: el id T-0199 ya estaba cogido en `fusion/test-ruben` (Storm Capacitor), así que este ticket pasa a ser **T-0201**.
+
+## 2026-12-18 · `opencode` · Parry con impacto direccional, aviso y bloqueo (T-0201)
+
+- Implementado el pack completo + hitstop de 2 frames: `SpriteFusionParry` direccional,
+  `ParryCue` (ventana y bloqueo), `fx.parry/parry_ready/block`, reacción del jugador y
+  aviso cian del guerrero apuntado al jugador.
+- Revisado con `tools/parry_shot.gd` (capturas 1×/2×/cian/ventana/bloqueo y comprobación
+  de la ruta real de guardia). Contratos intactos: daño, 0.2 s de ventana, 0.3 s de
+  cooldown, 30 de estamina y señal `parried`.
+- Docs (`fx`, `player`, `enemies`), ticket y vault al día. Rama `feat/parry-vfx`; sin F5.

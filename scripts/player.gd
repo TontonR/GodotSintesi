@@ -220,6 +220,8 @@ var _combo_timer: float = 0.0
 var _parry_timer: float = 0.0
 # Cooldown that prevents re-arming the parry window by spamming guard.
 var _parry_cooldown_timer: float = 0.0
+# Brief visual reaction (sprite flash + recoil) of a perfect parry.
+var _parry_react_tween: Tween
 # Invisibility cloak: ignores hits while this is above zero.
 var _invulnerability_timer: float = 0.0
 # Attack button debounce between `_input` and `_unhandled_input`.
@@ -829,7 +831,7 @@ func take_damage_from(
 	# If guard (or parry) or the cloak stops the hit, there is no knockback.
 	# Debug immortality does not change knockback: it still applies.
 	var invulnerable := _invulnerability_timer > 0.0
-	var applied := _apply_damage(amount, from_front, attacker, unblockable)
+	var applied := _apply_damage(amount, from_front, attacker, unblockable, attacker_position)
 	if not applied and ((from_front and _is_guarding) or invulnerable):
 		return false
 	var away := signf(global_position.x - attacker_position.x)
@@ -902,24 +904,34 @@ func _update_body_contact(delta: float) -> void:
 
 ## Applies damage and returns true only if the hit actually removed health (guard
 ## and parry return false so the attacker does not push the player).
-func _apply_damage(amount: int, from_front: bool, attacker: Node = null, unblockable: bool = false) -> bool:
+func _apply_damage(
+	amount: int,
+	from_front: bool,
+	attacker: Node = null,
+	unblockable: bool = false,
+	attacker_position: Vector2 = Vector2.INF
+) -> bool:
 	if _is_dead or immortal:
 		return false
 	if _is_guarding and from_front and not unblockable:
+		var aim := _parry_aim(attacker_position, attacker)
+		var fx := _fx()
 		# Parry: the hit lands inside the perfect guard window.
 		if _parry_timer > 0.0:
 			_parry_timer = 0.0
 			_parry_cooldown_timer = parry_cooldown
 			# Parrying returns stamina: keeps guard alive and rewards timing.
 			restore_stamina(parry_stamina_refund)
-			var fx := _fx()
 			if fx:
-				fx.call("parry", global_position + Vector2(0.0, -26.0))
+				fx.call("parry", global_position + Vector2(0.0, -26.0), Color.TRANSPARENT, aim)
+			_play_parry_react(aim)
 			if attacker != null:
 				parried.emit(attacker)
 		else:
 			# Normal block (not a perfect parry): costs a share of max stamina.
 			spend_stamina(max_stamina * guard_block_stamina_fraction)
+			if fx:
+				fx.call("block", global_position + Vector2(0.0, -26.0), Color.TRANSPARENT, aim)
 			if stamina <= 0.0:
 				_is_guarding = false
 				_parry_timer = 0.0
@@ -1690,11 +1702,41 @@ func _update_coins_ui() -> void:
 		coins_label.text = str(current_coins)
 
 
-## Subtle notice that the parry window is open (golden sparks).
+## Direction from the player to the blow (rad) for the parry FX, falling back
+## to the facing direction when the attacker has no usable position.
+func _parry_aim(attacker_position: Vector2, attacker: Node) -> float:
+	var origin := attacker_position
+	if origin == Vector2.INF:
+		if is_instance_valid(attacker) and attacker is Node2D:
+			origin = (attacker as Node2D).global_position
+	if origin != Vector2.INF:
+		var delta := origin - global_position
+		if delta.length_squared() >= 1.0:
+			return delta.angle()
+	return 0.0 if _facing_right else PI
+
+
+## Visual reaction to a perfect parry: a two-frame gold flash on the sprite
+## and a small recoil away from the blow, without touching physics or velocity.
+func _play_parry_react(aim: float) -> void:
+	if _parry_react_tween and _parry_react_tween.is_valid():
+		_parry_react_tween.kill()
+	var away_x := -cos(aim)
+	var local_x := away_x * (1.0 if _facing_right else -1.0)
+	animated_sprite.modulate = Color(1.0, 0.96, 0.78)
+	sprite_pivot.position.x = local_x * 3.0
+	_parry_react_tween = create_tween()
+	_parry_react_tween.set_parallel(true)
+	_parry_react_tween.tween_property(animated_sprite, "modulate", Color.WHITE, 0.12)
+	_parry_react_tween.tween_property(sprite_pivot, "position:x", 0.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Notice that the parry window is open: a guard arc that lasts the real window.
 func _parry_ready_cue() -> void:
 	var fx := _fx()
 	if fx:
-		fx.call("parry_ready", global_position + Vector2(0.0, -26.0))
+		var aim := 0.0 if _facing_right else PI
+		fx.call("parry_ready", global_position + Vector2(0.0, -26.0), Color.TRANSPARENT, aim, parry_window)
 
 
 ## Stats panel on the left; translucent and only built when the export is on.
