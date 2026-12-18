@@ -2479,3 +2479,11 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   se fundían con el fondo.
 - `spritefusion_lightning.gd`: nuevo `CLOUD_DEEP` (0.008, 0.006, 0.02) en el fondo.
 - Docs (`fx`) y vault al día. Rama `fix/nubes-visibles`. Sin F5.
+
+## 2026-12-18 — `buffy` — Rama de fusión para pruebas de Ruben
+
+- Nueva rama `fusion/test-ruben` (sin tocar `main`) que une `fix/boss-hielo-ajustes`,
+  `feat/dia-hud` y `fix/nubes-visibles`; conflictos resueltos a favor de los cambios
+  nuevos de hielo en `docs/enemies.md`, y con ambos lados en `docs/fx.md` y vault.
+- Acuerdo: cada agente sigue desarrollando en su rama y, cuando un cambio esté
+  acabado, lo mergea en `fusion/test-ruben` (nunca commit directo a `main`).
