@@ -9,6 +9,17 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   3.2 s iniciales sin agarre intactos. `docs/enemies.md` actualizado. Rama `feat/qte-raro`,
   sin F5.
 
+## 2026-12-18 — FX de veneno de Venom Bloom según Sprite Fusion (T-0209)
+
+- `PoisonFan` rehecho con el aspecto de la receta `poison` de Sprite Fusion (gas tóxico
+  dibujado como humo en capas, burbujas pixel con aro/brillo/pop, gotas con gravedad y
+  motas brillantes; 8 tonos ácidos y Bayer). Dura 0.95 s.
+- **Fuera la cuña y el arco exterior**: ya no hay marcador que indique dónde irá el
+  veneno; el gas marca el área. Alcance 9 m, ±65°, 11 burbujas y veneno 4 dps / 4 s sin
+  cambios; sigue respetando Calidad gráfica.
+- Docs (`fx`, `passives`) y vault al día. Rama `feat/fx-veneno-receta`, mergeada en
+  `fusion/test-ruben`. Sin F5.
+
 ## 2026-12-18 — KP . abre el selector de objetos debug (T-0206)
 
 - `DebugItemPicker` (`scenes/inventory/debug_item_picker.gd`): panel en pausa con todos
