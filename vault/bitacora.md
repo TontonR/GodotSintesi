@@ -2533,3 +2533,13 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   enlazados (`.worktree-<slug>/`, añadido a `.gitignore`) y nunca cambian la rama ni
   dejan cambios en la carpeta principal; lo acabado se mergea en `fusion/test-ruben`.
 - `vault/estado.md` actualizado con la norma. Sin F5.
+
+## 2026-12-18 · `opencode` · Fix parser de StormChargePassive (T-0199)
+
+- Error reportado: `Function "get_tree()" not found in base self` en
+  `StormChargePassive.gd`. La pasiva extiende `Collectable` → `Items` → `Resource`, donde
+  `get_tree()` no existe.
+- Añadido `_scene_tree()` desde `_player.get_tree()` y usado en `_find_target()`,
+  `_world_parent()` y `_vfx_enabled()`, con salida segura si `_player` no es válido.
+- Rama `fix/storm-passive-parser` en worktree enlazado `.worktree-fix-storm-parser`,
+  mergeada en `fusion/test-ruben`. Sin F5.

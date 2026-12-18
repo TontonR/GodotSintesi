@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Fix parser de StormChargePassive (T-0199)
+
+- `StormChargePassive.gd` (extiende `Resource`) llamaba a `get_tree()` directamente y
+  Godot fallaba al parsear; ahora usa `_scene_tree()` a partir de `_player.get_tree()` y
+  comprueba nulos en `_find_target`, `_world_parent` y `_vfx_enabled`.
+- Rama `fix/storm-passive-parser`, mergeada en `fusion/test-ruben`. Sin F5.
+
 ## 2026-12-18 — Parry: impacto direccional, aviso de ventana y bloqueo diferenciado (T-0201)
 
 - `scripts/fx/spritefusion_parry.gd`: capas direccionales por `aim` (arco de guardia ~90°
