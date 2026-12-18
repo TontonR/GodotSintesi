@@ -37,6 +37,8 @@ var _ambient_density_cache: Dictionary = {}
 ## Blended `fog_density` per tile (T-0146): the fog banks ask once per sample and
 ## the answer only changes at the seam.
 var _fog_density_cache: Dictionary = {}
+## Blended `rain_density` per tile (T-0203), same cache pattern as the fog.
+var _rain_density_cache: Dictionary = {}
 ## Screen filter per block, cached by tile: the filter asks once per frame and
 ## the answer only changes at the seam.
 var _screen_cache: Dictionary = {}
@@ -67,6 +69,30 @@ func fog_density_at_world_x(world_x: float) -> float:
 	if _fog_density_cache.size() > 8192:
 		_fog_density_cache.clear()
 	_fog_density_cache[tile_x] = density
+	return density
+
+
+## Rain density of the biome at `world_x`, blended over the same transition
+## window as the particles. 0 outside the biomes that set `rain_density`.
+func rain_density_at_world_x(world_x: float) -> float:
+	var biomes := _world.biomes
+	if biomes.is_empty():
+		return 0.0
+	var tile_x := floori(world_x / float(WorldGenerator.TILE_SIZE))
+	if _rain_density_cache.has(tile_x):
+		return float(_rain_density_cache[tile_x])
+	var counts := _biome_counts_at_tile(tile_x)
+	var samples := 0
+	var weighted := 0.0
+	for index in counts:
+		var count := int(counts[index])
+		samples += count
+		if index >= 0 and index < biomes.size():
+			weighted += float(count) * clampf(biomes[index].rain_density, 0.0, 1.0)
+	var density := 0.0 if samples <= 0 else weighted / float(samples)
+	if _rain_density_cache.size() > 8192:
+		_rain_density_cache.clear()
+	_rain_density_cache[tile_x] = density
 	return density
 
 

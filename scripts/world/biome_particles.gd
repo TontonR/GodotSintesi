@@ -21,6 +21,8 @@ var _sand: SpriteFusionAmbient
 ## Low ground mist (T-0146): independent from the leaf rain, so the cemetery
 ## keeps its purple leaves and gets fog on top.
 var _fog: SpriteFusionFog
+## Slanted rain (T-0203): fifth emitter, independent from `ambient` and fog.
+var _rain: SpriteFusionRain
 var _vfx_settings: Node
 
 
@@ -31,6 +33,9 @@ func _ready() -> void:
 	_fog = SpriteFusionFog.new()
 	_fog.name = "fog"
 	add_child(_fog)
+	_rain = SpriteFusionRain.new()
+	_rain.name = "rain"
+	add_child(_rain)
 	if _get_vfx_settings() != null:
 		_vfx_settings.connect("changed", _apply_vfx_settings)
 	_apply_vfx_settings()
@@ -49,6 +54,8 @@ func _apply_quality() -> void:
 	_fog.set_quality(scale)
 	# Fog is a heavy screen-wide layer: low quality drops it completely.
 	_fog.set_active(scale > 0.5)
+	# Rain stays in low quality with half the drops and thinner mist (T-0203).
+	_rain.set_quality(scale)
 	var behind := get_node_or_null("../map/behind_leaves") as SpriteFusionAmbient
 	if behind != null:
 		behind.spawn_chance = scale
