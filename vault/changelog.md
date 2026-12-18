@@ -2,6 +2,26 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Objeto exclusivo del boss de veneno: Venom Bloom (T-0202)
+
+- **Venom Bloom** (`resources/venom_bloom.tres`, icono `assets/items/iconos/poisonW.png`,
+  calidad `Boss`, 100 % del Wizard of the Rot): pasiva que, cuando la **estocada**
+  (tercer golpe) hace daño a un enemigo, lanza **una vez por estocada** un abanico de
+  veneno hacia delante de **11,25 m** y **±65°** (11 partículas). Todo enemigo dentro del
+  cono recibe **4 dps de veneno durante 4 s**, sin daño directo. Medidas en metros.
+- `scripts/collectables/VenomBloomPassive.gd` (nuevo): cono sobre el grupo `enemies` con
+  `apply_poison`; ignora cajas y objetivos que no son enemigos; el VFX se salta en
+  Calidad baja.
+- `scripts/fx/poison_fan.gd` (nuevo `PoisonFan`): cuña de gas, arco exterior y burbujas
+  del recetario `poison` de Sprite Fusion.
+- Gancho nuevo `on_player_melee_hit(target, step, direction)` en `PassiveItems` /
+  `PlayerPassives`, llamado desde `player.gd::_deal_damage()` tras `take_damage`; los
+  proyectiles no lo disparan.
+- `scenes/enemies/poison_wizard.tscn`: `item_drops` con Venom Bloom al 100 %; debug KP2 y
+  textos EN/ES en `game_settings.gd`.
+- Docs (`passives`, `items`, `enemies`, `loot`, `fx`) y vault al día. Rama
+  `feat/objeto-boss-veneno`, mergeada en `fusion/test-ruben`. Sin F5.
+
 ## 2026-12-18 — Fix parser de StormChargePassive (T-0199)
 
 - `StormChargePassive.gd` (extiende `Resource`) llamaba a `get_tree()` directamente y

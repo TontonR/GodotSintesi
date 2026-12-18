@@ -19,8 +19,8 @@ _2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12 · 2026-11-19 · 2026-12-0
   The design name for these items is **coleccionable** (code keeps `PassiveItems`): each
   one grants exactly one passive ability, either always-on or conditional — e.g.
   `tapoarrabos` always adds stats, `garras_lobo` only below 30 % health.
-- Catalog totals (2026-12-18): **59 items = 47 passives + 12 consumables**. The
-  consumables are listed in [`docs/items.md`](items.md); this file covers the 47 passives.
+- Catalog totals (2026-12-18): **60 items = 48 passives + 12 consumables**. The
+  consumables are listed in [`docs/items.md`](items.md); this file covers the 48 passives.
 
 ## Hooks
 
@@ -30,6 +30,7 @@ _2026-10-20 · 2026-11-03 · 2026-11-09 · 2026-11-12 · 2026-11-19 · 2026-12-0
 |---|---|
 | `on_equip(player)` / `on_unequip(player)` | Added / removed |
 | `on_player_attack(target, damage) -> float` | Damage pipeline; each passive returns the modified value |
+| `on_player_melee_hit(target, step, direction)` | A melee hit has dealt damage (`take_damage` already ran); **never** for projectiles. `step` is the combo step (1–3) |
 | `on_projectile_attack(target, damage) -> float` | Player projectile hit, **after** `on_player_attack`; ranged-only passives override it |
 | `on_player_take_damage(amount, attacker) -> float` | Incoming damage pipeline |
 | `on_player_attack_started(player, step, direction)` | Start of each attack (`step` 1–3 of the combo) |
@@ -62,7 +63,7 @@ passive says so.
   Vengeance) are read by the stats panel, which paints Crit. chance **red** while it sits
   above the base `crit_chance`. Speed shows the temporary bonus too.
 
-## Catalog (47 passives)
+## Catalog (48 passives)
 
 Each enemy's table lives in its scene (`item_drops`); chances and the roll rules are in
 [`docs/loot.md`](loot.md). All icons are assigned (the old "missing texture" note is gone).
@@ -153,6 +154,21 @@ and converted to world pixels. One charge per enemy, renewed by a new hit; chain
 form at creation, never tick. Requires no player slot and drops only from the electric
 boss (100 %, filtered out if already owned). In Low **Graphics quality** the damage and
 timings stay; the crackle/chain/impact drawing is skipped (High only, T-0190).
+
+### Wizard of the Rot (1, Boss exclusive)
+
+| Passive | Effect | Quality |
+|---|---|---|
+| Venom Bloom | When the stab (third combo hit) damages an enemy, it releases a wide poison fan: 11.25 m forward, ±65°, 11 particles; every enemy inside gets 4 poison/s for 4 s (no direct damage). Once per stab | Boss |
+
+`VenomBloomPassive` (`scripts/collectables/VenomBloomPassive.gd`) uses the new
+`on_player_melee_hit()` hook: the fan only fires when the stab actually deals damage, and
+once per stab even if it hits several enemies. Enemies inside the cone are filtered by
+distance and angle and get the existing poison state (`EnemyBase.apply_poison`, no direct
+hit). The visual is `PoisonFan` (`scripts/fx/poison_fan.gd`: acid wedge, outer arc and the
+Sprite Fusion poison bubbles), skipped in Low Graphics quality while poison still applies.
+Reach is exported in **metres** (`PIXELS_PER_METER = 16`: 11.25 m = 180 px). Drops only
+from the poison boss (100 %, filtered out if already owned).
 
 ### Neutral (19, no drop assigned yet)
 

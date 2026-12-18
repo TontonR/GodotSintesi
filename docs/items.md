@@ -1,13 +1,14 @@
 # Items and inventory — catalog
 
-_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 2026-12-11 · 2026-12-18 · 12 consumables + 47 passives, no skills, no weapons_
+_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 2026-12-11 · 2026-12-18 · 12 consumables + 48 passives, no skills, no weapons_
 
 ## Quality (2026-12-18, T-0199)
 
 - `Items.quality` accepts `Normal`, `Rare` and the new boss-exclusive **`Boss`**.
 - `Boss` has its own cyan (`Items.quality_color()`); the inventory preview (`ItemName`)
   and the pickup tooltip paint the item name with it. Other qualities keep the theme colour.
-- `resources/condensador_tormenta.tres` (Storm Capacitor) is the first `Boss` item.
+- `resources/condensador_tormenta.tres` (Storm Capacitor) is the first `Boss` item;
+  `resources/venom_bloom.tres` (Venom Bloom, T-0202) is the second.
 
 ## Names and descriptions in EN/ES (2026-12-11, T-0166)
 
@@ -165,6 +166,12 @@ Each enemy has its own `item_drops` table; see “Drops”.
 | Name | `.tres` | Stats | Passive / effect | State |
 | --- | --- | --- | --- | --- |
 | Storm Capacitor | `condensador_tormenta` | Quality `Boss`, drop 100 % | Hits stick a storm charge (6 s, one per enemy). Every 1.5 s each charge fires a fast bolt (50 % of attack, 30 m/s) at the nearest uncharged enemy within 12 m; the hit leaves another charge. A new charge within 10 m forms a chain once: each charged enemy takes 20 % of attack, doubled (40 %) while charged. Ranges in metres (16 px = 1 m) | assigned icon (`iconos/lightningW.png`) |
+
+### Wizard of the Rot (1 passive, Boss exclusive)
+
+| Name | `.tres` | Stats | Passive / effect | State |
+| --- | --- | --- | --- | --- |
+| Venom Bloom | `venom_bloom` | Quality `Boss`, drop 100 % | The stab (third combo hit), when it damages an enemy, releases a wide fan of poison forward: 11.25 m, ±65°, 11 particles, once per stab. Enemies inside get 4 poison/s for 4 s (no direct damage). Reach in metres (16 px = 1 m) | assigned icon (`iconos/poisonW.png`) |
 
 ## Other passives (19)
 
