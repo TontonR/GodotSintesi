@@ -2,6 +2,22 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Parry: impacto direccional, aviso de ventana y bloqueo diferenciado (T-0201)
+
+- `scripts/fx/spritefusion_parry.gd`: capas direccionales por `aim` (arco de guardia ~90°
+  a 0.22 s, líneas de rechazo, anillo 0.20 s, esquirlas, chispas con estela y brasas);
+  estrella de 4 frames alineada con el golpe.
+- `scripts/fx/parry_cue.gd` (nuevo): `ParryCue` para el aviso persistente de la ventana
+  (arco que se cierra en 0.2 s) y el bloqueo normal (arco acero de 0.15 s sin flash).
+- `scripts/fx.gd`: `parry(pos, tint, aim)` con `PARRY!` y pop, sacudida/flash por rol y
+  hitstop de 2 frames solo en el jugador; `parry_ready(..., duration)` y `block()` nuevos;
+  `_number()` con escala opcional; `_hit_stop(frames)` parametrizable.
+- `scripts/player.gd`: dirección del atacante, destello dorado y retroceso de 2-3 px al
+  parar, `block()` en bloqueo normal; sin tocar daño, ventana, cooldown ni estamina.
+- `scripts/enemies/no_honour_warrior.gd`: apunta al jugador y acorta el aviso cian.
+- Docs (`fx`, `player`, `enemies`) y vault al día. Rama `feat/parry-vfx`, mergeada en
+  `fusion/test-ruben`. Sin F5.
+
 ## 2026-12-18 — Objeto exclusivo del boss eléctrico: Storm Capacitor (T-0199)
 
 - **Calidad nueva `Boss`** en `Items.quality` (`Normal` / `Rare` / `Boss`) con color cian

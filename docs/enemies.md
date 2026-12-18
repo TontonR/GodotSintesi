@@ -126,9 +126,12 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   + `move_and_slide`), the dash speed is capped by `roll_max_speed`, and `take_damage()`
   returns early — the tumble is i-frames. Burns ignore all of it because
   `_apply_dot_damage()` never goes through `take_damage()`.
-- **Parry colour**: `fx.parry()` and `fx.parry_ready()` took an optional `tint`
+- **Parry colour**: `fx.parry()`, `fx.parry_ready()` and `fx.block()` take an optional `tint`
   (`Color.TRANSPARENT` = default), so the player's gold is untouched and the warrior
-  passes `no_honour_warrior.PARRY_TINT = Color(0.45, 0.85, 1.0)` (ice cyan).
+  passes `no_honour_warrior.PARRY_TINT = Color(0.45, 0.85, 1.0)` (ice cyan). T-0201 aims
+  the return arc at the player, shortens the window pulse to `minf(parry_window, 0.22)`
+  and keeps the enemy parry lighter (`PARRY!` 10 px, `shake(0.9, 0.1)`, flash 0.12, no
+  hitstop).
 - **Viking chill (2026-12-01)**: `viking._deal_damage_to()` compares the player's health
   before/after `super` — a guard, parry or i-frame leaves it untouched, so nothing
   refreshes — and then calls `player.apply_viking_curse()`. That sets
@@ -506,9 +509,12 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   + `move_and_slide`), the dash speed is capped by `roll_max_speed`, and `take_damage()`
   returns early — the tumble is i-frames. Burns ignore all of it because
   `_apply_dot_damage()` never goes through `take_damage()`.
-- **Parry colour**: `fx.parry()` and `fx.parry_ready()` took an optional `tint`
+- **Parry colour**: `fx.parry()`, `fx.parry_ready()` and `fx.block()` take an optional `tint`
   (`Color.TRANSPARENT` = default), so the player's gold is untouched and the warrior
-  passes `no_honour_warrior.PARRY_TINT = Color(0.45, 0.85, 1.0)` (ice cyan).
+  passes `no_honour_warrior.PARRY_TINT = Color(0.45, 0.85, 1.0)` (ice cyan). T-0201 aims
+  the return arc at the player, shortens the window pulse to `minf(parry_window, 0.22)`
+  and keeps the enemy parry lighter (`PARRY!` 10 px, `shake(0.9, 0.1)`, flash 0.12, no
+  hitstop).
 - **Viking chill (2026-12-01)**: `viking._deal_damage_to()` compares the player's health
   before/after `super` — a guard, parry or i-frame leaves it untouched, so nothing
   refreshes — and then calls `player.apply_viking_curse()`. That sets

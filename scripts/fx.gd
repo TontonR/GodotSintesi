@@ -11,6 +11,7 @@ extends Node2D
 ## enemy only has to set one `blood_color` to change its own.
 const BLOOD_COLOR := Color(0.82, 0.11, 0.1)
 const VFX_SETTINGS_SCRIPT := preload("res://scripts/vfx_settings.gd")
+const PARRY_CUE_SCRIPT := preload("res://scripts/fx/parry_cue.gd")
 
 var _camera: Camera2D
 var _shake_time := 0.0
@@ -299,28 +300,61 @@ func leaves(world_position: Vector2, color: Color, amount: int = 7) -> void:
 	_burst(world_position, color, amount, 45.0, 0.65, 0.9, 150.0, 2.5, 70.0)
 
 
-## Parry: the Sprite Fusion `impact` clash (star, shards, ring, sparks and a
-## hot pop), floating notice, short shake and flash. `tint` (transparent =
-## default) recolours the whole impact, so an enemy parry can read as its own
-## move instead of the player's golden window.
-func parry(world_position: Vector2, tint: Color = Color.TRANSPARENT) -> void:
+## Parry: the Sprite Fusion `impact` clash plus the directional guard arc,
+## rejection streaks and lingering embers, a popping notice, shake, flash and a
+## short hitstop for the player. `tint` (transparent = default) recolours the
+## whole impact, so an enemy parry reads as its own move with a smaller shake
+## and flash and no hitstop. `aim` points from the guard to the attacker (rad);
+## transparent with no aim keeps the recipe's random orientation.
+func parry(
+	world_position: Vector2,
+	tint: Color = Color.TRANSPARENT,
+	aim: float = INF
+) -> void:
 	var tinted := tint.a > 0.0
 	var notice := tint if tinted else Color(1.0, 0.95, 0.65)
 	var flash := tint if tinted else Color(1.0, 0.95, 0.72)
 	var impact := SpriteFusionParry.new()
 	impact.tint = tint
 	add_child(impact)
-	impact.play(world_position)
-	_number(world_position + Vector2(0.0, -12.0), "PARRY!", notice)
-	shake(1.2, 0.1)
-	damage_flash(flash, 0.16)
+	impact.play(world_position, aim)
+	if tinted:
+		_number(world_position + Vector2(0.0, -12.0), "PARRY!", notice, 10, 1.15)
+		shake(0.9, 0.1)
+		damage_flash(flash, 0.12, 0.0, 0.2)
+	else:
+		_number(world_position + Vector2(0.0, -14.0), "PARRY!", notice, 12, 1.35)
+		shake(2.0, 0.13)
+		damage_flash(flash, 0.26, 0.02, 0.18)
+		_hit_stop(2)
 
 
-## Parry window open: small golden sparks, no text or shake. `tint` recolours
-## them the same way `parry` does.
-func parry_ready(world_position: Vector2, tint: Color = Color.TRANSPARENT) -> void:
-	var color := tint if tint.a > 0.0 else Color(1.0, 0.9, 0.55, 0.9)
-	_burst(world_position, color, 4, 45.0, 0.22, 0.6, 0.0, 2.0, 70.0)
+## Parry window open: a persistent guard arc in front of the player that
+## closes over `duration` (the real parry window), with no text, shake or
+## flash. `tint` recolours it for the no-honour warrior.
+func parry_ready(
+	world_position: Vector2,
+	tint: Color = Color.TRANSPARENT,
+	aim: float = INF,
+	duration: float = 0.2
+) -> void:
+	var angle := 0.0 if is_inf(aim) else aim
+	var cue = PARRY_CUE_SCRIPT.new()
+	add_child(cue)
+	cue.play_ready(world_position, angle, tint, duration)
+
+
+## Normal block outside the parry window: a short muted steel arc and sparks,
+## with no flash, shake or text, so a perfect parry reads apart from a block.
+func block(
+	world_position: Vector2,
+	tint: Color = Color.TRANSPARENT,
+	aim: float = INF
+) -> void:
+	var angle := 0.0 if is_inf(aim) else aim
+	var cue = PARRY_CUE_SCRIPT.new()
+	add_child(cue)
+	cue.play_block(world_position, angle, tint)
 
 
 ## Shakes the camera without touching its position: only the offset, with gradual falloff.
@@ -374,17 +408,19 @@ func shock_screen() -> void:
 ## One rendered frame at zero speed: a hitch, not a pause. Two `process_frame`
 ## waits are used because the signal fires before the frame is drawn, so a
 ## single one could restore the speed before anything freezes. Never fights
-## with a paused tree or an already frozen clock.
-func _hit_stop() -> void:
+## with a paused tree or an already frozen clock; the previous time scale is
+## restored so debug fast/slow modes survive the hitch.
+func _hit_stop(frames: int = 2) -> void:
 	if _hit_stopping or not is_inside_tree():
 		return
 	if get_tree().paused or Engine.time_scale <= 0.0:
 		return
 	_hit_stopping = true
+	var previous_scale := Engine.time_scale
 	Engine.time_scale = 0.0
-	await get_tree().process_frame
-	await get_tree().process_frame
-	Engine.time_scale = 1.0
+	for _i in maxi(frames, 1):
+		await get_tree().process_frame
+	Engine.time_scale = previous_scale
 	_hit_stopping = false
 
 
@@ -438,8 +474,15 @@ func _build_shock_layer() -> void:
 
 
 ## Floating number: rises and fades. Placed in screen coordinates
-## so camera zoom does not change its size.
-func _number(world_position: Vector2, text: String, color: Color, font_size: int = 9) -> void:
+## so camera zoom does not change its size. `pop_scale` > 1 adds a short
+## scale pop from that size, used by the "PARRY!" notice.
+func _number(
+	world_position: Vector2,
+	text: String,
+	color: Color,
+	font_size: int = 9,
+	pop_scale: float = 1.0
+) -> void:
 	if _text_layer == null:
 		return
 	var label := Label.new()
@@ -450,12 +493,19 @@ func _number(world_position: Vector2, text: String, color: Color, font_size: int
 	label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
 	label.add_theme_constant_override("outline_size", 3)
 	_text_layer.add_child(label)
+	label.reset_size()
 	label.position = (get_viewport().get_canvas_transform() * world_position).round()
+	if pop_scale > 1.0:
+		label.pivot_offset = label.size * 0.5
+		label.position -= label.size * 0.5
+		label.scale = Vector2(pop_scale, pop_scale)
 	var target := label.position + Vector2(randf_range(-3.0, 3.0), -18.0)
 	var tween := label.create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(label, "position", target, 0.65)
 	tween.tween_property(label, "modulate:a", 0.0, 0.45).set_delay(0.2)
+	if pop_scale > 1.0:
+		tween.tween_property(label, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.finished.connect(label.queue_free)
 
 

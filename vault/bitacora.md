@@ -2509,3 +2509,18 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - `dungeon_generator.gd`: `_update_arena_sky()` crea y configura el nodo. Docs
   (`dungeon`) y vault al día. Rama `feat/nubes-fondo-arena`, mergeada en
   `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 · `opencode` · Parry con impacto direccional, aviso y bloqueo (T-0201)
+
+- Petición de Ruben: el FX del parry es soso; investigación exhaustiva y plan completo +
+  hitstop de 2 frames. El id T-0199 ya estaba cogido en `fusion/test-ruben` (Storm
+  Capacitor), así que el ticket es **T-0201**.
+- Implementado: `SpriteFusionParry` direccional, `ParryCue` (ventana de 0.2 s y bloqueo
+  normal), `fx.parry/parry_ready/block`, reacción del jugador (destello dorado y
+  retroceso de 2-3 px) y aviso cian del guerrero apuntado al jugador.
+- Revisado con `tools/parry_shot.gd` (capturas 1×/2×/cian/ventana/bloqueo y comprobación
+  de la ruta real de guardia). Contratos intactos: daño, 0.2 s de ventana, 0.3 s de
+  cooldown, 30 de estamina y señal `parried`. Sin F5.
+- Rama `feat/parry-vfx` (commit `7a647ae`) mergeada en `fusion/test-ruben`; conflictos de
+  docs/vault resueltos conservando ambos lados y `resources/teleport.tres` conserva el
+  teleport de 500 m de la rama de fusión.
