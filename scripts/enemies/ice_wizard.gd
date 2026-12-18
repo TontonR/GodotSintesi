@@ -49,8 +49,8 @@ const ICE_DEEP := Color(0.25, 0.65, 0.95)
 @export var nova_damage: int = 18
 ## Radius of the nova ring (px).
 @export var nova_reach: float = 200.0
-## Seconds the nova charges before release.
-@export var nova_charge: float = 0.8
+## Seconds the nova charges before release (1.8 s since T-0204).
+@export var nova_charge: float = 1.8
 
 @export_group("Spikes")
 ## Marks raised in the first phase.
@@ -91,7 +91,8 @@ func _init() -> void:
 	music_theme = "boss"
 	blood_color = FROST_BLOOD
 	projectile_damage = 4.0
-	projectile_speed = 140.0
+	# Single slow frost orb (T-0204): one per cast, 60 px/s instead of 140.
+	projectile_speed = 60.0
 	attack_impact_delay = 0.6
 	burst_count = 1
 	burst_spread_deg = 0.0
@@ -162,7 +163,10 @@ func _perform_attack() -> void:
 
 
 ## One straight slow frost orb from the staff; the base fires `projectile`.
+## Forces a single orb even if the inherited scene ever overrides the burst.
 func _shoot_burst() -> void:
+	burst_count = 1
+	burst_spread_deg = 0.0
 	super()
 	_spawn_frost_burst(_get_projectile_spawn_position(), 12, 85.0, 0.4, 0.9, 90.0, 5.0)
 

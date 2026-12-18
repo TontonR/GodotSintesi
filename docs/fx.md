@@ -271,6 +271,14 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working in Low quality — only the drawing
   checks `fx.poison_vfx_enabled()`. The wizard's spore aura is a `CPUParticles2D` child of
   the body, same white-pixel trick as the summons' dark fire.
+- **Ice crystal telegraph and snow arena (T-0204)**: the crystal cluster of the frost
+  wizard no longer draws a floor ring; `IceCrystal` emits `TelegraphSparkles` (30
+  `CPUParticles2D` star sparkles in white/pale cyan rising from the spot) during the
+  1.1 s warning, stopped when the crystals erupt or a parry closes it. In the snow castle
+  the arena gets `ArenaSnow` (white drifts, clumps, icicles and sparkles over the floor and
+  ledges, static `_draw` at z = -1) and a heavy snowfall particle emitter (170 flakes,
+  wind and stronger fall). Both skip drawing when `elemental_vfx_enabled()` is false (Low
+  Graphics quality).
 - **Venom fan (T-0202)**: `PoisonFan` (`scripts/fx/poison_fan.gd`, created by
   `VenomBloomPassive`) draws a soft acid wedge, an outer arc and 11 bubble particles
   (`PoisonBubbleTexture`) flying outward across ±65° up to 11.25 m (180 px), with short
@@ -633,7 +641,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 
 - `frost_orb.gd/.tscn`: `FrostOrb` recolor azul del orbe de píxeles con halo de
   `poison_orb.gd` (paleta `CORE`/`BODY`/`RIM`/`TRAIL` azul), con estela
-  `CPUParticles2D` azul y línea `Line2D` de trayectoria. Vuelo recto lento a 140 px/s,
+  `CPUParticles2D` azul y línea `Line2D` de trayectoria. Vuelo recto lento a 60 px/s (T-0204; era 140),
   **4 de daño** + `apply_freeze()` al impactar; guardia, parry y golpes del jugador lo
   rompen y caduca a los 3,5 s. El dibujo y la estela respetan el toggle elemental.
 - `ice_wizard.gd/.tscn`: vuelve `projectile = frost_orb.tscn` (un solo orbe por disparo,

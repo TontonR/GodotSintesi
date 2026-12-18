@@ -417,13 +417,17 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Pale cyan robe**: `storm_robe.gdshader` with the destination window at `0.48–0.55`.
   Blood (0.8, 0.95, 1.0).
 - **Frost orb** (`scenes/enemies/frost_orb.tscn` / `scripts/enemies/frost_orb.gd`,
-  `FrostOrb`, T-0198): straight slow projectile at **140 px/s**, a blue recolor of the
-  poison wizard's glowing pixel orb with halo, blue particle trail and a `Line2D`
-  trajectory behind it. On hit it applies `apply_freeze()` and **4 damage** through
-  `take_damage_from`; guard, parry and player hits destroy it, and it fades after 3.5 s.
-  Cast **~20 %** of the time (`orb_chance`). The old `frost_wave` crescent stays deleted.
-- **Crystal clusters** (`ice_crystal.gd`, T-0196): dropped on the player's spot like the
-  poison wizard's puddles, one cast **~35 %** of the time. A floor rune warns for 1.1 s, then a
+  `FrostOrb`, T-0198; tuned T-0204): **one** straight, very slow projectile at **60 px/s**
+  (was 140 px/s; `burst_count = 1` is forced in `_shoot_burst()` and the scene), a blue
+  recolor of the poison wizard's glowing pixel orb with halo, blue particle trail and a
+  `Line2D` trajectory behind it. On hit it applies `apply_freeze()` and **4 damage** through
+  `take_damage_from`; guard, parry and player hits destroy it, and it fades after 6.0 s
+  (longer life keeps its reach at 60 px/s). Cast **~20 %** of the time (`orb_chance`).
+  The old `frost_wave` crescent stays deleted.
+- **Crystal clusters** (`ice_crystal.gd`, T-0196; telegraph T-0204): dropped on the player's spot like the
+  poison wizard's puddles, one cast **~35 %** of the time. **Ice sparkles mark the spot** for 1.1 s
+  (no ring or circle since T-0204: `TelegraphSparkles`, 30 rising four-point star particles in
+  white/pale-cyan, skipped in Low Graphics quality), then a
   Sprite Fusion `ice.ts` `crystals` cluster erupts and stays 3 s. Anyone standing on it when
   it erupts gets `apply_freeze()`; afterward contact only deals **2 damage per 0.5 s**
   (`take_damage_from`, guard/parry count). Max **3** alive (`max_crystals`), oldest closes
@@ -435,7 +439,7 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   ~27 px above the floor and never hit). Spikes and their crystals **never freeze** (T-0195);
   crystal clusters only freeze at eruption, never on later contact. Walking out is the
   dodge; the drawing follows **Graphics quality** (T-0190).
-- **Frost nova** (`ice_nova.gd`): charges ~0.8 s, then releases an expanding ring (reach
+- **Frost nova** (`ice_nova.gd`): charges **1.8 s** (T-0204: was 0.8 s), then releases an expanding ring (reach
   200 px) from the arena floor under the boss (T-0173: was the body centre, 20 px up) that
   snaps crystal clusters up along the ground. Anything inside the explosion radius takes
   **18 damage** + `apply_freeze()`; the hit is **unblockable** (bypasses guard and parry,
@@ -448,6 +452,11 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   shell and the last one shatters it. Frozen targets take +40 % damage. The shell
   (`player_freeze.gd` + `SpriteFusionIce` `freeze`) is built from the knight's current
   sprite frame silhouette (alpha mask), follows the player and sits on its feet.
+- **Snow arena (T-0204)**: in the snow castle, `ArenaSnow` (`scripts/structures/castle/arena_snow.gd`)
+  draws a white snow blanket (drifts, clumps, icicles and sparkles) over the arena floor,
+  side-mass tops and door turret battlements, and the arena atmosphere becomes **heavy
+  snowfall** (170 flakes instead of 28, bigger and with wind). Both follow
+  `elemental_vfx_enabled()` only where they draw; gameplay is unchanged.
 - **Quality**: drawn only in High graphics quality (T-0190).
 
 ## Wizard of the Void (cemetery variant, 2026-12-12, T-0165)

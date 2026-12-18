@@ -7,10 +7,10 @@ extends Area2D
 
 ## Damage of the orb on hit (the freeze is the main effect).
 @export var damage: int = 4
-## Seconds the orb flies before fading.
-@export var lifetime: float = 3.5
-## Flight speed (px/s): slow, so it can be read and dodged.
-@export var speed: float = 140.0
+## Seconds the orb flies before fading (longer life to keep its reach at 60 px/s).
+@export var lifetime: float = 6.0
+## Flight speed (px/s): much slower since T-0204, so it can be read and dodged.
+@export var speed: float = 60.0
 ## Radius of the orb hitbox (px).
 @export var hit_radius: float = 5.0
 ## Points kept in the blue trajectory line.
