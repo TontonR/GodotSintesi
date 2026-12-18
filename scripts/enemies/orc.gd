@@ -5,6 +5,7 @@ func _init() -> void:
 	base_attack = 15.0
 	speed_movement = 75.0
 	attack_cooldown = 2.0
+	grab_chance = 0.35
 
 	idle_animation = &"idle"
 	move_animation = &"walk"
@@ -12,6 +13,10 @@ func _init() -> void:
 
 	attack_impact_delay = 0.66
 	attack_duration = 2.5
+
+
+func _make_grab() -> EnemyGrab:
+	return OrcSlamGrab.new()
 
 
 func _ready() -> void:

@@ -305,11 +305,13 @@ func leaves(world_position: Vector2, color: Color, amount: int = 7) -> void:
 ## short hitstop for the player. `tint` (transparent = default) recolours the
 ## whole impact, so an enemy parry reads as its own move with a smaller shake
 ## and flash and no hitstop. `aim` points from the guard to the attacker (rad);
-## transparent with no aim keeps the recipe's random orientation.
+## transparent with no aim keeps the recipe's random orientation. `text` is
+## the floating notice (grabs use their own translated escape text).
 func parry(
 	world_position: Vector2,
 	tint: Color = Color.TRANSPARENT,
-	aim: float = INF
+	aim: float = INF,
+	text: String = "PARRY!"
 ) -> void:
 	var tinted := tint.a > 0.0
 	var notice := tint if tinted else Color(1.0, 0.95, 0.65)
@@ -320,11 +322,11 @@ func parry(
 	add_child(impact)
 	impact.play(world_position, aim)
 	if tinted:
-		_number(world_position + Vector2(0.0, -12.0), "PARRY!", notice, 10, 1.15)
+		_number(world_position + Vector2(0.0, -12.0), text, notice, 10, 1.15)
 		shake(0.9, 0.1)
 		damage_flash(flash, 0.12, 0.0, 0.2)
 	else:
-		_number(world_position + Vector2(0.0, -26.0), "PARRY!", notice, 12, 1.35)
+		_number(world_position + Vector2(0.0, -26.0), text, notice, 12, 1.35)
 		shake(2.0, 0.13)
 		damage_flash(flash, 0.26, 0.02, 0.18)
 		_hit_stop(2)

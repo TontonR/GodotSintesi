@@ -242,6 +242,16 @@ var _stats_values: Array[Label] = []
 var _stats_crit_bonus: bool = false
 # Contact damage: seconds left before each enemy can hit again (instance id → time).
 var _contact_cooldowns: Dictionary = {}
+# Squash, lean and air frames of the sprite; never touches the physics.
+var _motion: PlayerMotion
+# Enemy holding the player right now, and seconds before another one can.
+var _grabber: Node2D
+var _grab_immunity: float = 0.0
+## Written by the enemy that holds the player: sideways push in px/s and the
+## animation to show.
+var drag_speed: float = 0.0
+var held_animation: StringName = &"hurt"
+var _grab_zoom_tween: Tween
 
 
 # ==============================================================================
@@ -253,6 +263,8 @@ func _ready() -> void:
 	current_coins = initial_coins
 	
 	animated_sprite.animation_finished.connect(_on_attack_finished)
+	_motion = PlayerMotion.new(self, animated_sprite)
+	jumped.connect(_motion.jump)
 	
 	for i in attack_hitboxes.size():
 		_hitbox_offsets.append(attack_hitboxes[i].position + hitbox_shapes[i].position)
@@ -274,6 +286,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_stats_ui()
+	var still := _is_dead or _is_attacking or _is_guarding or door_transition or is_grabbed()
+	_motion.update(delta, _facing_right, still)
 	# Low health: the bar pulses red so it's noticeable without looking at the number.
 	if health_bar == null:
 		return
@@ -424,7 +438,7 @@ func _on_attack_button(pressed: bool) -> void:
 	if _attack_button_down:
 		return
 	_attack_button_down = true
-	if _is_dead or not control_enabled:
+	if _is_dead or not control_enabled or is_grabbed():
 		return
 	_try_attack()
 
@@ -485,6 +499,18 @@ func _physics_process(delta: float) -> void:
 		animated_sprite.play("run_right")
 		return
 
+	_grab_immunity = maxf(_grab_immunity - delta, 0.0)
+	if is_grabbed():
+		# Held by an enemy: no input at all, the prompt reads the keys.
+		velocity.x = drag_speed
+		velocity.y += gravity * delta
+		_move_and_slide_substepped()
+		_update_camera()
+		_motion.track(delta, _facing_right)
+		animated_sprite.speed_scale = 1.0
+		animated_sprite.play(held_animation)
+		return
+
 	# No control (fall intro): no input, jump, attack or guard; the
 	# fall speed is capped with `fall_speed_cap` so it's predictable.
 	if not control_enabled:
@@ -498,6 +524,7 @@ func _physics_process(delta: float) -> void:
 		_move_and_slide_substepped()
 		if camera_follow_enabled:
 			_update_camera()
+		_motion.track(delta, _facing_right)
 		_update_animation()
 		return
 
@@ -649,6 +676,7 @@ func _physics_process(delta: float) -> void:
 			_run_dust_timer = 0.14
 			_dust_at(_feet_offset() + Vector2(-signf(velocity.x) * 6.0, 0.0), 2, 0.55)
 	_update_camera()
+	_motion.track(delta, _facing_right)
 	_update_animation()
 	_update_body_contact(delta)
 
@@ -841,6 +869,9 @@ func take_damage_from(
 	attacker: Node = null,
 	unblockable: bool = false
 ) -> bool:
+	# Held by one enemy, the others wait: no damage and no push from them.
+	if is_grabbed() and attacker != _grabber:
+		return false
 	var from_front := is_attack_from_front(attacker_position)
 	# If guard (or parry) or the cloak stops the hit, there is no knockback.
 	# Debug immortality does not change knockback: it still applies.
@@ -858,6 +889,81 @@ func take_damage_from(
 	if knockup_lock > 0.0:
 		_control_lock_timer = maxf(_control_lock_timer, knockup_lock)
 	return applied
+
+
+# --- Enemy grabs (`EnemyGrab`) ------------------------------------------------
+
+func is_grabbed() -> bool:
+	return _grabber != null and is_instance_valid(_grabber)
+
+
+func grabber() -> Node2D:
+	return _grabber if is_grabbed() else null
+
+
+func can_be_grabbed() -> bool:
+	return (
+		control_enabled and not door_transition and not _is_dead and not is_grabbed()
+		and not _frozen and _grab_immunity <= 0.0 and _invulnerability_timer <= 0.0
+	)
+
+
+## True inside the perfect guard window and facing `attacker_position`.
+func is_parrying_from(attacker_position: Vector2) -> bool:
+	return _is_guarding and _parry_timer > 0.0 and is_attack_from_front(attacker_position)
+
+
+func begin_grab(enemy: Node2D, facing_right: bool) -> void:
+	_grabber = enemy
+	drag_speed = 0.0
+	held_animation = &"hurt"
+	_is_attacking = false
+	_is_guarding = false
+	_is_running = false
+	_combo_index = 0
+	set_hitbox_active(false)
+	_facing_right = facing_right
+	sprite_pivot.scale.x = 1.0 if _facing_right else -1.0
+	_visual_step_offset = 0.0
+	sprite_pivot.position.y = 0.0
+	_tween_grab_zoom(1.25)
+
+
+func end_grab() -> void:
+	if _grabber == null:
+		return
+	if is_instance_valid(_grabber):
+		# Both bodies still overlap: the contact hit must not follow at once.
+		_contact_cooldowns[_grabber.get_instance_id()] = body_contact_cooldown * 1.5
+	_grabber = null
+	drag_speed = 0.0
+	_motion.release()
+	_grab_immunity = 4.0
+	# The last SPACE of the prompt is still down: it is not a jump.
+	_jump_was_pressed = true
+	_jump_buffer_timer = 0.0
+	_tween_grab_zoom(1.0)
+
+
+## One key press against the grab: the body jerks.
+func struggle(amount: float) -> void:
+	_motion.jolt(amount)
+
+
+## Moves and turns only the drawing while held (lifted, shaken, swallowed): world
+## px from where he stands and radians. `snap` skips the smoothing.
+func hold_pose(offset: Vector2, angle: float, snap: bool = false) -> void:
+	_motion.hold(offset, angle, snap)
+
+
+func _tween_grab_zoom(zoom: float) -> void:
+	if not is_inside_tree():
+		camera.zoom = Vector2.ONE
+		return
+	if _grab_zoom_tween and _grab_zoom_tween.is_valid():
+		_grab_zoom_tween.kill()
+	_grab_zoom_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_grab_zoom_tween.tween_property(camera, "zoom", Vector2(zoom, zoom), 0.22)
 
 
 ## Used by the demon's jet to know if guard stops the hit.
@@ -925,7 +1031,7 @@ func _apply_damage(
 	unblockable: bool = false,
 	attacker_position: Vector2 = Vector2.INF
 ) -> bool:
-	if _is_dead or immortal:
+	if _is_dead or immortal or (is_grabbed() and attacker != _grabber):
 		return false
 	if _is_guarding and from_front and not unblockable:
 		var aim := _parry_aim(attacker_position, attacker)
@@ -1401,18 +1507,16 @@ func _update_animation() -> void:
 		animated_sprite.play("run_right")
 		return
 	if _is_guarding:
+		animated_sprite.speed_scale = 1.0
 		animated_sprite.play("defend")
-		return
-	if not is_on_floor():
-		if velocity.y < 0.0:
-			animated_sprite.play("movement_right")
-		else:
-			animated_sprite.play("idle")
-	elif _is_running:
-		animated_sprite.play("run_right")
+	elif _motion.is_airborne():
+		_motion.play_air()
 	elif absf(velocity.x) > 10.0:
-		animated_sprite.play("movement_right")
+		_motion.play_ground(&"run_right" if _is_running else &"movement_right")
+	elif _motion.is_landing():
+		_motion.play_landing()
 	else:
+		animated_sprite.speed_scale = 1.0
 		animated_sprite.play("idle")
 
 

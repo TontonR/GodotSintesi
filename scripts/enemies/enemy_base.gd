@@ -71,6 +71,13 @@ const DEFAULT_COIN: PackedScene = preload("res://scenes/collectables/coin.tscn")
 const ITEM_PICKUP_SCENE: PackedScene = preload("res://item_pickup.tscn")
 
 
+@export_group("Grab")
+## Chance (0-1) that an attack is a grab instead; 0 = this enemy never grabs.
+@export_range(0.0, 1.0, 0.05) var grab_chance: float = 0.0
+## Seconds before the same enemy can try another grab.
+@export var grab_cooldown: float = 8.0
+
+
 @export_group("Loot")
 ## Chance to drop a coin on death (deliberately low: coins are scarce).
 @export_range(0.0, 1.0, 0.05) var coin_drop_chance: float = 0.45
@@ -157,6 +164,8 @@ var _immobilize_timer: float = 0.0
 var _hit_tween: Tween
 ## Cached body collider for the step assist.
 var _step_shape: CollisionShape2D
+## Only exists when `grab_chance` is above zero.
+var _grab: EnemyGrab
 
 
 func _ready() -> void:
@@ -181,6 +190,13 @@ func _ready() -> void:
 	_attack_timer.wait_time = attack_cooldown
 	_attack_timer.timeout.connect(func(): _can_attack = true)
 	add_child(_attack_timer)
+
+	if grab_chance > 0.0:
+		_grab = _make_grab()
+	if _grab != null:
+		_grab.name = "EnemyGrab"
+		_grab.setup(self)
+		add_child(_grab)
 
 	if detection_area:
 		detection_area.body_entered.connect(_on_detection_area_body_entered)
@@ -248,6 +264,14 @@ func _physics_process(delta: float) -> void:
 	# Flying enemies are not affected by gravity.
 	if not flying_enemy and not is_on_floor():
 		velocity.y += gravity * delta
+
+	if _grab != null and _grab.is_busy():
+		_grab.step(delta)
+		# A charge also climbs one-tile steps, like walking does.
+		if not flying_enemy and is_on_floor() and velocity.x != 0.0:
+			_try_step_up(signf(velocity.x))
+		move_and_slide()
+		return
 
 	# Merchant safe zone (T-0104): no chasing and no attacking near a stall.
 	if _in_shop_zone():
@@ -413,7 +437,8 @@ func _update_behavior(_delta: float) -> void:
 	elif _player_in_attack_range:
 		_stop()
 		if _can_attack:
-			_start_attack()
+			if _grab == null or not _grab.try_start(_player):
+				_start_attack()
 		else:
 			_play_animation(idle_animation)
 	else:
@@ -423,7 +448,8 @@ func _update_behavior(_delta: float) -> void:
 ## True when the enemy hurts with its own contact hitbox (wolf), so the player
 ## does not add the generic body-contact hit on top of it.
 func uses_custom_contact_damage() -> bool:
-	return false
+	# A grab leaps onto the player: its touch is the grab, not a hit.
+	return _grab != null and _grab.is_busy()
 
 
 ## True while crossing this body must not apply the generic body-contact hit
@@ -451,6 +477,14 @@ func hurt_rect() -> Rect2:
 		if shape_rect.size != Vector2.ZERO:
 			rect = rect.merge(shape_rect)
 	return rect
+
+
+## World box of the body collider alone.
+func body_rect() -> Rect2:
+	if _step_shape == null:
+		_step_shape = _find_step_shape()
+	var rect := _collision_rect(_step_shape)
+	return rect if rect.size != Vector2.ZERO else hurt_rect()
 
 
 ## World rectangles of the attack area while the attack is active.
@@ -505,6 +539,11 @@ func _under_area(shape_node: CollisionShape2D) -> bool:
 # ---------------------------------------------------------------------------
 # Attack
 # ---------------------------------------------------------------------------
+
+## Grab move of this enemy (`scripts/enemies/grabs/`); null = it has none.
+func _make_grab() -> EnemyGrab:
+	return null
+
 
 func _start_attack() -> void:
 	_is_attacking = true
@@ -710,6 +749,8 @@ func _die() -> void:
 	var fx := _fx()
 	if fx:
 		fx.call("enemy_death", global_position + Vector2(0.0, -20.0), blood_color, has_blood and not shatters, shatters, shatter_color)
+	if _grab != null:
+		_grab.cancel()
 	died.emit()
 	_is_attacking = false
 	_can_attack = false

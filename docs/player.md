@@ -17,6 +17,14 @@ _2026-10-20 · 2026-11-13 · branch `feat/skills-and-complex-passives` · 2026-1
 - Attacking or guarding blocks jump and turn; while attacking it moves at 38%.
 - Camera: `Camera2D` `offset (60,-102)`, physics `process_callback` (0). The follow target is `player.global_position`, never `camera.global_position`: using the camera's previous position makes the smoothing offset permanent. Each frame the global position is rounded to a whole pixel; on a step jump the Y advances up to 6 px/frame while the offset is ≤18 px. Measured over 1,200 frames on seeds 12345, 67890 and 20261029: max offset 10.21 px, max camera movement 6 px/frame and final offset after settling <0.28 px. `_diag.gd` repeats this check per seed.
 
+## Sprite motion (2026-12-16)
+
+- `scripts/player_motion.gd` (`PlayerMotion`) is visual only: no body, collider or velocity. `player.gd` calls `track()` after each `move_and_slide` and `update()` in `_process`.
+- Air: the `jump` art (unused before) is not played as a clip; the vertical speed picks rise, apex or fall, and the landing crouch holds 0.14 s when standing still.
+- `ALIGN` corrects each `run_right`/`jump`/`hurt` frame: the pack's frames are not centred (the head moved up to 22 px while running). Re-measure it if the art changes.
+- Walk and run cycles follow the real speed (`WALK_REFERENCE`, `RUN_REFERENCE`). Squash/stretch is a spring around the feet; the lean is a shear.
+- Film strip: `tools/motion_shot.gd`.
+
 ## Combat
 
 - Left click: `attack_1/2/3` combo, `combo_window` 0.35 s, `hitbox_damage` 20. Every swing draws the Sprite Fusion slash (T-0139, three shapes T-0149): 1 rises, 2 falls, 3 stabs, with geometry copied from the art and the animation's own duration; enemies do not use it (`docs/fx.md`).

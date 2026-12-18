@@ -43,6 +43,23 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 - API used by passives: `apply_slow(multiplier, seconds)` and the
   `PlayerPassives.trigger_kill_passives()` notice on death.
 
+## Grabs (2026-12-16)
+
+`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on.
+
+| Enemy | Move | Escape (`GrabPrompt.Kind`) | Failing |
+|---|---|---|---|
+| Orc | charges and lifts the player over his head | `MASH`: SPACE | slam into the ground, ×1.5 |
+| Skeleton | leaps on his back, bites 3 every 0.9 s | `ALTERNATE`: A and D in turns | last bite, ×0.9 |
+| Viking | axe against shield, pushes him back | `TIMING`: SPACE on green, 3 times | axe blow ×1.5, long throw and chill |
+| Slime | hops on him and swallows him, 2 per s | `SEQUENCE`: 4 keys of WASD | spat upwards, ×1.5 and slowed 2.5 s |
+
+- Guard does not stop it. Dodge: be in the air, walk out of reach or perfect parry. A miss leaves the enemy still for 0.8 s.
+- `grab_cooldown` 8 s per enemy; after any grab the player cannot be grabbed for 4 s.
+- While held only the holder can hurt the player (poison still ticks). The lifts and turns are drawing only (`player.hold_pose()`): the body stays on the ground, so it never ends inside a wall.
+- `scripts/ui/grab_prompt.gd` swallows every key but Escape.
+- Check: `tools/grab_probe.gd` plays every outcome in `game.tscn`.
+
 ## Damage over time (2026-11-17)
 
 - `EnemyBase.apply_burn(dps, seconds, max_stacks = 5, special = false)` stores independent stacks.
