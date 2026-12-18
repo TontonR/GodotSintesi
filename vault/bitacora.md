@@ -2570,3 +2570,14 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   la calidad Baja reduce gotas y niebla sin apagarlo.
 - Docs (`fx`, `biomes`, `world`), README de recetas y vault al día. Rama
   `feat/lluvia-cementerio`, mergeada en `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 · `buffy` · Ajustes del boss de hielo y arena nevada (T-0204)
+
+- Orbe de hielo: uno solo por ataque (`burst_count = 1` forzado en `_shoot_burst()` y en
+  `ice_wizard.tscn`) y mucho más lento (140 → 60 px/s; `frost_orb.gd` dura 6 s).
+- Nova de hielo: carga de 0.8 → 1.8 s (`nova_charge` / `charge_time`).
+- Cristal: fuera el círculo de aviso; `TelegraphSparkles` (30 estrellas de hielo) marca
+  la zona durante 1.1 s, se apaga al erupcionar o con parry y respeta Calidad gráfica.
+- Arena del boss de hielo: `ArenaSnow` (manta de nieve en suelo, masas laterales y
+  almenas de puertas) y nevada fuerte en `_spawn_arena_atmosphere()` (170 copos).
+- Docs (`enemies`, `fx`, `dungeon`) y vault al día; sin F5.

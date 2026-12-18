@@ -7,8 +7,8 @@ extends Node2D
 ## (`SpriteFusionIce`, MIT): charging core, converging streaks, expanding ring,
 ## hoarfrost crust and crystal sites.
 
-## Seconds the core charges before release.
-@export var charge_time: float = 0.8
+## Seconds the core charges before release (1.8 s since T-0204).
+@export var charge_time: float = 1.8
 ## Kept for the old scene contract: the recipe owns the 0.7 s ring spread.
 @export var spread_time: float = 0.7
 ## Seconds the crystals stand after the ring has passed.

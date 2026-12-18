@@ -2,6 +2,19 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Ajustes del boss de hielo y arena nevada (T-0204)
+
+- `ice_wizard.gd`: orbe único (140 → **60 px/s**, `burst_count = 1` forzado en
+  `_shoot_burst()` y en `ice_wizard.tscn`) y nova más lenta (`nova_charge` 0.8 → **1.8 s**).
+- `frost_orb.gd`: velocidad 60 px/s y duración 6.0 s para mantener alcance.
+- `ice_crystal.gd`: sin círculo de aviso; ahora marca el sitio con `TelegraphSparkles`
+  (30 estrellas de hielo pixeladas que suben y se desvanecen, Calidad gráfica Alta).
+- `ArenaSnow` (`scripts/structures/castle/arena_snow.gd`): manta de nieve en suelo,
+  masas laterales y almenas de puertas; `_update_arena_snow()` en `dungeon_generator.gd`.
+- `_spawn_arena_atmosphere()`: nevada fuerte en hielo (170 copos, más grandes, viento).
+- Docs (`enemies`, `fx`, `dungeon`) y vault al día. Rama `feat/hielo-ajustes-ruben`,
+  mergeada en `fusion/test-ruben`. Sin F5.
+
 ## 2026-12-18 — Lluvia siempre en el cementerio (T-0203)
 
 - Receta MIT `rain` de Sprite Fusion guardada en `assets/vfx/spritefusion/rain.ts` y

@@ -126,6 +126,8 @@ var _void_backdrop: Polygon2D
 var _sky_backdrop: Polygon2D
 ## Drifting clouds drawn over the arena sky (T-0200).
 var _arena_clouds: ArenaClouds
+## Snow blanket over the ice boss arena (T-0204).
+var _arena_snow: ArenaSnow
 ## Layout of the floor the player is on, exposed read-only for the headless probe.
 var _layout: Dictionary = {}
 
@@ -450,6 +452,7 @@ func _build_void_backdrop() -> void:
 		Vector2(-pad, bottom),
 	])
 	_update_arena_sky(top, right, pad)
+	_update_arena_snow()
 
 
 ## Replaces the purple void above the arena floor with the clear color. It is a
@@ -485,6 +488,53 @@ func _update_arena_sky(top: float, right: float, pad: float) -> void:
 		_arena_clouds.name = "ArenaClouds"
 		add_child(_arena_clouds)
 	_arena_clouds.configure(floor_y, left_x, right_x)
+
+
+## Snow blanket for the snow castle's boss arena (T-0204): the arena floor top,
+## the side wall tops and the door turret battlements get a white snow cap.
+## Hidden for every other biome. Geometry is in world space, like the tiles.
+func _update_arena_snow() -> void:
+	if _layouts.is_empty():
+		return
+	var biome_key := _biome_name.to_lower()
+	var snowed := _boss_scene == ICE_BOSS_SCENE or biome_key == "snow" or biome_key == "ice"
+	if _arena_snow == null:
+		_arena_snow = ArenaSnow.new()
+		_arena_snow.name = "ArenaSnow"
+		add_child(_arena_snow)
+	_arena_snow.visible = snowed
+	if not snowed:
+		return
+	var arena_index := _layouts.size() - 1
+	var layout: Dictionary = _layouts[arena_index]
+	var shift := -arena_index * FLOOR_ROWS
+	var col := _floor_col_shift(arena_index)
+	var surfaces: Array[Rect2] = []
+	var block_rect: Rect2i = layout["blocks"][0]["rect"]
+	var floor_top := block_rect.position.y
+	var floor_y := float((floor_top + shift) * TILE_SIZE)
+	var left_x := float((block_rect.position.x + col) * TILE_SIZE)
+	var right_x := float((block_rect.end.x + col) * TILE_SIZE)
+	# Main floor blanket (thicker than the small caps).
+	surfaces.append(Rect2(left_x, floor_y, right_x - left_x, 12.0))
+	# Tops of the solid side masses (they start at the arena top row).
+	for rect in layout.get("flanks", []):
+		var flank: Rect2i = rect
+		surfaces.append(Rect2(
+			float((flank.position.x + col) * TILE_SIZE),
+			float((flank.position.y + shift) * TILE_SIZE),
+			float(flank.size.x * TILE_SIZE),
+			6.0
+		))
+	# Battlement tops of the two door turrets (entry and exit).
+	for key in ["spawn_cell", "exit_cell"]:
+		var cell: Vector2i = layout[key]
+		var cx := float((cell.x + col) * TILE_SIZE)
+		var top_y := float((floor_top - 5 + shift) * TILE_SIZE)
+		surfaces.append(Rect2(cx - TILE_SIZE, top_y, TILE_SIZE, 5.0))
+		surfaces.append(Rect2(cx + TILE_SIZE, top_y, TILE_SIZE, 5.0))
+		surfaces.append(Rect2(cx, top_y + TILE_SIZE, TILE_SIZE, 5.0))
+	_arena_snow.configure(surfaces, _dungeon_seed + 77)
 
 
 ## Live sky color from RenderingServer (set by DayNightCycle), falling back to
@@ -698,6 +748,7 @@ func _spawn_arena_atmosphere(layout: Dictionary, shift: int, col: int, tile_x: i
 	var gravity := Vector2(0.0, -2.0)
 	var vel_min := 4.0
 	var vel_max := 12.0
+	var snowing := false
 	if _boss_scene == FIRE_BOSS_SCENE or biome_key == "fire" or biome_key == "desert":
 		color = Color(1.0, 0.55, 0.15)
 		spread = 35.0
@@ -705,12 +756,15 @@ func _spawn_arena_atmosphere(layout: Dictionary, shift: int, col: int, tile_x: i
 		vel_min = 14.0
 		vel_max = 32.0
 	elif _boss_scene == ICE_BOSS_SCENE or biome_key == "ice" or biome_key == "snow":
-		color = Color(0.75, 0.92, 1.0)
-		direction = Vector2(0.3, 1.0)
-		spread = 25.0
-		gravity = Vector2(6.0, 12.0)
-		vel_min = 10.0
-		vel_max = 22.0
+		# Heavy snowfall in the ice arena (T-0204): many more flakes, bigger,
+		# with wind and a stronger fall.
+		snowing = true
+		color = Color(0.94, 0.98, 1.0)
+		direction = Vector2(0.38, 1.0)
+		spread = 20.0
+		gravity = Vector2(8.0, 22.0)
+		vel_min = 14.0
+		vel_max = 30.0
 	elif _boss_scene == VOID_BOSS_SCENE or biome_key == "void" or biome_key == "cemetery":
 		color = Color(0.68, 0.35, 1.0)
 		spread = 180.0
@@ -725,29 +779,32 @@ func _spawn_arena_atmosphere(layout: Dictionary, shift: int, col: int, tile_x: i
 	particles.z_index = -1
 	particles.texture = ImageTexture.create_from_image(image)
 	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	particles.amount = 28
-	particles.lifetime = 3.5
-	particles.preprocess = 2.0
+	particles.amount = 170 if snowing else 28
+	particles.lifetime = 4.2 if snowing else 3.5
+	particles.preprocess = 3.2 if snowing else 2.0
 	var arena_width := int(layout.get("width", 28))
 	var floor_y := float((_ground_top_in(layout, tile_x) + shift) * TILE_SIZE)
 	particles.position = Vector2(
 		(float(arena_width) * 0.5 + float(col)) * TILE_SIZE,
-		floor_y - 96.0
+		floor_y - (110.0 if snowing else 96.0)
 	)
 	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	particles.emission_rect_extents = Vector2(float(maxi(arena_width - 2, 4)) * TILE_SIZE * 0.5, 88.0)
+	particles.emission_rect_extents = Vector2(
+		float(maxi(arena_width - 2, 4)) * TILE_SIZE * 0.5,
+		115.0 if snowing else 88.0
+	)
 	particles.direction = direction
 	particles.spread = spread
 	particles.gravity = gravity
 	particles.initial_velocity_min = vel_min
 	particles.initial_velocity_max = vel_max
-	particles.scale_amount_min = 0.8
-	particles.scale_amount_max = 1.5
+	particles.scale_amount_min = 0.9 if snowing else 0.8
+	particles.scale_amount_max = 2.4 if snowing else 1.5
 	var ramp := Gradient.new()
 	ramp.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
 	ramp.colors = PackedColorArray([
 		Color(color, 0.0),
-		Color(color, 0.75),
+		Color(color, 0.9 if snowing else 0.75),
 		Color(color, 0.0),
 	])
 	particles.color_ramp = ramp

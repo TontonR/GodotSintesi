@@ -7,6 +7,8 @@
 [node name="IceWizard" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
 projectile = ExtResource("3_orb")
+burst_count = 1
+burst_spread_deg = 0.0
 summon_scene = null
 summon_portal_scene = null
 fire_column_scene = null
