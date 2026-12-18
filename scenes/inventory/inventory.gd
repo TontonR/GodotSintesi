@@ -7,61 +7,10 @@ signal slots_changed
 ## Total slots: all 3 for consumables (keys 1-3)
 const MAX_SLOTS: int = 3
 
-# DEBUG: numpad keys to spawn items (KP_DIVIDE clears, KP1 a consumable, KP2 a
-# passive) and `debug_apply_t0054_loadout` for the overlay button. They obey
-# Ajustes → Debug tools (`GameSettings.debug_tools`), the same switch as the
-# rest of the numpad tools, so cheating is one toggle away (T-0140).
-const _DEBUG_CONSUMABLES: Array[String] = [
-	"res://resources/pocion_mocos.tres",
-	"res://resources/pocion_cura.tres",
-	"res://resources/pocion_stamina.tres",
-	"res://resources/pocion_mayor.tres",
-	"res://resources/pocion_cura_menor.tres",
-	"res://resources/pocion_stamina_mayor.tres",
-	"res://resources/bebida_tonificante.tres",
-	"res://resources/elixir_vida.tres",
-	"res://resources/esencia_vital.tres",
-]
-const _DEBUG_PASSIVES: Array[String] = [
-	"res://resources/tapoarrabos.tres",
-	"res://resources/maza.tres",
-	"res://resources/una_ogro.tres",
-	"res://resources/colgante_hierro.tres",
-	"res://resources/piedra_oro.tres",
-	"res://resources/piel_lobo.tres",
-	"res://resources/colmillo_lobo.tres",
-	"res://resources/garras_lobo.tres",
-	"res://resources/adn_hombre_lobo.tres",
-	"res://resources/saliva_rana.tres",
-	"res://resources/lengua_rana.tres",
-	"res://resources/burbuja_rana.tres",
-	"res://resources/tuberculos_cutaneos.tres",
-	"res://resources/moco.tres",
-	"res://resources/pocion_mocos.tres",
-	"res://resources/moco_compacto.tres",
-	"res://resources/corazon_mucosil.tres",
-	"res://resources/cazador.tres",
-	"res://resources/codicia.tres",
-	"res://resources/corazon_hierro.tres",
-	"res://resources/espinas.tres",
-	"res://resources/guantelete.tres",
-	"res://resources/ira_guardian.tres",
-	"res://resources/pies_ligeros.tres",
-	"res://resources/proyectil_tercer_golpe.tres",
-	"res://resources/rafaga.tres",
-	"res://resources/segundo_aliento.tres",
-	"res://resources/vampirismo.tres",
-	"res://resources/amuleto_ataque.tres",
-	"res://resources/armadura_ligera.tres",
-	"res://resources/talisman_regen.tres",
-	"res://resources/amuleto_furia.tres",
-	"res://resources/amuleto_critico.tres",
-	"res://resources/armadura_pesada.tres",
-	"res://resources/anillo_vigor.tres",
-	"res://resources/pulso_vampirico.tres",
-	"res://resources/condensador_tormenta.tres",
-	"res://resources/venom_bloom.tres",
-]
+# DEBUG: debug keys and debug methods obey Ajustes → Debug tools
+# (`GameSettings.debug_tools`), the same switch as the rest of the numpad
+# tools, so cheating is one toggle away (T-0140). KP / clears everything;
+# the item picker (KP .) lives in `DebugTools` and calls `debug_give_item()`.
 
 ## Debug loadout: the 11 passives and 3 consumables from T-0054.
 const _T0054_PASSIVES: Array[String] = [
@@ -107,7 +56,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			use_slot(i, get_parent())
 			return
 
-## Debug: numpad / clears everything, 1 gives a random consumable, 2 a random passive
+## Debug: KP / clears the inventory and the active passives.
 func _handle_debug_key(event: InputEvent) -> bool:
 	if not event is InputEventKey:
 		return false
@@ -115,16 +64,10 @@ func _handle_debug_key(event: InputEvent) -> bool:
 	if not key_event.pressed or key_event.echo:
 		return false
 	var key := key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode
-	match key:
-		KEY_KP_DIVIDE:
-			_clear_debug_items()
-		KEY_KP_1:
-			_give_debug_item(_DEBUG_CONSUMABLES.pick_random())
-		KEY_KP_2:
-			_give_debug_item(_DEBUG_PASSIVES.pick_random())
-		_:
-			return false
-	return true
+	if key == KEY_KP_DIVIDE:
+		_clear_debug_items()
+		return true
+	return false
 
 ## Debug: empties both the inventory and the active passives
 func _clear_debug_items() -> void:
@@ -136,27 +79,29 @@ func _clear_debug_items() -> void:
 		while not passives.active_passives.is_empty():
 			passives.remove_passive(passives.active_passives.back())
 
-## Debug: gives the item directly (inventory for consumables, list for passives)
-func _give_debug_item(path: String) -> void:
+## Debug: gives the item directly (inventory for consumables, list for passives).
+## Returns false when the path is gone or a consumable finds no free slot.
+func debug_give_item(path: String) -> bool:
 	var item := load(path) as Items
 	if item == null:
 		push_warning("Debug item not found: %s" % path)
-		return
+		return false
 	if item is PassiveItems:
 		var passives := get_parent().get_node_or_null("PlayerPassives") as PlayerPassives
-		if passives:
-			passives.add_passive(item as PassiveItems)
-	else:
-		add_item(item)
+		if passives == null:
+			return false
+		passives.add_passive(item as PassiveItems)
+		return true
+	return add_item(item)
 
 
 ## Debug: clears the inventory and passives, then equips the full T-0054 loadout.
 func debug_apply_t0054_loadout() -> void:
 	_clear_debug_items()
 	for path in _T0054_PASSIVES:
-		_give_debug_item(path)
+		debug_give_item(path)
 	for path in _T0054_CONSUMABLES:
-		_give_debug_item(path)
+		debug_give_item(path)
 
 ## Stores the item in the first free slot.
 ## Returns false when all slots are full (the item is not picked up)

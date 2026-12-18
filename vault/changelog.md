@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — KP . abre el selector de objetos debug (T-0206)
+
+- `DebugItemPicker` (`scenes/inventory/debug_item_picker.gd`): panel en pausa con todos
+  los `.tres` de `resources/` en rejilla (8 columnas, scroll, nombre/descripción al
+  pasar el ratón); clic en uno lo da con `Inventory.debug_give_item()` y mantiene el panel
+  abierto; Esc o `KP .` lo cierra.
+- `DebugTools`: `KP .` abre/cierra el selector; `Ctrl+.` conserva el salto al castillo.
+- `Inventory`: fuera las listas aleatorias y `KP 1` / `KP 2`; `KP /` sigue vaciando todo.
+- Textos EN/ES, `docs/items.md`, `docs/player.md`, `docs/ui.md`, `docs/passives.md` y
+  `README.md` al día. Rama `feat/debug-item-picker`, sin F5.
+
 ## 2026-12-18 — `fusion/test-ruben` fusionado en `main` (petición de Ruben)
 
 - `origin/main` (PR #19: movimiento y agarres) entra primero en `fusion/test-ruben`.

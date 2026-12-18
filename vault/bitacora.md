@@ -2610,3 +2610,15 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   solo rampa lineal (fuera `1.06^km`); exports y `world_spawner.gd` al día; probe
   `progression_probe.gd` actualizado; docs (`enemies`, `world`) y vault.
 - Sin F5.
+
+## 2026-12-18 · `buffy` · Selector de objetos debug en KP . (T-0206)
+
+- Petición de Ruben: que `KP .` abra un inventario para coger los objetos que quiera en
+  vez de uno aleatorio.
+- Nuevo `DebugItemPicker` (`scenes/inventory/debug_item_picker.gd`) con todos los objetos
+  de `resources/` en rejilla, pausa, clic para dar y Esc/`KP .` para cerrar.
+- `DebugTools` abre el selector con `KP .`; `Ctrl+.` sigue saltando al castillo.
+  `Inventory.debug_give_item()` sustituye a `_give_debug_item()` y se borran las claves
+  aleatorias `KP 1` / `KP 2`.
+- Docs (`items`, `player`, `ui`, `passives`, `README`), ticket T-0206, changelog y estado.
+  Rama `feat/debug-item-picker`, sin F5.
