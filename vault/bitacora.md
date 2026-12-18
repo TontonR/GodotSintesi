@@ -2399,3 +2399,13 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   y por encima de los puffs en `Mode.CLOUD`.
 - `docs/fx.md`, `docs/enemies.md` y vault al día. Rama `feat/nube-todo-ancho`.
   Sin F5.
+
+## 2026-12-18 — `buffy` — El dash del mago eléctrico no hace daño (T-0195)
+
+- Petición de Ruben: el dash del boss eléctrico es solo reposicionamiento; sin daño
+  directo ni de contacto.
+- `electric_wizard.gd`: fuera `dash_damage` y `_hit_player_with_dash()`; añade
+  `is_harmless_contact()` con `_dash_active`. `enemy_base.gd` + `player.gd`: el
+  contacto genérico salta cuerpos inofensivos ahora mismo.
+- Docs (`enemies`, `fx`, `player`) y vault al día. Rama `feat/dash-sin-dano`.
+  Sin F5.

@@ -20,8 +20,8 @@ extends basic_wizard
 ##     of a sky strike and flashes when the bolt lands,
 ##   * a dash (Sprite Fusion `movement` recipe's `dash`): 0.4 s wind-up, a cyan
 ##     tell and a locked line across the floor; 0.12 s later the wizard slides
-##     up to 400 px, hurting once if the body crosses the player. Stepping or
-##     jumping out of the line is the dodge,
+##     up to 400 px. It is only a reposition (T-0195): it deals no damage and
+##     its body does not hurt on contact while sliding,
 ##   * a charged bolt as filler, whose clean hit applies the screen shock,
 ##   * the repel nova, kept as it is but read in cyan,
 ##   * no summons at all: no knights, no second wave and no 75 % damage cut.
@@ -61,8 +61,6 @@ const VOLT_TELL := Color(0.55, 0.85, 1.0)
 @export var chain_spacing: float = 90.0
 
 @export_group("Dash")
-## Damage of a dash that crosses the player (once per dash).
-@export var dash_damage: int = 12
 ## Maximum slide length (px) of the dash, clamped to the hall.
 @export var dash_distance: float = 400.0
 ## Seconds the slide lasts after its 0.12 s beat (the recipe's `time`).
@@ -96,7 +94,6 @@ var _dash_to_x := 0.0
 var _dash_dir := 1.0
 var _dash_age := 0.0
 var _dash_active := false
-var _dash_hit := false
 
 
 func _init() -> void:
@@ -286,7 +283,6 @@ func _spawn_dash() -> void:
 	_dash_from_x = _clamp_hall_x(global_position.x)
 	_set_facing_direction(_dash_dir < 0.0)
 	_dash_age = 0.0
-	_dash_hit = false
 	_dash_active = true
 	var parent := get_parent()
 	if parent == null:
@@ -307,30 +303,15 @@ func _advance_dash(delta: float) -> void:
 		var u := clampf((t - DASH_LEAD) / dash_time, 0.0, 1.0)
 		x = _dash_from_x + (_dash_to_x - _dash_from_x) * (1.0 - pow(1.0 - u, 1.6))
 	global_position.x = x
-	if not _dash_hit and t >= DASH_LEAD and t <= d1 and _dash_touches_player():
-		_dash_hit = true
-		_hit_player_with_dash()
 	if t >= d1:
 		_dash_active = false
 		_set_tell(Color.WHITE, 0.2)
 
 
-func _dash_touches_player() -> bool:
-	if not is_instance_valid(_player):
-		return false
-	if not _player.has_method("hurt_rect"):
-		return absf(_player.global_position.x - global_position.x) < 30.0
-	var player_rect: Rect2 = _player.call("hurt_rect")
-	return hurt_rect().intersects(player_rect)
-
-
-func _hit_player_with_dash() -> void:
-	if not is_instance_valid(_player):
-		return
-	if _player.has_method("take_damage_from"):
-		_player.call("take_damage_from", dash_damage, global_position, 0.0, 0.0, 0.0, self)
-	elif _player.has_method("take_damage"):
-		_player.call("take_damage", dash_damage)
+## The dash is only a reposition (T-0195): while it slides, its body must not
+## apply the player's generic body-contact hit either.
+func is_harmless_contact() -> bool:
+	return _dash_active
 
 
 # ---------------------------------------------------------------------------

@@ -890,7 +890,7 @@ func _update_body_contact(delta: float) -> void:
 			continue
 		# Enemies that already hurt with their own hitbox (wolf) must not take
 		# a second contact hit on top of it.
-		if enemy.uses_custom_contact_damage():
+		if enemy.uses_custom_contact_damage() or enemy.is_harmless_contact():
 			continue
 		var id := enemy.get_instance_id()
 		if _contact_cooldowns.has(id):

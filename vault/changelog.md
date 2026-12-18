@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 - El dash del mago eléctrico no hace daño (T-0195)
+
+- `electric_wizard.gd`: fuera `dash_damage` y el golpe del dash; el cuerpo desliza sin
+  dañar. Nuevo `is_harmless_contact()` = `_dash_active`.
+- `enemy_base.gd`: `is_harmless_contact()` por defecto `false`. `player.gd`:
+  `_update_body_contact()` salta el contacto si el cuerpo es inofensivo ahora mismo.
+- Docs (`enemies`, `fx`, `player`) y vault al día. Rama `feat/dash-sin-dano`. Sin F5.
+
 ## 2026-12-18 - La nube de tormenta cubre todo el ancho y tapa lo de encima (T-0194)
 
 - `electric_wizard.gd`: `_ensure_sky_cloud()` amplía el medio ancho de la nube a

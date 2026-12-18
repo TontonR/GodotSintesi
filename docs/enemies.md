@@ -321,12 +321,12 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   the flat floor toward the player (away if the wall leaves under 64 px), faces it and
   gets a cool cyan `DASH_TELL`. After the 0.4 s wind-up the Sprite Fusion `movement`
   recipe's `dash` plays (`spritefusion_movement.gd`): 0.12 s beat, then a 0.2 s slide
-  eased with `1 - (1-u)^1.6`, up to `dash_distance` 400 px clamped to the hall. It hurts
-  **12 once** if the body crosses the player's `hurt_rect` (guard, parry and i-frames
-  absorb it through `take_damage_from`); stepping out of the line or jumping it is the
-  dodge. The VFX adds a 12x30 wave afterimage trail, friction lines, floor ring, dust,
-  smoke, sparks, skid mark and blue motion glow, and shakes the camera slightly at the
-  stop. Never repeats back to back.
+  eased with `1 - (1-u)^1.6`, up to `dash_distance` 400 px clamped to the hall. It is
+  **only a reposition** (T-0195): it deals no damage and, while sliding,
+  `is_harmless_contact()` returns `true` so crossing its body does not apply the
+  player's generic body-contact hit either. The VFX adds a 12x30 wave afterimage trail,
+  friction lines, floor ring, dust, smoke, sparks, skid mark and blue motion glow, and
+  shakes the camera slightly at the stop. Never repeats back to back.
 - **Persistent storm ceiling (T-0186)**: `SpriteFusionLightning.play_storm_sky()` is
   spawned once in `_ready()` as a sibling under the arena contents, centred on the hall
   and grounded, with puffs spanning half the hall + 700 px each side (the whole hall
@@ -358,7 +358,8 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with strike,
   chain and dash in the pool (phase 2 adds a second strike ticket). The chain, strike
   and dash never repeat back to back. `attack_cooldown` 2.4 s. New exports:
-  `@export_group("Dash")` `dash_damage` 12, `dash_distance` 400, `dash_time` 0.2;
+  `@export_group("Dash")` `dash_distance` 400, `dash_time` 0.2 (the old `dash_damage`
+  is gone, T-0195);
   `@export_group("Strike")` `strike_telegraph` 1.0 (phase 2 1.0), `strike_bolt_gap` 0.5.
 - **Aura and death**: a crackling-arcs child of radius 15 world px (scale 0.5 inside the
   ×2 root) freed on death; the death plays four impacts and a chain across the body, with

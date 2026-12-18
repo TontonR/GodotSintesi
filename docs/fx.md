@@ -577,8 +577,9 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - **Jefe** (`electric_wizard.gd`): `CAST_DASH` (9) en el pool (no repite seguido). Al
   elegir cast fija la linea hacia el jugador (o hacia el otro lado si la pared deja
   <64 px), mira hacia ella y tinte cian `DASH_TELL`; a los 0.4 s de wind-up arranca
-  `_spawn_dash()` y el cuerpo avanza con la misma curva, clamp a la sala. Daña 12 una
-  vez si `hurt_rect()` cruza al jugador; esquivar es salir de la linea o saltar.
+  `_spawn_dash()` y el cuerpo avanza con la misma curva, clamp a la sala. No daña
+  (T-0195): es solo reposicionamiento, y mientras desliza `is_harmless_contact()` evita
+  tambien el golpe de contacto del cuerpo del jefe.
 - **Nube persistente** (`spritefusion_lightning.gd`): `play_storm_sky(half_width)` usa
   el modo `CLOUD` y reutiliza las 4 capas de puffs con culling por camara y arcos
   internos. `_draw_storm_backing()` (T-0194) pinta una masa oscura solida detras de
