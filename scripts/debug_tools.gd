@@ -60,6 +60,8 @@ var _label: Label
 var _loadout_button: Button
 ## Debug item picker (KP .); created on first use.
 var _item_picker: DebugItemPicker
+## Debug bossfight picker (KP 1); created on first use.
+var _boss_picker: DebugBossPicker
 ## Current `Engine.time_scale`; KP9 doubles it and KP7 halves it, without a cap.
 var _speed: float = 1.0
 ## Debug immortality state (toggled by KP5).
@@ -106,6 +108,9 @@ func _set_active(active: bool) -> void:
 		if _item_picker != null and is_instance_valid(_item_picker):
 			_item_picker.queue_free()
 		_item_picker = null
+		if _boss_picker != null and is_instance_valid(_boss_picker):
+			_boss_picker.queue_free()
+		_boss_picker = null
 		return
 	if _running:
 		return
@@ -134,6 +139,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	match _pressed_key(event):
 		KEY_KP_0:
 			_run_debug_action(0)
+		KEY_KP_1:
+			_toggle_boss_picker()
+		KEY_KP_2:
+			_teleport_to_castle()
 		KEY_KP_3:
 			_run_debug_action(3)
 		KEY_KP_PERIOD:
@@ -196,9 +205,9 @@ func _run_debug_action(digit: int) -> void:
 		0:
 			_teleport_to_biome()
 		1:
-			_respawn_training_dummy()
+			_toggle_boss_picker()
 		2:
-			_go_to_boss_arena()
+			_teleport_to_castle()
 		3:
 			_teleport_to_structure()
 		10:  # `CASTLE_DIGIT` (Ctrl+.)
@@ -275,6 +284,26 @@ func _toggle_item_picker() -> void:
 		_item_picker.name = "DebugItemPicker"
 		add_child(_item_picker)
 	_item_picker.open()
+
+
+## Opens or closes the debug bossfight picker. It pauses the game while open
+## and enters the tower's top floor with the chosen boss's biome on select.
+func _toggle_boss_picker() -> void:
+	if _boss_picker != null and is_instance_valid(_boss_picker) and _boss_picker.visible:
+		_boss_picker.close()
+		return
+	if _boss_picker == null or not is_instance_valid(_boss_picker):
+		_boss_picker = DebugBossPicker.new()
+		_boss_picker.name = "DebugBossPicker"
+		add_child(_boss_picker)
+	_boss_picker.open(_on_boss_selected)
+
+
+func _on_boss_selected(biome_name: String) -> void:
+	var layer := get_tree().get_first_node_in_group("dungeon_layer")
+	if layer == null or not layer.has_method("debug_enter_top_floor"):
+		return
+	layer.call("debug_enter_top_floor", _arena_seed(), biome_name)
 
 
 ## `Ctrl+.`: in the world, jumps to the next castle door right of the
