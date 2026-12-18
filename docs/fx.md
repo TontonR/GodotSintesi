@@ -519,9 +519,10 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 ## Boss FX — recetas de Sprite Fusion (2026-12-15, T-0172)
 
 - **Hielo** (`ice.ts`, MIT -> `SpriteFusionIce`): `ice_spikes.gd` usa `spikes`;
-  `ice_nova.gd` usa `nova` (carga, anillo, escarcha y cristales); las ráfagas de
-  `ice_wizard.gd` usan `crystals` con final `shatter`; `player_freeze.gd` usa
-  `freeze` (caparazón facetado, pinchos, grietas por salto y estallido al tercero).
+  `ice_nova.gd` usa `nova` (carga, anillo, escarcha y cristales); `ice_crystal.gd`
+  y las ráfagas de `ice_wizard.gd` usan `crystals` con final `shatter`;
+  `player_freeze.gd` usa `freeze` (caparazón facetado, pinchos, grietas por salto
+  y estallido al tercero).
 - **Fuego** (`fire.ts`, `embers.ts`, MIT -> `SpriteFusionFire`, `SpriteFusionEmbers`):
   aura del mago con `embers` siguiéndolo; ráfagas, charco de brasas
   (`ember_puddle.gd`) y fuego oscuro de los caballeros (`basic_wizard.gd`) con
@@ -558,3 +559,13 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   conserva solo `FREEZE_JUMP_FACTOR` 0.05 (95 % menos) mientras está congelado y sigue
   rompiendo el caparazón con 2-5 saltos. `is_frozen_now()` expone el estado.
 - `BowPassive.gd`: no dispara flechas mientras el jugador está congelado.
+
+## Hielo: cristales en el mapa con congelación al salir (2026-12-18, T-0196)
+
+- `ice_crystal.gd`: runa dibujada 1.1 s, luego `SpriteFusionIce.setup_crystals(..., "shatter", 2.5)`
+  durante 3 s. Al abrir congela con `apply_freeze()` si el jugador está dentro; después
+  solo aplica daño de contacto (2 cada 0.5 s) por `take_damage_from`. Máximo 3 activos,
+  el más viejo se rompe antes; parry perfecto lo rompe antes y la muerte del mago los cierra.
+- `ice_wizard.gd`: nuevo cast `CAST_CRYSTAL` (~40 %, nova ~30 %, pinchos el resto);
+  `_spawn_crystal()` lo coloca en el suelo bajo el jugador como el charco de veneno.
+- `--check-only` y probe headless no ejecutados en esta tarea; sin F5.

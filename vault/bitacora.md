@@ -2314,3 +2314,15 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `is_frozen_now()`. `BowPassive.gd`: no dispara congelado.
 - Docs (`enemies`, `player`, `fx`, `boss-fx-audit`) y vault al día. Rama
   `fix/boss-hielo-ajustes`. Sin F5.
+
+## 2026-12-18 · `opencode` · Hielo: cristales en el mapa con congelación al salir (T-0196)
+
+- Petición de Ruben: que el mago de hielo siembre cristales por el mapa como el charco de
+  veneno; la congelación se da al salir y, si luego te chocas, solo hace daño.
+- `scripts/enemies/ice_crystal.gd`: runa 1.1 s, `SpriteFusionIce.setup_crystals` 3 s,
+  máximo 3 (el más viejo se rompe antes), parry y muerte lo rompen. Al abrir congela si el
+  jugador está dentro; después ticks de 2 cada 0.5 s solo con daño.
+- `scripts/enemies/ice_wizard.gd`: `CAST_CRYSTAL` (~40 %), nova (~30 %), pinchos; cría en
+  el suelo bajo el jugador con `_ground_y_at()`.
+- Docs (`enemies`, `fx`, `boss-fx-audit`) y vault al día. Rama `fix/boss-hielo-ajustes`.
+  Sin F5.

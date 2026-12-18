@@ -2,6 +2,15 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Hielo: cristales en el mapa con congelación al salir (T-0196)
+
+- `ice_crystal.gd`: clúster estilo charco de veneno (runa de 1.1 s, `SpriteFusionIce`
+  `crystals` 3 s, máximo 3 activos, parry y muerte lo rompen). Al salir congela si el
+  jugador está dentro; después solo hace 2 de daño cada 0.5 s sin congelar.
+- `ice_wizard.gd`: nuevo cast de cristales (~40 %; nova ~30 %, pinchos el resto)
+  colocado en el suelo bajo el jugador con `_ground_y_at()`.
+- Docs (`enemies`, `fx`, `boss-fx-audit`) y vault al día. Sin F5.
+
 ## 2026-12-18 — Hielo: sin proyectil, pinchos sin freeze y salto reducido (T-0195)
 
 - `ice_wizard.gd/.tscn`: fuera la onda de escarcha (`frost_wave.gd/.uid/.tscn` borrados);

@@ -8,22 +8,29 @@ extends basic_wizard
 ##     to cyan, and pale blood,
 ##   * four floor marks (five in the second phase) that warn and then raise an
 ##     ice spike: damage only, spikes never freeze,
+##   * telegraphed crystal clusters dropped on the player like the poison
+##     wizard's puddles: their eruption freezes whoever stands on the spot,
+##     then the crystals only deal contact damage,
 ##   * the unblockable frost nova, which damages and freezes anything its
 ##     expanding ring reaches,
 ##   * no summons at all and no projectile: no knights, no second wave, no
 ##     75 % damage cut and no frost wave.
 ##
 ## Every attack is telegraphed and dodgeable: nothing here hurts on its own.
-## The nova is the only source of freeze.
+## Only the nova and a crystal's eruption freeze.
 
 ## Cast that raises the spikes. The base enum only has BURST/FIRE/REPEL.
 const CAST_SPIKES := 7
 ## Cast that releases the frost nova (unblockable).
 const CAST_NOVA := 8
+## Cast that drops a crystal cluster on the player.
+const CAST_CRYSTAL := 9
 ## Preloaded so the boss never depends on the global class cache.
 const NOVA_SCRIPT := preload("res://scripts/enemies/ice_nova.gd")
 ## Preloaded so the boss never depends on the global class cache.
 const SPIKES_SCRIPT := preload("res://scripts/enemies/ice_spikes.gd")
+## Preloaded so the boss never depends on the global class cache.
+const CRYSTAL_SCRIPT := preload("res://scripts/enemies/ice_crystal.gd")
 
 ## Shader that rewrites the violet band of the sprite into pale cyan.
 const FROST_SHADER := preload("res://resources/shaders/storm_robe.gdshader")
@@ -56,6 +63,20 @@ const ICE_DEEP := Color(0.25, 0.65, 0.95)
 @export var spike_damage: int = 9
 ## px between two marks.
 @export var spike_spacing: float = 74.0
+
+@export_group("Crystals")
+## Crystal clusters that may be alive at once; the oldest shatters early when
+## a fourth one would spawn.
+@export var max_crystals: int = 3
+## Chance a normal roll drops a crystal cluster on the player.
+@export var crystal_chance: float = 0.4
+## Chance a normal roll releases the frost nova.
+@export var nova_chance: float = 0.3
+## Damage of one contact tick of a crystal cluster.
+@export var crystal_damage: int = 2
+
+## Clusters this wizard still owns, oldest first.
+var _crystals: Array[Node2D] = []
 
 
 
@@ -105,7 +126,9 @@ func _pick_cast() -> void:
 		_start_repel_tell()
 		return
 	var r := randf()
-	if r < 0.3:
+	if r < crystal_chance:
+		_pending_cast = CAST_CRYSTAL
+	elif r < crystal_chance + nova_chance:
 		_pending_cast = CAST_NOVA
 	else:
 		_pending_cast = CAST_SPIKES
@@ -116,10 +139,44 @@ func _perform_attack() -> void:
 	match _pending_cast:
 		Cast.REPEL:
 			_repel_player()
+		CAST_CRYSTAL:
+			_spawn_crystal()
 		CAST_NOVA:
 			_spawn_nova()
 		_:
 			_spawn_spikes()
+
+
+## Marks the player's spot and drops a crystal cluster there, on the hall
+## floor. Ownership is a plain list, pruned on every call, so a freed crystal
+## can never block the next one.
+func _spawn_crystal() -> void:
+	if not is_instance_valid(_player):
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	_prune_crystals()
+	while _crystals.size() >= max_crystals:
+		var oldest := _crystals[0]
+		_crystals.remove_at(0)
+		if is_instance_valid(oldest) and oldest.has_method("close_early"):
+			oldest.call("close_early")
+	var crystal: Node2D = CRYSTAL_SCRIPT.new()
+	crystal.call("setup", self, crystal_damage)
+	parent.add_child(crystal)
+	crystal.global_position = Vector2(
+		_player.global_position.x,
+		_ground_y_at(_player.global_position.x)
+	)
+	_crystals.append(crystal)
+
+
+func _prune_crystals() -> void:
+	for i in range(_crystals.size() - 1, -1, -1):
+		var crystal := _crystals[i]
+		if not is_instance_valid(crystal) or crystal.is_queued_for_deletion():
+			_crystals.remove_at(i)
 
 
 ## One mark under the player and the rest to its sides, all grounded and clamped
@@ -167,6 +224,10 @@ func _phase_break() -> void:
 ## Frost shatter burst before the death animation plays.
 func _on_death() -> void:
 	_spawn_frost_burst(_body_center(), 30, 165.0, 0.6, 1.35, 160.0, 10.0)
+	for crystal in _crystals:
+		if is_instance_valid(crystal) and crystal.has_method("close_early"):
+			crystal.call("close_early")
+	_crystals.clear()
 	_shake(1.8, 0.14)
 	super()
 

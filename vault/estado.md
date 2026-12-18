@@ -55,6 +55,7 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-18 | T-0196 | Hielo: cristales en el mapa como el charco de veneno; congelan al salir y después solo hacen daño. Rama `fix/boss-hielo-ajustes`, sin F5 |
 | 2026-12-18 | T-0195 | Hielo: fuera proyectil `frost_wave`, pinchos solo daño, freeze bloquea ataque y reduce el salto un 95 %; la nova congela en su radio. Rama `fix/boss-hielo-ajustes`, sin F5 |
 | 2026-12-18 | T-0193 | Contador `DAY 1` / `DÍA 1` en el HUD (`UILayer/DayLabel`) con `DayNightCycle.current_day()` y señal `day_changed`. Sin F5 |
 | 2026-12-16 | T-0183 | Césped de la receta `fireflies` movido a `swaying_grass.gd` (`SwayingGrass`): en todo el mapa, día y noche, z 0, se aparta/aplasta al pasar el jugador; `fireflies.gd` limpio. Sin F5 |

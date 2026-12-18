@@ -20,6 +20,9 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 - Ice spikes (`ice_spikes.gd`) — `ice.ts` `spikes` (frost trail, staggered
   eruption, shard/mist break). Feet-based hit test and **damage only, no freeze**
   (T-0173/T-0195).
+- Ice crystal clusters (`ice_crystal.gd`, T-0196) — `ice.ts` `crystals`
+  (`shatter`) with a code-drawn icy rune telegraph. Eruption freezes, later
+  contact damages only.
 - Ice nova (`ice_nova.gd`) — `ice.ts` `nova` (core charge, release flare, ring
   bands, hoarfrost crust, dim back crystals). Unblockable hit untouched.
 - Frost bursts on attack/phase break/death (`ice_wizard.gd`) — `ice.ts`
