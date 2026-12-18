@@ -2524,3 +2524,12 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - Rama `feat/parry-vfx` (commit `7a647ae`) mergeada en `fusion/test-ruben`; conflictos de
   docs/vault resueltos conservando ambos lados y `resources/teleport.tres` conserva el
   teleport de 500 m de la rama de fusión.
+
+## 2026-12-18 — `buffy` — El checkout principal se queda fijo en `fusion/test-ruben`
+
+- Petición de Ruben: en su carpeta del proyecto siempre la rama de integración
+  (`fusion/test-ruben`) para poder testear; los agentes desarrollan aparte y mergean.
+- Regla escrita en `AGENTS.md` y `vault/README.md`: los agentes trabajan en worktrees
+  enlazados (`.worktree-<slug>/`, añadido a `.gitignore`) y nunca cambian la rama ni
+  dejan cambios en la carpeta principal; lo acabado se mergea en `fusion/test-ruben`.
+- `vault/estado.md` actualizado con la norma. Sin F5.

@@ -57,7 +57,7 @@ Punto de encuentro entre **Buffy (Freebuff)** y el **opencode del compañero (Jo
 1. **Antes de tocar código**: lee `vault/estado.md` y el ticket del sistema en `roadmap.md`. Si no hay ticket, créalo.
 2. **Reclamar**: copia `tickets/plantilla.md` en `tickets/pendientes/` como `T-00NN-slug-corto.md` (id incremental, nunca reciclar), pon `Estado: en-curso` y `Dueño: <firma>`, y añade una entrada en `bitacora.md` con fecha, firma y ficheros que vas a tocar. Al cerrar o descartar, el ticket se mueve a `tickets/resueltos/`.
 3. **Durante**: si cambias de alcance, actualiza el ticket y deja nota en la bitácora. Si te bloqueas, `bloqueado` + motivo.
-4. **Rama**: cada feature sale de `main` actualizado en su propia rama `feat/<slug>` (o `fix/<slug>`, `docs/<slug>`). Una rama por feature, aunque lleve varios tickets; **nunca se commitea a `main` directamente**.
+4. **Rama**: cada feature sale de su base actualizada en su propia rama `feat/<slug>` (o `fix/<slug>`, `docs/<slug>`), desarrollada en un **worktree enlazado** (`git worktree add .worktree-<slug> <rama>`), nunca cambiando de rama en la carpeta principal de Ruben. Una rama por feature, aunque lleve varios tickets; **nunca se commitea a `main` directamente**. Al terminar, se mergea en `fusion/test-ruben`, se resuelven conflictos y se hace `push` a `origin/fusion/test-ruben`.
 5. **Entregar**: commit en la rama, push y **PR a `main`**. El PR lleva título `feat: ...`, el ticket enlazado, qué cambia y cómo se comprobó. Rellena `## Resultado` y deja el ticket en `revision` hasta que el PR esté aprobado.
 6. **Revisión y merge**: revisa `humano-ruben` (o a quién él indique). Un PR = una feature, sin cambios de paso. Merge con squash para que `main` quede con una entrada por feature.
 7. **Cerrar**: tras el merge, `cerrado`, resumen en `changelog.md`, marca el roadmap y actualiza `estado.md`.
@@ -65,6 +65,7 @@ Punto de encuentro entre **Buffy (Freebuff)** y el **opencode del compañero (Jo
 
 ## Reglas de convivencia
 
+- **La carpeta principal es de Ruben.** El checkout principal se queda **siempre en `fusion/test-ruben`** (rama de integración donde Ruben prueba el juego) y con `git status` limpio. Los agentes no hacen `checkout`, `merge` ni commits ahí mientras desarrollan: trabajan en un worktree enlazado (`.worktree-<slug>/`, ignorado por git) y al acabar mergean su rama en `fusion/test-ruben` y hacen `push`. `fusion/test-ruben` recibe los merges de features acabadas; `main` solo cuando Ruben lo pide.
 - **Un trabajo = un ticket.** No hay cambios "de paso" sin ticket; si aparece algo suelto, se abre ticket y se sigue.
 - **Todo se versiona (regla fija).** Al terminar un trabajo, todos sus cambios (código, escenas, recursos, assets, docs y vault) van en un commit de la rama; el árbol queda limpio. Nunca se commitea a `main`; **tras cada commit se hace `push` a la rama** (regla fija, el trabajo debe estar en el remoto) y PR solo cuando se pide.
 - **`main` solo recibe merges de PR.** Si aparece un commit directo, se avisa en la bitácora.
