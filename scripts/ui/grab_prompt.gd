@@ -6,9 +6,11 @@ extends CanvasLayer
 ## - ALTERNATE: the same bar, but only A and D in turns fill it.
 ## - TIMING: SPACE while the marker crosses the green zone, three times.
 ## - SEQUENCE: the shown keys in order.
-## In the last two a mistake costs time.
+## - REACT: one key at a time, each with its own short window; two misses fail.
+## - PULL: hold the shown key (away from the enemy) to fill the bar.
+## In TIMING and SEQUENCE a mistake costs time.
 
-enum Kind { MASH, ALTERNATE, TIMING, SEQUENCE }
+enum Kind { MASH, ALTERNATE, TIMING, SEQUENCE, REACT, PULL }
 
 ## Every key that counted, right or wrong.
 signal pressed(key: Key, correct: bool)
@@ -16,10 +18,14 @@ signal pressed(key: Key, correct: bool)
 signal finished(escaped: bool)
 
 const THEME := preload("res://resources/ui/game_theme.tres")
-const SECONDS := {Kind.MASH: 3.5, Kind.ALTERNATE: 3.8, Kind.TIMING: 5.0, Kind.SEQUENCE: 3.8}
+const SECONDS := {
+	Kind.MASH: 3.5, Kind.ALTERNATE: 3.8, Kind.TIMING: 5.0, Kind.SEQUENCE: 3.8,
+	Kind.REACT: 6.0, Kind.PULL: 3.6,
+}
 const TITLES := {
 	Kind.MASH: "grab.mash", Kind.ALTERNATE: "grab.alternate",
 	Kind.TIMING: "grab.timing", Kind.SEQUENCE: "grab.sequence",
+	Kind.REACT: "grab.react", Kind.PULL: "grab.pull",
 }
 const BAR_START := 0.15
 const BAR_GAIN := {Kind.MASH: 0.1, Kind.ALTERNATE: 0.11}
@@ -28,6 +34,12 @@ const MISTAKE_SECONDS := 0.4
 const SEQUENCE_LENGTH := 4
 const SEQUENCE_KEYS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D]
 const TIMING_HITS := 3
+## REACT: keys to hit, seconds for each one and misses that end the hold.
+const REACT_HITS := 4
+const REACT_WINDOW := 0.9
+const REACT_MISSES := 2
+## PULL: bar per second while the key is held.
+const PULL_GAIN := 0.42
 ## Bar lengths per second of the marker, and width of the green zone.
 const MARKER_SPEED := 0.95
 const ZONE_WIDTH := 0.24
@@ -41,6 +53,15 @@ const COLOR_BAD := Color(0.95, 0.24, 0.2)
 const COLOR_ACCENT := Color(1.0, 0.78, 0.3)
 
 var kind := Kind.MASH
+## Keys of a SEQUENCE; set before `setup()` to make it longer (bosses).
+var length := SEQUENCE_LENGTH
+## Seconds of the whole prompt; 0 = the default of the kind.
+var total_seconds := 0.0
+## PULL: the key to hold; set before `setup()`.
+var pull_key := KEY_D
+## REACT: seconds left for the current key, and misses so far.
+var window_left := 0.0
+var misses := 0
 var progress := BAR_START
 var seconds_left := 0.0
 ## Keys of a sequence, or the two of ALTERNATE.
@@ -58,25 +79,32 @@ var _canvas: Control
 var _pulse := 0.0
 var _bad_flash := 0.0
 var _done := false
+var _pull_held := false
 
 
 func setup(player: Node2D, prompt_kind: Kind) -> void:
 	_player = player
 	kind = prompt_kind
 	layer = 10
-	seconds_left = SECONDS[kind]
+	if total_seconds <= 0.0:
+		total_seconds = SECONDS[kind]
+	seconds_left = total_seconds
 	match kind:
 		Kind.ALTERNATE:
 			sequence = [KEY_A, KEY_D]
 		Kind.TIMING:
 			_move_zone()
 		Kind.SEQUENCE:
-			for _i in SEQUENCE_LENGTH:
+			for _i in length:
 				# Never the same key twice in a row: a double press is hard to read.
 				var options := SEQUENCE_KEYS.duplicate()
 				if not sequence.is_empty():
 					options.erase(sequence.back())
 				sequence.append(options.pick_random())
+		Kind.REACT:
+			_next_react_key()
+		Kind.PULL:
+			sequence = [pull_key]
 
 
 ## Key that counts right now in ALTERNATE: the one not pressed last.
@@ -99,9 +127,13 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if _done or key == null or not key.pressed:
+	if _done or key == null:
 		return
 	var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+	if kind == Kind.PULL and code == pull_key:
+		_pull_held = key.pressed
+	if not key.pressed:
+		return
 	if code == KEY_ESCAPE:
 		return
 	# Held by an enemy there is no inventory and no consumables: only the pause
@@ -127,6 +159,17 @@ func _input(event: InputEvent) -> void:
 		Kind.SEQUENCE:
 			if code in SEQUENCE_KEYS:
 				_answer(code, code == sequence[index], sequence.size())
+		Kind.REACT:
+			if code in SEQUENCE_KEYS:
+				if code == sequence[0]:
+					_answer(code, true, REACT_HITS)
+					_next_react_key()
+				else:
+					_react_miss(code)
+		Kind.PULL:
+			if code == pull_key:
+				_pulse = 1.0
+				pressed.emit(code, true)
 
 
 func _fill(key: Key) -> void:
@@ -149,6 +192,26 @@ func _answer(key: Key, correct: bool, goal: int) -> void:
 		_finish(true)
 
 
+## REACT: a new key (never the last one) with a fresh window.
+func _next_react_key() -> void:
+	var options := SEQUENCE_KEYS.duplicate()
+	if not sequence.is_empty():
+		options.erase(sequence[0])
+	sequence = [options.pick_random()]
+	window_left = REACT_WINDOW
+
+
+## REACT: a wrong key or a window run out. `key` is KEY_NONE when late.
+func _react_miss(key: Key) -> void:
+	misses += 1
+	_bad_flash = 1.0
+	pressed.emit(key, false)
+	if misses >= REACT_MISSES:
+		_finish(false)
+	else:
+		_next_react_key()
+
+
 ## The next zone is always far from the last one, so it cannot be hit twice in
 ## the same pass.
 func _move_zone() -> void:
@@ -161,6 +224,17 @@ func _process(delta: float) -> void:
 	_pulse = move_toward(_pulse, 0.0, delta * 7.0)
 	_bad_flash = move_toward(_bad_flash, 0.0, delta * 4.0)
 	progress = maxf(progress - BAR_DRAIN * delta, 0.0)
+	if kind == Kind.PULL and _pull_held:
+		progress += (PULL_GAIN + BAR_DRAIN) * delta
+		if progress >= 1.0:
+			_finish(true)
+			return
+	if kind == Kind.REACT:
+		window_left -= delta
+		if window_left <= 0.0:
+			_react_miss(KEY_NONE)
+			if _done:
+				return
 	_marker_time += delta
 	marker = pingpong(_marker_time * MARKER_SPEED, 1.0)
 	seconds_left -= delta
@@ -226,9 +300,23 @@ func _draw_prompt() -> void:
 					OS.get_keycode_string(sequence[i]), row + Vector2(x, 0), 20.0, color,
 					_pulse if i == index - 1 else 0.0
 				)
+		Kind.REACT:
+			var react_color := COLOR_BAD if _bad_flash > 0.0 else COLOR_KEY
+			_key(OS.get_keycode_string(sequence[0]), row + Vector2(-24, 0), 30.0, react_color, _pulse)
+			_bar(Rect2(row + Vector2(-4, -2), Vector2(44, 4)), window_left / REACT_WINDOW, COLOR_ACCENT)
+			for i in REACT_HITS:
+				var dot := Rect2(row + Vector2(i * 11 - 4, 6), Vector2(6, 6))
+				_canvas.draw_rect(dot, COLOR_GOOD if i < index else Color(0, 0, 0, 0.6))
+			for i in REACT_MISSES:
+				var mark := Rect2(row + Vector2(-60 + i * 8, -8), Vector2(5, 5))
+				_canvas.draw_rect(mark, COLOR_BAD if i < misses else Color(0, 0, 0, 0.4))
+		Kind.PULL:
+			var held := 1.0 if _pull_held else 0.0
+			_key(settings.tr_key("grab.hold") + " " + OS.get_keycode_string(pull_key), row, 70.0, COLOR_KEY, held)
+			_bar(bar, progress, COLOR_GOOD)
 	_bar(
 		Rect2(at + Vector2(8, 52), Vector2(size.x - 16, 3)),
-		seconds_left / SECONDS[kind], COLOR_BAD if seconds_left < 1.0 else COLOR_ACCENT
+		seconds_left / total_seconds, COLOR_BAD if seconds_left < 1.0 else COLOR_ACCENT
 	)
 
 

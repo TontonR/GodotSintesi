@@ -180,6 +180,15 @@ func _init() -> void:
 	attack_impact_delay = 0.4
 	attack_duration = 0.8
 	ranged_enemy = true
+	# Telekinetic grip, only rolled while the player hugs the wizard.
+	grab_chance = 0.4
+	grab_cooldown = 10.0
+	# Bosses are not finished off with a key: the fight ends on its own.
+	finisher_health_ratio = 0.0
+
+
+func _make_grab() -> EnemyGrab:
+	return WizardGripGrab.new()
 
 
 func _ready() -> void:
@@ -218,6 +227,10 @@ func _physics_process(delta: float) -> void:
 	# own life plus the grace, both bring the wizard back.
 	if _vanished and (not is_instance_valid(_black_hole) or _vanished_left <= 0.0):
 		_return_from_black_hole()
+	# Holding the player in a grip, he stays where he is.
+	if _grab != null and _grab.is_busy():
+		super(delta)
+		return
 	if shuttle_enabled and not _vanished and _shuttle_cd_left <= 0.0:
 		_shuttle()
 	elif not shuttle_enabled and _teleport_cd_left <= 0.0 and _can_teleport():
@@ -510,6 +523,11 @@ func _update_behavior(_delta: float) -> void:
 	if absf(to_player.x) > 5.0:
 		_set_facing_direction(to_player.x < 0.0)
 	_stop()
+	# Hugged: sometimes the grip instead of the nova (never the first cast).
+	if _can_attack and _black_hole == null and _player_is_close() and _grab != null and _grab.try_start(_player):
+		_can_attack = false
+		_attack_timer.start(attack_cooldown)
+		return
 	if _player_in_attack_range and _can_attack:
 		_start_attack()
 	else:

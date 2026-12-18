@@ -48,6 +48,11 @@ func _init() -> void:
 	base_attack = 8.0
 	idle_animation = &"idle"
 	move_animation = &"jump"
+	grab_chance = 0.4
+
+
+func _make_grab() -> EnemyGrab:
+	return ToadTongueGrab.new()
 
 
 func _ready() -> void:
@@ -144,6 +149,12 @@ func _on_land() -> void:
 	_jumps_done += 1
 	if _jumps_done >= JUMPS_PER_VOLLEY:
 		_jumps_done = 0
+		# Some bursts are the tongue instead (never the first, never two in a row).
+		if _grab != null and is_instance_valid(_player) and _grab.try_start(_player):
+			_state = State.IDLE
+			_state_timer = _pick_wait()
+			_stop()
+			return
 		_start_attack()
 	else:
 		_state = State.IDLE

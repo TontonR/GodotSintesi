@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Agarres nuevos y remates (T-0205)
+
+- Agarres aleatorios: el primer ataque de un enemigo nunca es agarre y nunca hay dos seguidos.
+- Nuevos agarres: hombre lobo (salto y te tumba, `REACT`), sapo (lengua, `PULL`) y los 5 magos
+  jefe (agarre telequinético, `SEQUENCE` de 6 teclas, solo si estás pegado a él).
+- Remates con **Q** en enemigos con ≤ 40 % de vida (no jefes): combo de 0,85 s, mata, +8 PV.
+- `tools/grab_probe.gd` ampliado. Sin F5.
+
 ## 2026-12-18 — `fusion/test-ruben` fusionado en `main` (petición de Ruben)
 
 - `origin/main` (PR #19: movimiento y agarres) entra primero en `fusion/test-ruben`.

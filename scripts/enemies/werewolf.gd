@@ -95,6 +95,11 @@ func _init() -> void:
 	speed_movement = 75.0
 	idle_animation = &"idle"
 	move_animation = &"run"
+	grab_chance = 0.3
+
+
+func _make_grab() -> EnemyGrab:
+	return WerewolfPinGrab.new()
 
 
 func _ready() -> void:
@@ -240,6 +245,12 @@ func _process_windup(delta: float) -> void:
 func _launch_attack() -> void:
 	var forced := _stun_next_attack
 	_stun_next_attack = -1
+	# Some passes are a pounce instead (never the first, never two in a row).
+	if forced == -1 and _grab != null and is_instance_valid(_player) and _grab.try_start(_player):
+		# Back from the grab it rests and the 2 + 1 cycle goes on.
+		_state = State.RECOVER
+		_state_timer = attack_recovery
+		return
 	if forced == 1:
 		_start_charge()
 	elif forced == 2:

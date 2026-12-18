@@ -251,6 +251,8 @@ var _grab_immunity: float = 0.0
 ## animation to show.
 var drag_speed: float = 0.0
 var held_animation: StringName = &"hurt"
+## God of War style finisher on low-health enemies (Q), see `player_finisher.gd`.
+var _finisher: PlayerFinisher
 var _grab_zoom_tween: Tween
 
 
@@ -265,6 +267,10 @@ func _ready() -> void:
 	animated_sprite.animation_finished.connect(_on_attack_finished)
 	_motion = PlayerMotion.new(self, animated_sprite)
 	jumped.connect(_motion.jump)
+	_finisher = PlayerFinisher.new()
+	_finisher.name = "Finisher"
+	_finisher.setup(self)
+	add_child(_finisher)
 	
 	for i in attack_hitboxes.size():
 		_hitbox_offsets.append(attack_hitboxes[i].position + hitbox_shapes[i].position)
@@ -286,7 +292,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_stats_ui()
-	var still := _is_dead or _is_attacking or _is_guarding or door_transition or is_grabbed()
+	var still := _is_dead or _is_attacking or _is_guarding or door_transition or is_grabbed() or is_finishing()
 	_motion.update(delta, _facing_right, still)
 	# Low health: the bar pulses red so it's noticeable without looking at the number.
 	if health_bar == null:
@@ -438,7 +444,7 @@ func _on_attack_button(pressed: bool) -> void:
 	if _attack_button_down:
 		return
 	_attack_button_down = true
-	if _is_dead or not control_enabled or is_grabbed():
+	if _is_dead or not control_enabled or is_grabbed() or is_finishing():
 		return
 	_try_attack()
 
@@ -500,6 +506,17 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_grab_immunity = maxf(_grab_immunity - delta, 0.0)
+	_finisher.update(delta)
+	if _finisher.is_active():
+		# Finishing an enemy off: the scripted combo moves the body.
+		velocity.x = _finisher.drag_speed
+		velocity.y += gravity * delta
+		_move_and_slide_substepped()
+		_update_camera()
+		_motion.track(delta, _facing_right)
+		animated_sprite.speed_scale = 1.0
+		animated_sprite.play(_finisher.animation)
+		return
 	if is_grabbed():
 		# Held by an enemy: no input at all, the prompt reads the keys.
 		velocity.x = drag_speed
@@ -729,6 +746,9 @@ func _attack_seconds(anim: String) -> float:
 
 
 func _on_attack_finished() -> void:
+	# The finisher picks its own swings: the combo must not take over.
+	if is_finishing():
+		return
 	_is_attacking = false
 	animated_sprite.speed_scale = 1.0
 	set_hitbox_active(false)
@@ -891,6 +911,30 @@ func take_damage_from(
 	return applied
 
 
+# --- Finisher (`PlayerFinisher`) ----------------------------------------------
+
+func is_finishing() -> bool:
+	return _finisher != null and _finisher.is_active()
+
+
+## The finisher starts: any swing, guard or run in progress is dropped.
+func stop_combat_for_finisher() -> void:
+	_is_attacking = false
+	_is_guarding = false
+	_is_running = false
+	_combo_index = 0
+	set_hitbox_active(false)
+
+
+func face_towards(right: bool) -> void:
+	_facing_right = right
+	sprite_pivot.scale.x = 1.0 if right else -1.0
+
+
+func tween_camera_zoom(zoom: float) -> void:
+	_tween_grab_zoom(zoom)
+
+
 # --- Enemy grabs (`EnemyGrab`) ------------------------------------------------
 
 func is_grabbed() -> bool:
@@ -905,6 +949,7 @@ func can_be_grabbed() -> bool:
 	return (
 		control_enabled and not door_transition and not _is_dead and not is_grabbed()
 		and not _frozen and _grab_immunity <= 0.0 and _invulnerability_timer <= 0.0
+		and not is_finishing()
 	)
 
 
@@ -1031,7 +1076,7 @@ func _apply_damage(
 	unblockable: bool = false,
 	attacker_position: Vector2 = Vector2.INF
 ) -> bool:
-	if _is_dead or immortal or (is_grabbed() and attacker != _grabber):
+	if _is_dead or immortal or (is_grabbed() and attacker != _grabber) or is_finishing():
 		return false
 	if _is_guarding and from_front and not unblockable:
 		var aim := _parry_aim(attacker_position, attacker)

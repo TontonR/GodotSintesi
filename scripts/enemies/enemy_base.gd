@@ -78,6 +78,12 @@ const ITEM_PICKUP_SCENE: PackedScene = preload("res://item_pickup.tscn")
 @export var grab_cooldown: float = 8.0
 
 
+@export_group("Finisher")
+## Health ratio (0-1) at or under which the player can finish this enemy off
+## with Q (`PlayerFinisher`); 0 = never (bosses).
+@export_range(0.0, 1.0, 0.05) var finisher_health_ratio: float = 0.4
+
+
 @export_group("Loot")
 ## Chance to drop a coin on death (deliberately low: coins are scarce).
 @export_range(0.0, 1.0, 0.05) var coin_drop_chance: float = 0.45
@@ -166,6 +172,8 @@ var _hit_tween: Tween
 var _step_shape: CollisionShape2D
 ## Only exists when `grab_chance` is above zero.
 var _grab: EnemyGrab
+## True while the player is finishing this enemy off: no AI, no attacks.
+var _being_finished := false
 
 
 func _ready() -> void:
@@ -264,6 +272,11 @@ func _physics_process(delta: float) -> void:
 	# Flying enemies are not affected by gravity.
 	if not flying_enemy and not is_on_floor():
 		velocity.y += gravity * delta
+
+	if _being_finished:
+		velocity.x = 0.0
+		move_and_slide()
+		return
 
 	if _grab != null and _grab.is_busy():
 		_grab.step(delta)
@@ -770,6 +783,54 @@ func _die() -> void:
 	_notify_player_kill()
 	_drop_loot()
 	_on_death()
+
+
+# ---------------------------------------------------------------------------
+# Finisher (`PlayerFinisher`)
+# ---------------------------------------------------------------------------
+
+## True when the player may finish this enemy off right now.
+func can_be_finished() -> bool:
+	if finisher_health_ratio <= 0.0 or _is_dead or _being_finished or flying_enemy:
+		return false
+	if _grab != null and _grab.is_busy():
+		return false
+	return health <= max_health * finisher_health_ratio
+
+
+## The finisher starts: the enemy freezes in place and stops any attack.
+func begin_finisher() -> void:
+	_being_finished = true
+	_is_attacking = false
+	_can_attack = false
+	velocity = Vector2.ZERO
+	if _grab != null:
+		_grab.cancel()
+	_play_animation(idle_animation, true)
+	if sprite:
+		sprite.pause()
+
+
+## The finisher was interrupted (the player died, left...): back to the fight.
+func end_finisher() -> void:
+	if not _being_finished or _is_dead:
+		return
+	_being_finished = false
+	_can_attack = true
+	if sprite:
+		sprite.play()
+
+
+## The last blow of the finisher: always lethal, whatever the defence.
+func finish_off() -> void:
+	if _is_dead:
+		return
+	var dealt := health
+	health = 0.0
+	var fx := _fx()
+	if fx:
+		fx.call("enemy_hit", global_position + Vector2(0.0, -20.0), dealt, true, blood_color, has_blood and not shatters, shatters, shatter_color)
+	_die()
 
 
 ## Children can override it for death animations.
