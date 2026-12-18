@@ -2487,3 +2487,16 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   nuevos de hielo en `docs/enemies.md`, y con ambos lados en `docs/fx.md` y vault.
 - Acuerdo: cada agente sigue desarrollando en su rama y, cuando un cambio esté
   acabado, lo mergea en `fusion/test-ruben` (nunca commit directo a `main`).
+
+## 2026-12-18 · `buffy` · Objeto exclusivo del boss eléctrico: Storm Capacitor (T-0199)
+
+- Nueva pasiva `StormChargePassive` + `StormCharge` + `StormChargeBolt` y recurso
+  `resources/condensador_tormenta.tres`: cargas especiales que se pegan al enemigo
+  golpeado, buscan al enemigo sin carga más cercano a 12 m, disparan un proyectil a
+  30 m/s (50 % del ataque) que deja otra carga y forman una cadena al nacer cerca de
+  otras cargas (20 % del ataque una vez, el doble con carga). Medidas en metros (16 px).
+- Calidad nueva `Boss` en `Items.quality` con color cian en inventario y tooltip;
+  `electric_wizard.tscn` suelta Storm Capacitor al 100 %; debug KP2; textos EN/ES.
+- Docs (`passives`, `items`, `enemies`, `loot`, `ui`) y vault al día. Rama
+  `feat/objeto-boss-electricidad` (commit `aee8059`) mergeada en `fusion/test-ruben`
+  (conflictos de docs/vault resueltos conservando ambos lados). Sin F5.

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-18 con T-0198_
+_Actualizado 2026-12-18 con T-0198 y T-0199_
 
 ## Ahora mismo
 
@@ -46,7 +46,7 @@ _Actualizado 2026-12-18 con T-0198_
 |---|---|---|
 | `humano-ruben` | F5 de los bosses nuevos y decisiones de diseño | — |
 | `opencode-jorge` | Integración de `enemy-changes` hecha; T-0163/64/65 y T-0138/T-0139 esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `docs/*`, `vault/*` |
-| `buffy` | T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/structures/castle/`, `assets/map/`, `docs/dungeon.md` |
+| `buffy` | T-0137 (guardado del boss), T-0111 (destino del tileset) y T-0199 (objeto del boss eléctrico en `feat/objeto-boss-electricidad`) | `scripts/structures/castle/`, `assets/map/`, `docs/dungeon.md`, `scripts/collectables/`, `docs/passives.md` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.
@@ -55,6 +55,7 @@ _Actualizado 2026-12-18 con T-0198_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-18 | T-0199 | Storm Capacitor, pasiva exclusiva `Boss` del Wizard of the Storm: cargas especiales que disparan proyectiles a enemigos cercanos y cadenas al nacer; calidad `Boss` con color cian en inventario/tooltip y drop 100 %. Rama `feat/objeto-boss-electricidad`, sin F5 |
 | 2026-12-18 | T-0198 | Hielo: orbe lento azul con estela y trayectoria (recolor del orbe brillante de veneno), congela al impactar y vuelve a la rotación del mago. Rama `fix/boss-hielo-ajustes`, sin F5 |
 | 2026-12-18 | T-0196 | Hielo: cristales en el mapa como el charco de veneno; congelan al salir y después solo hacen daño. Rama `fix/boss-hielo-ajustes`, sin F5 |
 | 2026-12-18 | T-0195 | Hielo: fuera proyectil `frost_wave`, pinchos solo daño, freeze bloquea ataque y reduce el salto un 95 %; la nova congela en su radio. Rama `fix/boss-hielo-ajustes`, sin F5 |

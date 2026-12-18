@@ -6,10 +6,20 @@ extends Resource
 @export var item_name: String = ""
 @export_multiline var description: String = ""
 @export var icon: Texture2D
-## Item quality used by loot tables and (later) UI colours.
-@export_enum("Normal", "Rare") var quality: String = "Normal"
+## Item quality used by loot tables and UI colours.
+@export_enum("Normal", "Rare", "Boss") var quality: String = "Normal"
 @export var max_stack: int = 99
 @export var value: int = 10
+
+## Exclusive cyan of the `Boss` quality (same ramp as the storm lightning).
+const BOSS_QUALITY_COLOR := Color(0.639, 0.863, 1.0)
+
+
+## UI colour for this quality; transparent means the theme default is used.
+func quality_color() -> Color:
+	if quality == "Boss":
+		return BOSS_QUALITY_COLOR
+	return Color.TRANSPARENT
 
 ## Item name in the language chosen in Settings (English when it has no key).
 func localized_name() -> String:

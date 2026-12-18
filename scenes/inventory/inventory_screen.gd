@@ -176,6 +176,7 @@ func _select(index: int) -> void:
 	var item: Items = _entries[_selected].item
 	_item_icon.texture = item.icon
 	_item_name.text = item.localized_name()
+	_apply_quality_color(_item_name, item)
 	_item_description.text = item.localized_description()
 
 func _move_selection(step: int) -> void:
@@ -239,7 +240,19 @@ func _clear_detail() -> void:
 	var settings := GameSettings.get_instance()
 	_item_icon.texture = null
 	_item_name.text = settings.tr_key("inv.empty")
+	_apply_quality_color(_item_name, null)
 	_item_description.text = settings.tr_key("inv.empty_hint")
+
+## Boss items paint their name with the exclusive quality colour; every other
+## item leaves the theme colour untouched.
+func _apply_quality_color(label: Label, item: Items) -> void:
+	var color := Color.TRANSPARENT
+	if item != null:
+		color = item.quality_color()
+	if color.a > 0.0:
+		label.add_theme_color_override("font_color", color)
+	else:
+		label.remove_theme_color_override("font_color")
 
 ## Updates the collectibles header and the pager buttons
 func _update_collectibles_header() -> void:

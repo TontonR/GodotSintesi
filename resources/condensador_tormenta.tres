@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="StormChargePassive" format=3]
+
+[ext_resource type="Script" path="res://scripts/collectables/StormChargePassive.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/iconos/lightningW.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+passive_id = "condensador_tormenta"
+id = "condensador_tormenta"
+item_name = "Storm Capacitor"
+description = "Hits stick a storm charge to the enemy for 6 s. Every 1.5 s, each charge fires a fast bolt (50% of your attack) at the nearest uncharged enemy within 12 m; the hit leaves another charge. When a new charge forms within 10 m of others, a chain hits every charged enemy once for 20% of your attack, doubled on enemies with a charge."
+icon = ExtResource("2_icon")
+quality = "Boss"
+value = 500
+charge_seconds = 6.0
+fire_interval_seconds = 1.5
+seek_radius_m = 12.0
+projectile_speed_m = 30.0
+projectile_lifetime_seconds = 1.2
+projectile_damage_ratio = 0.5
+chain_damage_ratio = 0.2
+charged_chain_multiplier = 2.0
+chain_range_m = 10.0

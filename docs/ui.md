@@ -17,6 +17,9 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
   borders inside screens, ice `#8B9BB4` for selection and gold for values.
 - Empty states: inventory preview shows `Empty` + "Pick up items in the world…", shop
   explains `No free slot` / `Not enough coins` and disables sold rows.
+- Item quality colour (2026-12-18, T-0199): the `Boss` quality paints the inventory
+  preview `ItemName` and the pickup tooltip `NameLabel` in electric cyan
+  (`Items.quality_color()`); `Normal` and `Rare` keep the theme colour.
 - Screens at 768×432: inventory 744×380, settings 700×392, pause 340×220, death 380×236.
   `tools/ui_probe.gd` (headless) checks every variation resolves and they fit; captures
   below come from `tools/ui_shot.gd` at the real size: main menu, HUD, inventory, pause,
