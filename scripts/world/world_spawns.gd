@@ -27,12 +27,18 @@ func _init(
 	_on_coin_collected = on_coin_collected
 
 
-## Fewer enemies in the first chunks and many more the further away.
+## Fewer enemies in the first chunks and more as distance difficulty grows
+## (T-0194). Uses only the distance part of the difficulty so the same seed
+## keeps rolling the same chunk regardless of day/night.
 func enemy_count_multiplier(chunk_x: int) -> float:
-	if chunk_x < _world.enemy_ramp_first_chunks:
-		return _world.enemy_ramp_first_multiplier
-	var steps := float(chunk_x - _world.enemy_ramp_first_chunks) + 1.0
-	return minf(1.0 + _world.enemy_ramp_per_chunk * steps, _world.enemy_ramp_max_multiplier)
+	var ramp := _world.enemy_ramp_first_multiplier
+	if chunk_x >= _world.enemy_ramp_first_chunks:
+		var steps := float(chunk_x - _world.enemy_ramp_first_chunks) + 1.0
+		ramp = minf(1.0 + _world.enemy_ramp_per_chunk * steps, _world.enemy_ramp_max_multiplier)
+	var center_tile := (float(chunk_x) + 0.5) * float(_world.chunk_width_tiles)
+	var meters := _world.meters_at(center_tile * float(WorldGenerator.TILE_SIZE))
+	var distance_difficulty := EnemyBase.difficulty_for(meters, 0, false)
+	return minf(ramp * maxf(distance_difficulty, 1.0), _world.enemy_count_max_multiplier)
 
 
 ## Enemies of one chunk, in spawn order. Killed ones still consume the RNG and

@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Dificultad exponencial y más enemigos (T-0194)
+
+- `EnemyBase.difficulty_for()`: `1.06^(km) × 1.25^días × 1.15 noche`, tope 4×.
+- `WorldSpawns.enemy_count_multiplier()`: el ramp por chunk se multiplica por la
+  dificultad de distancia y se limita a ×3 (`enemy_count_max_multiplier`).
+- Docs (`enemies`, `world`) y probe de progresión al día. Sin F5.
+
 ## 2026-12-18 — Contador de día en el HUD (T-0193)
 
 - `DayNightCycle`: señal `day_changed(day)` y `current_day()` (1-based, empieza en 1).

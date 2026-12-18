@@ -132,6 +132,8 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @export var enemy_ramp_per_chunk: float = 0.2
 ## Cap on the per-chunk enemy multiplier.
 @export var enemy_ramp_max_multiplier: float = 1.8
+## Overall cap of the enemy count multiplier, including distance difficulty.
+@export var enemy_count_max_multiplier: float = 3.0
 
 @export_group("Coins")
 @export var coin_scene: PackedScene = preload("res://scenes/collectables/coin.tscn")

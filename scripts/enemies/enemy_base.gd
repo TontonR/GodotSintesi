@@ -116,12 +116,13 @@ const ITEM_PICKUP_SCENE: PackedScene = preload("res://item_pickup.tscn")
 ## Radius (px) around a merchant where enemies hold their fire (T-0104).
 const SHOP_SAFE_RADIUS := 96.0
 
-## Global spawn difficulty (T-0128): +2% health/damage per 1000 m, +15% per
-## completed day, +15% at night, capped at 2.5x.
-const DIFFICULTY_PER_1000M := 0.02
-const DIFFICULTY_PER_DAY := 0.15
-const DIFFICULTY_NIGHT := 0.15
-const DIFFICULTY_MAX := 2.5
+## Global spawn difficulty (T-0128, exponential since T-0194): +6% health/damage
+## compounded per 1000 m, +25% compounded per completed day, x1.15 at night,
+## capped at 4x.
+const DIFFICULTY_PER_1000M := 0.06
+const DIFFICULTY_PER_DAY := 0.25
+const DIFFICULTY_NIGHT := 1.15
+const DIFFICULTY_MAX := 4.0
 
 var health: float = 0.0
 var defence: float = 0.0
@@ -203,10 +204,11 @@ func _ready() -> void:
 ## Difficulty for a spawn at `meters` from the start, after `days` completed
 ## cycles and at night. Shared by the probe and the debug overlay.
 static func difficulty_for(meters: int, days: int, night: bool) -> float:
-	var distance := maxf(float(meters), 0.0) / 1000.0
-	var total := 1.0 + DIFFICULTY_PER_1000M * distance \
-		+ DIFFICULTY_PER_DAY * float(maxi(days, 0)) \
-		+ (DIFFICULTY_NIGHT if night else 0.0)
+	var distance_km := maxf(float(meters), 0.0) / 1000.0
+	var total := pow(1.0 + DIFFICULTY_PER_1000M, distance_km)
+	total *= pow(1.0 + DIFFICULTY_PER_DAY, float(maxi(days, 0)))
+	if night:
+		total *= DIFFICULTY_NIGHT
 	return minf(total, DIFFICULTY_MAX)
 
 
