@@ -25,9 +25,11 @@ _Item · pasiva · `Boss` · 2026-12-18_
   exporta en **metros** (1 m = 16 px, escala del HUD).
 - **Efecto**: todo enemigo dentro del cono recibe el estado de veneno existente
   (`EnemyBase.apply_poison`): 4 de daño por segundo durante 4 s. Sin daño directo.
-- **VFX**: `PoisonFan` dibuja cuña de gas, arco exterior y burbujas del recetario
-  `poison` de Sprite Fusion. Sigue **Calidad gráfica** (en Baja no se dibuja, pero el
-  veneno se aplica igual, T-0190).
+- **VFX**: `PoisonFan` (rehecho en T-0208) sigue el recetario `poison` de Sprite Fusion:
+  ola de gas venenoso con volumen (puffs de humo verdes en capas, con ruido y crecimiento),
+  11 burbujas pixel con aro, brillo y pop, gotas de ácido con gravedad y motas brillantes,
+  con la paleta de 8 tonos y tramado Bayer del recetario. **Sin cuña ni arco marcador**.
+  Sigue **Calidad gráfica** (en Baja no se dibuja, pero el veneno se aplica igual, T-0190).
 
 ## Valores del recurso
 
