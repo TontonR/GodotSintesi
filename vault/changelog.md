@@ -2,6 +2,19 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Lluvia siempre en el cementerio (T-0202)
+
+- Receta MIT `rain` de Sprite Fusion guardada en `assets/vfx/spritefusion/rain.ts` y
+  portada a `scripts/world/spritefusion_rain.gd` (`SpriteFusionRain`, world space):
+  gotas inclinadas en tres profundidades (230/120/34), coronas y anillos en el suelo,
+  gotitas de salpicadura y niebla baja junto al suelo; sigue el suelo real por columna.
+- `Biome.rain_density` nuevo (0 por defecto, cementerio 1.0), mezclado en la transición
+  por `WorldBiomes.rain_density_at_world_x()` y `WorldGenerator.rain_density_at_world_x()`.
+- `BiomeParticles` añade el quinto emisor `rain`, independiente de hojas y niebla; se
+  oculta con el clima dentro del castillo y en calidad Baja reduce gotas y niebla.
+- Docs (`fx`, `biomes`, `world`), README de recetas y vault al día. Rama
+  `feat/lluvia-cementerio`, mergeada en `fusion/test-ruben`. Sin F5.
+
 ## 2026-12-18 — Fix parser de StormChargePassive (T-0199)
 
 - `StormChargePassive.gd` (extiende `Resource`) llamaba a `get_tree()` directamente y

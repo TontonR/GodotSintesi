@@ -405,6 +405,38 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   ground height (shorter 24 px banks), so it no longer floats over ledges or sinks
   into steps on height changes; the bank height dropped from 44 to 24 px.
 
+## Cemetery rain (2026-12-18, T-0202)
+
+- **Effect**: the free (MIT) `rain` recipe from Sprite Fusion
+  (https://www.spritefusion.com/pixel-art-vfx/rain, source in
+  `assets/vfx/spritefusion/rain.ts`), ported to `scripts/world/spritefusion_rain.gd`
+  (`SpriteFusionRain`). Slanted drops fall in three depths, splash into short crowns and
+  rings on the wet ground, throw little droplets and leave a light mist along the floor.
+  The recipe palette and counts are unchanged: 230 far, 120 mid and 34 near drops,
+  speeds 760/1050/1450 px/s with the -0.22 slant; the far layer evaporates above the
+  ground, the near layer always splashes and the mid layer rolls 60 %. One world pixel is
+  one recipe pixel in the 768x432 viewport (2 screen px at the 1536x864 window).
+- **Always in the cemetery**: `Biome.rain_density` (0 = none, 1 = full pool) is 1.0 in
+  `cementerio.tres` and 0 in the other four biomes. `WorldBiomes.rain_density_at_world_x()`
+  blends it over the same ±`biome_transition_tiles` window as fog and ambient, through
+  `WorldGenerator.rain_density_at_world_x()`; `SpriteFusionRain` thins its pool per column
+  with a fixed per-drop roll, so the rain fades at the seam and never falls outside the
+  cemetery. It is independent from `ambient` and `fog_density`: the cemetery keeps its
+  purple leaves and mist. Day or night does not matter, and the layer is hidden inside
+  the castle/dungeon with `biome_particles`.
+- **World space and ground**: fifth emitter in `BiomeParticles` (`node rain`, after
+  `fog`), drawn with one `_draw()` in world coordinates. The visible rect is refreshed
+  every 0.1 s; ground is cached per 16 px tile via `ground_y_at()` (bottom of the view
+  fallback). Entering the rain or a teleport (> 768 px) re-scatters the pool in the new
+  view, and ground splashes follow each column's real surface instead of the screen
+  bottom. Outside the rain the node skips updates and ground queries.
+- **Quality**: follows Graphics quality (T-0101). Low keeps half the drops (per-drop
+  roll) and a thinner mist; it does not remove the rain. There is no own Settings
+  checkbox, like the fog and the other ambient layers.
+- **Review**: not run in Godot yet (no F5). Check in the cemetery that rain fills the
+  view over the purple leaves and fog, fades at the biome seam, never enters the castle,
+  and still falls (sparser) in Low quality.
+
 ## Parry impact (2026-12-04, T-0153)
 
 - **Effect**: the free (MIT) `impact` recipe from Sprite Fusion

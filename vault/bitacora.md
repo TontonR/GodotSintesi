@@ -2543,3 +2543,19 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `_world_parent()` y `_vfx_enabled()`, con salida segura si `_player` no es válido.
 - Rama `fix/storm-passive-parser` en worktree enlazado `.worktree-fix-storm-parser`,
   mergeada en `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 — `buffy` — Lluvia siempre en el cementerio (T-0202)
+
+- Petición de Ruben: que en el cementerio llueva siempre con la receta `rain` de Sprite
+  Fusion (https://www.spritefusion.com/pixel-art-vfx/rain).
+- `assets/vfx/spritefusion/rain.ts` (MIT) guardada y portada a
+  `scripts/world/spritefusion_rain.gd` (`SpriteFusionRain`): gotas inclinadas en tres
+  profundidades, coronas/anillos en el suelo, gotitas y niebla baja, en world space y
+  siguiendo `ground_y_at()` por tile.
+- `Biome.rain_density` nuevo (cementerio 1.0, resto 0), mezclado en la transición en
+  `WorldBiomes.rain_density_at_world_x()` y `WorldGenerator.rain_density_at_world_x()`.
+- `BiomeParticles` crea el quinto emisor `rain`; se oculta con el clima en el castillo y
+  la calidad Baja reduce gotas y niebla sin apagarlo.
+- Docs (`fx`, `biomes`, `world`), README de recetas y vault al día. Rama
+  `feat/lluvia-cementerio`, mergeada en `fusion/test-ruben`; conflictos de vault/docs se
+  resolverán conservando ambos lados. Sin F5.
