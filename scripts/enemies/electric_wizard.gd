@@ -7,7 +7,8 @@ extends basic_wizard
 ##   * a yellow robe through `storm_robe.gdshader` (a multiply tint cannot turn
 ##     purple into yellow) and soft electric blood,
 ##   * a chain of 3 electric spots on the floor (4 in the second phase) that
-##     warns for 0.7 s, then arcs from one to the next and bursts on each spot,
+##     warns for 0.7 s, then arcs from one to the next and bursts on each spot;
+##     the arcs between spots hurt too (T-0192), one hit if the feet cross them,
 ##   * a sky strike (T-0187): three bolts, each at the spot where the player
 ##     stood 1 s before it lands; every 0.5 s the player's position is saved
 ##     and a ring locks it, so 1.0, 1.5 and 2.0 s after the cast the bolts fall
@@ -54,7 +55,7 @@ const VOLT_TELL := Color(0.55, 0.85, 1.0)
 @export var chain_points_phase_two: int = 4
 ## Seconds those spots warn before the discharge.
 @export var chain_telegraph: float = 0.7
-## Damage of each spot the player is standing on.
+## Damage of each spot the player is standing on, and of the arc under the feet.
 @export var chain_damage: int = 9
 ## px between two spots of the chain.
 @export var chain_spacing: float = 90.0

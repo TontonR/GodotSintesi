@@ -2380,3 +2380,12 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - `swaying_grass.gd`: `_process()` consulta `GameSettings.quality` y oculta el nodo en
   LOW; limpia `_bend` y sale antes de `queue_redraw()`. En Alta vuelve solo.
 - `docs/fx.md` y vault al día. Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
+
+## 2026-12-18 — `buffy` — La cadena eléctrica daña por la línea (T-0192)
+
+- Petición de Ruben: en la cadena del boss eléctrico, no solo los puntos, también la
+  electricidad que los une debe hacer daño.
+- `chain_nodes.gd`: `arc_half_width` 8 px; en `_hit_player()` un golpe extra de
+  `damage` si los pies cruzan un segmento y ningún punto los alcanzó. Sin doble golpe.
+- `electric_wizard.gd` y `docs/enemies.md` al día. Rama `feat/cadena-electrica-dana`.
+  Sin F5.

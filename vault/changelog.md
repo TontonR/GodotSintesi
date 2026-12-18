@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 - La cadena eléctrica daña también por la línea (T-0192)
+
+- `chain_nodes.gd`: la descarga de la cadena del *Wizard of the Storm* quita 9 de daño
+  también si los pies del jugador están a `arc_half_width` (8 px) o menos de la línea
+  entre dos puntos consecutivos; un golpe por descarga y sin doble golpe si pisa un
+  punto. Guardia, parry e i-frames lo absorben igual.
+- Docs (`enemies`) y vault al día. Rama `feat/cadena-electrica-dana`. Sin F5.
+
 ## 2026-12-18 - Césped animado oculto en calidad baja (T-0191)
 
 - `swaying_grass.gd`: `_process()` oculta el nodo si `GameSettings.quality` es LOW

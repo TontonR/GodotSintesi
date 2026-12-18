@@ -313,8 +313,10 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   of ring plus rising sparks, and the chain arcs are already jumping between the spots
   during the whole warning (like the poison puddle's bubbles before the pool opens);
   when the ring closes the chain flashes again and every spot bursts. **9 damage per
-  spot** the player's feet are standing on (radius 16 px); the arcs between spots are
-  visual only. Stepping out of the ring is the whole dodge.
+  spot** the player's feet are standing on (radius 16 px); the **arcs between spots also
+  hurt** (T-0192): the feet within `arc_half_width` 8 px of any link take one arc hit of
+  the same 9 damage (no double hit if a spot already caught the player). Stepping off
+  the rings and the line is the dodge.
 - **Dash (`CAST_DASH`, T-0186)**: when the cast is picked the wizard locks a line across
   the flat floor toward the player (away if the wall leaves under 64 px), faces it and
   gets a cool cyan `DASH_TELL`. After the 0.4 s wind-up the Sprite Fusion `movement`

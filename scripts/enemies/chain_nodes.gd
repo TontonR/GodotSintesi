@@ -4,20 +4,24 @@ extends Node2D
 ## second phase) spots on the hall floor light up with a ring and rising
 ## sparks while the chain arcs already jump between them, like the poison
 ## puddle's bubbles warn before the pool opens. 0.7 s later the chain flashes
-## again and every spot bursts, dealing damage. Only the spots hurt (9, radius
-## 16 px), never the arc between them: walking out of a ring is the whole
-## dodge. Everything is drawn in code; the damage keeps working with the VFX
-## off.
+## again and every spot bursts, dealing damage. Both the spots (9, radius
+## 16 px) and the arcs that link them hurt (`arc_half_width` 8 px around each
+## segment); standing on a spot takes only the spot hit. Stepping off the
+## rings and the line is the dodge. Everything is drawn in code; the damage
+## keeps working with the VFX off.
 
 ## Emitted once the chain has fired, with how many spots caught the player.
 signal zapped(hits: int)
 
 ## Seconds the rings warn before the discharge (the dodge window).
 @export var telegraph_time: float = 0.7
-## Damage of each spot the player is standing on.
+## Damage of each spot the player is standing on, and of the arc under the feet.
 @export var damage: int = 9
 ## Radius (px) of a spot.
 @export var radius: float = 16.0
+## Half width (px) of the electric arcs between consecutive spots: the feet
+## inside that band at discharge take one arc hit (the same `damage`).
+@export var arc_half_width: float = 8.0
 ## Seconds the burnt rings stay fading after the strike.
 @export var fade_time: float = 0.25
 
@@ -77,8 +81,10 @@ func _strike() -> void:
 	zapped.emit(hits)
 
 
-## One hit per spot under the player's feet. Guard, parry and i-frames still
-## absorb it through `take_damage_from`, but the spot counts as landed.
+## One hit per spot under the player's feet, plus one hit when the feet cross
+## an arc between spots and no spot already caught the player (no double hit).
+## Guard, parry and i-frames still absorb it through `take_damage_from`, but
+## the hit counts as landed.
 func _hit_player() -> int:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player == null:
@@ -89,14 +95,42 @@ func _hit_player() -> int:
 		if feet.distance_to(point) > radius + 4.0:
 			continue
 		hits += 1
-		var origin := point
-		if is_instance_valid(_caster):
-			origin = _caster.global_position
-		if player.has_method("take_damage_from"):
-			player.call("take_damage_from", damage, origin, 0.0, 0.0, 0.0, self)
-		elif player.has_method("take_damage"):
-			player.call("take_damage", damage)
+		_hurt_player(player, point)
+	if hits == 0:
+		var arc_point := _arc_point_under(feet)
+		if arc_point != Vector2.INF:
+			hits += 1
+			_hurt_player(player, arc_point)
 	return hits
+
+
+func _hurt_player(player: Node2D, origin: Vector2) -> void:
+	if is_instance_valid(_caster):
+		origin = _caster.global_position
+	if player.has_method("take_damage_from"):
+		player.call("take_damage_from", damage, origin, 0.0, 0.0, 0.0, self)
+	elif player.has_method("take_damage"):
+		player.call("take_damage", damage)
+
+
+## Closest point of the link under `feet` within `arc_half_width`, or
+## Vector2.INF when the feet are not on any arc.
+func _arc_point_under(feet: Vector2) -> Vector2:
+	var best := Vector2.INF
+	var best_dist := arc_half_width
+	for i in range(_points.size() - 1):
+		var a := _points[i]
+		var b := _points[i + 1]
+		var ab := b - a
+		var t := 0.0
+		if ab.length_squared() > 0.0001:
+			t = clampf((feet - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		var closest := a + ab * t
+		var dist := feet.distance_to(closest)
+		if dist <= best_dist:
+			best_dist = dist
+			best = closest
+	return best
 
 
 ## Creates (or restarts) the chain arcs on the arena, in world space, so they
