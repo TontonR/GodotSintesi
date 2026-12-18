@@ -68,8 +68,10 @@ func _process(delta: float) -> void:
 	if _world == null or not is_instance_valid(_world):
 		_world = _find_sibling("biome_at_world_x")
 	var unloaded := _world != null and _world.has_method("is_unloaded") and bool(_world.call("is_unloaded"))
-	visible = not unloaded
-	if unloaded:
+	# Optional ambient FX follow Graphics quality (T-0190): hidden in Low (T-0191).
+	var low_quality := GameSettings.get_instance().quality == GameSettings.Quality.LOW
+	visible = not unloaded and not low_quality
+	if not visible:
 		_bend.clear()
 		return
 	_view = _compute_view()

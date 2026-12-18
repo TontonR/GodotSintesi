@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 - Césped animado oculto en calidad baja (T-0191)
+
+- `swaying_grass.gd`: `_process()` oculta el nodo si `GameSettings.quality` es LOW
+  (además de castillo/mazmorra), limpia los tallos doblados y no redibuja; al volver a
+  Alta reaparece solo.
+- `docs/fx.md` y vault al día. Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
+
 ## 2026-12-18 - Efectos opcionales atados a la calidad gráfica (T-0190)
 
 - Petición de Ruben: los ajustes de efectos de veneno, luciérnagas de noche, efectos

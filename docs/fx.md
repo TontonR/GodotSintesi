@@ -368,6 +368,9 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   every call, so `_draw()` took ~36 ms/frame in the open world (~34 ms only in tint).
   Counts are now cached per tile in `_counts_cache` (8192 entries): grass costs ~2.4 ms
   and a 60-frame probe in Snow went from 20 to ~90 fps.
+- **Quality (2026-12-18, T-0191)**: `swaying_grass` follows Graphics quality like the
+  other ambient FX: in Low it hides itself, clears the bent blades and skips `_draw()`;
+  switching back to High shows it again in the next frame.
 - **Player push**: blades near the player's feet (22 px radius, 24 px feet tolerance) part
   away from the body with a damped spring (`PUSH_BEND` 10 px, stiffness 140, damping 16).
   They also flatten up to 40 % while walked through and spring back when the player leaves;

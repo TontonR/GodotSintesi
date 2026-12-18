@@ -2373,3 +2373,10 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - `settings_panel.gd/.tscn`: fuera las 4 filas; `game_settings.gd`: fuera sus textos.
   `tools/fireflies_shot.gd`: alterna calidad baja/alta. Docs (`ui`, `fx`, `enemies`)
   y vault al día. Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
+
+## 2026-12-18 — `opencode` — Césped animado oculto en calidad baja (T-0191)
+
+- Petición de Ruben: que el césped animado también desaparezca con los gráficos en Bajo.
+- `swaying_grass.gd`: `_process()` consulta `GameSettings.quality` y oculta el nodo en
+  LOW; limpia `_bend` y sale antes de `queue_redraw()`. En Alta vuelve solo.
+- `docs/fx.md` y vault al día. Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
