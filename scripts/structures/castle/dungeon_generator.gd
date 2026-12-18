@@ -740,6 +740,35 @@ func _spawn_arena_atmosphere(layout: Dictionary, shift: int, col: int, tile_x: i
 	particles.color_ramp = ramp
 	_contents.add_child(particles)
 
+	# T-0185: Sprite Fusion's `embers` rising off the arena floor, so the
+	# desert/fire castle breathes embers and not only dust.
+	if _boss_scene == FIRE_BOSS_SCENE or biome_key == "fire" or biome_key == "desert":
+		_spawn_arena_embers(arena_width, col, floor_y)
+
+
+## Ambient embers over the arena floor (`embers.ts`, MIT): the environment
+## half of the fire/desert castle, in world space like the particles above.
+## Density follows the quality setting and the recipe obeys the *Elemental
+## boss effects* toggle, so it leaves with the rest of the boss FX.
+func _spawn_arena_embers(arena_width: int, col: int, floor_y: float) -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	var fx := tree.get_first_node_in_group("fx")
+	if fx != null and fx.has_method("elemental_vfx_enabled"):
+		if not bool(fx.call("elemental_vfx_enabled")):
+			return
+	var embers := SpriteFusionEmbers.new()
+	embers.name = "ArenaEmbers"
+	_contents.add_child(embers)
+	# `SpriteFusionEmbers._ready()` asks for 4: the ambient belongs behind the
+	# fight, next to the CPUParticles2D above it.
+	embers.z_index = -1
+	var left := float(col) * TILE_SIZE
+	var width := float(arena_width) * TILE_SIZE
+	var density := 0.45 * GameSettings.get_instance().particle_scale()
+	embers.play(Rect2(left + 16.0, floor_y - 84.0, width - 32.0, 84.0), maxf(density, 0.12), 7)
+
 
 ## The arena portal is unlocked by the boss death. It returns to the world for
 ## now (a rope down the tower is future work).

@@ -171,10 +171,12 @@ func _open_fire(s: Dictionary) -> void:
 	host.add_child(fire)
 	var x := float(s["x"])
 	var y := float(s["y"])
+	# The patch box doubled in height in T-0185: the tongues now climb ~30 px
+	# instead of ~12, so the burning ground reads from across the hall.
 	fire.play(
-		Rect2(x - radius, y - 12.0, radius * 2.0, 14.0),
+		Rect2(x - radius, y - 30.0, radius * 2.0, 32.0),
 		patch_time,
-		0.85,
+		1.5,
 		SpriteFusionFire.FIRE_RAMP,
 		randi() % 9973 + 1
 	)
@@ -222,13 +224,13 @@ func _draw_patch(s: Dictionary) -> void:
 	var burn := 1.0 - clampf((_time - burst_at) / maxf(patch_time, 0.01), 0.0, 1.0)
 	var at := Vector2(float(s["x"]), float(s["y"]))
 	for i in 3:
-		var cx := at.x + (float(i) - 1.0) * 9.0
-		var h := 14.0 * burn * (0.7 + 0.3 * sin(_time * 9.0 + float(i)))
+		var cx := at.x + (float(i) - 1.0) * 13.0
+		var h := 30.0 * burn * (0.7 + 0.3 * sin(_time * 9.0 + float(i)))
 		draw_colored_polygon(
 			PackedVector2Array([
-				Vector2(cx - 4.0, at.y - 2.0),
-				Vector2(cx + 4.0, at.y - 2.0),
-				Vector2(cx, at.y - h - 6.0),
+				Vector2(cx - 6.0, at.y - 2.0),
+				Vector2(cx + 6.0, at.y - 2.0),
+				Vector2(cx, at.y - h - 8.0),
 			]),
 			FLAME_BRIGHT if i == 1 else FLAME
 		)

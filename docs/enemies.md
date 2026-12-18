@@ -361,9 +361,32 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   embers, then lands for **7** and leaves a 1.6 s patch ticking **1** per 0.45 s; one
   `Area2D` sensor (mask 2) per mark decides the hits, and the patch draws with `fire.ts`
   (a drawn fallback while the toggle is off).
+- **Fire columns** (`fire_columns.gd`, `FireColumns`, `Cast` id 11, 2026-12-18, T-0185):
+  on a roll once its **14 s** cooldown is over (60 %, both phases, never on a moving
+  front) he plants himself and rains a column on **every slot of the hall except one safe
+  gap** (2 slots, 128 px, one to two slots from the player on whichever side has room).
+  Each slot warns **1.2 s** (0.95 in phase 2) with a pulsing rune, then the columns
+  erupt **outward from the gap** (stagger 0.12 s) and burn 1.6 s. A column is **76 px**
+  tall, so a jump (~41 px) never clears it: the gap is the dodge, marked by a cool blue
+  ring. Eruption hits **20**, ticks **4** per 0.5 s while you stand in it, and every hit
+  passes `unblockable = true` to `take_damage_from` → **guard and parry both ignored**.
+  One `Area2D` sensor (mask 2) per column decides the hits.
+- **He is invulnerable while it rains** (T-0185): `_columns_left` refreshes
+  `_phase_invuln` every frame for `total_time()`, so `take_damage()` returns without
+  spending the hit; `_start_attack()` and `_shuttle()` early-return for the same window
+  (he does not blink away mid-attack) and the root pulses warm gold as the shield read.
+  A stray `queue_free` (floor change) clears the shield through `is_instance_valid`.
+- **Bigger flames** (T-0185): aura `embers.ts` 36×56 → **68×86** (density 0.35 → 0.5),
+  body `fire.ts` 26×42 / `fire_size` 0.6 → **42×64 / 1.15**, bursts ×2.6 wide and
+  `fire_size` 1.2+, wall recipe `fire_size` 1.0 → **1.7** (hitbox stays 30 px, still
+  jumpable) with taller drawn tongues, rain and puddle patches 14 px → **32 px** tall at
+  `fire_size` 1.5.
 - **On fire and trailing coals** (T-0173): `SpriteFusionFire` licks his own outline
   (`follow`, `fire.ts`) next to the `embers.ts` aura, both stopped in `_on_death`, and the
   door shuttle drops an `ember_puddle.gd` where he stood.
+- **Arena ambience** (T-0185): `DungeonGenerator._spawn_arena_embers()` adds a
+  `SpriteFusionEmbers` sheet (density 0.45 × `particle_scale()`, `z_index -1`) over the
+  floor of every **fire/desert** arena, gated by `elemental_vfx_enabled`.
 - **No black hole, no bolt fan** (T-0173): `_pick_cast()` is overridden, so the base's
   `BLACKHOLE` (and the `BURST` orb fan) never enter this boss's rotation; the repel nova
   stays (0 damage, orange tell).
@@ -371,7 +394,8 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   patches and the coals, not a DoT state. The burn that also cuts healing is a planned
   follow-up (T-0173 deferred it).
 - **Toggle**: Settings → video **Elemental boss effects** (`VfxSettings.elemental_enabled`)
-  skips the drawing, never the damage.
+  skips the drawing, never the damage. The columns' runes, safe ring and drawn fallback
+  stay on: that attack has to be readable with the VFX off (T-0185).
 
 ## Wizard of the Frost (snow variant, 2026-12-12, T-0164)
 

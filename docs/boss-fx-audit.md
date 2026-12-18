@@ -39,6 +39,13 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
   outline (`follow`), stopped on death with the aura.
 - Ember puddle (`ember_puddle.gd`) — `fire.ts` burning ground patch; telegraph
   rune kept in the same palette.
+- Fire columns (`fire_columns.gd`, new in T-0185) — `fire.ts` per column slot
+  (48×76 box, `fire_size` 1.5). The pulsing runes, the cool safe-gap ring and
+  the drawn fallback columns are custom code and stay on with the toggle off,
+  because the attack is unreadable without them.
+- Arena embers (`dungeon_generator.gd::_spawn_arena_embers`, T-0185) —
+  `embers.ts` over the floor of every fire/desert arena, `z_index -1`, density
+  from `particle_scale()`.
 - Knights dark fire (`basic_wizard.gd`) — `fire.ts` with `DARK_FIRE_RAMP`,
   following each summon.
 - Void bursts (`void_wizard.gd`) — `fire.ts` with a violet ramp.
@@ -75,9 +82,16 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 
 - All reworked kits keep their gameplay contracts: damage, timings, parry,
   `elemental_vfx_enabled` / `poison_vfx_enabled` toggles and saves untouched.
+- **Flame sizes were raised across the fire kit in T-0185** (aura 68×86,
+  body fire 42×64 @1.15, wall `fire_size` 1.7 on the same 30 px hitbox, rain
+  and puddle patches 32 px tall @1.5): only recipe boxes and `fire_size`
+  changed, so no hitbox, damage or timing moved.
 - FX nodes live in world space (parent of the wizard) so the root ×2 scale
   never doubles pixels; the recipe light buffer is skipped like in the poison
   and blood ports.
 - Verified with `--check-only` on every touched script and a headless smoke
   probe that instantiated and stepped all four ice kinds, fire (normal, dark
   follow) and embers. No F5 yet.
+- T-0185 (2026-12-18) was checked by reading every touched file back instead:
+  the `--check-only` pass was not run again (AGENTS: no Godot commands unless
+  explicitly requested). Still no F5.

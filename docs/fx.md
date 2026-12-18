@@ -561,6 +561,39 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   tiempos intactos. Arreglados 2 bytes NUL que dejaban el fichero como binario
   para git. Sin F5.
 
+## Mago de fuego: brasas de ambiente y columnas (2026-12-18, T-0185)
+
+- **Llamas más grandes** sin tocar el contrato de juego: aura `embers.ts`
+  `Rect2(-34,-88, 68, 86)` densidad 0.5 (era 36×56 / 0.35), fuego del cuerpo
+  `Rect2(-21,-66, 42, 64)` `fire_size 1.15` (era 26×42 / 0.6), ráfagas
+  `width = radius*2.6` (mín. 30) y `fire_size 1.2 + radius*0.045`. Muro:
+  `fire_size` 1.0 → **1.7** manteniendo la caja de 30 px, con las lenguas de
+  reserva más altas. Lluvia y charco: caja de 14 → **32 px** de alto y
+  `fire_size` 1.5.
+- **Brasas de Sprite Fusion en la arena** (`dungeon_generator.gd::_spawn_arena_embers`):
+  un `SpriteFusionEmbers` sobre el suelo de la arena en el caso fuego/deserti,
+  `z_index -1`, densidad `0.45 * particle_scale()` y tapado por
+  `elemental_vfx_enabled`. Se monta al final de `_spawn_arena_atmosphere()`, así
+  que `_clear_contents()` la limpia con el resto del piso.
+- **Columnas de fuego** (`fire_columns.gd`, `FireColumns`, nuevo): un slot por
+  cada 64 px del pasillo **menos un hueco de 2 slots**; cada slot avisa 1.2 s
+  (0.95 en fase 2) con runa pulsante y brasas cayendo, luego la columna
+  erupciona hacia afuera desde el hueco (stagger 0.12 s) y arde 1.6 s. Caja de
+  receta `Rect2(x-24, y-76, 48, 76)` `fire_size 1.5`, así que salta por encima
+  de la altura de salto (~41 px): **el hueco es la única esquiva**, marcado por
+  un anillo azul frío. Con la receta apaga dibuja la propia columna en `_draw()`.
+- **Golpes inbloqueables**: `take_damage_from(amount, origin, 0,0,0, self, true)`
+  — el séptimo argumento salta guardia y parry en `player._apply_damage()`
+  (mismo gancho que `ice_nova`). Erupción **20**, ticks **4** cada 0.5 s.
+  El `Area2D` por columna (máscara 2) decide quién está dentro.
+- **Invulnerabilidad**: `fire_wizard._physics_process()` refresca `_phase_invuln`
+  con `_columns_left` (la `total_time()` del nodo) mientras la lluvia vive, y
+  `_start_attack()` / `_shuttle()` hacen `return` en la misma ventana; el root
+  pulsa en dorado cálido (`modulate`, no `sprite.modulate`, para no pisar el
+  flash de golpe). `finished` lo emite el nodo antes de liberarse.
+- Sin F5: verificado leyendo los ficheros; `--check-only` no se ejecuta por la
+  regla de AGENTS.
+
 ## Hielo: pinchos que dañan, FX al suelo y freeze por saltos (2026-12-15, T-0173)
 
 - `ice_spikes.gd`: la prueba de daño usa los pies (`_feet_offset`) en vez del origen

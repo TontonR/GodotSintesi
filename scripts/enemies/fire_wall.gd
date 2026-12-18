@@ -112,8 +112,11 @@ func _open_fire() -> void:
 		return
 	_fire = SpriteFusionFire.new()
 	host.add_child(_fire)
+	# The box is the hitbox (30 px, still cleared by a timed jump); `fire_size`
+	# is what grew in T-0185, so the tongues, licks, embers and smoke climb
+	# ~70 % higher than the line they burn on.
 	var box := Rect2(-half_width, -height, half_width * 2.0, height)
-	_fire.play(box, 9999.0, 1.0, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1, self)
+	_fire.play(box, 9999.0, 1.7, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1, self)
 
 
 ## One hit per sweep: the player either clears the front or pays for it once.
@@ -165,12 +168,12 @@ func _draw() -> void:
 	draw_rect(Rect2(-half_width, -height, half_width * 2.0, height), Color(FLAME, 0.85 * fade))
 	for i in 3:
 		var cx := -half_width + (half_width * 2.0) * (float(i) + 0.5) / 3.0
-		var h := height * (0.75 + 0.25 * sin(_time * 9.0 + float(i)))
+		var h := height * (1.0 + 0.35 * sin(_time * 9.0 + float(i)))
 		draw_colored_polygon(
 			PackedVector2Array([
-				Vector2(cx - 5.0, -height + 2.0),
-				Vector2(cx + 5.0, -height + 2.0),
-				Vector2(cx, -height - h * 0.5 - 6.0),
+				Vector2(cx - 6.0, -height + 2.0),
+				Vector2(cx + 6.0, -height + 2.0),
+				Vector2(cx, -height - h * 0.6 - 8.0),
 			]),
 			Color(FLAME_BRIGHT if i == 1 else FLAME, fade)
 		)

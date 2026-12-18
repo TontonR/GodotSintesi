@@ -1,18 +1,29 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
+_Actualizado 2026-12-18 por T-0185 (mago de fuego) en `feat/mago-fuego-ataques`_
 
 ## Ahora mismo
 
 | Campo | Valor |
 |---|---|
-| Rama | `feat/mago-fuego-ataques` (T-0173, `revision`) integrando `main` (T-0183 césped y T-0184 mago eléctrico, 2026-12-17) |
-| Árbol | limpio. T-0173 (kit del mago de fuego) committeado y con push; bosses y FX de T-0172 esperando F5 |
+| Rama | `feat/mago-fuego-ataques` (T-0173 + T-0185, `revision`) integrando `main` (T-0183 césped y T-0184 mago eléctrico, 2026-12-17) |
+| Árbol | limpio. T-0173 (kit del mago de fuego) y T-0185 (brasas de arena, llamas más grandes, columnas) committeados y con push; bosses y FX de T-0172 esperando F5 |
 | Fase | Boss por bioma completo: pradera (veneno), bosque rojo (tormenta), desierto (fuego), nieve (hielo) y cementerio (vacío) |
-| Siguiente paso | F5 de Ruben en castillo de desierto (mago de fuego con el kit nuevo), nieve y cementerio; mago de veneno dado por listo (T-0176/T-0177/T-0178). Si cuadra, `cerrado` |
+| Siguiente paso | F5 de Ruben en castillo de desierto: mago de fuego con las **columnas inbloqueables** y el hueco seguro, además del kit nuevo; nieve y cementerio también. Si cuadra, `cerrado` |
 | Ramas | `main` recibe `feat/tickets-abiertos`; `enemy-changes` integrada (su rama remota sigue en el remoto). `feat/shop-new-items` y `feat/mago-fuego-ataques` siguen en el remoto sin fusionar |
 | Bloqueos | Ninguno |
 
+> **T-0185 mago de fuego: VFX grandes + columnas (`opencode-jorge`, 2026-12-18)**: las
+> llamas del kit crecen (aura `embers.ts` 68×86, fuego del cuerpo 42×64 @1.15, muro
+> `fire_size` 1.7 con la caja de 30 px intacta, parches de lluvia/charco de 32 px) y la
+> arena del desierto gana **brasas de Sprite Fusion de fondo**
+> (`DungeonGenerator._spawn_arena_embers()`). Ataque nuevo `FireColumns`: el mago se
+> planta, **se vuelve invulnerable** y cae una columna de 76 px en cada slot del
+> pasillo **menos un hueco de 2 slots**; erupción hacia afuera desde el hueco, daño 20
+> + ticks 4/0.5 s, todo con `unblockable = true` (**ni guardia ni parry**). Cooldown de
+> 14 s al 60 % en ambas fases, sin nuevos casts ni shuttle mientras llueve. Rama
+> `feat/mago-fuego-ataques`, sin F5.
+>
 > **T-0173 kit del mago de fuego (`opencode-jorge`, 2026-12-15)**: `_pick_cast()` propio,
 > **sin agujero negro** y sin el abanico de orbes; entran dos ataques con la receta `fire.ts`:
 > **muro de llamas** que barre el pasillo desde el borde lejano (un golpe de 12, se salta por
@@ -54,7 +65,7 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 | Agente | Trabajando en | Ficheros que toca |
 |---|---|---|
 | `humano-ruben` | F5 de los bosses nuevos y decisiones de diseño | — |
-| `opencode-jorge` | T-0173 (kit del mago de fuego) en `revision`; T-0163/64/65 y T-0138/T-0139 esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `docs/*`, `vault/*` |
+| `opencode-jorge` | T-0185 (VFX grandes + columnas del mago de fuego) en `revision`; T-0173, T-0163/64/65 y T-0138/T-0139 esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `scripts/structures/castle/dungeon_generator.gd`, `docs/*`, `vault/*` |
 | `buffy` | T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/structures/castle/`, `assets/map/`, `docs/dungeon.md` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 

@@ -2307,3 +2307,13 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   (20/26/34/30, ±620 px) con culling de lo que queda fuera de cámara; fuera el
   rectángulo plano que la cortaba en vertical.
 - Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.
+
+## 2026-12-18 — `opencode-jorge` — Mago de fuego: brasas de arena, llamas grandes y columnas (T-0185)
+
+- Petición de Ruben: llamas del mago de fuego demasiado pequeñas, brasas de Sprite Fusion como ambiente en la arena del desierto y un ataque nuevo donde el mago se vuelve invulnerable y llueven columnas de fuego quitando una zona seguida, con daño alto inbloqueable por el parry.
+- `scripts/enemies/fire_columns.gd` (`FireColumns`, nuevo): slots cada 64 px menos un hueco de 2, telegrafía 1.2 s (0.95 en fase 2), erupción escalonada hacia afuera desde el hueco, receta `fire.ts` 48×76 `fire_size` 1.5, runas + anillo azul del hueco + columna de reserva dibujados siempre. Erupción 20, ticks 4/0.5 s, `unblockable = true`. Señal `finished` + `total_time()`.
+- `scripts/enemies/fire_wizard.gd`: `CAST_COLUMNS := 11`, exports `columns_*` (cooldown 14 s, chance 0.6, ambas fases), `_physics_process` propio que refresca `_phase_invuln` mientras llueve (invulnerable, pulso dorado en el root), `_start_attack()` y `_shuttle()` bloqueados. VFX: aura 68×86/0.5, cuerpo 42×64/1.15, ráfagas `radius*2.6`.
+- `fire_wall.gd` `fire_size` 1.0→1.7 (caja de 30 px intacta); `ember_rain.gd` y `ember_puddle.gd` de 14 a 32 px a `fire_size` 1.5.
+- `scripts/structures/castle/dungeon_generator.gd`: `_spawn_arena_embers()` añade `SpriteFusionEmbers` al suelo de toda arena fuego/deserti (`z_index` -1, densidad `0.45 * particle_scale()`, gated por `elemental_vfx_enabled`), montado dentro de `_spawn_arena_atmosphere()`.
+- Docs (`enemies`, `fx`, `boss-fx-audit`) y vault (ticket a `revision` con resultado, changelog, estado, bitácora) al día.
+- Verificado por relectura de los seis ficheros y cruce de firmas contra `player.take_damage_from`, `basic_wizard` y `SpriteFusionEmbers.play()`. **Sin `--check-only` ni F5** (regla de AGENTS). Rama `feat/mago-fuego-ataques`.

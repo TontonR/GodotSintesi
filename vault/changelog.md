@@ -2,6 +2,29 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Mago de fuego: brasas de arena, llamas más grandes y columnas (T-0185)
+
+- `scripts/enemies/fire_columns.gd` (`FireColumns`, nuevo): un slot cada 64 px del
+  pasillo **menos un hueco de 2 slots** (128 px, 1.2–2.6 slots del player), aviso de
+  1.2 s (0.95 en fase 2) con runa pulsante, erupción **hacia afuera desde el hueco**
+  (stagger 0.12 s), receta `fire.ts` de 48×76 `fire_size 1.5` y frente de reserva en
+  `_draw()`. Columna de 76 px: el salto (~41 px) no la cruza, **el hueco es la única
+  esquiva** y lleva anillo azul frío. Erupción 20, ticks 4/0.5 s, todo con
+  `unblockable = true` en `take_damage_from` → sin guardia ni parry. Señal `finished`.
+- `scripts/enemies/fire_wizard.gd`: `CAST_COLUMNS := 11`, exports `columns_*`
+  (cooldown 14 s, chance 0.6, ambas fases), `_physics_process` propio que refresca
+  `_phase_invuln` mientras vive la lluvia (invulnerable) y pulsa el root en dorado;
+  `_start_attack()` y `_shuttle()` hacen `return` en esa ventana. VFX más grandes:
+  aura `embers.ts` 68×86 / densidad 0.5, fuego del cuerpo 42×64 / `fire_size` 1.15,
+  ráfagas `radius*2.6` y `fire_size 1.2+`.
+- `fire_wall.gd`: `fire_size` 1.0 → **1.7** y lenguas de reserva más altas; la caja
+  de colisión sigue en 30 px, así que el salto cronometrado sigue valiendo.
+  `ember_rain.gd` / `ember_puddle.gd`: caja de 14 → **32 px** y `fire_size` 1.5.
+- `dungeon_generator.gd::_spawn_arena_embers()`: hoja de `SpriteFusionEmbers` sobre
+  el suelo de toda arena **fuego/deserti**, `z_index -1`, densidad
+  `0.45 * particle_scale()` y tapada por `elemental_vfx_enabled`.
+- Docs (`enemies`, `fx`, `boss-fx-audit`) y vault al día. Sin F5.
+
 ## 2026-12-16 — Mago eléctrico: cadena visible antes del daño y nube sin cortes (T-0184)
 
 - `chain_nodes.gd`: los arcos de la cadena se lanzan en `_ready()` con los aros y se ven
