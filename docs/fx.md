@@ -279,11 +279,16 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   ledges, static `_draw` at z = -1) and a heavy snowfall particle emitter (170 flakes,
   wind and stronger fall). Both skip drawing when `elemental_vfx_enabled()` is false (Low
   Graphics quality).
-- **Venom fan (T-0202)**: `PoisonFan` (`scripts/fx/poison_fan.gd`, created by
-  `VenomBloomPassive`) draws a soft acid wedge, an outer arc and 11 bubble particles
-  (`PoisonBubbleTexture`) flying outward across ±65° up to 9 m (144 px, T-0207), with
-  short trails and fade in 0.5 s. It is skipped when `fx.poison_vfx_enabled()` is false (Low
-  Graphics quality); the poison state on enemies still applies.
+- **Venom fan (T-0202, reworked T-0209)**: `PoisonFan` (`scripts/fx/poison_fan.gd`, created
+  by `VenomBloomPassive`) follows the Sprite Fusion `poison` recipe look
+  (`assets/vfx/spritefusion/poison.ts`): a rolling forward wave of toxic gas puffs drawn
+  like smoke (layered alpha discs, noise wobble, growing and fading), 11 pixel bubbles
+  with rings, white highlights and pops, acid drops falling with gravity and glowing
+  specks, using the recipe's 8 acid tones and Bayer dithering on a small RGBA8 canvas.
+  It covers ±65° up to 9 m (144 px, T-0207) in 0.95 s and draws **no wedge or arc
+  marker** (removed in T-0209): the gas itself marks the area. It is skipped when
+  `fx.poison_vfx_enabled()` is false (Low Graphics quality); the poison state on enemies
+  still applies.
 - **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves
   `/tmp/poison_shots/*.png` at 0.1/0.6/0.9/1.4 s (`xvfb-run -a godot --path . --script
   res://tools/poison_shot.gd`). It is how the pool width, the gas density and the band

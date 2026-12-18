@@ -2,6 +2,46 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Límites de dificultad aumentados (T-0210)
+
+- Cantidad de enemigos por trozo: tope de `enemy_ramp_max_multiplier` sube de ×2,0 a
+  **×10,0** (rampa lineal +0,05 por trozo desde ×0,5, alcanzado en el trozo 191,
+  ~48 km).
+- Salud/daño de enemigos: se quita el tope total. El factor de distancia pasa a
+  `exp(km / 30)` (cerca de ×1 hasta ~30 km, muy notable a partir de ahí); días
+  +6 % por día sin tope; noche ×1,15. Sin tope total.
+- `tools/progression_probe.gd` actualizado. Rama `feat/dificultad-limites-mas-altos`,
+  mergeada en `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 — QTE de agarre raro (T-0208)
+
+- `grab_chance` 0.35 (orc) y 0.3 (skeleton, slime, viking) → **0.15** en los cuatro
+  enemigos que agarran: 15 % por oportunidad de ataque, con el enfriamiento de 8 s y los
+  3.2 s iniciales sin agarre intactos. `docs/enemies.md` actualizado. Rama `feat/qte-raro`,
+  sin F5.
+
+## 2026-12-18 — FX de veneno de Venom Bloom según Sprite Fusion (T-0209)
+
+- `PoisonFan` rehecho con el aspecto de la receta `poison` de Sprite Fusion (gas tóxico
+  dibujado como humo en capas, burbujas pixel con aro/brillo/pop, gotas con gravedad y
+  motas brillantes; 8 tonos ácidos y Bayer). Dura 0.95 s.
+- **Fuera la cuña y el arco exterior**: ya no hay marcador que indique dónde irá el
+  veneno; el gas marca el área. Alcance 9 m, ±65°, 11 burbujas y veneno 4 dps / 4 s sin
+  cambios; sigue respetando Calidad gráfica.
+- Docs (`fx`, `passives`) y vault al día. Rama `feat/fx-veneno-receta`, mergeada en
+  `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 — KP . abre el selector de objetos debug (T-0206)
+
+- `DebugItemPicker` (`scenes/inventory/debug_item_picker.gd`): panel en pausa con todos
+  los `.tres` de `resources/` en rejilla (8 columnas, scroll, nombre/descripción al
+  pasar el ratón); clic en uno lo da con `Inventory.debug_give_item()` y mantiene el panel
+  abierto; Esc o `KP .` lo cierra.
+- `DebugTools`: `KP .` abre/cierra el selector; `Ctrl+.` conserva el salto al castillo.
+- `Inventory`: fuera las listas aleatorias y `KP 1` / `KP 2`; `KP /` sigue vaciando todo.
+- Textos EN/ES, `docs/items.md`, `docs/player.md`, `docs/ui.md`, `docs/passives.md` y
+  `README.md` al día. Rama `feat/debug-item-picker`, sin F5.
+
 ## 2026-12-18 — Ajustes de Venom Bloom y Storm Capacitor (T-0207)
 
 - **Venom Bloom**: el abanico sale al empezar la estocada (tercer golpe), acierte o

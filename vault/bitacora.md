@@ -2611,6 +2611,18 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `progression_probe.gd` actualizado; docs (`enemies`, `world`) y vault.
 - Sin F5.
 
+## 2026-12-18 · `buffy` · Selector de objetos debug en KP . (T-0206)
+
+- Petición de Ruben: que `KP .` abra un inventario para coger los objetos que quiera en
+  vez de uno aleatorio.
+- Nuevo `DebugItemPicker` (`scenes/inventory/debug_item_picker.gd`) con todos los objetos
+  de `resources/` en rejilla, pausa, clic para dar y Esc/`KP .` para cerrar.
+- `DebugTools` abre el selector con `KP .`; `Ctrl+.` sigue saltando al castillo.
+  `Inventory.debug_give_item()` sustituye a `_give_debug_item()` y se borran las claves
+  aleatorias `KP 1` / `KP 2`.
+- Docs (`items`, `player`, `ui`, `passives`, `README`), ticket T-0206, changelog y estado.
+  Rama `feat/debug-item-picker`, sin F5.
+
 ## 2026-12-18 · `buffy` · Ajustes de Venom Bloom y Storm Capacitor (T-0207)
 
 - Petición de Ruben: Venom Bloom se activa siempre (no al golpear) con 20 % menos de
@@ -2622,4 +2634,24 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `_trigger_chains()` por grupos conexos; `_is_target_reserved()` con `bolt.target` para
   no repetir objetivo en vuelo; impacto sin renovar carga si el objetivo ya la tiene.
 - Recursos, `game_settings.gd` EN/ES, docs (`passives`, `items`, `enemies`, `fx`) y vault.
+- Sin F5.
+
+## 2026-12-18 · `buffy` · QTE de agarre raro (T-0208)
+
+- Petición de Ruben: que los enemigos activen el QTE de agarre solo de vez en cuando
+  (10-20 %).
+- `orc.gd` 0.35 → 0.15; `skeleton.gd`, `slime.gd`, `viking.gd` 0.3 → 0.15.
+- Flujo de `EnemyGrab`, enfriamiento de 8 s y bloqueo inicial de 3.2 s sin cambios.
+  `docs/enemies.md`, ticket T-0208, changelog y estado. Rama `feat/qte-raro`, sin F5.
+
+## 2026-12-18 · `buffy` · FX de veneno de Venom Bloom según Sprite Fusion (T-0209)
+
+- Petición de Ruben: los FX de veneno son solo burbujas; acercarlos al de la página de
+  Sprite Fusion (sobre todo Venom Bloom) y quitar el marcador que indica adónde va el veneno.
+- Analizada la página y la receta MIT `assets/vfx/spritefusion/poison.ts`: gas tóxico
+  como humo (puffs en capas con ruido, crecimiento y oscurecimiento), burbujas con aro,
+  brillo y pop, gotas con gravedad, motas; 8 tonos y Bayer.
+- `PoisonFan` reescrito como canvas RGBA8 con esos elementos; fuera cuña, arco y
+  `PoisonBubbleTexture`. Sigue con 9 m, ±65°, 11 burbujas, 4 dps / 4 s y toggles de VFX.
+- Docs (`fx`, `passives`), vault (`items/venom_bloom`, ticket T-0209, changelog, estado).
 - Sin F5.

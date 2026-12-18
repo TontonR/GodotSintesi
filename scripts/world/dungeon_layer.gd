@@ -109,13 +109,14 @@ func enter(entrance: DungeonEntrance) -> void:
 ## the world still comes back from `_world_position` when the player leaves.
 ## Safe to call from inside the dungeon: it rebuilds the tower in place
 ## instead of stacking a second copy over this one.
-func debug_enter_top_floor(layout_seed: int) -> bool:
+func debug_enter_top_floor(layout_seed: int, biome_override: String = "") -> bool:
 	if _player == null:
 		return false
-	var biome_name := ""
+	var biome_name := biome_override
 	if _dungeon == null:
 		_world_position = _player.global_position
-		biome_name = _biome_name_at(_world_position.x)
+		if biome_name == "":
+			biome_name = _biome_name_at(_world_position.x)
 		# Black on this same frame, so the world never leaks into the dungeon.
 		_set_fade(1.0)
 		if not _open_dungeon(layout_seed, TOP_FLOOR, biome_name):
@@ -124,7 +125,8 @@ func debug_enter_top_floor(layout_seed: int) -> bool:
 	else:
 		# Already inside: `start` replaces the tower, so the trip still lands
 		# on the arena without opening a second dungeon.
-		biome_name = String(_dungeon.get("_biome_name"))
+		if biome_name == "":
+			biome_name = String(_dungeon.get("_biome_name"))
 		_dungeon.start(layout_seed, TOP_FLOOR, biome_name)
 	if _dungeon == null or _dungeon.spawn_point == null:
 		_fade_in()

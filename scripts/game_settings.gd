@@ -156,9 +156,16 @@ const TRANSLATIONS := {
 	"dungeon.boss": ["Boss", "Jefe"],
 	"dungeon.boss_health": ["Boss  %d / %d", "Jefe  %d / %d"],
 	"debug.hint": [
-		"speed %s · immortal %s · KP7/KP8/KP9 speed half/reset/double · KP4/KP6 quick travel · KP5 immortal · KP3 next structure/door · KP. next castle · KP0 next biome",
-		"velocidad %s · inmortal %s · KP7/KP8/KP9 velocidad mitad/normal/doble · KP4/KP6 viaje rápido · KP5 inmortal · KP3 siguiente estructura/puerta · KP. siguiente castillo · KP0 siguiente bioma",
+		"speed %s · immortal %s · KP7/KP8/KP9 speed half/reset/double · KP4/KP6 quick travel · KP5 immortal · KP3 next structure/door · KP. items · Ctrl+. next castle · KP0 next biome",
+		"velocidad %s · inmortal %s · KP7/KP8/KP9 velocidad mitad/normal/doble · KP4/KP6 viaje rápido · KP5 inmortal · KP3 siguiente estructura/puerta · KP. objetos · Ctrl+. siguiente castillo · KP0 siguiente bioma",
 	],
+	"debug.picker_title": ["Debug items", "Objetos de depuración"],
+	"debug.picker_hint": [
+		"Click an item to get it · Esc or KP. closes",
+		"Haz clic en un objeto para darlo · Esc o KP. cierra",
+	],
+	"debug.picker_given": ["Given: %s", "Dado: %s"],
+	"debug.picker_full": ["No free slot", "Sin hueco libre"],
 	"debug.immortal_no": ["no", "no"],
 	"debug.immortal_yes": ["yes", "sí"],
 	"debug.info": [

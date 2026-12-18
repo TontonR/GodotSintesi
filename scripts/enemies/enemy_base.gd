@@ -123,15 +123,13 @@ const ITEM_PICKUP_SCENE: PackedScene = preload("res://item_pickup.tscn")
 ## Radius (px) around a merchant where enemies hold their fire (T-0104).
 const SHOP_SAFE_RADIUS := 96.0
 
-## Global spawn difficulty (T-0128; linear with caps since T-0205): health and
-## damage grow +2% per km up to x2.0 and +6% per completed day up to x1.40,
-## x1.15 at night, and the total is capped at x2.5.
-const DIFFICULTY_PER_KM := 0.02
-const DIFFICULTY_DISTANCE_CAP := 2.0
+## Global spawn difficulty (T-0128; exponential-ish, no cap since T-0210):
+## distance factor grows ~exp(km / 30) (so it stays near 1 until ~30 km and
+## becomes very noticeable from there), days factor grows +6% per completed
+## day with no cap, x1.15 at night. No total cap.
+const DIFFICULTY_DISTANCE_SCALE_KM := 30.0
 const DIFFICULTY_PER_DAY := 0.06
-const DIFFICULTY_DAY_CAP := 1.4
 const DIFFICULTY_NIGHT := 1.15
-const DIFFICULTY_MAX := 2.5
 
 var health: float = 0.0
 var defence: float = 0.0
@@ -223,12 +221,14 @@ func _ready() -> void:
 ## cycles and at night. Shared by the probe and the debug overlay.
 static func difficulty_for(meters: int, days: int, night: bool) -> float:
 	var distance_km := maxf(float(meters), 0.0) / 1000.0
-	var distance_factor := minf(1.0 + DIFFICULTY_PER_KM * distance_km, DIFFICULTY_DISTANCE_CAP)
-	var day_factor := minf(1.0 + DIFFICULTY_PER_DAY * float(maxi(days, 0)), DIFFICULTY_DAY_CAP)
+	# Exponential-ish growth that stays near 1 until ~30 km and becomes very
+	# noticeable from there (no cap, T-0210).
+	var distance_factor := exp(distance_km / DIFFICULTY_DISTANCE_SCALE_KM)
+	var day_factor := 1.0 + DIFFICULTY_PER_DAY * float(maxi(days, 0))
 	var total := distance_factor * day_factor
 	if night:
 		total *= DIFFICULTY_NIGHT
-	return minf(total, DIFFICULTY_MAX)
+	return total
 
 
 ## Reads the run state at spawn: distance, completed days and whether it is

@@ -130,8 +130,8 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @export var enemy_ramp_first_multiplier: float = 0.5
 ## Linear multiplier increase per chunk beyond the initial stretch (T-0205).
 @export var enemy_ramp_per_chunk: float = 0.05
-## Cap on the per-chunk enemy multiplier (linear growth stops here, T-0205).
-@export var enemy_ramp_max_multiplier: float = 2.0
+## Cap on the per-chunk enemy multiplier (linear growth stops here, T-0210).
+@export var enemy_ramp_max_multiplier: float = 10.0
 
 @export_group("Coins")
 @export var coin_scene: PackedScene = preload("res://scenes/collectables/coin.tscn")

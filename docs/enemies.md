@@ -36,7 +36,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   [`docs/loot.md`](loot.md).
 - Difficulty: `health_multiplier` 1.35 and `attack_multiplier` 1.25 are applied in
   `_ready()`, after the children's `_init()` and the scene overrides.
-- **Global spawn difficulty (2026-12-03, T-0128; linear with caps since 2026-12-18, T-0205):** `EnemyBase.difficulty_for(meters, days, night)` returns `min(1 + 0.02 × km, 2.0) × min(1 + 0.06 × days, 1.40) × (1.15 if night else 1)`, **capped at ×2.5**. Examples: 5 km / 2 days / night = ×1.42; 10 km / 4 days = ×1.49; 20 km / 8 days = ×1.96. `_ready()` freezes it in `difficulty_multiplier` and multiplies health and attack; speed and loot are untouched. Enemies already alive never rescale. Distance comes from `WorldGenerator.meters_at(global_position.x)`, days from `DayNightCycle.days_elapsed()`; outside `game.tscn` it falls back to 1.0. Enemy count per chunk is separate and **linear with its own cap** (`WorldSpawns.enemy_count_multiplier`: from ×0.5, +0.05 per chunk, ×2.0 cap; T-0205). The debug overlay shows the current `diff X.XXx`.
+- **Global spawn difficulty (2026-12-03, T-0128; exponential-ish, no cap since 2026-12-18, T-0210):** `EnemyBase.difficulty_for(meters, days, night)` returns `exp(km / 30) × (1 + 0.06 × days) × (1.15 if night else 1)`, **with no cap**. It stays near ×1 until ~30 km and becomes very noticeable from there. `_ready()` freezes it in `difficulty_multiplier` and multiplies health and attack; speed and loot are untouched. Enemies already alive never rescale. Distance comes from `WorldGenerator.meters_at(global_position.x)`, days from `DayNightCycle.days_elapsed()`; outside `game.tscn` it falls back to 1.0. Enemy count per chunk is separate and **linear with its own cap** (`WorldSpawns.enemy_count_multiplier`: from ×0.5, +0.05 per chunk, ×10.0 cap; T-0210). The debug overlay shows the current `diff X.XXx`.
 - `take_damage(amount, critical = false)` announces criticals to `fx.enemy_hit()`. Any
   override (skeleton) must repeat that signature and pass `critical` to `super`, or the
   scene won't parse.
@@ -45,7 +45,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 
 ## Grabs (2026-12-16)
 
-`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on.
+`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on. Since T-0208 the four grabbers (orc, skeleton, viking, slime) roll **`grab_chance = 0.15`** (15 % per attack opportunity), down from 0.3–0.35; the first 3.2 s (`grab_cooldown × 0.4`) never grab, so a fight cannot open with a QTE.
 
 | Enemy | Move | Escape (`GrabPrompt.Kind`) | Failing |
 |---|---|---|---|
