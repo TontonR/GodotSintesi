@@ -63,7 +63,7 @@ func _spawn_rat() -> void:
 	if player_2d == null or parent == null:
 		return
 	_prune_rats()
-	var rat := RAT_SCRIPT.new() as Area2D
+	var rat := RAT_SCRIPT.new() as Node2D
 	if rat == null:
 		return
 	rat.call(

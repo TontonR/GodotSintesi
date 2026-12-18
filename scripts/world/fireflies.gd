@@ -55,11 +55,7 @@ func _ready() -> void:
 	z_index = 5
 	_rng.seed = rng_seed
 	_view = _compute_view()
-	var quality := 1.0
-	var settings := get_node_or_null("/root/GameSettings")
-	if settings != null and settings.has_method("particle_scale"):
-		quality = float(settings.call("particle_scale"))
-	var total := maxi(4, roundi(COUNT * density * quality))
+	var total := maxi(4, roundi(COUNT * density))
 	for _index in total:
 		_flies.append(_new_fly())
 	visible = false
@@ -81,8 +77,9 @@ func _process(delta: float) -> void:
 
 
 ## Night factor of the cycle, gated by the biome under the camera and by the
-## VFX toggle. Everything is looked up lazily: the world, the cycle and the
-## settings appear in different orders depending on the scene.
+## graphics quality (T-0190: fireflies only in High). Everything is looked up
+## lazily: the world, the cycle and the settings appear in different orders
+## depending on the scene.
 func _refresh_targets() -> void:
 	if _world == null or not is_instance_valid(_world):
 		_world = _find_sibling("biome_at_world_x")
@@ -112,10 +109,7 @@ func _compute_view() -> Rect2:
 
 func _update_level(delta: float) -> void:
 	var target := 0.0
-	var settings := get_node_or_null("/root/VfxSettings")
-	var allowed := true
-	if settings != null and settings.get("fireflies_enabled") != null:
-		allowed = bool(settings.get("fireflies_enabled"))
+	var allowed := GameSettings.get_instance().quality == GameSettings.Quality.HIGH
 	if allowed and _cycle != null and is_instance_valid(_cycle):
 		var night := float(_cycle.call("night_factor"))
 		if night > 0.01:

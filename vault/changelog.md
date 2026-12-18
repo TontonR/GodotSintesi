@@ -51,6 +51,137 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 - Docs (`ui`, `world`) y vault al día. Sin F5.
 
 ## 2026-12-16 — Mago eléctrico: cadena visible antes del daño y nube sin cortes (T-0184)
+## 2026-12-18 - Las nubes vuelven a verse sobre el fondo oscuro (T-0198)
+
+- `spritefusion_lightning.gd`: `CLOUD_DEEP` (0.008, 0.006, 0.02) para
+  `_draw_storm_backing()` en vez de `CLOUD_BACK`; los puffs y sus bordes vuelven a leerse
+  contra el fondo casi negro, que sigue tapando todo lo de arriba.
+- Docs (`fx`) y vault al día. Rama `fix/nubes-visibles`. Sin F5.
+
+## 2026-12-18 - Rayos más difíciles y cadena de cargas tras los rayos (T-0197)
+
+- `electric_wizard.gd`: `strike_telegraph` 1.0 -> 0.35 s (ambas fases); la posición se
+  guarda solo 0.35 s antes de cada rayo y el primer aro espera para que sigan cayendo a
+  1.0, 1.5 y 2.0 s desde el pick. Cada rayo que cae deja una carga; al caer el tercero se
+  conectan en cadena.
+- `chain_nodes.gd`: modo live `setup_live()` / `add_charge()` / `connect_chain()`: solo
+  cargas hasta conectar, luego arcos y aviso de `telegraph_time` con descarga normal.
+- Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayos-cadena`. Sin F5.
+
+## 2026-12-18 - El dash del mago eléctrico no hace daño (T-0195)
+
+- `electric_wizard.gd`: fuera `dash_damage` y el golpe del dash; el cuerpo desliza sin
+  dañar. Nuevo `is_harmless_contact()` = `_dash_active`.
+- `enemy_base.gd`: `is_harmless_contact()` por defecto `false`. `player.gd`:
+  `_update_body_contact()` salta el contacto si el cuerpo es inofensivo ahora mismo.
+- Docs (`enemies`, `fx`, `player`) y vault al día. Rama `feat/dash-sin-dano`. Sin F5.
+
+## 2026-12-18 - La nube de tormenta cubre todo el ancho y tapa lo de encima (T-0194)
+
+- `electric_wizard.gd`: `_ensure_sky_cloud()` amplía el medio ancho de la nube a
+  medio ancho de sala + 700 px (viewport, offset de cámara y radio de puff incluidos).
+- `spritefusion_lightning.gd`: `_draw_storm_backing()` pinta masa oscura `CLOUD_BACK`
+  opaca detrás y encima de los puffs en `Mode.CLOUD`; no se ve cielo por huecos ni por
+  arriba de la nube.
+- Docs (`fx`, `enemies`) y vault al día. Rama `feat/nube-todo-ancho`. Sin F5.
+
+## 2026-12-18 - La cadena eléctrica daña también por la línea (T-0192)
+
+- `chain_nodes.gd`: la descarga de la cadena del *Wizard of the Storm* quita 9 de daño
+  también si los pies del jugador están a `arc_half_width` (8 px) o menos de la línea
+  entre dos puntos consecutivos; un golpe por descarga y sin doble golpe si pisa un
+  punto. Guardia, parry e i-frames lo absorben igual.
+- Docs (`enemies`) y vault al día. Rama `feat/cadena-electrica-dana`. Sin F5.
+
+## 2026-12-18 - Césped animado oculto en calidad baja (T-0191)
+
+- `swaying_grass.gd`: `_process()` oculta el nodo si `GameSettings.quality` es LOW
+  (además de castillo/mazmorra), limpia los tallos doblados y no redibuja; al volver a
+  Alta reaparece solo.
+- `docs/fx.md` y vault al día. Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
+
+## 2026-12-18 - Efectos opcionales atados a la calidad gráfica (T-0190)
+
+- Petición de Ruben: los ajustes de efectos de veneno, luciérnagas de noche, efectos
+  eléctricos y efectos de jefes elementales no deben ser casillas aparte; se activan y
+  desactivan todos a la vez con Calidad gráfica (Alta los dibuja, Baja los oculta).
+- `vfx_settings.gd`: fuera las 4 propiedades, setters y claves `[vfx]`; quedan hojas y
+  físicas VFX. `fx.gd`: `_high_quality_fx()` alimenta `poison/lightning/elemental_vfx_enabled()`.
+  `fireflies.gd`: sólo visibles en calidad alta (consulta la calidad cada frame).
+- `settings_panel.gd/.tscn`: fuera las 4 filas y callbacks; `game_settings.gd`: fuera sus
+  claves de traducción. `tools/fireflies_shot.gd`: alterna calidad baja/alta.
+- Docs (`ui`, `fx`, `enemies`) y vault al día. Rama `feat/cesped-bioma-rata-suelo`.
+  Sin F5.
+
+## 2026-12-18 - Rendimiento del mundo abierto: caché de conteos de bioma (T-0189)
+
+- Medido en el juego real (ranura 0, Nieve): `swaying_grass.gd::_draw()` costaba
+  36 ms/frame (20 fps); 34 ms eran `_biome_counts_at_tile()` recorriendo las 257
+  casillas de la ventana de transición por cada tile visible y por frame.
+- `world_biomes.gd`: `_biome_counts_at_tile()` cachea los conteos por `tile_x` en
+  `_counts_cache` (tope 8192). Sonda tras el cambio: ~90 fps / 11 ms; el césped cuesta
+  ~2,4 ms. Partículas de nieve ~3 ms, filtro ~0,4 ms, `day_night` ~0,4 ms.
+- `docs/fx.md` y vault al día. Rama `feat/cesped-bioma-rata-suelo`. Sin F5 manual.
+
+## 2026-12-18 - Césped con color de bioma y rata pegada al suelo (T-0188)
+
+- `world_generator.gd`: `biome_color_at_world_x(world_x, channel = "grass")` expone la
+  mezcla de `Biome.grass_color` que ya pinta el suelo.
+- `swaying_grass.gd`: los cuatro tonos salen del tinte del bioma
+  (`tint.darkened(1 - GRASS_SHADES[tone])`, sombras `[0.16, 0.24, 0.34, 0.46]`); sin
+  mundo quedan los verdes de la receta. El césped cambia de color en cada bioma.
+- `forest_rat.gd`: `Area2D` -> `CharacterBody2D` con gravedad, colisión solo con el
+  mundo y `Area2D` hija para morder (máscara 12, como antes). Corre hacia la X del enemigo y sube
+  escalones de 16 px con `_try_step_up()`; ya no vuela. `FEET_OFFSET` 31 -> 16 para que
+  las patas caigan en el origen (suelo).
+- `ForestForcePassive.gd`: castea la instancia a `Node2D`.
+- Docs (`fx`, `items`, `passives`), `vault/items/fuerza_bosque.md` y vault al día.
+  Rama `feat/cesped-bioma-rata-suelo`. Sin F5.
+
+## 2026-12-17 - Mago de tormenta: guardado 0.5 s antes y optimización de rayos/nube (T-0187)
+
+- `electric_wizard.gd`: `_spawn_strike()` arranca en `_pick_cast()` al elegir
+  `CAST_STRIKE` (0.5 s antes del fotograma de impacto); `_perform_attack()` deja el caso
+  como no-op. Guardados a 0.0, 0.5 y 1.0 s desde el pick; rayos a 1.0, 1.5 y 2.0 s.
+- `spritefusion_lightning.gd`: redibujado acotado con `_redraw_wait` a 1/30 s (`REDRAW`)
+  y nube en reposo a 0.1 s (`CLOUD_IDLE_REDRAW`), a 30 fps con aviso/destello/arcos y
+  redibujado inmediato en `warn_sky()` / `flash_sky()`; `_draw_storm_clouds()` sin
+  Dictionary por puff y con menos arcos por puff (~17 -> ~11); estelas de plasma/chispa
+  con `draw_line` en vez de `_line` pixel a pixel.
+- Docs (`enemies`, `fx`) y vault al dia. Rama `feat/rayo-dash-nube`. Sin F5.
+
+## 2026-12-17 - Mago de tormenta: tres rayos en posiciones guardadas (T-0187)
+
+- `electric_wizard.gd`: `_spawn_strike()` guarda la X del jugador (clamp a la sala) tres
+  veces cada `strike_bolt_gap` 0.5 s (0.0, 0.5, 1.0 s) y crea un `LightningStrike` por
+  punto con `strike_telegraph` 1.0 s (ambas fases), así que los rayos caen a 1.0, 1.5 y
+  2.0 s en esas posiciones guardadas. Fuera `_second_strike()`, `strike_second_gap` y
+  `strike_twice_in_phase_two`; fase 2 mantiene la papeleta extra de `CAST_STRIKE`.
+- `lightning_strike.gd`: el VFX de cada rayo usa `strokes = 1` y `with_clouds = false`.
+- `spritefusion_lightning.gd`: `play_strike(..., strokes = 3, with_clouds = true)`;
+  `_build_strike()` limita los trazos a `_strike_bolts` y la nube local es opcional.
+- Docs (`enemies`, `fx`) y vault al día. Rama `feat/rayo-dash-nube`. Sin F5.
+
+## 2026-12-17 — Mago de tormenta: dash y nube fija en todo el cielo (T-0186)
+
+- `assets/vfx/spritefusion/movement.ts` (MIT) y `SpriteFusionMovement`
+  (`scripts/fx/spritefusion_movement.gd`): portado solo el kind `dash` (espera 0.12 s,
+  deslizamiento con curva 1.6, fantasmas 12×30 cada 44 px, líneas de fricción, polvo,
+  humo, chispas de derrape, marca en el suelo, aro de salida y glow azul); respeta el
+  toggle **Lightning effects** y se libera 1.2 s tras el final.
+- `electric_wizard.gd`: `CAST_DASH` (9) en el pool sin repetir seguido, exports
+  `dash_damage` 12 / `dash_distance` 400 / `dash_time` 0.2, línea y mirada fijadas al
+  elegir cast con tinte cian `DASH_TELL`; daño único por cruce de `hurt_rect()`.
+  Nube persistente creada en `_ready()` bajo el padre de la arena con el ancho de la sala
+  vía `clamp_x_to_hall`, liberada en `_on_death()`; aviso al elegir `CAST_STRIKE` y en
+  cada rayo, destello con la señal `struck`.
+- `spritefusion_lightning.gd`: `Mode.CLOUD`, `play_storm_sky(half_width)`, `warn_sky()`
+  y `flash_sky()`; 4 capas de puffs escaladas al ancho de la sala y luz con foco en el
+  objetivo que recorre toda la nube; `play_strike()` conserva su nube local.
+- Docs (`enemies`, `fx`, `boss-fx-audit`, README de recetas) y vault al día.
+  Rama `feat/rayo-dash-nube`. Sin F5.
+
+## 2026-12-16 - Mago eléctrico: cadena visible antes del daño y nube sin cortes (T-0184)
 
 - `chain_nodes.gd`: los arcos de la cadena se lanzan en `_ready()` con los aros y se ven
   durante todo el aviso de 0.7 s; al hacer daño se relanzan 0.45 s con los impactos.

@@ -150,31 +150,29 @@ func poison_burst(world_position: Vector2, max_radius: float = 26.0, big: bool =
 	burst.play(world_position, max_radius, big)
 
 
-## Whether the poison effects are on (Settings > VFX). The status itself keeps
-## working when they are off; only the drawing is skipped.
+## Optional combat FX follow Graphics quality (T-0190): High draws them, Low
+## hides them. Damage, timing and hit tests never depend on this.
+func _high_quality_fx() -> bool:
+	return GameSettings.get_instance().quality == GameSettings.Quality.HIGH
+
+
+## Whether the poison effects are drawn (high graphics quality). The status
+## itself keeps working in low quality; only the drawing is skipped.
 func poison_vfx_enabled() -> bool:
-	var settings := _get_vfx_settings()
-	if settings == null:
-		return true
-	return bool(settings.get("poison_enabled"))
+	return _high_quality_fx()
 
 
-## Whether the storm effects are on (Settings > VFX). Every electric attack
-## keeps its damage and its timing; only the drawing and the shock flash go.
+## Whether the storm effects are drawn (high graphics quality). Every electric
+## attack keeps its damage and its timing; only the drawing and the shock flash
+## go.
 func lightning_vfx_enabled() -> bool:
-	var settings := _get_vfx_settings()
-	if settings == null:
-		return true
-	return bool(settings.get("lightning_enabled"))
+	return _high_quality_fx()
 
 
-## Whether the fire, frost and void kits are drawn (Settings > VFX). Their
-## attacks keep their damage and timing; only the drawing is skipped.
+## Whether the fire, frost and void kits are drawn (high graphics quality).
+## Their attacks keep their damage and timing; only the drawing is skipped.
 func elemental_vfx_enabled() -> bool:
-	var settings := _get_vfx_settings()
-	if settings == null:
-		return true
-	return bool(settings.get("elemental_enabled"))
+	return _high_quality_fx()
 
 
 ## Enemy death: the Sprite Fusion blood spray (strands, drops, mist, drips and

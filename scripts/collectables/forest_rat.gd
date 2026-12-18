@@ -1,7 +1,8 @@
 class_name ForestRat
-extends Area2D
-## Summoned forest rat: runs along the floor to the nearest enemy, bites it once
-## and moves on to the next one until its lifetime runs out. It cannot be hurt.
+extends CharacterBody2D
+## Summoned forest rat: runs along the floor to the nearest enemy, climbs
+## 1-tile steps like the player, bites each enemy once and moves on until its
+## lifetime runs out. It cannot be hurt and never chases enemies through the air.
 ## Every coat behaves the same; only the white one has a chance to leave a coin.
 
 ## Walk sheets (128×32 = 4 frames of 32 px), one per coat, in scene order.
@@ -18,11 +19,15 @@ const WHITE_COAT := 5
 const FRAME_SIZE := 32.0
 const FRAME_COUNT := 4
 const WALK_FPS := 8.0
-## The sheet is 32 px tall and the rat's feet sit on its last row, so the sprite
-## is raised by this much: the feet land on the node's origin, which is the floor.
-const FEET_OFFSET := 31.0
-## Max distance (px) between the rat and the floor where it still snaps onto it.
-const FLOOR_SNAP := 20.0
+## The sprite is centered on its node, so its bottom row lands on the node
+## origin (the floor) when raised by half the 32 px frame.
+const FEET_OFFSET := FRAME_SIZE * 0.5
+## Gravity and automatic step-up matching the player/enemy ground movement.
+const GRAVITY := 1400.0
+const STEP_HEIGHT := 16.0
+## Enemy layers bitten by the rat: enemies (4) and flying ghosts (8), the same
+## mask the previous Area2D used.
+const ENEMY_LAYER := 12
 const COIN_SCENE: PackedScene = preload("res://scenes/collectables/coin.tscn")
 
 @export_group("Rat")
@@ -40,6 +45,7 @@ const COIN_SCENE: PackedScene = preload("res://scenes/collectables/coin.tscn")
 var _player: Node2D = null
 var _spawn_position := Vector2.ZERO
 var _sprite: AnimatedSprite2D = null
+var _bite_area: Area2D = null
 var _age: float = 0.0
 var _frame_index: int = 0
 var _frame_timer: float = 1.0 / WALK_FPS
@@ -51,13 +57,26 @@ var _bitten: Dictionary = {}
 func _ready() -> void:
 	global_position = _spawn_position
 	collision_layer = 0
-	collision_mask = 12
-	monitoring = true
+	# World only: the rat walks on the terrain and is not blocked by bodies.
+	collision_mask = 1
+	floor_snap_length = 4.0
 	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	# Bottom edge at the node origin so the feet rest on the floor.
+	rect.size = Vector2(8.0, 6.0)
+	shape.shape = rect
+	shape.position = Vector2(0.0, -3.0)
+	add_child(shape)
+	_bite_area = Area2D.new()
+	_bite_area.collision_layer = 0
+	_bite_area.collision_mask = ENEMY_LAYER
+	_bite_area.monitoring = true
+	var bite_shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = 6.0
-	shape.shape = circle
-	add_child(shape)
+	bite_shape.shape = circle
+	_bite_area.add_child(bite_shape)
+	add_child(_bite_area)
 	_sprite = AnimatedSprite2D.new()
 	_sprite.position = Vector2(0.0, -FEET_OFFSET)
 	_sprite.sprite_frames = _build_frames(_pick_coat())
@@ -95,16 +114,52 @@ func _physics_process(delta: float) -> void:
 		return
 	_bite_overlapping_enemies()
 	_refresh_target()
-	if _target == null:
-		global_position.y = _hug_floor(global_position.y)
+	velocity.x = 0.0
+	var moving := _target != null
+	if moving:
+		var dx := _target.global_position.x - global_position.x
+		if absf(dx) > 0.5:
+			_sprite.flip_h = dx < 0.0
+			var direction := signf(dx)
+			velocity.x = direction * speed
+			_try_step_up(direction)
+		else:
+			moving = false
+	if not is_on_floor():
+		velocity.y += GRAVITY * delta
+	move_and_slide()
+	if moving and absf(velocity.x) > 1.0:
+		_advance_walk(delta)
+
+
+## Auto step-up of 1-tile ledges, like the player: look at the first wall ahead
+## within this frame's travel and lift by the lowest height that clears it and
+## leaves ground under the body. Bigger walls still stop the rat.
+func _try_step_up(direction: float) -> void:
+	if not is_on_floor() or direction == 0.0:
 		return
-	var toward := _target.global_position - global_position
-	if absf(toward.x) > 0.5:
-		_sprite.flip_h = toward.x < 0.0
-	var next := global_position.move_toward(_target.global_position, speed * delta)
-	next.y = _hug_floor(next.y)
-	global_position = next
-	_advance_walk(delta)
+	var delta := get_physics_process_delta_time()
+	var lookahead := clampf(absf(velocity.x) * delta, 2.0, STEP_HEIGHT) + 1.0
+	var forward_distance := 0.0
+	for px in range(1, int(ceil(lookahead)) + 1):
+		if test_move(global_transform, Vector2(direction * float(px), 0.0)):
+			forward_distance = minf(float(px) + 1.0, lookahead)
+			break
+	if forward_distance <= 0.0 or forward_distance >= lookahead - 0.001:
+		return
+	var forward := Vector2(direction * forward_distance, 0.0)
+	for lift in range(1, int(STEP_HEIGHT) + 2):
+		var probe := global_transform
+		probe.origin.y -= float(lift)
+		if test_move(probe, forward, null, 0.0, true):
+			continue
+		var destination := probe
+		destination.origin.x += forward.x
+		if not test_move(destination, Vector2.DOWN * 2.0, null, 0.0, false):
+			continue
+		global_position.y -= float(lift)
+		velocity.y = 0.0
+		return
 
 
 ## Damage of a single bite: 5 % of the player's attack + 3, read on every hit so
@@ -118,7 +173,7 @@ func hit_damage() -> float:
 
 ## One bite per enemy: the ones already bitten are remembered and skipped.
 func _bite_overlapping_enemies() -> void:
-	for body in get_overlapping_bodies():
+	for body in _bite_area.get_overlapping_bodies():
 		if body == null or body == _player or body.is_in_group("player"):
 			continue
 		var id := body.get_instance_id()
@@ -164,20 +219,6 @@ func _advance_walk(delta: float) -> void:
 	_frame_timer = 1.0 / WALK_FPS
 	_frame_index = (_frame_index + 1) % FRAME_COUNT
 	_sprite.frame = _frame_index
-
-
-## Keeps the rat on the floor: the real surface within ±`FLOOR_SNAP` px wins, so
-## it hugs the slope instead of cutting through a hill or sinking into it. Any
-## further than that (ledges, stairs, an enemy above) and it keeps the straight
-## line to the target.
-func _hug_floor(y: float) -> float:
-	var space := get_world_2d().direct_space_state
-	var surface := GroundProbe.rest_surface(
-		space, Vector2(global_position.x, y), FLOOR_SNAP, FLOOR_SNAP
-	)
-	if is_nan(surface) or absf(surface - y) > FLOOR_SNAP:
-		return y
-	return surface
 
 
 ## Random coat; the white one rolls the coin chance.

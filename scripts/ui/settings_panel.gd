@@ -10,6 +10,8 @@ extends PanelContainer
 #   - `[display]` here (window mode and size),
 #   - `[video]` / `[language]` / `[input]` in the `GameSettings` singleton,
 #   - `[vfx]` in `VfxSettings`.
+# Graphics quality also gates the optional combat FX (poison, night fireflies,
+# electric and elemental boss effects; T-0190), so they have no rows here.
 # Each writer loads the file before saving so the sections never overwrite each
 # other.
 #
@@ -76,10 +78,6 @@ enum WindowMode {
 @onready var _sfx_value: Label = $Margin/Content/Columns/Gameplay/SfxRow/SfxValue
 @onready var _leaves_check: CheckButton = $Margin/Content/Columns/Video/LeavesRow/Leaves
 @onready var _physics_check: CheckButton = $Margin/Content/Columns/Video/PhysicsRow/Physics
-@onready var _poison_check: CheckButton = $Margin/Content/Columns/Video/PoisonRow/Poison
-@onready var _fireflies_check: CheckButton = $Margin/Content/Columns/Video/FirefliesRow/Fireflies
-@onready var _lightning_check: CheckButton = $Margin/Content/Columns/Video/LightningRow/Lightning
-@onready var _elemental_check: CheckButton = $Margin/Content/Columns/Video/ElementalRow/Elemental
 @onready var _debug_check: CheckButton = $Margin/Content/Columns/Video/DebugRow/Debug
 @onready var _controls: VBoxContainer = $Margin/Content/Columns/Gameplay/ControlsScroll/Controls
 @onready var _reset_button: Button = $Margin/Content/Columns/Gameplay/ResetControls
@@ -112,10 +110,6 @@ func _ready() -> void:
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	_leaves_check.toggled.connect(_on_leaves_toggled)
 	_physics_check.toggled.connect(_on_physics_toggled)
-	_poison_check.toggled.connect(_on_poison_toggled)
-	_fireflies_check.toggled.connect(_on_fireflies_toggled)
-	_lightning_check.toggled.connect(_on_lightning_toggled)
-	_elemental_check.toggled.connect(_on_elemental_toggled)
 	_debug_check.toggled.connect(_on_debug_toggled)
 	_reset_button.pressed.connect(_on_reset_controls)
 	_back_button.pressed.connect(_on_back)
@@ -237,10 +231,6 @@ func _build_options() -> void:
 	if vfx != null:
 		_leaves_check.button_pressed = bool(vfx.get("leaves_enabled"))
 		_physics_check.button_pressed = bool(vfx.get("enhanced_vfx_physics"))
-		_poison_check.button_pressed = bool(vfx.get("poison_enabled"))
-		_fireflies_check.button_pressed = bool(vfx.get("fireflies_enabled"))
-		_lightning_check.button_pressed = bool(vfx.get("lightning_enabled"))
-		_elemental_check.button_pressed = bool(vfx.get("elemental_enabled"))
 	_debug_check.button_pressed = settings.debug_tools
 
 
@@ -337,30 +327,6 @@ func _on_physics_toggled(pressed: bool) -> void:
 	var vfx := _get_vfx_settings()
 	if vfx != null:
 		vfx.call("set_enhanced_vfx_physics", pressed)
-
-
-func _on_poison_toggled(pressed: bool) -> void:
-	var vfx := _get_vfx_settings()
-	if vfx != null:
-		vfx.call("set_poison_enabled", pressed)
-
-
-func _on_fireflies_toggled(pressed: bool) -> void:
-	var vfx := _get_vfx_settings()
-	if vfx != null:
-		vfx.call("set_fireflies_enabled", pressed)
-
-
-func _on_lightning_toggled(pressed: bool) -> void:
-	var vfx := _get_vfx_settings()
-	if vfx != null:
-		vfx.call("set_lightning_enabled", pressed)
-
-
-func _on_elemental_toggled(pressed: bool) -> void:
-	var vfx := _get_vfx_settings()
-	if vfx != null:
-		vfx.call("set_elemental_enabled", pressed)
 
 
 ## Numpad debug tools (T-0107): off by default and switched from here instead

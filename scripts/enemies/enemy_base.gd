@@ -426,6 +426,12 @@ func uses_custom_contact_damage() -> bool:
 	return false
 
 
+## True while crossing this body must not apply the generic body-contact hit
+## (the storm wizard's dash is only a reposition, T-0195).
+func is_harmless_contact() -> bool:
+	return false
+
+
 # ---------------------------------------------------------------------------
 # Ambient leaves (T-0096)
 # ---------------------------------------------------------------------------

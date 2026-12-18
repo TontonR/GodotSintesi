@@ -246,8 +246,9 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   and gas).
 - **Who draws what**: `fx.poison_pool(ground, lifetime, size)` creates the pool (world space,
   `z_index` 3, under the slash's 4); the aura is created by the poisoned body so it moves
-  with it. Both check `fx.poison_vfx_enabled()`, which reads `VfxSettings.poison_enabled`
-  (`[vfx] poison` in `user://settings.cfg`); the status keeps ticking with the VFX off.
+  with it. Both check `fx.poison_vfx_enabled()`, true only in High graphics quality
+  (T-0190; the old `VfxSettings.poison_enabled` switch is gone); the status keeps
+  ticking in Low.
 - **Ticks**: `fx.poison_tick(pos, damage)` throws a small green bubble burst and the decimal
   number in the acid palette, so it reads apart from the orange burn tick.
 - **Boss hazards (2026-12-04, T-0152; FX 2026-12-06; reworked 2026-12-16, T-0174/T-0175)**:
@@ -266,7 +267,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   spawns denser, tighter puffs with four disc layers per puff at lower, varied opacity. `PoisonCloud` keeps layered gas lobes for the small burst.
   `PoisonPuddle`'s telegraph is `CPUParticles2D` emitting `PoisonBubbleTexture` bubbles (the
   Sprite Fusion recipe's palette, ring and highlight) across the spawn zone (no ring, no
-  square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working with **Poison effects** off — only the drawing
+  square ticks), and the pool sits on `_ground_y_at(x)`. Hazards keep working in Low quality — only the drawing
   checks `fx.poison_vfx_enabled()`. The wizard's spore aura is a `CPUParticles2D` child of
   the body, same white-pixel trick as the summons' dark fire.
 - **Review**: `tools/poison_shot.gd` poisons the player and a slime on a flat floor and saves
@@ -337,11 +338,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   leaves a screen without fireflies and nothing is created or freed.
 - **Swaying grass**: it was born inside `Fireflies` in T-0182 and moved to its own node in
   T-0183 (`scripts/world/swaying_grass.gd`); see **Swaying grass across the world** below.
-- **Cost and toggles**: one `_draw()` with ~26 rects per frame, count × `density` ×
-  `GameSettings.particle_scale()`; **Fireflies at night** in
-  Settings → video (`VfxSettings.fireflies_enabled`, `[vfx] fireflies`, EN/ES).
+- **Cost and quality**: one `_draw()` with ~26 rects per frame, count × `density`;
+  follows **Graphics quality** (High draws them, Low fades them out, T-0190; the old
+  **Fireflies at night** switch is gone).
 - **Review**: `tools/fireflies_shot.gd` runs the cycle, captures `/tmp/fireflies_shots/`
-  at night, with the toggle off and back in daytime, and prints the pool, the view and the
+  at night, in Low quality and back in daytime, and prints the pool, the view and the
   first homes (`xvfb-run -a godot --path . --script res://tools/fireflies_shot.gd`).
 
 ## Swaying grass across the world (2026-12-16, T-0183)
@@ -356,6 +357,20 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   It follows the real `ground_y_at()` per tile and draws at `z_index` 0, behind the player
   and entities. All visible blades (recipe's front 25 % included) draw in that layer, no
   particles and no stored nodes.
+- **Biome tint (2026-12-18, T-0188)**: each tile asks
+  `WorldGenerator.biome_color_at_world_x(x, "grass")` (the same blended
+  `Biome.grass_color` as the ground) and builds the four blade tones as
+  `tint.darkened(1 - GRASS_SHADES[tone])` with `[0.16, 0.24, 0.34, 0.46]`, so the blades
+  keep their dark-to-tip ramp in meadow green, red forest, snow, desert sand and cemetery
+  purple. Without a world (probes) the recipe `GRASS` greens remain.
+- **Cost (2026-12-18, T-0189)**: the tint is asked per visible tile every frame.
+  `WorldBiomes._biome_counts_at_tile()` used to walk the 257-block transition window on
+  every call, so `_draw()` took ~36 ms/frame in the open world (~34 ms only in tint).
+  Counts are now cached per tile in `_counts_cache` (8192 entries): grass costs ~2.4 ms
+  and a 60-frame probe in Snow went from 20 to ~90 fps.
+- **Quality (2026-12-18, T-0191)**: `swaying_grass` follows Graphics quality like the
+  other ambient FX: in Low it hides itself, clears the bent blades and skips `_draw()`;
+  switching back to High shows it again in the next frame.
 - **Player push**: blades near the player's feet (22 px radius, 24 px feet tolerance) part
   away from the body with a damped spring (`PUSH_BEND` 10 px, stiffness 140, damping 16).
   They also flatten up to 40 % while walked through and spring back when the player leaves;
@@ -437,11 +452,11 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   damage flash. `FX.damage_flash()` takes optional `hold` and `fade` so the strike can keep
   its own cold flash (alpha 0.6*k, hold 0.06 s, fade 0.55 s) longer. It never fights a
   paused tree or a frozen clock, never stacks (each impact restarts the tween) and does
-  nothing with the lightning toggle off. No DOT and no extra lock: the cost is the hit and
+  nothing in Low graphics quality. No DOT and no extra lock: the cost is the hit and
   the lost half second of reading.
-- **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
-  `[vfx] lightning`, EN/ES). Attacks keep their damage, timing and hit tests with it off;
-  only the drawing and the flash go.
+- **Quality**: follows **Graphics quality** (T-0190; the old **Lightning effects**
+  switch is gone). High draws it, Low hides it; attacks keep their damage, timing and
+  hit tests in Low, only the drawing and the flash go.
 - **Not verified in-engine**: closed without running Godot (repo rule). Parse, shader
   compile and feel are for the F5 inside a red-forest castle.
 
@@ -459,7 +474,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   (first 1.15-1.5x, later 0.85-1.1x), 60 ground plasma streaks (halved on low quality),
   smoke, dust, a scorch oval that cools to soot over 2.2 s and crawling floor arcs. It
   shakes the camera (0.5*k, 0.12 s) and calls `damage_flash(cold white, 0.6*k, hold 0.06,
-  fade 0.55)`. FX are skipped with the `Lightning effects` toggle off.
+  fade 0.55)`. FX are skipped in Low graphics quality.
 - **Node** (`lightning_strike.gd`, `LightningStrike`): single floor warning ring with
   rising sparks for `telegraph_time` (0.2 s in both phases; ring and cloud start together
   in `_ready()`), feet-based hit test (radius 22 px + 4 px tolerance) and a `struck`
@@ -471,8 +486,8 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   impacts so sparks bounce on the floor; `play_chain` detects floor points (same y) and
   draws hopping arcs instead of straight links.
 - **Beam gone**: `SpriteFusionEnergy` keeps only `charge`; its beam mode and the
-  horizontal ray attack left the storm wizard. The `Lightning effects` toggle still
-  gates every drawing and the flash, never the damage.
+  horizontal ray attack left the storm wizard. Graphics quality still gates every
+  drawing and the flash (Low hides them; T-0190), never the damage.
 
 ## Storm sky strike polish and blindness (2026-12-16, T-0184 follow-up)
 
@@ -512,8 +527,8 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   damage, the pull and the timings keep working with the effects off.
 - **Robe hue**: the fire and frost wizards reuse storm_robe.gdshader with the destination
   window moved to orange (.02-0.09) and pale cyan (.48-0.55); no new shader.
-- **Toggle**: Settings -> video **Elemental boss effects** (VfxSettings.elemental_enabled,
-  [vfx] elemental, EN/ES). One switch covers fire, frost and void.
+- **Quality**: follows **Graphics quality** (High draws the fire, frost and void kits,
+  Low hides them; T-0190; the old **Elemental boss effects** switch is gone).
 
 
 ## Boss FX — recetas de Sprite Fusion (2026-12-15, T-0172)
@@ -581,3 +596,85 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   `burst_count = 1`, `burst_spread_deg = 0`). Rotación: cristales ~35 %, orbe ~20 %,
   nova ~25 %, pinchos el resto (~20 %), más el repel heredado. `frost_wave` sigue borrado.
 - Sin comandos de Godot ni F5 en esta tarea.
+## Mago de tormenta: dash y nube fija en todo el cielo (2026-12-17, T-0186)
+
+- **Fuente**: `movement.ts` (MIT, `https://www.spritefusion.com/pixel-art-vfx/movement`),
+  ahora en `assets/vfx/spritefusion/`. Solo se porta `dash`; `blink` queda sin usar.
+- **`SpriteFusionMovement`** (`scripts/fx/spritefusion_movement.gd`): `play_dash(from_x,
+  to_x, ground_y, seconds)`. Traza en pixeles de mundo (`PX` 2, `top_level` para no
+  heredar el x2 del jefe): espera 0.12 s (`D0`), desliza con `1 - (1-u)^1.6`, deja
+  fantasmas de la silueta de la receta (12x30, cada 44 px, 0.4 s), 4 lineas de friccion
+  cada 1/30 s (0.2 s), polvo y humo al salir y al frenar, chispas de derrape, marca de
+  neumon en el suelo, elipse+aro de salida (D0..D0+0.08 s) y glow azul de movimiento.
+  Se libera 1.2 s despues del final; solo se dibuja en calidad gráfica alta (T-0190).
+- **Jefe** (`electric_wizard.gd`): `CAST_DASH` (9) en el pool (no repite seguido). Al
+  elegir cast fija la linea hacia el jugador (o hacia el otro lado si la pared deja
+  <64 px), mira hacia ella y tinte cian `DASH_TELL`; a los 0.4 s de wind-up arranca
+  `_spawn_dash()` y el cuerpo avanza con la misma curva, clamp a la sala. No daña
+  (T-0195): es solo reposicionamiento, y mientras desliza `is_harmless_contact()` evita
+  tambien el golpe de contacto del cuerpo del jefe.
+- **Nube persistente** (`spritefusion_lightning.gd`): `play_storm_sky(half_width)` usa
+  el modo `CLOUD` y reutiliza las 4 capas de puffs con culling por camara y arcos
+  internos. `_draw_storm_backing()` (T-0194) pinta una masa solida detras de los puffs,
+  desde muy arriba hasta las capas altas y de lado a lado de la nube, para que no se vea
+  cielo por los huecos ni por encima; el jefe la pide con medio ancho de sala + 700 px,
+  asi que cubre todo el eje horizontal en cualquier posicion de camara. Desde T-0198 usa
+  el tono casi negro `CLOUD_DEEP` (0.008, 0.006, 0.02) y no `CLOUD_BACK` (el cuerpo de
+  los puffs): con el mismo tono, los puffs se fundian con el fondo y la nube parecia
+  desaparecer. El jefe la crea en `_ready()`
+  como hija del padre de la arena, centrada en la sala y apoyada en el suelo; vive todo
+  el combate y se libera en `_on_death()`. `warn_sky(x, s)` (al elegir `CAST_STRIKE` y
+  al crear cada `LightningStrike`) pulsa el brillo de toda la nube con foco en x;
+  `flash_sky(x)` (senal `struck`) la destella al caer el rayo.
+
+## Mago de tormenta: tres rayos a posiciones guardadas (2026-12-17, T-0187)
+
+- **Casteo de rayo del cielo** (`electric_wizard.gd`): `CAST_STRIKE` ya no tira un
+  triple rayo en un solo punto ni repite en fase 2. La secuencia arranca en el
+  **cast pick** (`_pick_cast()`, medio segundo antes del fotograma de impacto): cada
+  `strike_bolt_gap` 0.5 s guarda la X del jugador (clamp a la sala) tres veces (0.0,
+  0.5 y 1.0 s desde el pick) y cada punto se marca con un `LightningStrike` que avisa
+  `strike_telegraph` 1.0 s (ambas fases): los rayos caen a 1.0, 1.5 y 2.0 s desde el
+  pick en las posiciones guardadas. Exports fuera: `strike_second_gap`,
+  `strike_twice_in_phase_two`; nuevo `strike_bolt_gap`; `strike_telegraph` y
+  `strike_telegraph_phase_two` pasan a 1.0.
+- **Un solo rayo por punto** (`spritefusion_lightning.gd`): `play_strike(at, hit_delay,
+  seed, strokes = 3, with_clouds = true)`; `LightningStrike` pide `strokes = 1` y
+  `with_clouds = false` porque la nube persistente del jefe ya cubre toda la sala (antes
+  cada rayo superponia su nube local opaca y tapaba el aviso luminoso global).
+- **Nube**: `_warn_sky()` se refresca al guardar cada uno de los tres puntos y
+  `flash_sky()` destella en cada `struck`.
+
+## Mago de tormenta: optimizacion de rayos y nube (2026-12-17, T-0187 seguimiento)
+
+- **Redibujado acotado** (`spritefusion_lightning.gd`): `_process()` ya no llama a
+  `queue_redraw()` en cada fotograma renderizado; reconstruye comandos como mucho a
+  `REDRAW` = 1/30 s (`_redraw_wait`). La nube `Mode.CLOUD` en reposo baja a
+  `CLOUD_IDLE_REDRAW` = 0.1 s (10 fps: su deriva y respiracion son lentas); con
+  `_cloud_warn > 0`, `_cloud_flash > 0` o arcos activos vuelve a 30 fps, y
+  `warn_sky()` / `flash_sky()` fuerzan redibujado inmediato (`_redraw_wait = 0`).
+- **Nube mas barata por dibujo**: `_draw_storm_clouds()` recorre `_strike_clouds` por
+  capa sin asignar un Dictionary por puff y `_cloud_base_y(x)` lee la geometria base;
+  los arcos por puff bajan de ~17 a ~11 llamadas (rim trasero 4→3 trozos, rim 5→4,
+  interior 2→1).
+- **Particulas**: las estelas solidas de plasma/chispa usan `draw_line` (1 comando)
+  en vez del trazado pixel a pixel `_line` (hasta ~9 `draw_rect` por linea); mismo
+  aspecto al ser colores opacos.
+- **Casteo adelantado**: `_pick_cast()` lanza `_spawn_strike()` al elegir
+  `CAST_STRIKE` (0.5 s antes del fotograma de impacto); `_perform_attack()` deja ese
+  caso como no-op. La nube ya no duplica el aviso al pick. Sin F5.
+- **Pendiente**: F5 en un castillo de bosque rojo para ajustar brillo/velocidad del dash
+  y de la nube (sin ejecutar Godot por regla del repo).
+
+## Mago de tormenta: rayos más difíciles y cadena tras los rayos (2026-12-18, T-0197)
+
+- **Guardado tardío** (`electric_wizard.gd`): los rayos siguen cayendo a 1.0, 1.5 y 2.0 s
+  desde el pick (`FIRST_BOLT_TIME`) pero la posición del jugador se guarda solo
+  `strike_telegraph` 0.35 s antes de cada rayo (antes 1.0): el primer aro espera
+  `FIRST_BOLT_TIME - warning` y los aros salen a 0.65, 1.15 y 1.65 s.
+- **Cargas y cadena** (`chain_nodes.gd` + `electric_wizard.gd`): cada rayo que cae llama
+  a `_on_strike_struck()` y deja una carga en su punto mediante `ChainNodes.setup_live()`
+  y `add_charge()` (solo aro, chispas y núcleo, sin arcos). Al caer el tercero,
+  `connect_chain()` enlaza las cargas con `play_chain()` y empieza el aviso normal
+  (`chain_telegraph` 0.7 s); luego descarga spots y arcos con `chain_damage` 9. Cargas a
+  menos de 12 px comparten punto. Sin F5.

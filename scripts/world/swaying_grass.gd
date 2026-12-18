@@ -16,13 +16,17 @@ extends Node2D
 # spring back when the player leaves.
 
 ## Recipe grass: dark forest greens, lightest tip last (#0d1a12, #15281a,
-## #1f3a22, #2e5230).
+## #1f3a22, #2e5230). Used when there is no biome to ask.
 const GRASS: Array[Color] = [
 	Color(0.051, 0.102, 0.071),
 	Color(0.082, 0.157, 0.102),
 	Color(0.122, 0.227, 0.133),
 	Color(0.180, 0.322, 0.188),
 ]
+## Brightness ramp applied to the biome's blended grass tint for the four
+## recipe tones (dark base to lighter tip). Keeps the blades darker than the
+## ground while taking the meadow, red forest, snow, desert or cemetery hue.
+const GRASS_SHADES: Array[float] = [0.16, 0.24, 0.34, 0.46]
 ## World px between two blades and cull margin around the view.
 const GRASS_SPACING := 1.6
 const GRASS_MARGIN := 32.0
@@ -64,8 +68,10 @@ func _process(delta: float) -> void:
 	if _world == null or not is_instance_valid(_world):
 		_world = _find_sibling("biome_at_world_x")
 	var unloaded := _world != null and _world.has_method("is_unloaded") and bool(_world.call("is_unloaded"))
-	visible = not unloaded
-	if unloaded:
+	# Optional ambient FX follow Graphics quality (T-0190): hidden in Low (T-0191).
+	var low_quality := GameSettings.get_instance().quality == GameSettings.Quality.LOW
+	visible = not unloaded and not low_quality
+	if not visible:
 		_bend.clear()
 		return
 	_view = _compute_view()
@@ -173,6 +179,7 @@ func _draw() -> void:
 	var last := ceili(x1 / GRASS_SPACING) + 1
 	var last_tile := 2147483647
 	var ground := 0.0
+	var tint := Color(0, 0, 0, 0)
 	for index in range(first, last + 1):
 		var bx := _blade_x(index)
 		if bx < x0 or bx > x1:
@@ -181,12 +188,17 @@ func _draw() -> void:
 		if tile_x != last_tile:
 			last_tile = tile_x
 			ground = floorf(_ground_y(bx))
+			tint = _biome_grass_tint(bx)
 		var height := 2 + floori(_hash(index, 2) * 6.0)
 		if _hash(index, 3) < 0.15:
 			height += 4
 		var tone := floori(_hash(index, 4) * 3.0)
+		var light_tone := mini(3, tone + 1)
 		var base_color := GRASS[tone]
-		var tip_color := GRASS[mini(3, tone + 1)]
+		var tip_color := GRASS[light_tone]
+		if tint.a > 0.0:
+			base_color = tint.darkened(1.0 - GRASS_SHADES[tone])
+			tip_color = tint.darkened(1.0 - GRASS_SHADES[light_tone])
 		var bend := 0.0
 		if _bend.has(index):
 			var state: Vector2 = _bend[index]
@@ -199,6 +211,17 @@ func _draw() -> void:
 			var px := floorf(bx + sway * u * u)
 			var py := ground - 1.0 - float(row)
 			draw_rect(Rect2(px, py, 1.0, 1.0), tip_color if row == draw_h - 1 else base_color)
+
+
+## Blended grass tint of the biome under `x`; transparent = no world, keep the
+## recipe greens.
+func _biome_grass_tint(x: float) -> Color:
+	if _world == null or not is_instance_valid(_world):
+		return Color(0, 0, 0, 0)
+	if not _world.has_method("biome_color_at_world_x"):
+		return Color(0, 0, 0, 0)
+	var color: Color = _world.call("biome_color_at_world_x", x, "grass")
+	return color if color.a > 0.0 else Color(0, 0, 0, 0)
 
 
 func _hash(n: int, k: int = 0) -> float:

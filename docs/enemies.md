@@ -313,30 +313,63 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   of ring plus rising sparks, and the chain arcs are already jumping between the spots
   during the whole warning (like the poison puddle's bubbles before the pool opens);
   when the ring closes the chain flashes again and every spot bursts. **9 damage per
-  spot** the player's feet are standing on (radius 16 px); the arcs between spots are
-  visual only. Stepping out of the ring is the whole dodge.
-- **Sky strike**: `lightning_strike.gd` (T-0184, replaces the horizontal beam) marks the
-  floor under the player with a ring and rising sparks, clamped to the hall and grounded.
-  The storm cloud and the ring appear together; **0.2 s** later the Sprite Fusion
-  `lightning.ts` `strike` lands: centred cloud ceiling (three layers of puffs, lit rims
-  and inner arcs), leader, three thick bolts from the sky (follow-ups at +0.4 s and
-  +0.74 s), an `impact` on the ground at each landing, plasma streaks, smoke, dust,
-  scorch mark and crawling arcs, plus a strong cold white screen flash. **14 damage** once
-  if the player's feet are inside the 22 px spot; guard/parry absorb it through
-  `take_damage_from`. Walking out of the ring while the cloud gathers is the dodge. In
-  phase 2 the cast strikes **twice**, 0.9 s apart, re-aimed at the player.
+  spot** the player's feet are standing on (radius 16 px); the **arcs between spots also
+  hurt** (T-0192): the feet within `arc_half_width` 8 px of any link take one arc hit of
+  the same 9 damage (no double hit if a spot already caught the player). Stepping off
+  the rings and the line is the dodge.
+- **Dash (`CAST_DASH`, T-0186)**: when the cast is picked the wizard locks a line across
+  the flat floor toward the player (away if the wall leaves under 64 px), faces it and
+  gets a cool cyan `DASH_TELL`. After the 0.4 s wind-up the Sprite Fusion `movement`
+  recipe's `dash` plays (`spritefusion_movement.gd`): 0.12 s beat, then a 0.2 s slide
+  eased with `1 - (1-u)^1.6`, up to `dash_distance` 400 px clamped to the hall. It is
+  **only a reposition** (T-0195): it deals no damage and, while sliding,
+  `is_harmless_contact()` returns `true` so crossing its body does not apply the
+  player's generic body-contact hit either. The VFX adds a 12x30 wave afterimage trail,
+  friction lines, floor ring, dust, smoke, sparks, skid mark and blue motion glow, and
+  shakes the camera slightly at the stop. Never repeats back to back.
+- **Persistent storm ceiling (T-0186)**: `SpriteFusionLightning.play_storm_sky()` is
+  spawned once in `_ready()` as a sibling under the arena contents, centred on the hall
+  and grounded, with puffs spanning half the hall + 700 px each side (the whole hall
+  plus the viewport and margin, T-0194) and culled per camera like the strike cloud; a
+  solid dark backing fills the area behind and above the puffs (T-0194), so the cloud
+  covers everything horizontally and nothing shows above it. It stays visible for the whole fight and is freed on
+  death. When a sky strike is picked (start of the wind-up) and again when each ring
+  spawns, `warn_sky(x, seconds)` makes the whole cloud pulse blue with a brighter glow
+  around the target X; `flash_sky(x)` flashes it when the bolt lands (`struck` signal).
+- **Sky strike (`CAST_STRIKE`, T-0187 and T-0197; `lightning_strike.gd` from T-0184)**:
+  three sky bolts per cast. Bolts still fall at **1.0, 1.5 and 2.0 s** after the cast
+  pick (`FIRST_BOLT_TIME` 1.0, `strike_bolt_gap` 0.5), but the player's current X is now
+  saved **much later** (T-0197): only `strike_telegraph` **0.35 s** before each bolt
+  (both phases), so the rings appear at 0.65, 1.15 and 1.65 s and leave far less time
+  to walk off the spot than the old 1.0 s. Each bolt is a single Sprite Fusion
+  `lightning.ts` `strike` stroke (no local cloud: the persistent storm ceiling above is
+  the cloud, and it pulses again for each spot), with leader, impact on the ground,
+  plasma streaks, smoke, dust, scorch mark and crawling arcs, plus a strong cold white
+  screen flash. **14 damage** once if the player's feet are inside the 22 px spot;
+  guard/parry absorb it through `take_damage_from`. Each landed bolt leaves an electric
+  **charge** on its spot (the chain spot look: ring, sparks, core) through
+  `ChainNodes.setup_live()` / `add_charge()`; when the last bolt is down,
+  `connect_chain()` links the charges into a chain: the arcs appear between them and the
+  usual `chain_telegraph` 0.7 s warning and `chain_damage` 9 discharge follow (spots and
+  arcs, T-0192). Charges closer than 12 px share one spot, so stacked bolts never
+  multi-hit. Phase 2 keeps the same three-bolt cast (it only adds a second strike ticket
+  to the pool).
 - **Bolt**: `electric_bolt.gd/.tscn`, one per cast: 0.28 s charge in the hand, 200 px/s,
   **10 damage**, radius 5. A clean hit bursts and applies the shock; guard, parry,
   i-frames and player hits fizzle it **without** the shock.
-- **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with strike and
-  chain alternating. The chain never repeats back to back, and in phase 2 neither does the
-  strike. `attack_cooldown` 2.4 s.
+- **Cast spread**: nova when glued or on a roll; otherwise bolts as filler with strike,
+  chain and dash in the pool (phase 2 adds a second strike ticket). The chain, strike
+  and dash never repeat back to back. `attack_cooldown` 2.4 s. New exports:
+  `@export_group("Dash")` `dash_distance` 400, `dash_time` 0.2 (the old `dash_damage`
+  is gone, T-0195);
+  `@export_group("Strike")` `strike_telegraph` 0.35 (phase 2 0.35, T-0197),
+  `strike_bolt_gap` 0.5.
 - **Aura and death**: a crackling-arcs child of radius 15 world px (scale 0.5 inside the
   ×2 root) freed on death; the death plays four impacts and a chain across the body, with
   no damage.
-- **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
-  `[vfx] lightning`). With it off every attack keeps its damage and timing; the drawing
-  and the screen flash go with it.
+- **Quality**: follows **Graphics quality** (`fx.lightning_vfx_enabled()`, High only,
+  T-0190; the old **Lightning effects** switch is gone). In Low every attack keeps its
+  damage and timing; the drawing and the screen flash go.
 
 ## Wizard of the Embers (desert variant, 2026-12-12, T-0163)
 
@@ -358,8 +391,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   0.45 s tick). Guard, parry and player hits destroy the orb with no coals.
 - **Damage is direct; there is no burn status on the player** (design option B in the
   ticket): fire is the column and the coals, not a DoT state.
-- **Toggle**: Settings → video **Elemental boss effects** (`VfxSettings.elemental_enabled`)
-  skips the drawing, never the damage.
+- **Quality**: follows **Graphics quality** (High draws the fire, frost and void kits,
+  Low hides them; T-0190; the old **Elemental boss effects** switch is gone), never the
+  damage.
 
 ## Wizard of the Frost (snow variant, 2026-12-12, T-0164)
 
@@ -421,7 +455,7 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Dark fire column** (`Cast.FIRE`): kept exactly as the base wizard's, so the kit keeps
   Jorge's full rotation; the old static rune (`black_hole.gd`) is gone.
 - **Bolt fan**: 2 bolts over 30° instead of 3, paying for the hole. Repel nova kept.
-- **Toggle**: the shared **Elemental boss effects** switch.
+- **Quality**: drawn only in High graphics quality (T-0190).
 
 ## Debug training dummy (2026-11-19)
 

@@ -162,7 +162,10 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
   (`30`/`60`/`120`/`144`/`Unlimited` → `Engine.max_fps`) and graphics quality. Both apply at
   startup and on change; low quality halves the particle budget through
   `SpriteFusionAmbient.spawn_chance` (ambient leaves/snow and the layer behind the terrain)
-  and `Fx._burst()`.
+  and `Fx._burst()`. Low also hides the optional combat FX entirely (poison, night
+  fireflies, electric and elemental boss effects; T-0190): they follow this setting with
+  no switches of their own, so the panel keeps only `Leaf particles`,
+  `Enhanced VFX physics` and `Debug tools`.
 - **Language** (`English`/`Español`): `GameSettings.TRANSLATIONS` is the dictionary (English
   first, Spanish second). Static labels and buttons carry a `metadata/locale_key` in their
   scenes and `localize_tree()` re-applies them on any switch; texts built in code (slot
