@@ -92,7 +92,7 @@ func on_update(player: Node, delta: float) -> void:
 		if charge == null or not is_instance_valid(charge):
 			_charges.erase(id)
 			continue
-		var enemy := charge.enemy
+		var enemy = charge.enemy
 		if not _is_enemy_alive(enemy):
 			_remove_charge(id)
 			continue
@@ -141,7 +141,7 @@ func _remove_charge(id: int) -> void:
 	_charges.erase(id)
 	if charge == null or not is_instance_valid(charge):
 		return
-	var enemy := charge.enemy
+	var enemy = charge.enemy
 	if is_instance_valid(enemy) and enemy.has_signal("died"):
 		var callback := Callable(self, "_on_enemy_died").bind(id)
 		if enemy.is_connected("died", callback):
@@ -158,7 +158,7 @@ func _trigger_chains() -> void:
 	for charge in _charges.values():
 		if charge == null or not is_instance_valid(charge):
 			continue
-		var enemy: Node2D = charge.enemy
+		var enemy = charge.enemy
 		if not _is_enemy_alive(enemy):
 			continue
 		entries.append({
@@ -214,7 +214,7 @@ func _trigger_chains() -> void:
 # ---------------------------------------------------------------------------
 
 func _fire_from(charge: StormCharge) -> bool:
-	if not is_instance_valid(charge):
+	if not is_instance_valid(charge) or not is_instance_valid(charge.enemy):
 		return false
 	var target := _find_target(charge.enemy, charge.global_position)
 	if target == null:
@@ -294,6 +294,8 @@ func _is_target_reserved(enemy: Node) -> bool:
 
 
 func _has_charge(enemy: Node) -> bool:
+	if enemy == null or not is_instance_valid(enemy):
+		return false
 	var charge: StormCharge = _charges.get(enemy.get_instance_id())
 	return charge != null and is_instance_valid(charge)
 
