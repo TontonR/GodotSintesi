@@ -2500,3 +2500,12 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - Docs (`passives`, `items`, `enemies`, `loot`, `ui`) y vault al día. Rama
   `feat/objeto-boss-electricidad` (commit `aee8059`) mergeada en `fusion/test-ruben`
   (conflictos de docs/vault resueltos conservando ambos lados). Sin F5.
+## 2026-12-18 — `buffy` — Nubes pasando de fondo en la arena del boss (T-0200)
+
+- Petición de Ruben: en las bossfights (cima del castillo) que se vean nubes pasar de
+  fondo, sin las montañas, para dar sensación de subida rápida.
+- `scripts/structures/castle/arena_clouds.gd`: `ArenaClouds` dibuja `cloud.png` en 3
+  filas con deriva izquierda (24/42/64 px/s) sobre `ArenaSky`, z = -5, bajo `Back`.
+- `dungeon_generator.gd`: `_update_arena_sky()` crea y configura el nodo. Docs
+  (`dungeon`) y vault al día. Rama `feat/nubes-fondo-arena`, mergeada en
+  `fusion/test-ruben`. Sin F5.
