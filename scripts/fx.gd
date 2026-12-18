@@ -316,6 +316,7 @@ func parry(
 	var flash := tint if tinted else Color(1.0, 0.95, 0.72)
 	var impact := SpriteFusionParry.new()
 	impact.tint = tint
+	impact.size = 0.7
 	add_child(impact)
 	impact.play(world_position, aim)
 	if tinted:
@@ -323,7 +324,7 @@ func parry(
 		shake(0.9, 0.1)
 		damage_flash(flash, 0.12, 0.0, 0.2)
 	else:
-		_number(world_position + Vector2(0.0, -14.0), "PARRY!", notice, 12, 1.35)
+		_number(world_position + Vector2(0.0, -26.0), "PARRY!", notice, 12, 1.35)
 		shake(2.0, 0.13)
 		damage_flash(flash, 0.26, 0.02, 0.18)
 		_hit_stop(2)

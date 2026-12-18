@@ -95,7 +95,7 @@ func _capture(
 	camera.zoom = Vector2(zoom, zoom)
 	camera.reset_smoothing()
 	await process_frame
-	var at := player.global_position + Vector2(0.0, -26.0)
+	var at := player.global_position + Vector2(0.0, 2.0)
 	if kind == "ready":
 		fx.call("parry_ready", at, Color.TRANSPARENT, 0.0, 0.2)
 	elif kind == "block":
