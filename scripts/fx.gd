@@ -305,7 +305,7 @@ func leaves(world_position: Vector2, color: Color, amount: int = 7) -> void:
 ## hot pop), floating notice, short shake and flash. `tint` (transparent =
 ## default) recolours the whole impact, so an enemy parry can read as its own
 ## move instead of the player's golden window.
-func parry(world_position: Vector2, tint: Color = Color.TRANSPARENT) -> void:
+func parry(world_position: Vector2, tint: Color = Color.TRANSPARENT, text: String = "PARRY!") -> void:
 	var tinted := tint.a > 0.0
 	var notice := tint if tinted else Color(1.0, 0.95, 0.65)
 	var flash := tint if tinted else Color(1.0, 0.95, 0.72)
@@ -313,7 +313,7 @@ func parry(world_position: Vector2, tint: Color = Color.TRANSPARENT) -> void:
 	impact.tint = tint
 	add_child(impact)
 	impact.play(world_position)
-	_number(world_position + Vector2(0.0, -12.0), "PARRY!", notice)
+	_number(world_position + Vector2(0.0, -12.0), text, notice)
 	shake(1.2, 0.1)
 	damage_flash(flash, 0.16)
 

@@ -10,6 +10,7 @@ func _init() -> void:
 	base_attack = 12.0
 	speed_movement = 55.0
 	attack_cooldown = 2.0
+	grab_chance = 0.3
 
 	idle_animation = &"idle"
 	move_animation = &"walk"
@@ -17,6 +18,10 @@ func _init() -> void:
 
 	attack_impact_delay = 0.15
 	attack_duration = 0.4
+
+
+func _make_grab() -> EnemyGrab:
+	return VikingClashGrab.new()
 
 
 func _ready() -> void:

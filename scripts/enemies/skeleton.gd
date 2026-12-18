@@ -14,6 +14,7 @@ func _init() -> void:
 	base_attack = 10.0
 	speed_movement = 50.0
 	attack_cooldown = 2.0
+	grab_chance = 0.3
 
 	idle_animation = &"idle"
 	move_animation = &"walk"
@@ -21,6 +22,10 @@ func _init() -> void:
 
 	attack_impact_delay = 0.4
 	attack_duration = 0.8
+
+
+func _make_grab() -> EnemyGrab:
+	return SkeletonClingGrab.new()
 
 
 func _ready() -> void:

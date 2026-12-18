@@ -11,6 +11,7 @@ func _init() -> void:
 	# Its bite leaves no poison (T-0145: it was removed on 2026-12-04).
 	speed_movement = 35.0
 	attack_cooldown = 1.8
+	grab_chance = 0.3
 
 	idle_animation = &"idle"
 	move_animation = &"walk"
@@ -18,6 +19,10 @@ func _init() -> void:
 
 	attack_impact_delay = 0.5
 	attack_duration = 1.2
+
+
+func _make_grab() -> EnemyGrab:
+	return SlimeSwallowGrab.new()
 
 
 func _ready() -> void:
