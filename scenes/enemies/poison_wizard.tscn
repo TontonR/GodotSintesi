@@ -1,12 +1,20 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/bad_faith_wizard.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/enemies/poison_wizard.gd" id="2_script"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/poison_orb.tscn" id="3_orb"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/slime.tscn" id="4_slime"]
+[ext_resource type="Script" path="res://scripts/resources/loot_entry.gd" id="5_loot"]
+[ext_resource type="Resource" path="res://resources/venom_bloom.tres" id="6_venom_bloom"]
+
+[sub_resource type="Resource" id="LootEntry_poison_wizard_venom_bloom"]
+script = ExtResource("5_loot")
+item = ExtResource("6_venom_bloom")
+drop_chance = 1.0
 
 [node name="PoisonWizard" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+item_drops = Array[ExtResource("5_loot")]([SubResource("LootEntry_poison_wizard_venom_bloom")])
 projectile = ExtResource("3_orb")
 burst_count = 1
 summon_scene = ExtResource("4_slime")

@@ -817,6 +817,11 @@ func _deal_damage(target: Node) -> void:
 				parent.take_damage(final_damage, critical)
 			else:
 				parent.take_damage(final_damage)
+	# Melee-only hit notification (Venom Bloom and other on-hit passives).
+	if passives != null:
+		passives.trigger_melee_hit_passives(
+			target, _active_hitbox + 1, Vector2(1.0 if _facing_right else -1.0, 0.0)
+		)
 
 
 func take_damage(amount: int) -> void:

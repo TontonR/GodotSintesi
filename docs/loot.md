@@ -79,6 +79,7 @@ _2026-11-09 · 2026-11-12 · 2026-11-13 · 2026-12-03 · 2026-12-04 · 2026-12-1
 | Ghost | Trickster's Codex 10 %, Wandering Soul 10 %, Cloak of Invisibility 10 %, Teleport 10 % | 40 % |
 | Demon | Ashes of Suffering 10 %, Sorrow 10 %, Life Sentence 10 % | 30 % |
 | Wizard of the Storm (electric boss) | Storm Capacitor 100 % | 100 % |
+| Wizard of the Rot (poison boss) | Venom Bloom 100 % | 100 % |
 
 The items themselves (stats, effects, quality) are catalogued in
 [`docs/passives.md`](passives.md) and [`docs/items.md`](items.md).

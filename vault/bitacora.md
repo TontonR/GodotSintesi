@@ -2543,3 +2543,30 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `_world_parent()` y `_vfx_enabled()`, con salida segura si `_player` no es válido.
 - Rama `fix/storm-passive-parser` en worktree enlazado `.worktree-fix-storm-parser`,
   mergeada en `fusion/test-ruben`. Sin F5.
+
+## 2026-12-18 · `buffy` · Objeto exclusivo del boss de veneno: Venom Bloom (T-0202)
+
+- Pasiva `Boss` del Wizard of the Rot (`resources/venom_bloom.tres`, drop 100 %):
+  la estocada que daña a un enemigo lanza una vez por estocada un abanico de veneno
+  de 11,25 m y ±65° (11 partículas); los enemigos del cono reciben 4 dps / 4 s, sin
+  daño directo. Medidas en metros.
+- `VenomBloomPassive.gd`, `PoisonFan` en `scripts/fx/poison_fan.gd`, gancho
+  `on_player_melee_hit` en `PassiveItems`/`PlayerPassives` + `player.gd`, drop en
+  `poison_wizard.tscn`, debug KP2 y textos EN/ES.
+- Docs y vault al día; sin F5.
+
+## 2026-12-18 — `buffy` — Lluvia siempre en el cementerio (T-0203)
+
+- Petición de Ruben: que en el cementerio llueva siempre con la receta `rain` de Sprite
+  Fusion (https://www.spritefusion.com/pixel-art-vfx/rain). T-0202 ya estaba cogido por
+  Venom Bloom, así que el ticket es **T-0203**.
+- `assets/vfx/spritefusion/rain.ts` (MIT) guardada y portada a
+  `scripts/world/spritefusion_rain.gd` (`SpriteFusionRain`): gotas inclinadas en tres
+  profundidades, coronas/anillos en el suelo, gotitas y niebla baja, en world space y
+  siguiendo `ground_y_at()` por tile.
+- `Biome.rain_density` nuevo (cementerio 1.0, resto 0), mezclado en la transición en
+  `WorldBiomes.rain_density_at_world_x()` y `WorldGenerator.rain_density_at_world_x()`.
+- `BiomeParticles` crea el quinto emisor `rain`; se oculta con el clima en el castillo y
+  la calidad Baja reduce gotas y niebla sin apagarlo.
+- Docs (`fx`, `biomes`, `world`), README de recetas y vault al día. Rama
+  `feat/lluvia-cementerio`, mergeada en `fusion/test-ruben`. Sin F5.
