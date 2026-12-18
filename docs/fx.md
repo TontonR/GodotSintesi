@@ -533,7 +533,7 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   ×2 de la raíz no duplique píxeles; se omite el buffer de luz como en los ports
   de veneno y sangre. Todos los daños, tiempos, parry y toggles quedan igual.
 - Sin receta de Sprite Fusion (documentados en `docs/boss-fx-audit.md`):
-  `summon_portal.gd`, `frost_wave.gd`, `ember_orb.gd`, `poison_orb.gd` y
+  `summon_portal.gd`, `ember_orb.gd`, `poison_orb.gd` y
   `poison_cloud.gd`. `--check-only` limpio y probe headless OK; sin F5.
 
 ## Hielo: pinchos que dañan, FX al suelo y freeze por saltos (2026-12-15, T-0173)
@@ -545,5 +545,16 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   silueta alfa del frame actual del `AnimatedSprite2D` (máscara en píxeles de mundo),
   sigue al jugador con `follow_target()` y estalla al romperse.
 - `player.gd`: `apply_freeze()` no caduca por tiempo; dura hasta romperlo con 2-5
-  saltos aleatorios (`FREEZE_JUMPS_MIN/MAX`). `frost_wave.gd` e `ice_nova.gd` lo usan.
+  saltos aleatorios (`FREEZE_JUMPS_MIN/MAX`). `ice_nova.gd` lo usa.
 - `--check-only` limpio + probe headless OK; sin F5.
+
+## Hielo: sin proyectil, pinchos sin freeze y salto reducido (2026-12-18, T-0195)
+
+- `ice_wizard.gd/.tscn`: fuera la onda de escarcha (`frost_wave.gd/.tscn/.uid` borrados);
+  la rotación queda nova (~30 %) o pinchos, más el repel heredado.
+- `ice_spikes.gd`: los pinchos y sus cristales solo dañan; ya no llaman a `apply_freeze()`.
+- `ice_nova.gd`: el radio de la explosión sigue congelando al jugador alcanzado.
+- `player.gd`: `_frozen` bloquea `_try_attack()` (melee y pases de ataque); el salto
+  conserva solo `FREEZE_JUMP_FACTOR` 0.05 (95 % menos) mientras está congelado y sigue
+  rompiendo el caparazón con 2-5 saltos. `is_frozen_now()` expone el estado.
+- `BowPassive.gd`: no dispara flechas mientras el jugador está congelado.

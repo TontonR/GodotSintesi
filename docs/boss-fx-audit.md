@@ -18,8 +18,8 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 ## Now faithful Sprite Fusion ports
 
 - Ice spikes (`ice_spikes.gd`) — `ice.ts` `spikes` (frost trail, staggered
-  eruption, shard/mist break). Damage and `apply_freeze` untouched (T-0173 fixed
-  the feet-based hit test).
+  eruption, shard/mist break). Feet-based hit test and **damage only, no freeze**
+  (T-0173/T-0195).
 - Ice nova (`ice_nova.gd`) — `ice.ts` `nova` (core charge, release flare, ring
   bands, hoarfrost crust, dim back crystals). Unblockable hit untouched.
 - Frost bursts on attack/phase break/death (`ice_wizard.gd`) — `ice.ts`
@@ -50,8 +50,6 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
 ## Still NOT a Sprite Fusion recipe (reported)
 
 - `summon_portal.gd` — custom tear/rim/sparks; no recipe covers a gateway.
-- `frost_wave.gd` — custom crescent projectile; the ice recipe has no flying
-  wave.
 - `ember_orb.gd` — custom pixel orb (palette now from `fire.ts`); `fire.ts`
   has no projectile.
 - `poison_orb.gd` — custom pixel orb (poison palette) plus green trajectory

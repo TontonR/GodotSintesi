@@ -2,6 +2,16 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Hielo: sin proyectil, pinchos sin freeze y salto reducido (T-0195)
+
+- `ice_wizard.gd/.tscn`: fuera la onda de escarcha (`frost_wave.gd/.uid/.tscn` borrados);
+  la rotación queda nova (~30 %) o pinchos, más el repel heredado.
+- `ice_spikes.gd`: los pinchos y sus cristales solo dañan; ya no congelan.
+- `player.gd`: `_frozen` bloquea `_try_attack()`; el salto conserva solo un 5 %
+  (`FREEZE_JUMP_FACTOR`) mientras está congelado y sigue rompiendo el bloque con 2-5
+  saltos. `is_frozen_now()` expone el estado; `BowPassive.gd` no dispara congelado.
+- `ice_nova.gd` mantiene `apply_freeze()` en su radio. Docs y vault al día. Sin F5.
+
 ## 2026-12-18 — Contador de día en el HUD (T-0193)
 
 - `DayNightCycle`: señal `day_changed(day)` y `current_day()` (1-based, empieza en 1).

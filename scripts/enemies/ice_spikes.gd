@@ -4,7 +4,7 @@ extends Node2D
 ## the boss's side towards the player, staggered. The visual is a direct port of
 ## Sprite Fusion's `ice` `spikes` recipe (`SpriteFusionIce`, MIT): frost trail,
 ## staggered eruption, shards and mist when they break. Standing on an erupting
-## spike costs damage and freezes the player.
+## spike costs damage; spikes never freeze.
 
 ## Damage of one spike the player is standing on.
 @export var damage: int = 9
@@ -69,8 +69,6 @@ func _feet_of(player: Node2D) -> Vector2:
 
 
 func _apply_hit(player: Node2D, spot: Vector2) -> void:
-	if player.has_method("apply_freeze"):
-		player.call("apply_freeze")
 	if player.has_method("take_damage_from"):
 		var origin := spot
 		if is_instance_valid(_caster):

@@ -2300,3 +2300,17 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 ## 2026-12-18 · `buffy` · Contador de día en el HUD (T-0193)
 - Añadido `UILayer/DayLabel` (`DAY 1` / `DÍA 1`) con `DayNightCycle.current_day()` y señal `day_changed`.
 - Ficheros: `scripts/world/day_night.gd`, `scripts/game.gd`, `scripts/game_settings.gd`, `docs/ui.md`, `docs/world.md`, `vault/`.
+
+## 2026-12-18 · `opencode` · Hielo: sin proyectil, pinchos sin freeze y salto reducido (T-0195)
+
+- Petición de Ruben: quitar la onda de escarcha del mago de hielo; los pinchos no deben
+  congelar; el freeze debe bloquear también el ataque y, mientras dura, el salto conserva
+  solo un 5 % de fuerza (se sigue rompiendo el bloque con 2-5 saltos); la nova sigue
+  congelando si su radio alcanza al jugador.
+- `ice_wizard.gd/.tscn`: fuera `projectile` y el cast de ráfaga; borrados
+  `frost_wave.gd/.uid` y `frost_wave.tscn`. Rotación: nova (~30 %), pinchos, repel.
+- `ice_spikes.gd`: solo daño; fuera `apply_freeze()`.
+- `player.gd`: `_frozen` bloquea `_try_attack()`; salto con `FREEZE_JUMP_FACTOR` 0.05;
+  `is_frozen_now()`. `BowPassive.gd`: no dispara congelado.
+- Docs (`enemies`, `player`, `fx`, `boss-fx-audit`) y vault al día. Rama
+  `fix/boss-hielo-ajustes`. Sin F5.

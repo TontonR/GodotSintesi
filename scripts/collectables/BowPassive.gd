@@ -42,6 +42,8 @@ func on_update(player: Node, delta: float) -> void:
 		_fire_timer = 0.0
 	if _target == null or not can_fire():
 		return
+	if player.has_method("is_frozen_now") and bool(player.call("is_frozen_now")):
+		return
 	_fire_timer = maxf(_fire_timer - delta, 0.0)
 	if _fire_timer > 0.0:
 		return

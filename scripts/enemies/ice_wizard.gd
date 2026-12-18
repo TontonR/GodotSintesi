@@ -7,13 +7,14 @@ extends basic_wizard
 ##   * a pale cyan robe through `storm_robe.gdshader` with the hue window moved
 ##     to cyan, and pale blood,
 ##   * four floor marks (five in the second phase) that warn and then raise an
-##     ice spike: damage plus the shared `apply_slow()`,
-##   * a slow frost wave as filler that chills without much damage,
-##   * the repel nova, kept as it is but read in pale cyan,
-##   * no summons at all: no knights, no second wave and no 75 % damage cut.
+##     ice spike: damage only, spikes never freeze,
+##   * the unblockable frost nova, which damages and freezes anything its
+##     expanding ring reaches,
+##   * no summons at all and no projectile: no knights, no second wave, no
+##     75 % damage cut and no frost wave.
 ##
 ## Every attack is telegraphed and dodgeable: nothing here hurts on its own.
-## There is no freeze: the slow is the whole crowd control.
+## The nova is the only source of freeze.
 
 ## Cast that raises the spikes. The base enum only has BURST/FIRE/REPEL.
 const CAST_SPIKES := 7
@@ -62,11 +63,7 @@ func _init() -> void:
 	super()
 	music_theme = "boss"
 	blood_color = FROST_BLOOD
-	projectile_damage = 4.0
-	projectile_speed = 140.0
 	attack_impact_delay = 0.6
-	burst_count = 1
-	burst_spread_deg = 0.0
 	attack_cooldown = 2.3
 
 
@@ -110,10 +107,8 @@ func _pick_cast() -> void:
 	var r := randf()
 	if r < 0.3:
 		_pending_cast = CAST_NOVA
-	elif r < 0.65:
-		_pending_cast = CAST_SPIKES
 	else:
-		_pending_cast = Cast.BURST
+		_pending_cast = CAST_SPIKES
 	attack_animation = &"attack"
 
 
@@ -121,21 +116,14 @@ func _perform_attack() -> void:
 	match _pending_cast:
 		Cast.REPEL:
 			_repel_player()
-		CAST_SPIKES:
-			_spawn_spikes()
 		CAST_NOVA:
 			_spawn_nova()
 		_:
-			_shoot_burst()
-
-
-func _shoot_burst() -> void:
-	super()
-	_spawn_frost_burst(_get_projectile_spawn_position(), 12, 85.0, 0.4, 0.9, 90.0, 5.0)
+			_spawn_spikes()
 
 
 ## One mark under the player and the rest to its sides, all grounded and clamped
-## inside the hall. `IceSpikes` owns the warning, the damage and the slow.
+## inside the hall. `IceSpikes` owns the warning and the damage (never freeze).
 func _spawn_spikes() -> void:
 	if not is_instance_valid(_player):
 		return

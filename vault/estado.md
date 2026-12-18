@@ -55,6 +55,7 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-18 | T-0195 | Hielo: fuera proyectil `frost_wave`, pinchos solo daño, freeze bloquea ataque y reduce el salto un 95 %; la nova congela en su radio. Rama `fix/boss-hielo-ajustes`, sin F5 |
 | 2026-12-18 | T-0193 | Contador `DAY 1` / `DÍA 1` en el HUD (`UILayer/DayLabel`) con `DayNightCycle.current_day()` y señal `day_changed`. Sin F5 |
 | 2026-12-16 | T-0183 | Césped de la receta `fireflies` movido a `swaying_grass.gd` (`SwayingGrass`): en todo el mapa, día y noche, z 0, se aparta/aplasta al pasar el jugador; `fireflies.gd` limpio. Sin F5 |
 | 2026-12-16 | T-0184 | Mago eléctrico: portado `lightning.strike` (nubes, líder, triple rayo, chispas, quemadura) en `SpriteFusionLightning` y nuevo `LightningStrike`; fuera el beam horizontal (`electric_beam.gd` borrado y `SpriteFusionEnergy` solo `charge`). Pulido: nube centrada a escala de la receta, rayos con horquillas y trazo grueso, partículas propias, `impact` en cada rayo, aviso de 0.2 s con el rayo visual naciendo con el aro y flash de ceguera reforzado (strike y shock); cadena visible durante el aviso antes del daño y nube en 4 capas sin cortes. Sin F5 |

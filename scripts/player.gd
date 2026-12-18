@@ -91,6 +91,8 @@ var _slow_timer: float = 0.0
 # out. Attacks deal +40 % while frozen.
 const FREEZE_JUMPS_MIN := 2
 const FREEZE_JUMPS_MAX := 5
+## Fraction of jump velocity kept while frozen: the knight hops inside the block.
+const FREEZE_JUMP_FACTOR := 0.05
 var _frozen: bool = false
 var _freeze_hits: int = 0
 var _freeze_hits_max: int = 0
@@ -607,7 +609,7 @@ func _physics_process(delta: float) -> void:
 			_coyote_timer = maxf(_coyote_timer - delta, 0.0)
 
 		if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
-			velocity.y = jump_velocity * _jump_bonus_factor
+			velocity.y = jump_velocity * _jump_bonus_factor * (FREEZE_JUMP_FACTOR if _frozen else 1.0)
 			_jump_buffer_timer = 0.0
 			_coyote_timer = 0.0
 			_dust_at(_feet_offset(), 4, 0.7)
@@ -650,7 +652,7 @@ func _physics_process(delta: float) -> void:
 # COMBAT AND DAMAGE
 # ==============================================================================
 func _try_attack() -> void:
-	if _is_dead or _is_attacking:
+	if _is_dead or _is_attacking or _frozen:
 		return
 	# Combo passive hook (projectiles, empowered hits...).
 	if passives:
@@ -717,6 +719,10 @@ func is_attacking_now() -> bool:
 
 func is_running_now() -> bool:
 	return _is_running
+
+
+func is_frozen_now() -> bool:
+	return _frozen
 
 
 func hurt_rect() -> Rect2:
@@ -1103,10 +1109,11 @@ func apply_slow(multiplier: float, seconds: float) -> void:
 	_slow_timer = maxf(_slow_timer, seconds)
 
 
-## Ice freeze (Sprite Fusion freeze): locks horizontal movement until the
-## player shatters the shell with jumps. The shell holds forever (no timer)
-## and the number of jumps is rolled from 2-5 unless `hits` is given. While
-## frozen, incoming damage is increased by 40 %.
+## Ice freeze (Sprite Fusion freeze): locks horizontal movement and attacks
+## until the player shatters the shell with jumps. The shell holds forever
+## (no timer) and the number of jumps is rolled from 2-5 unless `hits` is
+## given; while frozen every jump keeps only 5 % of its force. Frozen targets
+## take 40 % more damage.
 func apply_freeze(_seconds: float = 0.0, hits: int = 0) -> void:
 	if _frozen:
 		return

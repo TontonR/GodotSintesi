@@ -366,28 +366,30 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Who**: `scenes/enemies/ice_wizard.tscn` / `scripts/enemies/ice_wizard.gd`
   (`ice_wizard`), inheriting `bad_faith_wizard`. A **Snow** castle picks it.
 - **Inherited untouched**: HP 750, phase break, teleport, portal/save, the cyan repel nova.
-- **No summons**: no knights, no 75 % cut, `Cast.FIRE` cannot come out.
+- **No summons, no projectile**: no knights, no second wave, no 75 % cut and no frost wave.
+  The only casts are the spikes, the nova and the inherited repel.
 - **Pale cyan robe**: `storm_robe.gdshader` with the destination window at `0.48–0.55`.
   Blood (0.8, 0.95, 1.0).
 - **Ice spikes (main attack)** (`ice_spikes.gd`): 4 floor marks (5 in phase 2), one under
   the player and the rest to the sides, clamped to the hall. 0.75 s warning (0.65 in phase
-  2), then spike crystals stay up (Sprite Fusion `ice.ts` `spikes`): **9 damage** and
-  `apply_freeze()` if the player's feet (`_feet_offset`) are on a spike base (2026-12-15,
-  T-0173: the old check used the body origin ~27 px above the floor and never hit).
-  Walking out is the dodge; the toggle is the shared **Elemental boss effects** switch.
+  2), then spike crystals stay up (Sprite Fusion `ice.ts` `spikes`): **9 damage** if the
+  player's feet (`_feet_offset`) are on a spike base (2026-12-15, T-0173: the old check
+  used the body origin ~27 px above the floor and never hit). Spikes and their crystals
+  **never freeze** (T-0195). Walking out is the dodge; the drawing follows **Graphics
+  quality** (T-0190).
 - **Frost nova** (`ice_nova.gd`): charges ~0.8 s, then releases an expanding ring (reach
   200 px) from the arena floor under the boss (T-0173: was the body centre, 20 px up) that
-  snaps crystal clusters up along the ground. Anything caught inside the ring takes
+  snaps crystal clusters up along the ground. Anything inside the explosion radius takes
   **18 damage** + `apply_freeze()`; the hit is **unblockable** (bypasses guard and parry,
-  not i-frames). Cast ~30 % of the time.
-- **Frost wave** (`frost_wave.gd/.tscn`): crescent, 140 px/s, **4 damage** + `apply_freeze()`,
-  jumped over.
-- **Freeze** (`Player.apply_freeze()`, T-0173): locks horizontal movement until the ice
-  breaks; it never times out and every freeze rolls **2-5 jumps** (random), each jump
-  cracks the shell and the last one shatters it. Frozen targets take +40 % damage. The
-  shell (`player_freeze.gd` + `SpriteFusionIce` `freeze`) is built from the knight's
-  current sprite frame silhouette (alpha mask), follows the player and sits on its feet.
-- **Toggle**: the shared **Elemental boss effects** switch.
+  not i-frames). Cast ~30 % of the time; it is the only source of freeze.
+- **Freeze** (`Player.apply_freeze()`, T-0173/T-0195): locks horizontal movement **and
+  attacking** (melee and bow) until the ice breaks; it never times out and every freeze
+  rolls **2-5 jumps** (random). While frozen, jump velocity is reduced **95 %**
+  (`FREEZE_JUMP_FACTOR` 0.05) so the knight hops inside the block; each jump cracks the
+  shell and the last one shatters it. Frozen targets take +40 % damage. The shell
+  (`player_freeze.gd` + `SpriteFusionIce` `freeze`) is built from the knight's current
+  sprite frame silhouette (alpha mask), follows the player and sits on its feet.
+- **Quality**: drawn only in High graphics quality (T-0190).
 
 ## Wizard of the Void (cemetery variant, 2026-12-12, T-0165)
 
