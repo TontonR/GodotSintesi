@@ -337,6 +337,10 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Toggle**: Settings → video **Lightning effects** (`VfxSettings.lightning_enabled`,
   `[vfx] lightning`). With it off every attack keeps its damage and timing; the drawing
   and the screen flash go with it.
+- **Exclusive loot (2026-12-18, T-0199)**: `electric_wizard.tscn` has `item_drops` with
+  **Storm Capacitor** (`resources/condensador_tormenta.tres`) at **100 %**. It is a
+  `Boss`-quality passive: hits stick storm charges that fire fast bolts to nearby uncharged
+  enemies and chain once between nearby charges. Full rules in [`docs/passives.md`](passives.md).
 
 ## Wizard of the Embers (desert variant, 2026-12-12, T-0163)
 

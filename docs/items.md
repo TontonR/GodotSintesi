@@ -1,6 +1,13 @@
 # Items and inventory — catalog
 
-_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 2026-12-11 · 12 consumables + 46 passives, no skills, no weapons_
+_2026-10-14 · 2026-11-13 · 2026-11-17 · 2026-11-19 · 2026-12-04 · 2026-12-11 · 2026-12-18 · 12 consumables + 47 passives, no skills, no weapons_
+
+## Quality (2026-12-18, T-0199)
+
+- `Items.quality` accepts `Normal`, `Rare` and the new boss-exclusive **`Boss`**.
+- `Boss` has its own cyan (`Items.quality_color()`); the inventory preview (`ItemName`)
+  and the pickup tooltip paint the item name with it. Other qualities keep the theme colour.
+- `resources/condensador_tormenta.tres` (Storm Capacitor) is the first `Boss` item.
 
 ## Names and descriptions in EN/ES (2026-12-11, T-0166)
 
@@ -78,7 +85,7 @@ fields changed.
 | `teleport` | `assets/items/iconos/swirlW.png` |
 | `cadena_perpetua` | `assets/items/item1197.png` |
 
-## Passives dropped by enemies (27)
+## Passives dropped by enemies (28)
 
 Each enemy has its own `item_drops` table; see “Drops”.
 
@@ -152,6 +159,12 @@ Each enemy has its own `item_drops` table; see “Drops”.
 | Ashes of Suffering | `cenizas_sufrimiento` | 20 % attack/s (min 1 dps), 5 s, max 5 | Every hit applies a burn | assigned icon |
 | Sorrow | `pena` | +25 % special burn | Triggers above 3 normal burns, outside the limit | assigned icon |
 | Life Sentence | `cadena_perpetua` | 20 s armed | Burns next attacker; immobilizes if already burning | assigned icon |
+
+### Wizard of the Storm (1 passive, Boss exclusive)
+
+| Name | `.tres` | Stats | Passive / effect | State |
+| --- | --- | --- | --- | --- |
+| Storm Capacitor | `condensador_tormenta` | Quality `Boss`, drop 100 % | Hits stick a storm charge (6 s, one per enemy). Every 1.5 s each charge fires a fast bolt (50 % of attack, 30 m/s) at the nearest uncharged enemy within 12 m; the hit leaves another charge. A new charge within 10 m forms a chain once: each charged enemy takes 20 % of attack, doubled (40 %) while charged. Ranges in metres (16 px = 1 m) | assigned icon (`iconos/lightningW.png`) |
 
 ## Other passives (19)
 
@@ -235,7 +248,7 @@ All are unique and none repeats an icon already used by another `.tres`.
 
 ## Base fields (`Items`)
 
-`id`, `item_name`, `description` (multiline), `icon`, `quality` (`Normal` / `Rare`),
+`id`, `item_name`, `description` (multiline), `icon`, `quality` (`Normal` / `Rare` / `Boss`),
 `max_stack` 99, `value`. Consumables add `heal_amount`, `stamina_amount` and `duration`.
 
 ## Pending

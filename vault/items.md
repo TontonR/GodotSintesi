@@ -1,6 +1,6 @@
 # Items — catálogo, drops y estado
 
-_2026-11-13 · actualizado 2026-12-04 · generado desde `resources/*.tres` y los `item_drops` de `scenes/enemies/*.tscn` · **58 objetos** (12 consumibles + 46 pasivas)
+_2026-11-13 · actualizado 2026-12-18 · generado desde `resources/*.tres` y los `item_drops` de `scenes/enemies/*.tscn` · **59 objetos** (12 consumibles + 47 pasivas)
 
 Catálogo vivo de objetos. Cada fila enlaza a su ficha en [`items/`](items/) y cada drop al enemigo que lo suelta en [`enemies/`](enemies/). La verdad técnica está en [`docs/items.md`](../docs/items.md), [`docs/passives.md`](../docs/passives.md) y [`docs/loot.md`](../docs/loot.md); si este catálogo contradice al código, gana el código.
 
@@ -15,7 +15,7 @@ Catálogo vivo de objetos. Cada fila enlaza a su ficha en [`items/`](items/) y c
 | `por revisar` | Terminado, pendiente de F5 o de revisión de otro agente. |
 | `listo` | Verificado en el juego y con textura final. |
 
-> **Los 58 objetos están en `icono asignado`**: todos los `.tres` usan ya su `item###.png` (o pociones del pack) definitivo, aunque el arte todavía puede cambiar. `listo` exige además F5. Los 14 últimos son los de T-0054 (arco, esqueleto, fantasma y demonio), fusionados en `main` el 2026-12-04.
+> **Los 59 objetos están en `icono asignado`**: todos los `.tres` usan ya su `item###.png` (o pociones del pack) definitivo, aunque el arte todavía puede cambiar. `listo` exige además F5. El último es Storm Capacitor (T-0199, calidad `Boss`, drop del boss eléctrico); antes, los 14 de T-0054 (arco, esqueleto, fantasma y demonio).
 
 Dos tipos y ninguno más: **consumibles** (huecos 1/2/3) y **coleccionables** (una pasiva siempre activa o condicional, fuera del inventario). En las tablas aparecen como `Consumible` y `Pasiva` (nombre del código); el nombre de diseño del segundo es *coleccionable*. **No hay armas ni skills.**
 
@@ -44,6 +44,7 @@ Dos tipos y ninguno más: **consumibles** (huecos 1/2/3) y **coleccionables** (u
 | **Greed** | Pasiva | `Normal` | — (sin drop) | `items/item169.png` | `icono asignado` | [codicia](items/codicia.md) |
 | **Iron Pendant** | Pasiva | `Normal` | [Orco](enemies/orco.md) · 10 % | `items/item890.png` | `en proceso` | [colgante_hierro](items/colgante_hierro.md) |
 | **Wolf Fang** | Pasiva | `Normal` | [Lobo](enemies/lobo.md) · 10 % | `items/iconos/Icon34.png` | `icono asignado` | [colmillo_lobo](items/colmillo_lobo.md) |
+| **Storm Capacitor** | Pasiva | `Boss` | [Wizard of the Storm](enemies.md) · 100 % | `items/iconos/lightningW.png` | `icono asignado` | [condensador_tormenta](items/condensador_tormenta.md) |
 | **Iron Heart** | Pasiva | `Normal` | — (sin drop) | `items/item199.png` | `icono asignado` | [corazon_hierro](items/corazon_hierro.md) |
 | **Mucus Essence** | Pasiva | `Rare` | [Slime](enemies/slime.md) · 2 % | `items/item1122.png` | `icono asignado` | [corazon_mucosil](items/corazon_mucosil.md) |
 | **Perfect Healing Potion** | Consumible | `Normal` | — (sin drop) | `potions/potion158.png` | `icono asignado` | [elixir_vida](items/elixir_vida.md) |
@@ -102,6 +103,7 @@ Dos tipos y ninguno más: **consumibles** (huecos 1/2/3) y **coleccionables** (u
 | [Arquero](enemies/arquero.md) | Basic Bow 10%, Hunter's Cloak 10%, Ranged Mastery 10%, Forest's Might 10% | **40 %** |
 | [Fantasma](enemies/fantasma.md) | Trickster's Codex 10%, Wandering Soul 10%, Cloak of Invisibility 10%, Teleport 10% | **40 %** |
 | [Demonio](enemies/demonio.md) | Ashes of Suffering 10%, Sorrow 10%, Life Sentence 10% | **30 %** |
+| **Wizard of the Storm** (boss eléctrico) | Storm Capacitor 100% | **100 %** |
 
 ## Cómo mantenerlo
 

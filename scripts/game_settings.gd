@@ -258,6 +258,11 @@ const TRANSLATIONS := {
 	],
 	"item.colmillo_lobo.name": ["Wolf Fang", "Colmillo de lobo"],
 	"item.colmillo_lobo.desc": ["Increases attack by 3.", "Aumenta el ataque en 3."],
+	"item.condensador_tormenta.name": ["Storm Capacitor", "Condensador de tormenta"],
+	"item.condensador_tormenta.desc": [
+		"Hits stick a storm charge to the enemy for 6 s. Every 1.5 s, each charge fires a fast bolt (50% of your attack) at the nearest uncharged enemy within 12 m; the hit leaves another charge. When a new charge forms within 10 m of others, a chain hits every charged enemy once for 20% of your attack, doubled on enemies with a charge.",
+		"Los golpes pegan una carga de tormenta al enemigo durante 6 s. Cada 1,5 s, cada carga dispara un proyectil veloz (50 % de tu ataque) al enemigo sin carga más cercano a 12 m; el impacto deja otra carga. Cuando nace una carga a 10 m o menos de otras, una cadena golpea una vez a cada enemigo con carga por un 20 % de tu ataque, el doble en enemigos con carga.",
+	],
 	"item.corazon_hierro.name": ["Iron Heart", "Corazón de hierro"],
 	"item.corazon_hierro.desc": [
 		"Increases your max health by 25 and heals you for the same amount.",

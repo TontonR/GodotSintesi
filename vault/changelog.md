@@ -2,6 +2,22 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Objeto exclusivo del boss eléctrico: Storm Capacitor (T-0199)
+
+- **Calidad nueva `Boss`** en `Items.quality` (`Normal` / `Rare` / `Boss`) con color cian
+  exclusivo (`Items.quality_color()`) pintado en el nombre del inventario y del tooltip.
+- **Storm Capacitor** (`resources/condensador_tormenta.tres`, icono provisional
+  `lightningW.png`, textos EN/ES): pasiva que suelta el Wizard of the Storm al 100 %.
+  `StormChargePassive` + `StormCharge` + `StormChargeBolt`: al golpear a un enemigo se le
+  pega una carga de 6 s (una por enemigo, se renueva); cada 1.5 s busca al enemigo sin
+  carga más cercano a 12 m y le dispara un proyectil a 30 m/s (50 % del ataque) que al
+  impactar deja otra carga; al nacer una carga a 10 m o menos de otras se forma una cadena
+  que golpea una vez (20 % del ataque, el doble con carga). Todas las medidas en metros
+  (1 m = 16 px). VFX con `SpriteFusionLightning` y respeto al ajuste de rayos.
+- `scenes/enemies/electric_wizard.tscn` gana `item_drops` con Storm Capacitor al 100 %;
+  `inventory.gd` lo añade al debug KP2. Docs (`passives`, `items`, `enemies`, `loot`) y
+  vault al día. Sin F5.
+
 ## 2026-12-16 — Mago eléctrico: cadena visible antes del daño y nube sin cortes (T-0184)
 
 - `chain_nodes.gd`: los arcos de la cadena se lanzan en `_ready()` con los aros y se ven

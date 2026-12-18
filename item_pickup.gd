@@ -287,8 +287,19 @@ func _refresh_tooltip_text() -> void:
 		return
 	if _tooltip_name != null and is_instance_valid(_tooltip_name):
 		_tooltip_name.text = item.localized_name()
+		_apply_quality_color(_tooltip_name)
 	if _tooltip_desc != null and is_instance_valid(_tooltip_desc):
 		_tooltip_desc.text = item.localized_description()
+
+## Boss items tint the tooltip name with the exclusive quality colour.
+func _apply_quality_color(label: Label) -> void:
+	var color := Color.TRANSPARENT
+	if item != null:
+		color = item.quality_color()
+	if color.a > 0.0:
+		label.add_theme_color_override("font_color", color)
+	else:
+		label.remove_theme_color_override("font_color")
 
 ## Searches the real ground at spawn time. An item born inside the floor or a
 ## crate is lifted to the surface above it; settling at once when the item is

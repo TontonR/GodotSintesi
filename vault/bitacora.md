@@ -2296,3 +2296,15 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   (20/26/34/30, ±620 px) con culling de lo que queda fuera de cámara; fuera el
   rectángulo plano que la cortaba en vertical.
 - Docs (`fx`, `enemies`) y vault al día. Rama `feat/mago-electrico-relampago`. Sin F5.
+
+## 2026-12-18 · `buffy` · Objeto exclusivo del boss eléctrico: Storm Capacitor (T-0199)
+
+- Nueva pasiva `StormChargePassive` + `StormCharge` + `StormChargeBolt` y recurso
+  `resources/condensador_tormenta.tres`: cargas especiales que se pegan al enemigo
+  golpeado, buscan al enemigo sin carga más cercano a 12 m, disparan un proyectil a
+  30 m/s (50 % del ataque) que deja otra carga y forman una cadena al nacer cerca de
+  otras cargas (20 % del ataque una vez, el doble con carga). Medidas en metros (16 px).
+- Calidad nueva `Boss` en `Items.quality` con color cian en inventario y tooltip;
+  `electric_wizard.tscn` suelta Storm Capacitor al 100 %; debug KP2; textos EN/ES.
+- Docs (`passives`, `items`, `enemies`, `loot`) y vault al día. Rama
+  `feat/objeto-boss-electricidad`; se integrará en `fusion/test-ruben` al acabar. Sin F5.
