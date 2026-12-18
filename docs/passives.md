@@ -172,7 +172,7 @@ from the poison boss (100 %, filtered out if already owned).
 
 ### Neutral (19, no drop assigned yet)
 
-They are in the debug list (`KP2`) and can be added to any `item_drops`.
+They are in the debug item picker (`KP .`) and can be added to any `item_drops`.
 
 | Passive | Effect |
 |---|---|
@@ -200,8 +200,8 @@ They are in the debug list (`KP2`) and can be added to any `item_drops`.
 
 1. New script if the effect is new (extend `PassiveItems`, override the hook).
 2. New `.tres` with `passive_id`, text, icon and quality (`Normal`, `Rare` or `Boss`).
-3. Add it to an enemy's `item_drops` (`LootEntry` with its `drop_chance`) or to the debug
-   list `_DEBUG_PASSIVES` in `scenes/inventory/inventory.gd`.
+3. Add it to an enemy's `item_drops` (`LootEntry` with its `drop_chance`). The debug item
+   picker (`KP .`) lists every `.tres` in `resources/` by itself.
 4. If it has art state or timers, reset them in `on_equip` and clean them in `on_unequip`.
 
 ## Traps

@@ -192,8 +192,9 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
   saves `[debug] tools` and   `DebugTools` reacts live (`_set_active`): on builds the notice
   and listens, off frees the notice and resets `Engine.time_scale`. It ships off, so the
   notice still cannot appear by accident. The same flag arms the inventory item cheats
-  (`KP 1` consumable, `KP 2` passive, `KP /` clear, T-0140), which used to be a separate
-  `DEBUG_TOOLS` constant stuck at `false`.
+  (`KP .` opens the item picker, `KP /` clear, T-0140/T-0206), which used to be a separate
+  `DEBUG_TOOLS` constant stuck at `false`. The picker reuses the inventory slot button and
+  `ScreenWindow`/`SectionTitle` variations of `game_theme.tres`.
 
 ## New Game: corte exacto con el menú (2026-11-27, T-0112)
 
