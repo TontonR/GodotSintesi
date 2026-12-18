@@ -55,6 +55,7 @@ _Actualizado 2026-12-17 por integración de T-0183 y T-0184 en `main`_
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-18 | T-0198 | Hielo: orbe lento azul con estela y trayectoria (recolor del orbe brillante de veneno), congela al impactar y vuelve a la rotación del mago. Rama `fix/boss-hielo-ajustes`, sin F5 |
 | 2026-12-18 | T-0196 | Hielo: cristales en el mapa como el charco de veneno; congelan al salir y después solo hacen daño. Rama `fix/boss-hielo-ajustes`, sin F5 |
 | 2026-12-18 | T-0195 | Hielo: fuera proyectil `frost_wave`, pinchos solo daño, freeze bloquea ataque y reduce el salto un 95 %; la nova congela en su radio. Rama `fix/boss-hielo-ajustes`, sin F5 |
 | 2026-12-18 | T-0193 | Contador `DAY 1` / `DÍA 1` en el HUD (`UILayer/DayLabel`) con `DayNightCycle.current_day()` y señal `day_changed`. Sin F5 |

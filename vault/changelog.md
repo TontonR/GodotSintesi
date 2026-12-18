@@ -2,6 +2,16 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Hielo: orbe lento azul con estela y trayectoria (T-0198)
+
+- `frost_orb.gd/.tscn`: proyectil azul recolor del orbe brillante de `poison_orb`
+  (píxeles + halo, estela de partículas y línea `Line2D` de trayectoria), vuelo recto a
+  140 px/s, 4 de daño y `apply_freeze()` al impactar; 3,5 s de vida, guardia/parry/golpes
+  lo rompen.
+- `ice_wizard.gd/.tscn`: vuelve `projectile = frost_orb.tscn` (un orbe por disparo);
+  rotación cristales ~35 %, orbe ~20 %, nova ~25 %, pinchos el resto. `frost_wave` sigue
+  fuera. Docs (`enemies`, `fx`, `boss-fx-audit`) y vault al día. Sin F5.
+
 ## 2026-12-18 — Hielo: cristales en el mapa con congelación al salir (T-0196)
 
 - `ice_crystal.gd`: clúster estilo charco de veneno (runa de 1.1 s, `SpriteFusionIce`

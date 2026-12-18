@@ -2326,3 +2326,16 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   el suelo bajo el jugador con `_ground_y_at()`.
 - Docs (`enemies`, `fx`, `boss-fx-audit`) y vault al día. Rama `fix/boss-hielo-ajustes`.
   Sin F5.
+
+## 2026-12-18 · `opencode` · Hielo: orbe lento azul con estela y trayectoria (T-0198)
+
+- Petición de Ruben: cambiar el proyectil lento que congela para que deje trayectoria y
+  sea prácticamente un recolor del proyectil brillante del mago de veneno, pero azul y lento.
+- `scripts/enemies/frost_orb.gd` + `scenes/enemies/frost_orb.tscn`: `FrostOrb`, recolor
+  azul del orbe de píxeles con halo de `poison_orb` (`CORE`/`BODY`/`RIM`), estela
+  `CPUParticles2D` azul y `Line2D` de trayectoria; vuelo recto lento (140 px/s), 4 de daño
+  + `apply_freeze()` al impactar, se destruye con golpes/guardia/parry y caduca a los 3,5 s.
+- `scripts/enemies/ice_wizard.gd` + `scenes/enemies/ice_wizard.tscn`: vuelve `projectile`
+  (un orbe, `burst_count = 1`, `burst_spread_deg = 0`) a la rotación (~20 %; cristales ~35 %,
+  nova ~25 %, pinchos resto); `frost_wave` sigue borrado.
+- Docs (`enemies`, `fx`, `boss-fx-audit`) y vault al día. Rama `fix/boss-hielo-ajustes`. Sin F5.

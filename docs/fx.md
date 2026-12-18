@@ -569,3 +569,15 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
 - `ice_wizard.gd`: nuevo cast `CAST_CRYSTAL` (~40 %, nova ~30 %, pinchos el resto);
   `_spawn_crystal()` lo coloca en el suelo bajo el jugador como el charco de veneno.
 - `--check-only` y probe headless no ejecutados en esta tarea; sin F5.
+
+## Hielo: orbe lento azul con estela y trayectoria (2026-12-18, T-0198)
+
+- `frost_orb.gd/.tscn`: `FrostOrb` recolor azul del orbe de píxeles con halo de
+  `poison_orb.gd` (paleta `CORE`/`BODY`/`RIM`/`TRAIL` azul), con estela
+  `CPUParticles2D` azul y línea `Line2D` de trayectoria. Vuelo recto lento a 140 px/s,
+  **4 de daño** + `apply_freeze()` al impactar; guardia, parry y golpes del jugador lo
+  rompen y caduca a los 3,5 s. El dibujo y la estela respetan el toggle elemental.
+- `ice_wizard.gd/.tscn`: vuelve `projectile = frost_orb.tscn` (un solo orbe por disparo,
+  `burst_count = 1`, `burst_spread_deg = 0`). Rotación: cristales ~35 %, orbe ~20 %,
+  nova ~25 %, pinchos el resto (~20 %), más el repel heredado. `frost_wave` sigue borrado.
+- Sin comandos de Godot ni F5 en esta tarea.

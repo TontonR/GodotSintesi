@@ -366,12 +366,18 @@ again, together with the skeleton. To remove one, delete its scene from that bio
 - **Who**: `scenes/enemies/ice_wizard.tscn` / `scripts/enemies/ice_wizard.gd`
   (`ice_wizard`), inheriting `bad_faith_wizard`. A **Snow** castle picks it.
 - **Inherited untouched**: HP 750, phase break, teleport, portal/save, the cyan repel nova.
-- **No summons, no projectile**: no knights, no second wave, no 75 % cut and no frost wave.
-  The only casts are the crystals, the spikes, the nova and the inherited repel.
+- **No summons**: no knights, no second wave, no 75 % cut and no dark fire column.
+  The casts are the crystals, the frost orb, the spikes, the nova and the inherited repel.
 - **Pale cyan robe**: `storm_robe.gdshader` with the destination window at `0.48–0.55`.
   Blood (0.8, 0.95, 1.0).
+- **Frost orb** (`scenes/enemies/frost_orb.tscn` / `scripts/enemies/frost_orb.gd`,
+  `FrostOrb`, T-0198): straight slow projectile at **140 px/s**, a blue recolor of the
+  poison wizard's glowing pixel orb with halo, blue particle trail and a `Line2D`
+  trajectory behind it. On hit it applies `apply_freeze()` and **4 damage** through
+  `take_damage_from`; guard, parry and player hits destroy it, and it fades after 3.5 s.
+  Cast **~20 %** of the time (`orb_chance`). The old `frost_wave` crescent stays deleted.
 - **Crystal clusters** (`ice_crystal.gd`, T-0196): dropped on the player's spot like the
-  poison wizard's puddles, one cast ~40 % of the time. A floor rune warns for 1.1 s, then a
+  poison wizard's puddles, one cast **~35 %** of the time. A floor rune warns for 1.1 s, then a
   Sprite Fusion `ice.ts` `crystals` cluster erupts and stays 3 s. Anyone standing on it when
   it erupts gets `apply_freeze()`; afterward contact only deals **2 damage per 0.5 s**
   (`take_damage_from`, guard/parry count). Max **3** alive (`max_crystals`), oldest closes
@@ -387,8 +393,8 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   200 px) from the arena floor under the boss (T-0173: was the body centre, 20 px up) that
   snaps crystal clusters up along the ground. Anything inside the explosion radius takes
   **18 damage** + `apply_freeze()`; the hit is **unblockable** (bypasses guard and parry,
-  not i-frames). Cast ~30 % of the time; the nova and a crystal's eruption are the freeze
-  sources.
+  not i-frames). Cast **~25 %** of the time; the nova, a crystal's eruption and the frost
+  orb are the freeze sources, and spikes take the remaining ~20 %.
 - **Freeze** (`Player.apply_freeze()`, T-0173/T-0195): locks horizontal movement **and
   attacking** (melee and bow) until the ice breaks; it never times out and every freeze
   rolls **2-5 jumps** (random). While frozen, jump velocity is reduced **95 %**

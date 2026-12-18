@@ -57,6 +57,9 @@ their hazards). For each effect: whether it is a port of a Sprite Fusion recipe
   has no projectile.
 - `poison_orb.gd` — custom pixel orb (poison palette) plus green trajectory
   line; `poison.ts` has no projectile.
+- `frost_orb.gd` (T-0198) — custom pixel orb (blue recolor of `poison_orb`'s
+  glowing orb) plus blue particle trail and trajectory line; `ice.ts` has no
+  projectile.
 - `poison_cloud.gd` — custom gas lobes for the small orb burst; the big orb's
   6 s cloud uses `SpriteFusionPoison.play_cloud()` (the recipe's `cloud` kind)
   and hides the lobes with `draw_gas = false`. `PoisonBurst` (expanding ring

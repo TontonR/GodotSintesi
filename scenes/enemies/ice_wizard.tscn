@@ -1,10 +1,12 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/bad_faith_wizard.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/enemies/ice_wizard.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/frost_orb.tscn" id="3_orb"]
 
 [node name="IceWizard" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+projectile = ExtResource("3_orb")
 summon_scene = null
 summon_portal_scene = null
 fire_column_scene = null

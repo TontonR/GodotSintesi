@@ -11,13 +11,15 @@ extends basic_wizard
 ##   * telegraphed crystal clusters dropped on the player like the poison
 ##     wizard's puddles: their eruption freezes whoever stands on the spot,
 ##     then the crystals only deal contact damage,
+##   * a slow blue frost orb (a recolor of the poison wizard's glowing orb)
+##     that leaves a particle trail and a trajectory line and freezes on hit,
 ##   * the unblockable frost nova, which damages and freezes anything its
 ##     expanding ring reaches,
-##   * no summons at all and no projectile: no knights, no second wave, no
-##     75 % damage cut and no frost wave.
+##   * no summons at all: no knights, no second wave, no 75 % damage cut and
+##     no frost wave.
 ##
 ## Every attack is telegraphed and dodgeable: nothing here hurts on its own.
-## Only the nova and a crystal's eruption freeze.
+## Only the nova, a crystal's eruption and the frost orb freeze.
 
 ## Cast that raises the spikes. The base enum only has BURST/FIRE/REPEL.
 const CAST_SPIKES := 7
@@ -64,14 +66,18 @@ const ICE_DEEP := Color(0.25, 0.65, 0.95)
 ## px between two marks.
 @export var spike_spacing: float = 74.0
 
+@export_group("Frost orb")
+## Chance a normal roll throws the slow freezing frost orb.
+@export var orb_chance: float = 0.2
+
 @export_group("Crystals")
 ## Crystal clusters that may be alive at once; the oldest shatters early when
 ## a fourth one would spawn.
 @export var max_crystals: int = 3
 ## Chance a normal roll drops a crystal cluster on the player.
-@export var crystal_chance: float = 0.4
+@export var crystal_chance: float = 0.35
 ## Chance a normal roll releases the frost nova.
-@export var nova_chance: float = 0.3
+@export var nova_chance: float = 0.25
 ## Damage of one contact tick of a crystal cluster.
 @export var crystal_damage: int = 2
 
@@ -84,7 +90,11 @@ func _init() -> void:
 	super()
 	music_theme = "boss"
 	blood_color = FROST_BLOOD
+	projectile_damage = 4.0
+	projectile_speed = 140.0
 	attack_impact_delay = 0.6
+	burst_count = 1
+	burst_spread_deg = 0.0
 	attack_cooldown = 2.3
 
 
@@ -128,7 +138,9 @@ func _pick_cast() -> void:
 	var r := randf()
 	if r < crystal_chance:
 		_pending_cast = CAST_CRYSTAL
-	elif r < crystal_chance + nova_chance:
+	elif r < crystal_chance + orb_chance:
+		_pending_cast = Cast.BURST
+	elif r < crystal_chance + orb_chance + nova_chance:
 		_pending_cast = CAST_NOVA
 	else:
 		_pending_cast = CAST_SPIKES
@@ -143,8 +155,16 @@ func _perform_attack() -> void:
 			_spawn_crystal()
 		CAST_NOVA:
 			_spawn_nova()
+		Cast.BURST:
+			_shoot_burst()
 		_:
 			_spawn_spikes()
+
+
+## One straight slow frost orb from the staff; the base fires `projectile`.
+func _shoot_burst() -> void:
+	super()
+	_spawn_frost_burst(_get_projectile_spawn_position(), 12, 85.0, 0.4, 0.9, 90.0, 5.0)
 
 
 ## Marks the player's spot and drops a crystal cluster there, on the hall
