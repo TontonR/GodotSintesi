@@ -36,7 +36,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
   [`docs/loot.md`](loot.md).
 - Difficulty: `health_multiplier` 1.35 and `attack_multiplier` 1.25 are applied in
   `_ready()`, after the children's `_init()` and the scene overrides.
-- **Global spawn difficulty (2026-12-03, T-0128; exponential and uncapped since 2026-12-18, T-0194/T-0196):** `EnemyBase.difficulty_for(meters, days, night)` returns `1.06^(meters/1000) × 1.25^days × (1.15 if night else 1)`, with **no cap**. `_ready()` freezes it in `difficulty_multiplier` and multiplies health and attack; speed and loot are untouched. Enemies already alive never rescale. Distance comes from `WorldGenerator.meters_at(global_position.x)`, days from `DayNightCycle.days_elapsed()`; outside `game.tscn` it falls back to 1.0. Enemy count per chunk also grows with the distance part of this difficulty (`WorldSpawns.enemy_count_multiplier`, no cap, T-0194/T-0196). The debug overlay shows the current `diff X.XXx`.
+- **Global spawn difficulty (2026-12-03, T-0128; exponential-ish, no cap since 2026-12-18, T-0210):** `EnemyBase.difficulty_for(meters, days, night)` returns `exp(km / 30) × (1 + 0.06 × days) × (1.15 if night else 1)`, **with no cap**. It stays near ×1 until ~30 km and becomes very noticeable from there. `_ready()` freezes it in `difficulty_multiplier` and multiplies health and attack; speed and loot are untouched. Enemies already alive never rescale. Distance comes from `WorldGenerator.meters_at(global_position.x)`, days from `DayNightCycle.days_elapsed()`; outside `game.tscn` it falls back to 1.0. Enemy count per chunk is separate and **linear with its own cap** (`WorldSpawns.enemy_count_multiplier`: from ×0.5, +0.05 per chunk, ×10.0 cap; T-0210). The debug overlay shows the current `diff X.XXx`.
 - `take_damage(amount, critical = false)` announces criticals to `fx.enemy_hit()`. Any
   override (skeleton) must repeat that signature and pass `critical` to `super`, or the
   scene won't parse.
@@ -45,7 +45,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 
 ## Grabs (2026-12-16)
 
-`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on.
+`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on. Since T-0208 the four grabbers (orc, skeleton, viking, slime) roll **`grab_chance = 0.15`** (15 % per attack opportunity), down from 0.3–0.35; the first 3.2 s (`grab_cooldown × 0.4`) never grab, so a fight cannot open with a QTE.
 
 | Enemy | Move | Escape (`GrabPrompt.Kind`) | Failing |
 |---|---|---|---|
@@ -312,9 +312,9 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   animation (and its summons die with it).
 - **Exclusive loot (2026-12-18, T-0202)**: `poison_wizard.tscn` has `item_drops` with
   **Venom Bloom** (`resources/venom_bloom.tres`) at **100 %**. A `Boss`-quality passive:
-  when the stab (third combo hit) damages an enemy, a wide poison fan (11.25 m, ±65°) goes
-  forward once per stab and poisons every enemy inside (4 dps, 4 s, no direct damage). Full
-  rules in [`docs/passives.md`](passives.md).
+  when the stab (third combo hit) starts, a wide poison fan (9 m, ±65°) goes forward once
+  per stab, hit or miss (T-0207), and poisons every enemy inside (4 dps, 4 s, no direct
+  damage). Full rules in [`docs/passives.md`](passives.md).
 
 ## Wizard of the Storm (red-forest variant, 2026-12-10, T-0161)
 
@@ -397,8 +397,10 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   damage and timing; the drawing and the screen flash go.
 - **Exclusive loot (2026-12-18, T-0199)**: `electric_wizard.tscn` has `item_drops` with
   **Storm Capacitor** (`resources/condensador_tormenta.tres`) at **100 %**. It is a
-  `Boss`-quality passive: hits stick storm charges that fire fast bolts to nearby uncharged
-  enemies and chain once between nearby charges. Full rules in [`docs/passives.md`](passives.md).
+  `Boss`-quality passive: hits stick storm charges that fire fast bolts every second to
+  nearby uncharged enemies (never to charged ones or to a target another bolt is flying
+  to) and form chains every second between nearby charges (T-0207). Full rules in
+  [`docs/passives.md`](passives.md).
 
 ## Wizard of the Embers (desert variant, 2026-12-12, T-0163)
 

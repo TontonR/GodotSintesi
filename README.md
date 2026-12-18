@@ -40,9 +40,9 @@ flag, T-0140). With the box unticked no shortcut nor the debug notice can appear
 |---|---|
 | `KP 4` / `KP 6` | Fast travel left / right (64 tiles), landing a few tiles above the ground |
 | `KP 5` | Toggle immortality |
-| `KP .` / `Ctrl+.` | Jump to the next castle door on the right (or, inside a castle, to the current floor's stairs door), landing on the ground beside it (the `F: enter` prompt then shows up) |
+| `KP .` | Open the debug item picker: click any item to get it (Esc or `KP .` closes) |
+| `Ctrl+.` | Jump to the next castle door on the right (or, inside a castle, to the current floor's stairs door), landing on the ground beside it (the `F: enter` prompt then shows up) |
 | `KP 7` / `KP 8` / `KP 9` | Game speed halved / reset to x1 / doubled (`Engine.time_scale`, no cap) |
-| `KP 1` / `KP 2` | Give a random consumable / a random passive |
 | `KP /` | Empty the inventory and the active passives |
 | `Apply T-0054 items` (on-screen button) | Clear inventory/passives and equip the 14 T-0054 items; also spawns the immortal `TrainingDummy` next to the spawn |
 

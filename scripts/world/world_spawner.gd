@@ -19,8 +19,8 @@ var enemy_spawn_margin_tiles: int = 2
 var enemy_safe_gap_tiles: int = 20
 var enemy_ramp_first_chunks: int = 2
 var enemy_ramp_first_multiplier: float = 0.5
-var enemy_ramp_per_chunk: float = 0.2
-var enemy_ramp_max_multiplier: float = 1.8
+var enemy_ramp_per_chunk: float = 0.05
+var enemy_ramp_max_multiplier: float = 10.0
 var coins_per_chunk: int = 2
 var coin_spawn_height: float = 40.0
 var crates_per_ruin: int = 2
@@ -394,7 +394,7 @@ func _enemy_count_multiplier(chunk_x: int) -> float:
 	if chunk_x < enemy_ramp_first_chunks:
 		return enemy_ramp_first_multiplier
 	var steps := float(chunk_x - enemy_ramp_first_chunks) + 1.0
-	return minf(1.0 + enemy_ramp_per_chunk * steps, enemy_ramp_max_multiplier)
+	return minf(enemy_ramp_first_multiplier + enemy_ramp_per_chunk * steps, enemy_ramp_max_multiplier)
 
 
 func _structure_allowed(structure: WorldStructure, biome: Biome, tile_x: int) -> bool:
