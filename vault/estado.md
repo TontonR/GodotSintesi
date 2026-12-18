@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-18 con T-0209 (FX de veneno de Venom Bloom según Sprite Fusion, sin marcador), T-0208 (QTE de agarre al 15 %), T-0207 (ajustes de Venom Bloom y Storm Capacitor), T-0206 (selector de objetos debug en KP .), T-0205 (dificultad lineal con topes), T-0204 (ajustes de hielo), T-0203 (lluvia cementerio), T-0202 (Venom Bloom) y el encaje del parry de T-0201 sobre T-0200, T-0199 y T-0198_
+_Actualizado 2026-12-18 con T-0210 (límites de dificultad aumentados), T-0209 (FX de veneno de Venom Bloom según Sprite Fusion, sin marcador), T-0208 (QTE de agarre al 15 %), T-0207 (ajustes de Venom Bloom y Storm Capacitor), T-0206 (selector de objetos debug en KP .), T-0205 (dificultad lineal con topes), T-0204 (ajustes de hielo), T-0203 (lluvia cementerio), T-0202 (Venom Bloom) y el encaje del parry de T-0201 sobre T-0200, T-0199 y T-0198_
 
 ## Ahora mismo
 
@@ -56,6 +56,7 @@ _Actualizado 2026-12-18 con T-0209 (FX de veneno de Venom Bloom según Sprite Fu
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2026-12-18 | T-0210 | Límites de dificultad aumentados: enemigos por trozo hasta ×10,0; salud/daño sin tope con factor de distancia `exp(km/30)` (perceptible a partir de ~30 km), días +6 % sin tope y noche ×1,15. Rama `feat/dificultad-limites-mas-altos`, sin F5 |
 | 2026-12-18 | T-0208 | QTE de agarre poco probable: `grab_chance` 0.35/0.3 → **0.15** en orc, esqueleto, slime y viking (15 % por oportunidad de ataque; enfriamiento de 8 s y 3.2 s iniciales sin cambios). Rama `feat/qte-raro`, sin F5 |
 | 2026-12-18 | T-0206 | Selector de objetos debug en `KP .`: `DebugItemPicker` en pausa con todos los `.tres` de `resources/` en rejilla, clic para dar consumible o pasiva y Esc/`KP .` para cerrar; fuera las claves aleatorias `KP 1`/`KP 2`; `Ctrl+.` conserva el salto al castillo. Rama `feat/debug-item-picker`, sin F5 |
 | 2026-12-18 | T-0201 | Encaje del parry al sprite del jugador (ajuste pedido por Ruben, cierre del trabajo de opencode): `SpriteFusionParry.size` 0.7, ancla `PARRY_FX_OFFSET (0, 2)` para parry/bloqueo/aviso y `PARRY!` a -26 del ancla; capturas con `tools/parry_shot.gd`. Sin F5 |

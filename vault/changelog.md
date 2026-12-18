@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 — Límites de dificultad aumentados (T-0210)
+
+- Cantidad de enemigos por trozo: tope de `enemy_ramp_max_multiplier` sube de ×2,0 a
+  **×10,0** (rampa lineal +0,05 por trozo desde ×0,5, alcanzado en el trozo 191,
+  ~48 km).
+- Salud/daño de enemigos: se quita el tope total. El factor de distancia pasa a
+  `exp(km / 30)` (cerca de ×1 hasta ~30 km, muy notable a partir de ahí); días
+  +6 % por día sin tope; noche ×1,15. Sin tope total.
+- `tools/progression_probe.gd` actualizado. Rama `feat/dificultad-limites-mas-altos`,
+  mergeada en `fusion/test-ruben`. Sin F5.
+
 ## 2026-12-18 — QTE de agarre raro (T-0208)
 
 - `grab_chance` 0.35 (orc) y 0.3 (skeleton, slime, viking) → **0.15** en los cuatro
