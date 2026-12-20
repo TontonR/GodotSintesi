@@ -45,7 +45,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 
 ## Grabs (2026-12-16 · 2026-12-18)
 
-`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on. Since T-0208 the four grabbers (orc, skeleton, viking, slime) roll **`grab_chance = 0.15`** (15 % per attack opportunity), down from 0.3–0.35; the first 3.2 s (`grab_cooldown × 0.4`) never grab, so a fight cannot open with a QTE.
+`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on. Since T-0208 the four grabbers rolled **`grab_chance = 0.15`**; on 2026-12-21 (T-0211, asked by Renzo) every grabber, bosses included, rolls **0.35** again, since the first attack is never a grab and two never come in a row; the first 3.2 s (`grab_cooldown × 0.4`) never grab either.
 
 | Enemy | Move | Escape (`GrabPrompt.Kind`) | Failing |
 |---|---|---|---|
@@ -68,7 +68,19 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 ## Finishers (2026-12-18)
 
 - `scripts/player_finisher.gd` (`PlayerFinisher`, child of the player). At or under `EnemyBase.finisher_health_ratio` (0.4; 0 = never, bosses and flying enemies) and within 64×40 px, a gold **Q** pulses over the enemy.
-- Q plays a 0.85 s scripted combo (one of 3 random swing orders; the enemy is lifted or staggered), then `finish_off()` kills it whatever the defence, with gold `FINISHED!`, shake, hitstop and +8 HP. Loot drops as usual.
+- Q plays the enemy's own scripted move (`EnemyBase.finisher_style`, 2026-12-21), then `finish_off(false)` kills it whatever the defence; the blow itself (`_strike`) shows blood, gold `FINISHED!`, shake, hitstop and +8 HP. Loot drops as usual.
+
+| Style | Enemy | Move (0.85-1.3 s) |
+|---|---|---|
+| `crush` | orc | cut at the knee (he kneels), jump, overhead blow: crushed flat |
+| `shatter` | skeleton | shield bash pushes it, spinning cut with ghosts: breaks apart |
+| `launch` | viking | axe clangs off, crouch, uppercut: flies spinning, dies on landing |
+| `burst` | slime | sword thrust in, it swells white and bursts; knight thrown back |
+| `slide` | werewolf | it leaps, knight slides under, turns, stabs up, slams it; ends past it |
+| `pin` | toad | knight jumps on its back, stabs down: flattened, poison burst |
+| `generic` | the rest | two swings and a thrust |
+
+- Knight motion is drawn with `player.hold_pose()` over his frames (`frame` holds one), the enemy's with its sprite (`_enemy()`), throws with `finisher_push()`; gold ghosts of the knight, sword arcs and sparks are drawn by the finisher. The knight is drawn over the enemy while it lasts (`Z_LIFT`).
 - During it the player takes no damage and cannot be grabbed; the enemy's AI is frozen (`begin_finisher()` / `end_finisher()`).
 - Look: the finishable enemy pulses red (`sprite.self_modulate`); the prompt is a round gold Q with a growing ring and `FINISH` over it. During the combo: cinema bars, zoom ×1.35, a flash on every swing, a white flash and 0.2 s of slow motion (×0.25, real time, after the parry hitstop) on the kill.
 - Check: the `finisher:` cases of `tools/grab_probe.gd`.

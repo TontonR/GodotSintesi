@@ -177,7 +177,9 @@ func _catch() -> void:
 	_prompt.setup(_target, prompt_kind)
 	_prompt.pressed.connect(_on_prompt_pressed)
 	_prompt.finished.connect(_on_prompt_finished)
-	get_tree().current_scene.add_child(_prompt)
+	# Probes and tools run without a current scene: the root holds it then.
+	var holder: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+	holder.add_child(_prompt)
 	_fx("shake", [1.6, 0.16])
 	_caught()
 

@@ -216,6 +216,8 @@ var _jump_buffer_timer: float = 0.0
 var _jump_was_pressed: bool = false
 var _facing_right: bool = true
 var _is_attacking: bool = false
+## Fraction of the walking speed kept while guarding (the shield stays ahead).
+@export_range(0.0, 1.0, 0.05) var guard_walk_scale: float = 0.35
 var _is_guarding: bool = false
 var _is_running: bool = false
 var _is_dead: bool = false
@@ -515,7 +517,14 @@ func _physics_process(delta: float) -> void:
 		_update_camera()
 		_motion.track(delta, _facing_right)
 		animated_sprite.speed_scale = 1.0
-		animated_sprite.play(_finisher.animation)
+		if _finisher.frame >= 0:
+			# A held drawing: that frame, standing still.
+			if animated_sprite.animation != _finisher.animation:
+				animated_sprite.animation = _finisher.animation
+			animated_sprite.frame = mini(_finisher.frame, animated_sprite.sprite_frames.get_frame_count(_finisher.animation) - 1)
+			animated_sprite.pause()
+		else:
+			animated_sprite.play(_finisher.animation)
 		return
 	if is_grabbed():
 		# Held by an enemy: no input at all, the prompt reads the keys.
@@ -589,7 +598,8 @@ func _physics_process(delta: float) -> void:
 	if _control_lock_timer > 0.0:
 		direction = 0.0
 	elif _is_guarding:
-		direction = 0.0
+		# Behind the shield the player still walks, slowly, without turning.
+		direction = raw_direction * guard_walk_scale
 	elif _is_attacking:
 		if (_facing_right and raw_direction < 0.0) or (not _facing_right and raw_direction > 0.0):
 			direction = 0.0
@@ -623,7 +633,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 
 	# Sprite and hitbox orientation
-	if not _is_attacking:
+	if not _is_attacking and not _is_guarding:
 		if direction > 0.0:
 			_facing_right = true
 		elif direction < 0.0:

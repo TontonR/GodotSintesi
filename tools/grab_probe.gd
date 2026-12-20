@@ -199,9 +199,9 @@ func _finishers() -> void:
 	var hurt: int = player.health
 	player.take_damage_from(30, orc.global_position, 0.0, 0.0, 0.0, orc)
 	_check("finisher: player is safe meanwhile", player.health == hurt)
-	await _frames(22)
-	_shot("finisher_swing")
 	await _frames(40)
+	_shot("finisher_swing")
+	await _frames(50)
 	_check("finisher: enemy dead", not is_instance_valid(orc) or orc._is_dead)
 	_check("finisher: healed (%d)" % player.health, player.health > 50)
 	_check("finisher: over, control back", not player.is_finishing())
@@ -209,6 +209,33 @@ func _finishers() -> void:
 	await _frames(20)
 	_check("finisher: zoom is back (%s)" % player.camera.zoom, player.camera.zoom.is_equal_approx(Vector2.ONE))
 	await _clear()
+
+	# Every enemy has its own move: each one ends dead, with the knight back.
+	for kind in ["skeleton", "viking", "slime", "werewolf", "mutant_toad", "archer"]:
+		var enemy := _spawn("res://scenes/enemies/%s.tscn" % kind)
+		enemy.global_position = player.global_position + Vector2(40, 0)
+		await _frames(20)
+		enemy.health = enemy.max_health * 0.3
+		# The werewolf runs passes: hold it still until Q is pressed.
+		enemy.set_physics_process(false)
+		enemy.global_position = player.global_position + Vector2(40, 0)
+		await _frames(2)
+		if player._finisher.target != enemy:
+			_check("finisher %s: prompt" % kind, false)
+			await _clear()
+			continue
+		await _key(KEY_Q)
+		enemy.set_physics_process(true)
+		var style: StringName = player._finisher._style
+		await _frames(45)
+		_shot("finisher_" + kind)
+		for _i in 120:
+			if not player.is_finishing():
+				break
+			await _frames(1)
+		_check("finisher %s (%s): dead" % [kind, style], not is_instance_valid(enemy) or enemy._is_dead)
+		_check("finisher %s: knight back" % kind, not player.is_finishing() and player._motion._held_goal.length() < 0.5)
+		await _clear()
 
 	var boss := _spawn("res://scenes/enemies/void_wizard.tscn")
 	boss.global_position = player.global_position + Vector2(40, 0)

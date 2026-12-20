@@ -82,6 +82,10 @@ const ITEM_PICKUP_SCENE: PackedScene = preload("res://item_pickup.tscn")
 ## Health ratio (0-1) at or under which the player can finish this enemy off
 ## with Q (`PlayerFinisher`); 0 = never (bosses).
 @export_range(0.0, 1.0, 0.05) var finisher_health_ratio: float = 0.4
+## Which scripted finisher `PlayerFinisher` plays on this enemy: generic,
+## crush (orc), shatter (skeleton), launch (viking), burst (slime), slide
+## (werewolf) or pin (toad).
+@export var finisher_style: StringName = &"generic"
 
 
 @export_group("Loot")
@@ -175,6 +179,8 @@ var _step_shape: CollisionShape2D
 var _grab: EnemyGrab
 ## True while the player is finishing this enemy off: no AI, no attacks.
 var _being_finished := false
+## One-off velocity the finisher gives the body (launched, knocked back).
+var _finisher_impulse := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -278,7 +284,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y += gravity * delta
 
 	if _being_finished:
-		velocity.x = 0.0
+		if _finisher_impulse != Vector2.ZERO:
+			velocity = _finisher_impulse
+			_finisher_impulse = Vector2.ZERO
+		elif is_on_floor():
+			velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 		move_and_slide()
 		return
 
@@ -825,14 +835,20 @@ func end_finisher() -> void:
 		sprite.play()
 
 
+## Finisher: throws the body (it flies with gravity and lands on the floor).
+func finisher_push(push: Vector2) -> void:
+	_finisher_impulse = push
+
+
 ## The last blow of the finisher: always lethal, whatever the defence.
-func finish_off() -> void:
+## `show_hit` false when the finisher already showed the blow itself.
+func finish_off(show_hit: bool = true) -> void:
 	if _is_dead:
 		return
 	var dealt := health
 	health = 0.0
 	var fx := _fx()
-	if fx:
+	if fx and show_hit:
 		fx.call("enemy_hit", global_position + Vector2(0.0, -20.0), dealt, true, blood_color, has_blood and not shatters, shatters, shatter_color)
 	_die()
 

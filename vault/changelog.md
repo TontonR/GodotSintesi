@@ -12,6 +12,10 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 - 2026-12-20: look tipo God of War (botones redondos dorados, viñeta roja, barras de cine,
   enemigo rojo cuando se puede rematar, cámara lenta en el golpe final). Agarres nuevos al 15 %
   como los de T-0208 (jefes 25 %). Debug: F1-F9 invocan enemigos, F8 debilita el más cercano.
+- 2026-12-21: agarres al 35 % (todos, también jefes). Remate propio por enemigo (orco aplastado,
+  esqueleto roto con giro, vikingo lanzado por los aires, slime que revienta, lobo con
+  deslizamiento por debajo, sapo aplastado desde encima). Andar despacio con el escudo (35 %).
+  Fix: el prompt del agarre ya no falla sin escena actual (probes).
 ## 2026-12-18 — Límites de dificultad aumentados (T-0210)
 
 - Cantidad de enemigos por trozo: tope de `enemy_ramp_max_multiplier` sube de ×2,0 a
