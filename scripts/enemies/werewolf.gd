@@ -95,7 +95,7 @@ func _init() -> void:
 	speed_movement = 75.0
 	idle_animation = &"idle"
 	move_animation = &"run"
-	grab_chance = 0.3
+	grab_chance = 0.15
 
 
 func _make_grab() -> EnemyGrab:

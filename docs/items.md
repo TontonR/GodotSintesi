@@ -165,13 +165,13 @@ Each enemy has its own `item_drops` table; see “Drops”.
 
 | Name | `.tres` | Stats | Passive / effect | State |
 | --- | --- | --- | --- | --- |
-| Storm Capacitor | `condensador_tormenta` | Quality `Boss`, drop 100 % | Hits stick a storm charge (6 s, one per enemy). Every 1.5 s each charge fires a fast bolt (50 % of attack, 30 m/s) at the nearest uncharged enemy within 12 m; the hit leaves another charge. A new charge within 10 m forms a chain once: each charged enemy takes 20 % of attack, doubled (40 %) while charged. Ranges in metres (16 px = 1 m) | assigned icon (`iconos/lightningW.png`) |
+| Storm Capacitor | `condensador_tormenta` | Quality `Boss`, drop 100 % | Hits stick a storm charge (6 s, one per enemy). Every 1 s each charge fires a fast bolt (50 % of attack, 30 m/s) at the nearest uncharged enemy within 12 m that no other bolt is flying to; bolts never target an enemy that already carries a charge, and the hit leaves another charge. Every 1 s, charges within 10 m of each other form chains: each charged enemy takes 20 % of attack, doubled (40 %) while charged. Ranges in metres (16 px = 1 m) | assigned icon (`iconos/lightningW.png`) |
 
 ### Wizard of the Rot (1 passive, Boss exclusive)
 
 | Name | `.tres` | Stats | Passive / effect | State |
 | --- | --- | --- | --- | --- |
-| Venom Bloom | `venom_bloom` | Quality `Boss`, drop 100 % | The stab (third combo hit), when it damages an enemy, releases a wide fan of poison forward: 11.25 m, ±65°, 11 particles, once per stab. Enemies inside get 4 poison/s for 4 s (no direct damage). Reach in metres (16 px = 1 m) | assigned icon (`iconos/poisonW.png`) |
+| Venom Bloom | `venom_bloom` | Quality `Boss`, drop 100 % | When the stab (third combo hit) starts, it releases a wide fan of poison forward: 9 m, ±65°, 11 particles, once per stab, hit or miss. Enemies inside get 4 poison/s for 4 s (no direct damage). Reach in metres (16 px = 1 m) | assigned icon (`iconos/poisonW.png`) |
 
 ## Other passives (19)
 
@@ -245,13 +245,14 @@ All are unique and none repeats an icon already used by another `.tres`.
 | Wandering Soul | `item1169` | Life Sentence | `item1197` |
 | Ashes of Suffering | `iconos/fireW` | Sorrow | `item1179` |
 
-## Debug (temporary, `scenes/inventory/inventory.gd`)
+## Debug (temporary, `scenes/inventory/inventory.gd` and `scenes/inventory/debug_item_picker.gd`)
 
 - **Switched back on 2026-12-04** (T-0140): the cheats obey **Ajustes → Debug tools** (`GameSettings.debug_tools`), the same flag as the numpad node, so there is no separate constant to flip. With the box unticked no key reaches the game.
-- When enabled: `KP /` empties inventory and passives; `KP 1` adds a random consumable; `KP 2` a random passive. A path that no longer exists is skipped with a `push_warning` instead of silently doing nothing.
+- Since 2026-12-18 (T-0206), **`KP .` opens the item picker** (`DebugItemPicker`): a paused overlay with every `Items` `.tres` in `resources/` (sorted by localized name, 8 columns, scrollable). Clicking an item gives it at once (`Inventory.debug_give_item()`) and keeps the picker open; Esc or `KP .` again closes it. The random `KP 1` / `KP 2` keys are gone.
+- `KP /` still empties inventory and passives. A path that no longer exists is skipped with a `push_warning` instead of silently doing nothing.
 - `DebugTools` adds the bottom-left button `Apply T-0054 items` (2026-11-19). It calls `Inventory.debug_apply_t0054_loadout()`: clears both lists and equips the 11 passives + 3 consumables from T-0054, so all 14 can be tested at once.
-- They are added directly (consumables to the 3 slots, passives to `PlayerPassives`); if the inventory is full, the item is discarded.
-- To remove it: delete `_handle_debug_key`, `_clear_debug_items`, `_give_debug_item`, the T-0054 arrays and `debug_apply_t0054_loadout`.
+- They are added directly (consumables to the 3 slots, passives to `PlayerPassives`); if all 3 slots are full, the picker shows `No free slot`.
+- To remove it: delete `_handle_debug_key`, `_clear_debug_items`, `debug_give_item`, the T-0054 arrays, `debug_apply_t0054_loadout` and `DebugItemPicker`.
 
 ## Base fields (`Items`)
 

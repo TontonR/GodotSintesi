@@ -1730,7 +1730,6 @@ Formato de entrada:
 
 - `SpriteFusionAmbient` detecta la transición intacta → aplastada (`_sand_destroyed`) por columna donde `_cover_at()` es verdadero y genera `SandGrain` (máx. 40) justo en la columna destruida. Sin emitir desde entidades ni fuera del desierto. Sin F5.
 
-
 ## 2026-12-04 · `fusion-ruben-forge` · Arena más densa/lenta, spawns y sangre por enemigo
 
 - Arena FX: 3 granos por columna (`SAND_GRAIN_MAX = 180`), `SAND_PRINT_LIFE = 18.0` y `SAND_PRINT_FADE = 8.0`.
@@ -2206,7 +2205,6 @@ Formato de entrada:
 - Ficheros: `scripts/enemies/`, `scenes/enemies/`, `scripts/structures/castle/dungeon_generator.gd`, `scripts/world/dungeon_layer.gd`, `scripts/debug_tools.gd`, `scripts/player.gd`, `scripts/collectables/`, `resources/`, `assets/items/`, `assets/vfx/spritefusion/`, `docs/*`, `vault/*`.
 - Verificado con `--check-only`; sin F5 (el `.png` nuevo de Mucus Potion se importa al abrir el editor).
 
-
 ## 2026-12-15 — `buffy` — T-0172 FX de bosses con Sprite Fusion
 Toca `scripts/fx/spritefusion_{ice,fire,embers}.gd`, `scripts/enemies/{ice_spikes,ice_nova,ice_wizard,fire_wizard,ember_puddle,ember_orb,basic_wizard,poison_wizard,poison_puddle,void_wizard}.gd`, `scripts/player_freeze.gd`, `assets/vfx/spritefusion/*.ts`, `docs/{fx,boss-fx-audit}.md` y vault. Commit en `fix/boss-vacio-agujero-jorge`.
 
@@ -2602,3 +2600,58 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `_apply_damage` con `attacker_position` y bloqueo por agarre; `fx.parry()` direccional
   con `text` opcional y hitstop del jugador. `enemy_grab.gd` adapta su llamada a `parry`.
 - Merge en `main` publicado. Sin F5.
+
+## 2026-12-18 · `buffy` · Dificultad lineal con topes (T-0205)
+
+- Elegidas por Ruben: cantidad de enemigos "Suave" (desde ×0.5, +0.05/trozo, tope ×2.0
+  en el trozo 31) y stats "A" (distancia `1+0.02/km` máx ×2.0; días `1+0.06/día` máx
+  ×1.40; noche ×1.15; tope total ×2.5).
+- `EnemyBase.difficulty_for()` lineal con topes; `WorldSpawns.enemy_count_multiplier()`
+  solo rampa lineal (fuera `1.06^km`); exports y `world_spawner.gd` al día; probe
+  `progression_probe.gd` actualizado; docs (`enemies`, `world`) y vault.
+- Sin F5.
+
+## 2026-12-18 · `buffy` · Selector de objetos debug en KP . (T-0206)
+
+- Petición de Ruben: que `KP .` abra un inventario para coger los objetos que quiera en
+  vez de uno aleatorio.
+- Nuevo `DebugItemPicker` (`scenes/inventory/debug_item_picker.gd`) con todos los objetos
+  de `resources/` en rejilla, pausa, clic para dar y Esc/`KP .` para cerrar.
+- `DebugTools` abre el selector con `KP .`; `Ctrl+.` sigue saltando al castillo.
+  `Inventory.debug_give_item()` sustituye a `_give_debug_item()` y se borran las claves
+  aleatorias `KP 1` / `KP 2`.
+- Docs (`items`, `player`, `ui`, `passives`, `README`), ticket T-0206, changelog y estado.
+  Rama `feat/debug-item-picker`, sin F5.
+
+## 2026-12-18 · `buffy` · Ajustes de Venom Bloom y Storm Capacitor (T-0207)
+
+- Petición de Ruben: Venom Bloom se activa siempre (no al golpear) con 20 % menos de
+  área; Storm Capacitor lanza proyectiles cada segundo sin apuntar a enemigos con carga,
+  y la cadena aparece cada segundo (prácticamente permanente).
+- `VenomBloomPassive`: abanico en `on_player_attack_started()` (toda estocada, acierte o
+  falle), alcance 11,25 → 9 m; fuera `_fan_used` y `on_player_melee_hit()`.
+- `StormChargePassive`: `fire_interval_seconds` 1.0; `chain_interval_seconds` 1.0 con
+  `_trigger_chains()` por grupos conexos; `_is_target_reserved()` con `bolt.target` para
+  no repetir objetivo en vuelo; impacto sin renovar carga si el objetivo ya la tiene.
+- Recursos, `game_settings.gd` EN/ES, docs (`passives`, `items`, `enemies`, `fx`) y vault.
+- Sin F5.
+
+## 2026-12-18 · `buffy` · QTE de agarre raro (T-0208)
+
+- Petición de Ruben: que los enemigos activen el QTE de agarre solo de vez en cuando
+  (10-20 %).
+- `orc.gd` 0.35 → 0.15; `skeleton.gd`, `slime.gd`, `viking.gd` 0.3 → 0.15.
+- Flujo de `EnemyGrab`, enfriamiento de 8 s y bloqueo inicial de 3.2 s sin cambios.
+  `docs/enemies.md`, ticket T-0208, changelog y estado. Rama `feat/qte-raro`, sin F5.
+
+## 2026-12-18 · `buffy` · FX de veneno de Venom Bloom según Sprite Fusion (T-0209)
+
+- Petición de Ruben: los FX de veneno son solo burbujas; acercarlos al de la página de
+  Sprite Fusion (sobre todo Venom Bloom) y quitar el marcador que indica adónde va el veneno.
+- Analizada la página y la receta MIT `assets/vfx/spritefusion/poison.ts`: gas tóxico
+  como humo (puffs en capas con ruido, crecimiento y oscurecimiento), burbujas con aro,
+  brillo y pop, gotas con gravedad, motas; 8 tonos y Bayer.
+- `PoisonFan` reescrito como canvas RGBA8 con esos elementos; fuera cuña, arco y
+  `PoisonBubbleTexture`. Sigue con 9 m, ±65°, 11 burbujas, 4 dps / 4 s y toggles de VFX.
+- Docs (`fx`, `passives`), vault (`items/venom_bloom`, ticket T-0209, changelog, estado).
+- Sin F5.

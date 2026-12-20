@@ -9,23 +9,24 @@ extends Node
 # trip left/right + a bit upward, to avoid getting stuck
 # inside a mountain while testing, 5 toggles player immortality, 3 jumps to the
 # next structure or dungeon door on the right, 0 to the next biome start and `.`
-# (numpad dot) to the next castle door, skipping ruins, tents and stalls; inside a
+# (numpad dot) opens the debug item picker: every item resource in a grid, so
+# any consumable or passive can be taken by hand (T-0206). Ctrl + `.` keeps
+# the castle jump: next castle door, skipping ruins, tents and stalls; inside a
 # castle it jumps to the stairs door of the current floor.
-# Every one of those also answers to Ctrl + the same digit on the top row
+# Every other key also answers to Ctrl + the same digit on the top row
 # (Ctrl+7 = KP7, and so on), so a keyboard without a numeric pad loses
 # nothing; the plain digits stay with the consumable slots. Ctrl+1 respawns
 # the training dummy and Ctrl+2 takes the player to the castle's top floor,
 # which is where the boss wizard really lives, so the whole fight (arena,
 # knights, black hole) can be tested instead of summoned into the open world.
-# Test items (KP1/KP2) remain in `scenes/inventory/inventory.gd`, which
-# belongs to the inventory; the bottom-left button applies the full T-0054
-# loadout and a harmless training dummy spawns near the start.
+# The bottom-left button applies the full T-0054 loadout and a harmless
+# training dummy spawns near the start.
 # The whole node is OFF unless `enabled` is ticked (T-0107): a normal run can
 # never show the notice nor read a numpad key. While it is on, the bottom-left
 # label shows the speed, immortality, the player position (pixels and tiles),
 # the chunk and the seed of the run, so a world can be reproduced from the
 # menu's seed dialog.
-# Grab and finisher testing (T-0205): F1-F4 spawn an orc, skeleton, viking or
+# Grab and finisher testing (T-0211): F1-F4 spawn an orc, skeleton, viking or
 # slime next to the player, F6 a werewolf, F7 a mutant toad, F9 a boss wizard,
 # and F8 leaves the closest enemy at 30 % health so the Q finisher shows.
 
@@ -33,7 +34,7 @@ const TILE_SIZE := 16
 ## Shared UI theme for the debug notice and the loadout button.
 const UI_THEME := preload("res://resources/ui/game_theme.tres")
 ## `_run_debug_action()` digit of the castle jump: no numpad digit was left, so
-## the numpad dot (`KP .`) gets a number of its own.
+## Ctrl + `.` on the top row gets a number of its own (KP . is the item picker).
 const CASTLE_DIGIT := 10
 const IMMORTAL_KEYS: Array[String] = ["debug.immortal_no", "debug.immortal_yes"]
 ## Floor for KP7: halving never reaches x0, which would freeze the game.
@@ -70,6 +71,10 @@ const TRAINING_DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training
 
 var _label: Label
 var _loadout_button: Button
+## Debug item picker (KP .); created on first use.
+var _item_picker: DebugItemPicker
+## Debug bossfight picker (KP 1); created on first use.
+var _boss_picker: DebugBossPicker
 ## Current `Engine.time_scale`; KP9 doubles it and KP7 halves it, without a cap.
 var _speed: float = 1.0
 ## Debug immortality state (toggled by KP5).
@@ -113,6 +118,12 @@ func _set_active(active: bool) -> void:
 		if _label != null and is_instance_valid(_label):
 			_label.queue_free()
 		_label = null
+		if _item_picker != null and is_instance_valid(_item_picker):
+			_item_picker.queue_free()
+		_item_picker = null
+		if _boss_picker != null and is_instance_valid(_boss_picker):
+			_boss_picker.queue_free()
+		_boss_picker = null
 		return
 	if _running:
 		return
@@ -135,8 +146,8 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 
-## Numpad layer. KP1 and KP2 are missing on purpose: they belong to the
-## inventory's test items, which read them in their own `_unhandled_input`.
+## Numpad layer. KP1 and KP2 are not used here: `Inventory` keeps its KP / clear
+## key in its own `_unhandled_input`.
 func _unhandled_input(event: InputEvent) -> void:
 	var pressed := _pressed_key(event)
 	if SPAWN_KEYS.has(pressed):
@@ -150,10 +161,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	match pressed:
 		KEY_KP_0:
 			_run_debug_action(0)
+		KEY_KP_1:
+			_toggle_boss_picker()
+		KEY_KP_2:
+			_teleport_to_castle()
 		KEY_KP_3:
 			_run_debug_action(3)
 		KEY_KP_PERIOD:
-			_run_debug_action(CASTLE_DIGIT)
+			_toggle_item_picker()
 		KEY_KP_4:
 			_run_debug_action(4)
 		KEY_KP_5:
@@ -171,9 +186,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Ctrl + a digit on the top row (and Ctrl+`.` for KP .): every tool of the
-## numpad without needing a numeric pad, plus Ctrl+1 (respawn the dummy) and
-## Ctrl+2 (boss arena).
+## Ctrl + a digit on the top row (and Ctrl+`.` for the castle jump): every tool
+## of the numpad without needing a numeric pad, plus Ctrl+1 (respawn the dummy)
+## and Ctrl+2 (boss arena). KP . itself opens the item picker.
 ## Read in `_input` on purpose: the inventory matches
 ## `event.is_action_pressed("use_slot_N")` without exact modifiers, so Ctrl+1
 ## would otherwise drink a consumable. Taking the event here keeps it out of
@@ -212,12 +227,12 @@ func _run_debug_action(digit: int) -> void:
 		0:
 			_teleport_to_biome()
 		1:
-			_respawn_training_dummy()
+			_toggle_boss_picker()
 		2:
-			_go_to_boss_arena()
+			_teleport_to_castle()
 		3:
 			_teleport_to_structure()
-		10:  # `CASTLE_DIGIT` (KP .)
+		10:  # `CASTLE_DIGIT` (Ctrl+.)
 			_teleport_to_castle()
 		4:
 			_teleport(-1.0)
@@ -280,7 +295,40 @@ func _teleport_to_structure() -> void:
 		_travel_to_x(target_x)
 
 
-## `KP .` / Ctrl+`.`: in the world, jumps to the next castle door right of the
+## Opens or closes the debug item picker. It pauses the game while open and
+## gives any chosen item through `Inventory.debug_give_item()`.
+func _toggle_item_picker() -> void:
+	if _item_picker != null and is_instance_valid(_item_picker) and _item_picker.visible:
+		_item_picker.close()
+		return
+	if _item_picker == null or not is_instance_valid(_item_picker):
+		_item_picker = DebugItemPicker.new()
+		_item_picker.name = "DebugItemPicker"
+		add_child(_item_picker)
+	_item_picker.open()
+
+
+## Opens or closes the debug bossfight picker. It pauses the game while open
+## and enters the tower's top floor with the chosen boss's biome on select.
+func _toggle_boss_picker() -> void:
+	if _boss_picker != null and is_instance_valid(_boss_picker) and _boss_picker.visible:
+		_boss_picker.close()
+		return
+	if _boss_picker == null or not is_instance_valid(_boss_picker):
+		_boss_picker = DebugBossPicker.new()
+		_boss_picker.name = "DebugBossPicker"
+		add_child(_boss_picker)
+	_boss_picker.open(_on_boss_selected)
+
+
+func _on_boss_selected(biome_name: String) -> void:
+	var layer := get_tree().get_first_node_in_group("dungeon_layer")
+	if layer == null or not layer.has_method("debug_enter_top_floor"):
+		return
+	layer.call("debug_enter_top_floor", _arena_seed(), biome_name)
+
+
+## `Ctrl+.`: in the world, jumps to the next castle door right of the
 ## player, whatever other structures are in between. Inside a castle, jumps to
 ## the exit/stairs door of the current floor. Either way it leaves the body above
 ## the ground so the "F: enter" prompt shows up and does not enter: the door

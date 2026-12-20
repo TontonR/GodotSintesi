@@ -48,7 +48,7 @@ func _init() -> void:
 	base_attack = 8.0
 	idle_animation = &"idle"
 	move_animation = &"jump"
-	grab_chance = 0.4
+	grab_chance = 0.15
 
 
 func _make_grab() -> EnemyGrab:

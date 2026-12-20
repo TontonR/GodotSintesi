@@ -4,9 +4,11 @@ extends PassiveItems
 ## Hitting an enemy sticks a special storm charge to it. Each charge seeks the
 ## nearest enemy without a charge and, when it finds one, fires a fast bolt
 ## from its own position; the bolt damages that enemy and leaves another charge.
-## When a new charge forms near existing charges, a chain links them and deals
-## damage once. Every distance and speed is authored in metres (1 m = 16 px,
-## the same scale the HUD uses for the distance counter).
+## Bolts fire every second and never target an enemy that already carries a
+## charge (or that another bolt is already flying to, T-0207). Every second,
+## charges within range link into chains that damage every charged enemy once.
+## Every distance and speed is authored in metres (1 m = 16 px, the same scale
+## the HUD uses for the distance counter).
 
 ## World pixels that make one metre on the HUD scale.
 const PIXELS_PER_METER := 16.0
@@ -16,8 +18,8 @@ const CHARGE_OFFSET := Vector2(0.0, -22.0)
 @export_group("Storm charge")
 ## Seconds a charge stays stuck to its enemy. Hitting it again renews the timer.
 @export var charge_seconds: float = 6.0
-## Seconds between bolts from the same charge.
-@export var fire_interval_seconds: float = 1.5
+## Seconds between bolts from the same charge (1 s since T-0207).
+@export var fire_interval_seconds: float = 1.0
 ## Search radius, in metres, for an enemy without a charge.
 @export var seek_radius_m: float = 12.0
 ## Bolt speed in metres per second.
@@ -32,17 +34,22 @@ const CHARGE_OFFSET := Vector2(0.0, -22.0)
 @export var charged_chain_multiplier: float = 2.0
 ## Distance, in metres, between two charges that links them in a chain.
 @export var chain_range_m: float = 10.0
+## Seconds between chain pulses while there are linked charges (1 s since T-0207).
+@export var chain_interval_seconds: float = 1.0
 
 var _player: Node = null
 ## Enemy instance id -> StormCharge stuck to it.
 var _charges: Dictionary = {}
 ## Bolts in flight, kept so unequipping the passive cleans them up.
 var _bolts: Array[StormChargeBolt] = []
+## Seconds until the next periodic chain pulse (T-0207).
+var _chain_timer: float = 0.0
 
 
 func on_equip(player: Node) -> void:
 	super.on_equip(player)
 	_player = player
+	_chain_timer = 0.0
 
 
 func on_unequip(_player: Node) -> void:
@@ -54,6 +61,7 @@ func on_unequip(_player: Node) -> void:
 		if bolt != null and is_instance_valid(bolt):
 			bolt.queue_free()
 	_bolts.clear()
+	_chain_timer = 0.0
 	_player = null
 
 
@@ -71,13 +79,20 @@ func on_update(player: Node, delta: float) -> void:
 	_player = player
 	_prune_bolts()
 	if _charges.is_empty():
+		# Start the chain timer again as soon as the next charge appears.
+		_chain_timer = 0.0
 		return
+	# Periodic chain pulse: chains reappear about every second while charges last.
+	_chain_timer -= delta
+	if _chain_timer <= 0.0:
+		_chain_timer = maxf(chain_interval_seconds, 0.05)
+		_trigger_chains()
 	for id in _charges.keys():
 		var charge: StormCharge = _charges.get(id)
 		if charge == null or not is_instance_valid(charge):
 			_charges.erase(id)
 			continue
-		var enemy := charge.enemy
+		var enemy = charge.enemy
 		if not _is_enemy_alive(enemy):
 			_remove_charge(id)
 			continue
@@ -115,7 +130,6 @@ func _apply_charge(enemy: Node2D) -> void:
 	_charges[id] = charge
 	if enemy.has_signal("died"):
 		enemy.connect("died", _on_enemy_died.bind(id))
-	_chain_new_charge(enemy)
 
 
 func _on_enemy_died(id: int) -> void:
@@ -127,7 +141,7 @@ func _remove_charge(id: int) -> void:
 	_charges.erase(id)
 	if charge == null or not is_instance_valid(charge):
 		return
-	var enemy := charge.enemy
+	var enemy = charge.enemy
 	if is_instance_valid(enemy) and enemy.has_signal("died"):
 		var callback := Callable(self, "_on_enemy_died").bind(id)
 		if enemy.is_connected("died", callback):
@@ -135,32 +149,64 @@ func _remove_charge(id: int) -> void:
 	charge.queue_free()
 
 
-## A chain only forms at the moment a new charge appears. It links the new
-## charge with every other charge inside `chain_range_m`; every linked enemy
-## takes the chain damage once, doubled because it carries a charge.
-func _chain_new_charge(enemy: Node2D) -> void:
-	var origin := enemy.global_position + CHARGE_OFFSET
-	var limit := maxf(chain_range_m, 0.0) * PIXELS_PER_METER
-	var linked: Array[Node2D] = [enemy]
+## Periodic chain pulse (T-0207): every `chain_interval_seconds`, the charges
+## inside `chain_range_m` of each other are grouped into connected chains. Each
+## chain with two or more charges is drawn and every enemy in it takes the chain
+## damage once, doubled because it carries a charge.
+func _trigger_chains() -> void:
+	var entries: Array[Dictionary] = []
 	for charge in _charges.values():
 		if charge == null or not is_instance_valid(charge):
 			continue
-		var other: Node2D = charge.enemy
-		if other == enemy or not _is_enemy_alive(other):
+		var enemy = charge.enemy
+		if not _is_enemy_alive(enemy):
 			continue
-		if origin.distance_to(other.global_position + CHARGE_OFFSET) <= limit:
-			linked.append(other)
-	if linked.size() < 2:
+		entries.append({
+			"enemy": enemy,
+			"id": enemy.get_instance_id(),
+			"point": enemy.global_position + CHARGE_OFFSET,
+		})
+	if entries.size() < 2:
 		return
-	var points := PackedVector2Array()
-	for node in linked:
-		points.append(node.global_position + CHARGE_OFFSET)
-	_play_chain(points)
+	var limit := maxf(chain_range_m, 0.0) * PIXELS_PER_METER
+	var visited: Dictionary = {}
+	var groups: Array = []
+	for start in entries:
+		var start_id: int = start["id"]
+		if visited.has(start_id):
+			continue
+		var group: Array = []
+		var pending: Array = [start]
+		visited[start_id] = true
+		while not pending.is_empty():
+			var current: Dictionary = pending.pop_back()
+			group.append(current)
+			var current_point: Vector2 = current["point"]
+			for other in entries:
+				var other_id: int = other["id"]
+				if visited.has(other_id):
+					continue
+				var other_point: Vector2 = other["point"]
+				if current_point.distance_to(other_point) <= limit:
+					visited[other_id] = true
+					pending.append(other)
+		if group.size() >= 2:
+			groups.append(group)
+	if groups.is_empty():
+		return
 	var attack := _player_attack()
 	var base_damage := maxf(attack * chain_damage_ratio, 1.0)
-	for node in linked:
-		var multiplier := charged_chain_multiplier if _has_charge(node) else 1.0
-		_hurt_enemy(node, base_damage * multiplier)
+	for group in groups:
+		var points := PackedVector2Array()
+		for item in group:
+			points.append(item["point"])
+		_play_chain(points)
+		for item in group:
+			var node: Node2D = item["enemy"]
+			if not _is_enemy_alive(node):
+				continue
+			var multiplier := charged_chain_multiplier if _has_charge(node) else 1.0
+			_hurt_enemy(node, base_damage * multiplier)
 
 
 # ---------------------------------------------------------------------------
@@ -168,7 +214,7 @@ func _chain_new_charge(enemy: Node2D) -> void:
 # ---------------------------------------------------------------------------
 
 func _fire_from(charge: StormCharge) -> bool:
-	if not is_instance_valid(charge):
+	if not is_instance_valid(charge) or not is_instance_valid(charge.enemy):
 		return false
 	var target := _find_target(charge.enemy, charge.global_position)
 	if target == null:
@@ -189,6 +235,7 @@ func _fire_from(charge: StormCharge) -> bool:
 		charge.enemy,
 		projectile_lifetime_seconds
 	)
+	bolt.target = target
 	parent.add_child(bolt)
 	bolt.global_position = charge.global_position
 	bolt.hit_enemy.connect(_on_bolt_hit)
@@ -202,12 +249,14 @@ func _on_bolt_hit(enemy: Node2D) -> void:
 		return
 	var damage := maxf(_player_attack() * projectile_damage_ratio, 1.0)
 	_hurt_enemy(enemy, damage)
-	# A killing bolt leaves no charge on the corpse.
-	if _is_enemy_alive(enemy):
+	# A killing bolt leaves no charge on the corpse, and a target that gained a
+	# charge while the bolt flew never gets its charge refreshed by that bolt.
+	if _is_enemy_alive(enemy) and not _has_charge(enemy):
 		_apply_charge(enemy)
 
 
-## Nearest living enemy without a charge inside the seek radius.
+## Nearest living enemy without a charge and not already targeted by a flying
+## bolt inside the seek radius.
 func _find_target(source: Node2D, from_position: Vector2) -> Node2D:
 	var best: Node2D = null
 	var best_distance := INF
@@ -221,6 +270,8 @@ func _find_target(source: Node2D, from_position: Vector2) -> Node2D:
 		if _has_charge(node):
 			continue
 		var enemy := node as Node2D
+		if _is_target_reserved(enemy):
+			continue
 		var distance := from_position.distance_to(enemy.global_position + CHARGE_OFFSET)
 		if distance <= limit and distance < best_distance:
 			best = enemy
@@ -232,7 +283,19 @@ func _find_target(source: Node2D, from_position: Vector2) -> Node2D:
 # Helpers
 # ---------------------------------------------------------------------------
 
+## True while a bolt in flight is already flying at this enemy.
+func _is_target_reserved(enemy: Node) -> bool:
+	for bolt in _bolts:
+		if bolt == null or not is_instance_valid(bolt) or bolt.is_queued_for_deletion():
+			continue
+		if bolt.target == enemy:
+			return true
+	return false
+
+
 func _has_charge(enemy: Node) -> bool:
+	if enemy == null or not is_instance_valid(enemy):
+		return false
 	var charge: StormCharge = _charges.get(enemy.get_instance_id())
 	return charge != null and is_instance_valid(charge)
 

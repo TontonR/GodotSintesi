@@ -70,10 +70,10 @@ func _probe_toast(game: Node) -> bool:
 func _probe_difficulty() -> bool:
 	var base := EnemyBase.difficulty_for(0, 0, false)
 	var scaled := EnemyBase.difficulty_for(5_000, 2, true)
-	var uncapped := EnemyBase.difficulty_for(1_000_000, 30, true)
-	var expected := pow(1.06, 5.0) * pow(1.25, 2.0) * 1.15
+	var expected := exp(5.0 / EnemyBase.DIFFICULTY_DISTANCE_SCALE_KM) * 1.12 * 1.15
+	var far := EnemyBase.difficulty_for(30_000, 0, false)
 	var ok := is_equal_approx(base, 1.0) \
 		and is_equal_approx(scaled, expected) \
-		and uncapped > 1000.0
-	print("difficulty: base=", base, " 5k/2d/night=", scaled, " uncapped=", uncapped)
+		and far > 2.5
+	print("difficulty: base=", base, " 5k/2d/night=", scaled, " 30k=", far)
 	return ok
