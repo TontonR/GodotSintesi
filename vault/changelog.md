@@ -9,6 +9,9 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
   jefe (agarre telequinético, `SEQUENCE` de 6 teclas, solo si estás pegado a él).
 - Remates con **Q** en enemigos con ≤ 40 % de vida (no jefes): combo de 0,85 s, mata, +8 PV.
 - `tools/grab_probe.gd` ampliado. Sin F5.
+- 2026-12-20: look tipo God of War (botones redondos dorados, viñeta roja, barras de cine,
+  enemigo rojo cuando se puede rematar, cámara lenta en el golpe final). Agarres nuevos al 15 %
+  como los de T-0208 (jefes 25 %). Debug: F1-F9 invocan enemigos, F8 debilita el más cercano.
 ## 2026-12-18 — Límites de dificultad aumentados (T-0210)
 
 - Cantidad de enemigos por trozo: tope de `enemy_ramp_max_multiplier` sube de ×2,0 a

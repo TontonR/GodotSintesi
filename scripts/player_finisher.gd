@@ -15,8 +15,16 @@ const REACH_Y := 40.0
 const STRIKE_GAP := 24.0
 ## Health given back by every finisher.
 const HEAL := 8
-const GOLD := Color(1.0, 0.82, 0.3)
-const INK := Color(0.12, 0.09, 0.16)
+const GOLD := Color(1.0, 0.84, 0.4)
+const GOLD_DARK := Color(0.85, 0.62, 0.24)
+const DISC := Color(0.07, 0.05, 0.08)
+const KEY_TEXT := Color(0.96, 0.93, 0.86)
+const SHADOW := Color(0, 0, 0, 0.55)
+## Red glow of an enemy that can be finished (`self_modulate`, pulsing).
+const WEAK_GLOW := Color(1.7, 0.55, 0.45)
+## Slow motion on the last blow: game speed factor and real seconds.
+const SLOW_MO := 0.25
+const SLOW_MO_SECONDS := 0.2
 
 ## Each move: the three swings and how the enemy reacts to the middle one.
 ## `lift` raises the drawing before the last blow; otherwise it staggers back.
@@ -47,6 +55,8 @@ var _key_was_down := false
 var _impact_done := false
 var _pulse := 0.0
 var _enemy_sprite_position := Vector2.ZERO
+## Enemy wearing the red glow right now (restored when it changes).
+var _glowing: EnemyBase
 
 
 func setup(player: CharacterBody2D) -> void:
@@ -72,7 +82,20 @@ func update(delta: float) -> void:
 		target = _find_target()
 		if target != null and just_pressed:
 			_start()
+	_update_glow()
 	queue_redraw()
+
+
+## The finishable enemy pulses red, like a stunned enemy in God of War.
+func _update_glow() -> void:
+	var wanted: EnemyBase = target if not _active else null
+	if _glowing != wanted:
+		if is_instance_valid(_glowing) and _glowing.sprite != null:
+			_glowing.sprite.self_modulate = Color.WHITE
+		_glowing = wanted
+	if is_instance_valid(_glowing) and _glowing.sprite != null:
+		var beat := 0.5 + 0.5 * sin(_pulse * 8.0)
+		_glowing.sprite.self_modulate = Color.WHITE.lerp(WEAK_GLOW, 0.35 + 0.65 * beat)
 
 
 ## Ends everything at once: the player died, a door, a teleport.
@@ -86,6 +109,7 @@ func cancel() -> void:
 		target.end_finisher()
 	target = null
 	_tween_zoom(1.0)
+	_bars().hold(self, false)
 
 
 func _can_start() -> bool:
@@ -126,7 +150,8 @@ func _start() -> void:
 	if target.sprite != null:
 		_enemy_sprite_position = target.sprite.position
 	_set_swing(0)
-	_tween_zoom(1.3)
+	_tween_zoom(1.35)
+	_bars().hold(self, true)
 
 
 func _step(delta: float) -> void:
@@ -156,6 +181,7 @@ func _step(delta: float) -> void:
 		drag_speed = 0.0
 		target = null
 		_tween_zoom(1.0)
+		_bars().hold(self, false)
 
 
 func _set_swing(index: int) -> void:
@@ -184,9 +210,10 @@ func _impact() -> void:
 	var at := enemy.body_rect().get_center()
 	_restore_enemy_sprite()
 	enemy.finish_off()
+	_bars().flash(0.85, Color(1.0, 0.92, 0.85))
+	_slow_motion()
 	_fx("parry", [at + Vector2(0.0, -10.0), GOLD, INF, GameSettings.get_instance().tr_key("finisher.done")])
 	_fx("shake", [4.5, 0.3])
-	_fx("_hit_stop", [4])
 	_player.heal(HEAL)
 
 
@@ -194,6 +221,7 @@ func _hit_flash(strength: float) -> void:
 	if not is_instance_valid(target):
 		return
 	_fx("shake", [strength, 0.08])
+	_bars().flash(0.25, Color(1.0, 0.85, 0.7))
 	if target.sprite != null:
 		target.sprite.modulate = Color(2.2, 2.2, 2.2)
 		var tween := target.create_tween()
@@ -204,6 +232,35 @@ func _restore_enemy_sprite() -> void:
 	if is_instance_valid(target) and target.sprite != null:
 		target.sprite.position = _enemy_sprite_position
 		target.sprite.modulate = Color.WHITE
+
+
+func _bars() -> CinematicBars:
+	return CinematicBars.get_instance(get_tree())
+
+
+## A short slow motion on the killing blow; the speed comes back on real time,
+## to whatever it was (the debug tools can change it). The hitstop of the hit
+## (`fx._hit_stop`, the clock at 0 for a few frames) goes first.
+func _slow_motion() -> void:
+	for _i in 10:
+		if Engine.time_scale > 0.0:
+			break
+		await get_tree().process_frame
+	if Engine.time_scale <= 0.0:
+		return
+	var before := Engine.time_scale
+	var slow := before * SLOW_MO
+	Engine.time_scale = slow
+	var timer := get_tree().create_timer(SLOW_MO_SECONDS, true, false, true)
+	timer.timeout.connect(func() -> void:
+		if is_equal_approx(Engine.time_scale, slow):
+			Engine.time_scale = before
+	)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_glowing) and _glowing.sprite != null:
+		_glowing.sprite.self_modulate = Color.WHITE
 
 
 func _tween_zoom(zoom: float) -> void:
@@ -217,19 +274,34 @@ func _fx(method: String, args: Array) -> void:
 		fx.callv(method, args)
 
 
-## The prompt over the enemy: a gold Q key that pulses, and the word.
+## The prompt over the enemy: a round gold button with Q, a ring that keeps
+## growing out of it and the word under it, as in God of War.
 func _draw() -> void:
 	if _active or not is_instance_valid(target):
 		return
 	var rect := target.body_rect()
-	var center := Vector2(rect.get_center().x, rect.position.y - 20.0).round()
+	var center := Vector2(rect.get_center().x, rect.position.y - 26.0).round()
 	var font := ThemeDB.fallback_font
-	var pop := 1.0 + 0.12 * absf(sin(_pulse * 6.0))
-	var size := Vector2(14, 14) * pop
-	var key := Rect2(center - size * 0.5, size)
-	draw_rect(Rect2(key.position + Vector2(0, 2), key.size), GOLD.darkened(0.55))
-	draw_rect(key, GOLD)
-	var letter := OS.get_keycode_string(KEY)
-	draw_string(font, center + Vector2(-7, 4), letter, HORIZONTAL_ALIGNMENT_CENTER, 14, 11, INK)
-	var word := GameSettings.get_instance().tr_key("finisher.prompt")
-	draw_string(font, center + Vector2(-40, -11), word, HORIZONTAL_ALIGNMENT_CENTER, 80, 8, GOLD)
+	var beat := absf(sin(_pulse * 6.0))
+	var r := 12.0 * (1.0 + 0.1 * beat)
+	# Radar ring: grows and fades, over and over.
+	var phase := fmod(_pulse * 1.6, 1.0)
+	var ring := GOLD
+	ring.a = 1.0 - phase
+	draw_arc(center, r + 3.0 + phase * 12.0, 0.0, TAU, 32, ring, 1.2, true)
+	var glow := GOLD
+	glow.a = 0.2 + 0.2 * beat
+	draw_circle(center, r + 4.0, glow)
+	draw_circle(center + Vector2(0, 1.5), r + 1.5, SHADOW)
+	draw_circle(center, r + 1.5, GOLD)
+	draw_circle(center, r, DISC)
+	draw_arc(center, r - 2.0, 0.0, TAU, 24, Color(GOLD, 0.5), 0.8, true)
+	draw_string(font, center + Vector2(-10, 5.5), OS.get_keycode_string(KEY), HORIZONTAL_ALIGNMENT_CENTER, 20, 16, KEY_TEXT)
+	var word := GameSettings.get_instance().tr_key("finisher.prompt").to_upper()
+	var width := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+	var base := center + Vector2(0, -r - 7.0)
+	draw_string(font, base + Vector2(-40.5, 0.5), word, HORIZONTAL_ALIGNMENT_CENTER, 80, 9, SHADOW)
+	draw_string(font, base + Vector2(-40, 0), word, HORIZONTAL_ALIGNMENT_CENTER, 80, 9, GOLD)
+	for side in [-1.0, 1.0]:
+		var from := base + Vector2(side * (width * 0.5 + 3), -3.0)
+		draw_line(from, from + Vector2(side * 12, 0), GOLD_DARK, 1.0)
