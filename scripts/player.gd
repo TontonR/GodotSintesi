@@ -218,6 +218,11 @@ var _facing_right: bool = true
 var _is_attacking: bool = false
 ## Fraction of the walking speed kept while guarding (the shield stays ahead).
 @export_range(0.0, 1.0, 0.05) var guard_walk_scale: float = 0.35
+## Walking behind the shield: the Defend pose with stepping legs, baked from
+## `Defend.png` by `tools/art/bake_guard_walk.py` (8 frames of 128x128).
+const GUARD_WALK_SHEET := preload("res://assets/player/Defend Walk.png")
+const GUARD_WALK_FRAMES := 8
+const GUARD_WALK_FPS := 10.0
 var _is_guarding: bool = false
 var _is_running: bool = false
 var _is_dead: bool = false
@@ -253,8 +258,6 @@ var _grab_immunity: float = 0.0
 ## animation to show.
 var drag_speed: float = 0.0
 var held_animation: StringName = &"hurt"
-## God of War style finisher on low-health enemies (Q), see `player_finisher.gd`.
-var _finisher: PlayerFinisher
 var _grab_zoom_tween: Tween
 
 
@@ -268,11 +271,8 @@ func _ready() -> void:
 	
 	animated_sprite.animation_finished.connect(_on_attack_finished)
 	_motion = PlayerMotion.new(self, animated_sprite)
+	_add_guard_walk_animation()
 	jumped.connect(_motion.jump)
-	_finisher = PlayerFinisher.new()
-	_finisher.name = "Finisher"
-	_finisher.setup(self)
-	add_child(_finisher)
 	
 	for i in attack_hitboxes.size():
 		_hitbox_offsets.append(attack_hitboxes[i].position + hitbox_shapes[i].position)
@@ -294,7 +294,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_stats_ui()
-	var still := _is_dead or _is_attacking or _is_guarding or door_transition or is_grabbed() or is_finishing()
+	var still := _is_dead or _is_attacking or _is_guarding or door_transition or is_grabbed()
 	_motion.update(delta, _facing_right, still)
 	# Low health: the bar pulses red so it's noticeable without looking at the number.
 	if health_bar == null:
@@ -446,7 +446,7 @@ func _on_attack_button(pressed: bool) -> void:
 	if _attack_button_down:
 		return
 	_attack_button_down = true
-	if _is_dead or not control_enabled or is_grabbed() or is_finishing():
+	if _is_dead or not control_enabled or is_grabbed():
 		return
 	_try_attack()
 
@@ -508,24 +508,6 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_grab_immunity = maxf(_grab_immunity - delta, 0.0)
-	_finisher.update(delta)
-	if _finisher.is_active():
-		# Finishing an enemy off: the scripted combo moves the body.
-		velocity.x = _finisher.drag_speed
-		velocity.y += gravity * delta
-		_move_and_slide_substepped()
-		_update_camera()
-		_motion.track(delta, _facing_right)
-		animated_sprite.speed_scale = 1.0
-		if _finisher.frame >= 0:
-			# A held drawing: that frame, standing still.
-			if animated_sprite.animation != _finisher.animation:
-				animated_sprite.animation = _finisher.animation
-			animated_sprite.frame = mini(_finisher.frame, animated_sprite.sprite_frames.get_frame_count(_finisher.animation) - 1)
-			animated_sprite.pause()
-		else:
-			animated_sprite.play(_finisher.animation)
-		return
 	if is_grabbed():
 		# Held by an enemy: no input at all, the prompt reads the keys.
 		velocity.x = drag_speed
@@ -756,9 +738,6 @@ func _attack_seconds(anim: String) -> float:
 
 
 func _on_attack_finished() -> void:
-	# The finisher picks its own swings: the combo must not take over.
-	if is_finishing():
-		return
 	_is_attacking = false
 	animated_sprite.speed_scale = 1.0
 	set_hitbox_active(false)
@@ -921,30 +900,6 @@ func take_damage_from(
 	return applied
 
 
-# --- Finisher (`PlayerFinisher`) ----------------------------------------------
-
-func is_finishing() -> bool:
-	return _finisher != null and _finisher.is_active()
-
-
-## The finisher starts: any swing, guard or run in progress is dropped.
-func stop_combat_for_finisher() -> void:
-	_is_attacking = false
-	_is_guarding = false
-	_is_running = false
-	_combo_index = 0
-	set_hitbox_active(false)
-
-
-func face_towards(right: bool) -> void:
-	_facing_right = right
-	sprite_pivot.scale.x = 1.0 if right else -1.0
-
-
-func tween_camera_zoom(zoom: float) -> void:
-	_tween_grab_zoom(zoom)
-
-
 # --- Enemy grabs (`EnemyGrab`) ------------------------------------------------
 
 func is_grabbed() -> bool:
@@ -959,7 +914,6 @@ func can_be_grabbed() -> bool:
 	return (
 		control_enabled and not door_transition and not _is_dead and not is_grabbed()
 		and not _frozen and _grab_immunity <= 0.0 and _invulnerability_timer <= 0.0
-		and not is_finishing()
 	)
 
 
@@ -1086,7 +1040,7 @@ func _apply_damage(
 	unblockable: bool = false,
 	attacker_position: Vector2 = Vector2.INF
 ) -> bool:
-	if _is_dead or immortal or (is_grabbed() and attacker != _grabber) or is_finishing():
+	if _is_dead or immortal or (is_grabbed() and attacker != _grabber):
 		return false
 	if _is_guarding and from_front and not unblockable:
 		var aim := _parry_aim(attacker_position, attacker)
@@ -1554,6 +1508,22 @@ func _update_camera() -> void:
 	camera.global_position = Vector2(roundf(global_position.x), _cam_y)
 
 
+## Adds `defend_walk` to the player's SpriteFrames once (the scene keeps only
+## the drawn clips; this one is generated).
+func _add_guard_walk_animation() -> void:
+	var frames := animated_sprite.sprite_frames
+	if frames == null or frames.has_animation(&"defend_walk"):
+		return
+	frames.add_animation(&"defend_walk")
+	frames.set_animation_loop(&"defend_walk", true)
+	frames.set_animation_speed(&"defend_walk", GUARD_WALK_FPS)
+	for i in GUARD_WALK_FRAMES:
+		var atlas := AtlasTexture.new()
+		atlas.atlas = GUARD_WALK_SHEET
+		atlas.region = Rect2(i * 128, 0, 128, 128)
+		frames.add_frame(&"defend_walk", atlas)
+
+
 func _update_animation() -> void:
 	if _is_dead or _is_attacking:
 		return
@@ -1563,7 +1533,14 @@ func _update_animation() -> void:
 		return
 	if _is_guarding:
 		animated_sprite.speed_scale = 1.0
-		animated_sprite.play("defend")
+		if absf(velocity.x) > 8.0 and is_on_floor():
+			# Steps behind the shield; backwards when retreating.
+			var forward := (velocity.x > 0.0) == _facing_right
+			var pace := absf(velocity.x) / maxf(move_speed * guard_walk_scale, 1.0)
+			animated_sprite.speed_scale = clampf(pace, 0.6, 1.4) * (1.0 if forward else -1.0)
+			animated_sprite.play(&"defend_walk")
+		else:
+			animated_sprite.play("defend")
 	elif _motion.is_airborne():
 		_motion.play_air()
 	elif absf(velocity.x) > 10.0:

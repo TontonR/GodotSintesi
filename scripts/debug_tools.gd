@@ -26,9 +26,9 @@ extends Node
 # label shows the speed, immortality, the player position (pixels and tiles),
 # the chunk and the seed of the run, so a world can be reproduced from the
 # menu's seed dialog.
-# Grab and finisher testing (T-0211): F1-F4 spawn an orc, skeleton, viking or
-# slime next to the player, F6 a werewolf, F7 a mutant toad, F9 a boss wizard,
-# and F8 leaves the closest enemy at 30 % health so the Q finisher shows.
+# Grab testing (T-0211): F1-F4 spawn an orc, skeleton, viking or
+# slime next to the player, F6 a werewolf, F7 a mutant toad and F9 a boss
+# wizard.
 
 const TILE_SIZE := 16
 ## Shared UI theme for the debug notice and the loadout button.
@@ -152,10 +152,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	var pressed := _pressed_key(event)
 	if SPAWN_KEYS.has(pressed):
 		_spawn_enemy(SPAWN_KEYS[pressed])
-		get_viewport().set_input_as_handled()
-		return
-	if pressed == KEY_F8:
-		_weaken_closest_enemy()
 		get_viewport().set_input_as_handled()
 		return
 	match pressed:
@@ -633,18 +629,3 @@ func _spawn_enemy(path: String) -> void:
 	scene.add_child(enemy)
 	enemy.global_position = player.global_position + Vector2(ahead * 90.0, -30.0)
 
-
-## Finisher testing: the closest enemy drops to 30 % health.
-func _weaken_closest_enemy() -> void:
-	var player := get_tree().get_first_node_in_group("player") as Node2D
-	if player == null:
-		return
-	var best: EnemyBase = null
-	for node in get_tree().get_nodes_in_group("enemies"):
-		var enemy := node as EnemyBase
-		if enemy == null or enemy._is_dead:
-			continue
-		if best == null or enemy.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position):
-			best = enemy
-	if best != null:
-		best.health = best.max_health * 0.3

@@ -117,8 +117,6 @@ func _run() -> void:
 
 	await _random_rolls()
 	await _clear()
-	await _finishers()
-	await _clear()
 
 	# Death while held: the last case, the player stays dead.
 	orc = await _grabbed_by("res://scenes/enemies/orc.tscn", "death")
@@ -180,69 +178,6 @@ func _random_rolls() -> void:
 			grabs += 1
 			orc._grab.cancel()
 	_check("random: mixed attacks (%d grabs in 200)" % grabs, grabs > 20 and grabs < 110)
-
-
-## Q on a weak enemy close by: prompt, combo, kill, heal; never on a boss.
-func _finishers() -> void:
-	var orc := _spawn("res://scenes/enemies/orc.tscn")
-	orc.global_position = player.global_position + Vector2(40, 0)
-	await _frames(20)
-	await _frames(2)
-	_check("finisher: no prompt at full health", player._finisher.target == null)
-	orc.health = orc.max_health * 0.3
-	await _frames(2)
-	_check("finisher: prompt on a weak enemy", player._finisher.target == orc)
-	_shot("finisher_prompt")
-	player.health = 50
-	await _key(KEY_Q)
-	_check("finisher: starts", player.is_finishing())
-	var hurt: int = player.health
-	player.take_damage_from(30, orc.global_position, 0.0, 0.0, 0.0, orc)
-	_check("finisher: player is safe meanwhile", player.health == hurt)
-	await _frames(40)
-	_shot("finisher_swing")
-	await _frames(50)
-	_check("finisher: enemy dead", not is_instance_valid(orc) or orc._is_dead)
-	_check("finisher: healed (%d)" % player.health, player.health > 50)
-	_check("finisher: over, control back", not player.is_finishing())
-	# The camera eases back after the last swing.
-	await _frames(20)
-	_check("finisher: zoom is back (%s)" % player.camera.zoom, player.camera.zoom.is_equal_approx(Vector2.ONE))
-	await _clear()
-
-	# Every enemy has its own move: each one ends dead, with the knight back.
-	for kind in ["skeleton", "viking", "slime", "werewolf", "mutant_toad", "archer"]:
-		var enemy := _spawn("res://scenes/enemies/%s.tscn" % kind)
-		enemy.global_position = player.global_position + Vector2(40, 0)
-		await _frames(20)
-		enemy.health = enemy.max_health * 0.3
-		# The werewolf runs passes: hold it still until Q is pressed.
-		enemy.set_physics_process(false)
-		enemy.global_position = player.global_position + Vector2(40, 0)
-		await _frames(2)
-		if player._finisher.target != enemy:
-			_check("finisher %s: prompt" % kind, false)
-			await _clear()
-			continue
-		await _key(KEY_Q)
-		enemy.set_physics_process(true)
-		var style: StringName = player._finisher._style
-		await _frames(45)
-		_shot("finisher_" + kind)
-		for _i in 120:
-			if not player.is_finishing():
-				break
-			await _frames(1)
-		_check("finisher %s (%s): dead" % [kind, style], not is_instance_valid(enemy) or enemy._is_dead)
-		_check("finisher %s: knight back" % kind, not player.is_finishing() and player._motion._held_goal.length() < 0.5)
-		await _clear()
-
-	var boss := _spawn("res://scenes/enemies/void_wizard.tscn")
-	boss.global_position = player.global_position + Vector2(40, 0)
-	await _frames(20)
-	boss.health = boss.max_health * 0.1
-	await _frames(2)
-	_check("finisher: never on a boss", player._finisher.target == null)
 
 
 func _is_reset(enemy: EnemyBase) -> bool:

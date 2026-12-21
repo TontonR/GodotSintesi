@@ -11,7 +11,6 @@ func _init() -> void:
 	speed_movement = 55.0
 	attack_cooldown = 2.0
 	grab_chance = 0.35
-	finisher_style = &"launch"
 
 	idle_animation = &"idle"
 	move_animation = &"walk"

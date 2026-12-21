@@ -62,28 +62,8 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 - `grab_cooldown` 8 s per enemy (10 s for bosses); after any grab the player cannot be grabbed for 4 s.
 - While held only the holder can hurt the player (poison still ticks). The lifts and turns are drawing only (`player.hold_pose()`): the body stays on the ground, so it never ends inside a wall.
 - `scripts/ui/grab_prompt.gd` swallows every key but Escape.
-- Look (God of War, 2026-12-20): no panel; round dark buttons with a gold rim (`_button`), wide ones for SPACE/HOLD (`_capsule`), gold title between lines, a ring that closes in on the REACT key, arrows on PULL, gold rings on each good press, a red vignette that beats faster as time runs out, all at `UI_SCALE` 1.5. `scripts/ui/cinematic_bars.gd` (`CinematicBars`, shared, layer 9) slides black bars in while a prompt or a finisher is on and gives `flash()`.
+- Look (God of War, 2026-12-20): no panel; round dark buttons with a gold rim (`_button`), wide ones for SPACE/HOLD (`_capsule`), gold title between lines, a ring that closes in on the REACT key, arrows on PULL, gold rings on each good press, a red vignette that beats faster as time runs out, all at `UI_SCALE` 1.5. `scripts/ui/cinematic_bars.gd` (`CinematicBars`, shared, layer 9) slides black bars in while a prompt is on and gives `flash()`.
 - Check: `tools/grab_probe.gd` plays every outcome in `game.tscn`.
-
-## Finishers (2026-12-18)
-
-- `scripts/player_finisher.gd` (`PlayerFinisher`, child of the player). At or under `EnemyBase.finisher_health_ratio` (0.4; 0 = never, bosses and flying enemies) and within 64×40 px, a gold **Q** pulses over the enemy.
-- Q plays the enemy's own scripted move (`EnemyBase.finisher_style`, 2026-12-21), then `finish_off(false)` kills it whatever the defence; the blow itself (`_strike`) shows blood, gold `FINISHED!`, shake, hitstop and +8 HP. Loot drops as usual.
-
-| Style | Enemy | Move (0.85-1.3 s) |
-|---|---|---|
-| `crush` | orc | cut at the knee (he kneels), jump, overhead blow: crushed flat |
-| `shatter` | skeleton | shield bash pushes it, spinning cut with ghosts: breaks apart |
-| `launch` | viking | axe clangs off, crouch, uppercut: flies spinning, dies on landing |
-| `burst` | slime | sword thrust in, it swells white and bursts; knight thrown back |
-| `slide` | werewolf | it leaps, knight slides under, turns, stabs up, slams it; ends past it |
-| `pin` | toad | knight jumps on its back, stabs down: flattened, poison burst |
-| `generic` | the rest | two swings and a thrust |
-
-- Knight motion is drawn with `player.hold_pose()` over his frames (`frame` holds one), the enemy's with its sprite (`_enemy()`), throws with `finisher_push()`; gold ghosts of the knight, sword arcs and sparks are drawn by the finisher. The knight is drawn over the enemy while it lasts (`Z_LIFT`).
-- During it the player takes no damage and cannot be grabbed; the enemy's AI is frozen (`begin_finisher()` / `end_finisher()`).
-- Look: the finishable enemy pulses red (`sprite.self_modulate`); the prompt is a round gold Q with a growing ring and `FINISH` over it. During the combo: cinema bars, zoom ×1.35, a flash on every swing, a white flash and 0.2 s of slow motion (×0.25, real time, after the parry hitstop) on the kill.
-- Check: the `finisher:` cases of `tools/grab_probe.gd`.
 
 ## Damage over time (2026-11-17)
 

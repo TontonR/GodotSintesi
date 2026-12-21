@@ -154,8 +154,6 @@ const TRANSLATIONS := {
 	"grab.pull": ["Pull away!", "¡Tira hacia atrás!"],
 	"grab.hold": ["HOLD", "MANTÉN"],
 	"grab.free": ["FREE!", "¡LIBRE!"],
-	"finisher.prompt": ["FINISH", "REMATE"],
-	"finisher.done": ["FINISHED!", "¡REMATADO!"],
 	"grab.space": ["SPACE", "ESPACIO"],
 	"dungeon.floor": ["Floor %d", "Planta %d"],
 	"dungeon.boss": ["Boss", "Jefe"],

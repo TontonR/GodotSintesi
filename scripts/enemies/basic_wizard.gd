@@ -183,8 +183,6 @@ func _init() -> void:
 	# Telekinetic grip, only rolled while the player hugs the wizard.
 	grab_chance = 0.35
 	grab_cooldown = 10.0
-	# Bosses are not finished off with a key: the fight ends on its own.
-	finisher_health_ratio = 0.0
 
 
 func _make_grab() -> EnemyGrab:

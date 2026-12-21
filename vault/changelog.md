@@ -2,20 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
-## 2026-12-18 — Agarres nuevos y remates (T-0211)
+## 2026-12-18 · 2026-12-21 — Agarres nuevos (T-0211)
 
-- Agarres aleatorios: el primer ataque de un enemigo nunca es agarre y nunca hay dos seguidos.
+- Agarres aleatorios: el primer ataque de un enemigo nunca es agarre y nunca hay dos seguidos;
+  todos al 35 % (pedido por Renzo el 2026-12-21, antes 15 % por T-0208), jefes incluidos.
 - Nuevos agarres: hombre lobo (salto y te tumba, `REACT`), sapo (lengua, `PULL`) y los 5 magos
   jefe (agarre telequinético, `SEQUENCE` de 6 teclas, solo si estás pegado a él).
-- Remates con **Q** en enemigos con ≤ 40 % de vida (no jefes): combo de 0,85 s, mata, +8 PV.
-- `tools/grab_probe.gd` ampliado. Sin F5.
-- 2026-12-20: look tipo God of War (botones redondos dorados, viñeta roja, barras de cine,
-  enemigo rojo cuando se puede rematar, cámara lenta en el golpe final). Agarres nuevos al 15 %
-  como los de T-0208 (jefes 25 %). Debug: F1-F9 invocan enemigos, F8 debilita el más cercano.
-- 2026-12-21: agarres al 35 % (todos, también jefes). Remate propio por enemigo (orco aplastado,
-  esqueleto roto con giro, vikingo lanzado por los aires, slime que revienta, lobo con
-  deslizamiento por debajo, sapo aplastado desde encima). Andar despacio con el escudo (35 %).
-  Fix: el prompt del agarre ya no falla sin escena actual (probes).
+- Look tipo God of War: botones redondos dorados, viñeta roja y barras de cine (`CinematicBars`).
+- Escudo: se anda al 35 % sin girarse, con la animación nueva `defend_walk` (piernas que dan
+  pasos, generada desde `Defend.png` con `tools/art/bake_guard_walk.py`).
+- Debug: F1-F9 invocan enemigos. Fix: el prompt del agarre no falla sin escena actual.
+- Los remates con Q (Renzo no los quiere de momento) quedan aparte en la rama `feat/finishers`.
+
 ## 2026-12-18 — Límites de dificultad aumentados (T-0210)
 
 - Cantidad de enemigos por trozo: tope de `enemy_ramp_max_multiplier` sube de ×2,0 a

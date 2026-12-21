@@ -96,7 +96,6 @@ func _init() -> void:
 	idle_animation = &"idle"
 	move_animation = &"run"
 	grab_chance = 0.35
-	finisher_style = &"slide"
 
 
 func _make_grab() -> EnemyGrab:

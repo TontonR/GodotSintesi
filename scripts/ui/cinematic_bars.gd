@@ -1,6 +1,6 @@
 class_name CinematicBars
 extends CanvasLayer
-## God of War style cinema look for grabs and finishers: black bars slide in at
+## God of War style cinema look for grabs: black bars slide in at
 ## the top and bottom of the screen, and `flash()` whites the screen out for a
 ## blink on a big hit. One node lives under the tree root; it is made on first
 ## use and every caller shares it, so two grabs in a row never stack bars.
@@ -14,7 +14,7 @@ var _show := 0.0
 var _target := 0.0
 var _flash := 0.0
 var _flash_color := Color.WHITE
-## Callers that want the bars right now (grab prompt, finisher...).
+## Callers that want the bars right now (grab prompts).
 var _holders: Dictionary = {}
 var _canvas: Control
 
