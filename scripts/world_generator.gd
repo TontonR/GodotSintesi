@@ -128,7 +128,7 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @export var enemy_ramp_first_chunks: int = 2
 ## Enemy multiplier in the first chunks.
 @export var enemy_ramp_first_multiplier: float = 0.5
-## Linear multiplier increase per chunk beyond the initial stretch (T-0211).
+## Linear multiplier increase per chunk beyond the initial stretch (T-0205).
 @export var enemy_ramp_per_chunk: float = 0.05
 ## Cap on the per-chunk enemy multiplier (linear growth stops here, T-0210).
 @export var enemy_ramp_max_multiplier: float = 10.0

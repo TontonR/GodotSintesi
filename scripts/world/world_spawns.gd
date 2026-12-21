@@ -29,7 +29,7 @@ func _init(
 
 ## Fewer enemies in the first chunks; from there the count grows linearly
 ## (+`enemy_ramp_per_chunk` per chunk) and stops at `enemy_ramp_max_multiplier`
-## (T-0211, replaces the old distance-difficulty multiplication). It uses only
+## (T-0205, replaces the old distance-difficulty multiplication). It uses only
 ## the chunk X so the same seed rolls the same chunk at any day/night.
 func enemy_count_multiplier(chunk_x: int) -> float:
 	if chunk_x < _world.enemy_ramp_first_chunks:
