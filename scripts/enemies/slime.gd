@@ -11,7 +11,7 @@ func _init() -> void:
 	# Its bite leaves no poison (T-0145: it was removed on 2026-12-04).
 	speed_movement = 35.0
 	attack_cooldown = 1.8
-	grab_chance = 0.15
+	grab_chance = 0.35
 
 	idle_animation = &"idle"
 	move_animation = &"walk"

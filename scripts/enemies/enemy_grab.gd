@@ -14,6 +14,8 @@ enum State { IDLE, WARN, APPROACH, HOLD, FINISH, RECOVER }
 const MISS_SECONDS := 0.8
 const PUSH_SECONDS := 0.25
 const WARN_COLOR := Color(1.0, 0.16, 0.12)
+## Normal attacks the enemy must throw before its first grab, and between two.
+const ATTACKS_BETWEEN_GRABS := 1
 
 # Tuning of each move, set in the child's `_init()`.
 var warn_seconds := 0.65
@@ -28,6 +30,9 @@ var fail_damage := 1.4
 var fail_knockback := 260.0
 var fail_knockup := 190.0
 var prompt_kind := GrabPrompt.Kind.MASH
+## Farthest gap (px) at which the grab can start: wide-reach moves (leap,
+## tongue, spell) are rolled outside the melee range and need a limit.
+var max_start_distance := INF
 ## True if the player ends up with the enemy behind him.
 var grabs_from_behind := false
 ## Player animation while held.
@@ -40,6 +45,8 @@ var _state := State.IDLE
 var _left := 0.0
 var _held_time := 0.0
 var _cooldown := 0.0
+## Normal attacks thrown since the last grab (or since spawning).
+var _attacks_since_grab := 0
 var _push := 0.0
 ## Direction from the enemy to the player when the approach starts.
 var _side := 1.0
@@ -64,16 +71,24 @@ func is_busy() -> bool:
 	return _state != State.IDLE
 
 
-## Rolls the grab when the enemy could attack. Returns true if it starts.
+## Rolls the grab when the enemy could attack. Returns true if it starts;
+## false means the enemy throws its normal attack, which is counted. The first
+## attack of an enemy is never a grab and two grabs never come in a row.
 func try_start(player: CharacterBody2D) -> bool:
-	if _state != State.IDLE or _cooldown > 0.0 or randf() > _enemy.grab_chance:
-		return false
-	return start(player)
+	var ready := _state == State.IDLE and _cooldown <= 0.0
+	ready = ready and _attacks_since_grab >= ATTACKS_BETWEEN_GRABS
+	if ready and randf() < _enemy.grab_chance and start(player):
+		return true
+	_attacks_since_grab += 1
+	return false
 
 
 func start(player: CharacterBody2D) -> bool:
 	if player == null or not player.has_method("can_be_grabbed") or not player.can_be_grabbed():
 		return false
+	if absf(player.global_position.x - _enemy.global_position.x) > max_start_distance:
+		return false
+	_attacks_since_grab = 0
 	_target = player
 	_cooldown = _enemy.grab_cooldown
 	_set_state(State.WARN, warn_seconds)
@@ -158,10 +173,13 @@ func _catch() -> void:
 	_target.held_animation = held_animation
 	_set_state(State.HOLD, INF)
 	_prompt = GrabPrompt.new()
+	_configure_prompt(_prompt)
 	_prompt.setup(_target, prompt_kind)
 	_prompt.pressed.connect(_on_prompt_pressed)
 	_prompt.finished.connect(_on_prompt_finished)
-	get_tree().current_scene.add_child(_prompt)
+	# Probes and tools run without a current scene: the root holds it then.
+	var holder: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+	holder.add_child(_prompt)
 	_fx("shake", [1.6, 0.16])
 	_caught()
 
@@ -308,6 +326,11 @@ func _draw() -> void:
 # ------------------------------------------------------------------------------
 # Hooks of each move
 # ------------------------------------------------------------------------------
+
+## Tunes the prompt before `setup()` (length, seconds, the key to hold...).
+func _configure_prompt(_prompt_node: GrabPrompt) -> void:
+	pass
+
 
 ## Start of the approach: sets the velocity (a charge, a leap...).
 func _approach() -> void:

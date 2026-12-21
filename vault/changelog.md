@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-18 · 2026-12-21 — Agarres nuevos (T-0211)
+
+- Agarres aleatorios: el primer ataque de un enemigo nunca es agarre y nunca hay dos seguidos;
+  todos al 35 % (pedido por Renzo el 2026-12-21, antes 15 % por T-0208), jefes incluidos.
+- Nuevos agarres: hombre lobo (salto y te tumba, `REACT`), sapo (lengua, `PULL`) y los 5 magos
+  jefe (agarre telequinético, `SEQUENCE` de 6 teclas, solo si estás pegado a él).
+- Look tipo God of War: botones redondos dorados, viñeta roja y barras de cine (`CinematicBars`).
+- Debug: F1-F9 invocan enemigos. Fix: el prompt del agarre no falla sin escena actual.
+- Los remates con Q (Renzo no los quiere de momento) quedan aparte en la rama `feat/finishers`;
+  andar con escudo se probó y se descartó.
+
 ## 2026-12-18 — Límites de dificultad aumentados (T-0210)
 
 - Cantidad de enemigos por trozo: tope de `enemy_ramp_max_multiplier` sube de ×2,0 a
