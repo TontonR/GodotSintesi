@@ -216,13 +216,6 @@ var _jump_buffer_timer: float = 0.0
 var _jump_was_pressed: bool = false
 var _facing_right: bool = true
 var _is_attacking: bool = false
-## Fraction of the walking speed kept while guarding (the shield stays ahead).
-@export_range(0.0, 1.0, 0.05) var guard_walk_scale: float = 0.35
-## Walking behind the shield: the Defend pose with stepping legs, baked from
-## `Defend.png` by `tools/art/bake_guard_walk.py` (8 frames of 128x128).
-const GUARD_WALK_SHEET := preload("res://assets/player/Defend Walk.png")
-const GUARD_WALK_FRAMES := 8
-const GUARD_WALK_FPS := 10.0
 var _is_guarding: bool = false
 var _is_running: bool = false
 var _is_dead: bool = false
@@ -271,7 +264,6 @@ func _ready() -> void:
 	
 	animated_sprite.animation_finished.connect(_on_attack_finished)
 	_motion = PlayerMotion.new(self, animated_sprite)
-	_add_guard_walk_animation()
 	jumped.connect(_motion.jump)
 	
 	for i in attack_hitboxes.size():
@@ -580,8 +572,7 @@ func _physics_process(delta: float) -> void:
 	if _control_lock_timer > 0.0:
 		direction = 0.0
 	elif _is_guarding:
-		# Behind the shield the player still walks, slowly, without turning.
-		direction = raw_direction * guard_walk_scale
+		direction = 0.0
 	elif _is_attacking:
 		if (_facing_right and raw_direction < 0.0) or (not _facing_right and raw_direction > 0.0):
 			direction = 0.0
@@ -615,7 +606,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 
 	# Sprite and hitbox orientation
-	if not _is_attacking and not _is_guarding:
+	if not _is_attacking:
 		if direction > 0.0:
 			_facing_right = true
 		elif direction < 0.0:
@@ -1508,22 +1499,6 @@ func _update_camera() -> void:
 	camera.global_position = Vector2(roundf(global_position.x), _cam_y)
 
 
-## Adds `defend_walk` to the player's SpriteFrames once (the scene keeps only
-## the drawn clips; this one is generated).
-func _add_guard_walk_animation() -> void:
-	var frames := animated_sprite.sprite_frames
-	if frames == null or frames.has_animation(&"defend_walk"):
-		return
-	frames.add_animation(&"defend_walk")
-	frames.set_animation_loop(&"defend_walk", true)
-	frames.set_animation_speed(&"defend_walk", GUARD_WALK_FPS)
-	for i in GUARD_WALK_FRAMES:
-		var atlas := AtlasTexture.new()
-		atlas.atlas = GUARD_WALK_SHEET
-		atlas.region = Rect2(i * 128, 0, 128, 128)
-		frames.add_frame(&"defend_walk", atlas)
-
-
 func _update_animation() -> void:
 	if _is_dead or _is_attacking:
 		return
@@ -1533,14 +1508,7 @@ func _update_animation() -> void:
 		return
 	if _is_guarding:
 		animated_sprite.speed_scale = 1.0
-		if absf(velocity.x) > 8.0 and is_on_floor():
-			# Steps behind the shield; backwards when retreating.
-			var forward := (velocity.x > 0.0) == _facing_right
-			var pace := absf(velocity.x) / maxf(move_speed * guard_walk_scale, 1.0)
-			animated_sprite.speed_scale = clampf(pace, 0.6, 1.4) * (1.0 if forward else -1.0)
-			animated_sprite.play(&"defend_walk")
-		else:
-			animated_sprite.play("defend")
+		animated_sprite.play("defend")
 	elif _motion.is_airborne():
 		_motion.play_air()
 	elif absf(velocity.x) > 10.0:

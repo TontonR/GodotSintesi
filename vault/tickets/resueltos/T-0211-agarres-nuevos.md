@@ -14,9 +14,8 @@
 ## Problema
 
 Los agarres solo existían para orco, esqueleto, vikingo y slime, y había que hacerlos
-aleatorios: que el primer ataque no sea siempre un agarre. Además, Renzo pidió poder andar
-despacio con el escudo viendo las piernas moverse. Los remates con Q se probaron y se dejaron
-aparte en la rama `feat/finishers`.
+aleatorios: que el primer ataque no sea siempre un agarre. Los remates con Q se probaron y se
+dejaron aparte en la rama `feat/finishers`; andar con escudo se probó y se descartó.
 
 ## Plan
 
@@ -24,10 +23,9 @@ aparte en la rama `feat/finishers`.
 2. Prompts nuevos `REACT` (lobo) y `PULL` (sapo); `SEQUENCE` de 6 teclas para jefes.
 3. Agarres en `scripts/enemies/grabs/`: `werewolf_pin_grab`, `toad_tongue_grab`, `wizard_grip_grab`.
 4. Look tipo God of War en los prompts (`CinematicBars`, botones redondos, viñeta).
-5. Andar con escudo: `guard_walk_scale` y la animación `defend_walk`.
 
 ## Criterios de aceptación
 
 - [x] `tools/grab_probe.gd` pasa (escape y fallo de los 7 agarres, aleatoriedad).
-- [ ] F5: los agarres nuevos y el andar con escudo se ven bien en el juego.
+- [ ] F5: los agarres nuevos se ven bien en el juego.
 - [x] `docs/enemies.md` actualizado.

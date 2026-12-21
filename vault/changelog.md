@@ -9,10 +9,9 @@ _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 - Nuevos agarres: hombre lobo (salto y te tumba, `REACT`), sapo (lengua, `PULL`) y los 5 magos
   jefe (agarre telequinético, `SEQUENCE` de 6 teclas, solo si estás pegado a él).
 - Look tipo God of War: botones redondos dorados, viñeta roja y barras de cine (`CinematicBars`).
-- Escudo: se anda al 35 % sin girarse, con la animación nueva `defend_walk` (piernas que dan
-  pasos, generada desde `Defend.png` con `tools/art/bake_guard_walk.py`).
 - Debug: F1-F9 invocan enemigos. Fix: el prompt del agarre no falla sin escena actual.
-- Los remates con Q (Renzo no los quiere de momento) quedan aparte en la rama `feat/finishers`.
+- Los remates con Q (Renzo no los quiere de momento) quedan aparte en la rama `feat/finishers`;
+  andar con escudo se probó y se descartó.
 
 ## 2026-12-18 — Límites de dificultad aumentados (T-0210)
 
