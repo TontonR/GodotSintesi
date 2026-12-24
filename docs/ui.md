@@ -132,7 +132,7 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 - `scenes/ui/death_screen.tscn` + `scripts/ui/death_screen.gd` (`class_name DeathScreen`), instanced in `game.tscn` as `DeathScreen` (CanvasLayer 30, `process_mode = ALWAYS`), hidden until the run ends.
 - The player's `died` signal (emitted at the end of `_die()`) reaches `Game._on_player_died()`: it erases the run slot right away, waits `DEATH_DELAY` (1.4 s) for the death animation and freezes the tree with the screen. There is no revive, retry or continue.
 - `Game._ensure_death_screen()` instances `scenes/ui/death_screen.tscn` when the scene does not carry the node: the open editor resaves `game.tscn` and dropped the hand-added node once, so death ended in silence (found 2026-11-13).
-- Shows `You died`, `The run is over.`, the seed and coins of the run, and **Main menu** / **Quit**. `_exit_tree` un-pauses as a safety net.
+- Shows `You died`, `The run is over.`, the seed and coins of the run, and **Exit to title** (returns to the main menu; there is no quit-to-desktop button). `_exit_tree` un-pauses as a safety net.
 
 ## Run slots (2026-11-10, slotted 2026-11-13)
 
