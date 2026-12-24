@@ -2,6 +2,18 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-24 - Parry al frente de la pose de guardia y controles remapeables (T-0214)
+
+- `PARRY_FX_OFFSET` pasa de `(-5, 2)` a `(4, 2)` y sigue espejándose con la mirada:
+  el estallido y el arco quedan delante del escudo de la pose `defend`.
+- `project.godot` añade las acciones `attack` (clic izquierdo) y `guard` (clic derecho y E);
+  `player.gd` las usa en lugar de teclas/botones fijos.
+- `GameSettings` y `SettingsPanel` permiten remapear `attack` y `guard` a teclas o botones
+  de ratón (códigos negativos, captura en `_input`, textos EN/ES); `Reset keys` restaura
+  los valores por defecto.
+- `tools/parry_shot.gd` poses la animación `defend` y usa el ancla real. Capturas propias,
+  panel (11 filas) y remapeo en memoria verificados; sin F5 manual.
+
 ## 2026-12-24 - Parry: efecto un poco por delante del personaje (T-0213)
 
 - `PARRY_FX_OFFSET` pasa de `(0, 2)` a `(-5, 2)` y se espeja con la dirección a la que

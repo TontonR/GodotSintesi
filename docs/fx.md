@@ -484,11 +484,13 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   `size` 0.7 (range 0.4-2.0) and `fx.parry()` sets that size explicitly, so the star, arc,
   ring and embers match the ~50 px character sprite without covering it. The player
   anchors parry, block and the window cue at `_parry_fx_position()`:
-  `global_position + PARRY_FX_OFFSET`, mirrored with facing. Since T-0213 the offset is
-  `(-5, 2)`: the star/arc read slightly ahead of the torso instead of too far to the
-  facing side; the player `PARRY!` notice keeps moving with that anchor above the head.
-  Enemy parries keep their own anchor and lighter text. `tools/parry_shot.gd` uses the
-  real anchor and saves to the OS cache dir (`godotsintesi_parry/`).
+  `global_position + PARRY_FX_OFFSET`, mirrored with facing. Since T-0214 the offset
+  is `(4, 2)`: aligned with the shield front of the `defend` stance so the star, arc and
+  block read just ahead of the character (T-0213's `-5` was too far left); the player
+  `PARRY!` notice keeps moving with that anchor above the head.
+  Enemy parries keep their own anchor and lighter text. `tools/parry_shot.gd` poses the
+  `defend` frame 0, uses the real anchor and saves to the OS cache dir
+  (`godotsintesi_parry/`).
 - **Cost**: star, guard arc, 14-34 sparks (quality-scaled), shards, ring and embers drawn
   for up to 0.36 s; `GameSettings.particle_scale()` cuts the sparks on low quality.
 - **Review**: `tools/parry_shot.gd` captures gold 1×/2×, cyan enemy, window and block

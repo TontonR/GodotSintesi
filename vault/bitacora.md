@@ -2692,3 +2692,19 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   changelog y estado. Rama `fix/parry-posicion`, mergeada en `fusion/test-ruben`.
   Sin F5 manual.
 
+## 2026-12-24 - `opencode` - Parry al frente de la pose de guardia y controles remapeables (T-0214)
+
+- Petición de Ruben: el FX de parry seguía demasiado a la izquierda con `(-5, 2)`;
+  compararlo con la animación de parry y permitir cambiar los controles de atacar y
+  defenderse en Ajustes.
+- `scripts/player.gd`: `PARRY_FX_OFFSET` a `(4, 2)`, alineado con el frente del escudo de
+  la animación `defend`; ataque y defensa leen las acciones `attack` y `guard`.
+- `project.godot`: acciones `attack` (clic izquierdo) y `guard` (clic derecho y E).
+- `scripts/game_settings.gd`: `attack` y `guard` en `ACTION_SLOTS` y remapeo de botones de
+  ratón con códigos negativos (-1/-2/-3), textos EN/ES.
+- `scripts/ui/settings_panel.gd`: captura de teclas o botones de ratón en `_input`, Esc
+  cancela. `tools/parry_shot.gd`: pose `defend` y ancla real.
+- Verificado con capturas propias contra `Defend.png`, panel con 11 filas y remapeo en
+  memoria; docs (`fx`, `player`, `ui`), ticket T-0214, changelog y estado. Rama
+  `fix/parry-controls`, mergeada en `fusion/test-ruben`. Sin F5 manual.
+

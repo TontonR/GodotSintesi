@@ -42,6 +42,12 @@ func _run() -> void:
 		printerr("no player/fx in the scene")
 		quit(1)
 		return
+	# Match the guard stance so the anchor is judged against the shield front.
+	var spr := player.get_node_or_null("SpritePivot/AnimatedSprite2D") as AnimatedSprite2D
+	if spr != null:
+		spr.play(&"defend")
+		spr.pause()
+		spr.frame = 0
 	await _capture(fx, player, camera, 1.0, "1x", Color.TRANSPARENT, "parry", STEPS)
 	await _capture(fx, player, camera, 1.0, "enemy", Color(0.45, 0.85, 1.0), "parry", STEPS)
 	await _capture(fx, player, camera, 2.0, "2x", Color.TRANSPARENT, "parry", STEPS)
@@ -95,9 +101,7 @@ func _capture(
 	camera.zoom = Vector2(zoom, zoom)
 	camera.reset_smoothing()
 	await process_frame
-	var at := player.global_position + Vector2(0.0, 2.0)
-	var facing := 1.0 if bool(player.call("is_facing_right")) else -1.0
-	at.x += -5.0 * facing
+	var at: Vector2 = player.call("_parry_fx_position")
 	if kind == "ready":
 		fx.call("parry_ready", at, Color.TRANSPARENT, 0.0, 0.2)
 	elif kind == "block":

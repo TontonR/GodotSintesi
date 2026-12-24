@@ -150,21 +150,35 @@ func open() -> void:
 	_back_button.grab_focus()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
+func _input(event: InputEvent) -> void:
+	if not visible or _capture_action.is_empty():
 		return
-	# While capturing, the next key is the binding: Esc cancels.
-	if not _capture_action.is_empty():
-		var key_event := event as InputEventKey
-		if key_event == null or not key_event.pressed or key_event.echo:
+	var code := 0
+	var key_event := event as InputEventKey
+	if key_event != null:
+		if not key_event.pressed or key_event.echo:
 			return
-		var code := key_event.physical_keycode
+		code = key_event.physical_keycode
 		if code == 0:
 			code = key_event.keycode
-		if code != KEY_ESCAPE:
-			_get_settings().set_action_key(_capture_action, _capture_slot, code)
-		_cancel_capture()
-		get_viewport().set_input_as_handled()
+		if code == KEY_ESCAPE:
+			_cancel_capture()
+			get_viewport().set_input_as_handled()
+			return
+	elif event is InputEventMouseButton:
+		var mouse_event := event as InputEventMouseButton
+		if not mouse_event.pressed:
+			return
+		code = -mouse_event.button_index
+	else:
+		return
+	_get_settings().set_action_key(_capture_action, _capture_slot, code)
+	_cancel_capture()
+	get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		_on_back()

@@ -43,6 +43,9 @@ const FPS_LIMITS: Array[int] = [0, 30, 60, 120, 144]
 const ACTION_SLOTS: Array[Dictionary] = [
 	{"action": "movement", "slot": 0, "label": "controls.move_right"},
 	{"action": "movement", "slot": 1, "label": "controls.move_left"},
+	{"action": "attack", "slot": 0, "label": "controls.attack"},
+	{"action": "guard", "slot": 0, "label": "controls.guard"},
+	{"action": "guard", "slot": 1, "label": "controls.guard_alt"},
 	{"action": "interact", "slot": 0, "label": "controls.interact"},
 	{"action": "inventory", "slot": 0, "label": "controls.inventory"},
 	{"action": "inventory", "slot": 1, "label": "controls.inventory_alt"},
@@ -80,6 +83,12 @@ const TRANSLATIONS := {
 	"settings.back": ["Back", "Volver"],
 	"controls.move_right": ["Move right", "Mover a la derecha"],
 	"controls.move_left": ["Move left", "Mover a la izquierda"],
+	"controls.attack": ["Attack", "Atacar"],
+	"controls.guard": ["Defend", "Defenderse"],
+	"controls.guard_alt": ["Defend (2nd)", "Defenderse (2.º)"],
+	"controls.mouse_left": ["Left click", "Clic izquierdo"],
+	"controls.mouse_right": ["Right click", "Clic derecho"],
+	"controls.mouse_middle": ["Middle click", "Clic central"],
 	"controls.interact": ["Interact", "Interactuar"],
 	"controls.inventory": ["Inventory", "Inventario"],
 	"controls.inventory_alt": ["Inventory (2nd)", "Inventario (2.ª)"],
@@ -645,13 +654,28 @@ func action_keys(action: String) -> Array:
 func action_key_text(action: String, slot: int) -> String:
 	var keys := action_keys(action)
 	if slot < 0 or slot >= keys.size():
-		return "—"
-	var code := int(keys[slot])
-	return "—" if code == 0 else OS.get_keycode_string(code)
+		return "-"
+	return _code_text(int(keys[slot]))
 
 
-## Rebinds one key. The same code is removed from the other slots of the action,
-## so movement can never end up with both directions on the same key.
+func _code_text(code: int) -> String:
+	if code == 0:
+		return "-"
+	if code < 0:
+		match -code:
+			1:
+				return tr_key("controls.mouse_left")
+			2:
+				return tr_key("controls.mouse_right")
+			3:
+				return tr_key("controls.mouse_middle")
+			_:
+				return "Mouse %d" % -code
+	return OS.get_keycode_string(code)
+
+
+## Rebinds one key or mouse button. The same code is removed from the other
+## slots of the action, so an action can never keep two identical bindings.
 func set_action_key(action: String, slot: int, keycode: int) -> void:
 	if keycode == 0 or not _defaults.has(action):
 		return
@@ -684,14 +708,22 @@ func _capture_default_bindings() -> void:
 			continue
 		var keys: Array[int] = []
 		for event in InputMap.action_get_events(action):
-			var key_event := event as InputEventKey
-			if key_event != null:
-				keys.append(_keycode_of(key_event))
+			var code := _event_code(event)
+			if code != 0:
+				keys.append(code)
 		_defaults[action] = keys
 
 
-func _keycode_of(event: InputEventKey) -> int:
-	return event.physical_keycode if event.physical_keycode != 0 else event.keycode
+## Binding code of an InputMap event: keyboard code (> 0) or negative mouse
+## button index (-1 left, -2 right, -3 middle); 0 for unsupported events.
+func _event_code(event: InputEvent) -> int:
+	var key_event := event as InputEventKey
+	if key_event != null:
+		return key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode
+	var mouse_event := event as InputEventMouseButton
+	if mouse_event != null:
+		return -mouse_event.button_index
+	return 0
 
 
 func _apply_all_bindings() -> void:
@@ -706,6 +738,11 @@ func _apply_action(action: String) -> void:
 	for value in action_keys(action):
 		var code := int(value)
 		if code == 0:
+			continue
+		if code < 0:
+			var mouse_event := InputEventMouseButton.new()
+			mouse_event.button_index = (-code) as MouseButton
+			InputMap.action_add_event(action, mouse_event)
 			continue
 		var event := InputEventKey.new()
 		event.physical_keycode = code

@@ -182,12 +182,15 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
   `DungeonLayer` and `DebugTools` listen to `language_changed`, so an open preview, a
   tooltip lying on the ground or the boss bar relabel without reopening anything. A new
   item with no entries keeps showing its `.tres` text instead of a raw key.
-- **Controls**: the remappable actions are `movement` (right, then left), `interact`,
-  `inventory` (Tab, then I) and `use_slot_1..3`. The defaults are captured from
-  `project.godot` before any override is applied; a remap replaces one key event and removes
-  the same code from the other slot of that action (movement can never put both directions
-  on one key). They are stored as `[input] bindings`, applied to `InputMap` live and
-  restored by `Reset keys`.
+- **Controls**: the remappable actions are `movement` (right, then left), `attack`
+  (left click), `guard` (right click, then E), `interact`, `inventory` (Tab, then I) and
+  `use_slot_1..3`. The defaults are captured from `project.godot` before any override is
+  applied; a remap replaces one key or mouse button event (mouse events are encoded as
+  negative button indexes) and removes the same code from the other slot of that action
+  (movement can never put both directions on one key). They are stored as
+  `[input] bindings`, applied to `InputMap` live and restored by `Reset keys`. While
+  capturing, the next pressed key or mouse button is taken (`Esc` cancels); capture runs
+  in `_input` so mouse buttons are seen before the UI swallows the click.
 - **Debug tools**: the numpad node is no longer "deleted or inspector-only". The checkbox
   saves `[debug] tools` and   `DebugTools` reacts live (`_set_active`): on builds the notice
   and listens, off frees the notice and resets `Engine.time_scale`. It ships off, so the

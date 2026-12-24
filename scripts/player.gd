@@ -32,10 +32,9 @@ signal jumped
 const MAX_MOVE_PX_PER_FRAME := 16.0
 ## Shared UI theme for the HUD nodes this script builds when the scene lacks them.
 const UI_THEME := preload("res://resources/ui/game_theme.tres")
-## Anchor for the parry/block FX: the player origin sits at the torso, pulled a
-## few pixels back from the facing side so the forward-thrown burst reads just
-## ahead of the character instead of far to the right/left.
-const PARRY_FX_OFFSET := Vector2(-5.0, 2.0)
+## Anchor for the parry/block FX: slightly ahead of the torso, matched to the
+## guard stance's shield front and mirrored with the facing direction.
+const PARRY_FX_OFFSET := Vector2(4.0, 2.0)
 
 ## Poison status (T-0145): it refreshes instead of stacking, ticks once per
 ## second, ignores guard and shows "POISONED" in the HUD.
@@ -422,13 +421,17 @@ func _move_and_slide_substepped() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_on_attack_button(event.pressed)
+	if event.is_action_pressed("attack"):
+		_on_attack_button(true)
+	elif event.is_action_released("attack"):
+		_on_attack_button(false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_on_attack_button(event.pressed)
+	if event.is_action_pressed("attack"):
+		_on_attack_button(true)
+	elif event.is_action_released("attack"):
+		_on_attack_button(false)
 
 
 ## Melee attack on press; the bow fires on its own after locking a target.
@@ -1442,7 +1445,7 @@ func restore_stamina(amount: float) -> void:
 
 
 func _update_stamina(delta: float) -> void:
-	var guard_input: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_key_pressed(KEY_E)
+	var guard_input: bool = Input.is_action_pressed("guard")
 	var run_input: bool = Input.is_key_pressed(KEY_SHIFT)
 
 	if _is_guarding:
