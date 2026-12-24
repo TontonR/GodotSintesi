@@ -2,6 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-24 - Storm Capacitor: cargas liberadas sin error (T-0212)
+
+- `StormChargePassive` lee `_charges.get(...)` sin tipar en `on_update`,
+  `_apply_charge`, `_remove_charge` y `_has_charge`: si una carga quedó liberada
+  porque su enemigo desapareció sin emitir `died`, la asignación tipada fallaba
+  antes de `is_instance_valid` y el tick siguiente la borra.
+- `docs/passives.md` actualizado. Sin F5.
+
 ## 2026-12-24 - Pantalla de muerte: salir al título (T-0211)
 
 - La pantalla de muerte ya no ofrece salir del juego: queda un único botón

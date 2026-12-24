@@ -2666,3 +2666,15 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - Docs (`ui`), vault (ticket T-0211 en resueltos, changelog, estado). Rama
   `fix/muerte-salir-titulo`, mergeada en `fusion/test-ruben`. Sin F5.
 
+## 2026-12-24 - `opencode` - Storm Capacitor: carga liberada sin error (T-0212)
+
+- Error reportado: `StormChargePassive.on_update: Trying to assign invalid previously
+  freed instance` en `StormChargePassive.gd:91`.
+- Causa: `_charges` conserva una `StormCharge` ya liberada si su enemigo desaparece sin
+  `died`; las lecturas tipadas `var charge: StormCharge = _charges.get(...)` fallaban
+  antes de `is_instance_valid`.
+- `scripts/collectables/StormChargePassive.gd`: lecturas de `_charges` sin tipar en
+  `on_update`, `_apply_charge`, `_remove_charge` y `_has_charge`.
+- Docs (`passives`), vault (ticket T-0212, changelog, estado). Rama
+  `fix/storm-charge-freed`, mergeada en `fusion/test-ruben`. Sin F5.
+

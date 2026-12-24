@@ -38,7 +38,8 @@ const CHARGE_OFFSET := Vector2(0.0, -22.0)
 @export var chain_interval_seconds: float = 1.0
 
 var _player: Node = null
-## Enemy instance id -> StormCharge stuck to it.
+## Enemy instance id -> StormCharge stuck to it. May hold a freed charge if its
+## enemy vanishes without `died`; read it untyped so is_instance_valid() can run.
 var _charges: Dictionary = {}
 ## Bolts in flight, kept so unequipping the passive cleans them up.
 var _bolts: Array[StormChargeBolt] = []
@@ -88,7 +89,7 @@ func on_update(player: Node, delta: float) -> void:
 		_chain_timer = maxf(chain_interval_seconds, 0.05)
 		_trigger_chains()
 	for id in _charges.keys():
-		var charge: StormCharge = _charges.get(id)
+		var charge = _charges.get(id)
 		if charge == null or not is_instance_valid(charge):
 			_charges.erase(id)
 			continue
@@ -117,7 +118,7 @@ func _apply_charge(enemy: Node2D) -> void:
 	if not _is_enemy_alive(enemy):
 		return
 	var id := enemy.get_instance_id()
-	var existing: StormCharge = _charges.get(id)
+	var existing = _charges.get(id)
 	if existing != null and is_instance_valid(existing):
 		existing.refresh(charge_seconds)
 		return
@@ -137,7 +138,7 @@ func _on_enemy_died(id: int) -> void:
 
 
 func _remove_charge(id: int) -> void:
-	var charge: StormCharge = _charges.get(id)
+	var charge = _charges.get(id)
 	_charges.erase(id)
 	if charge == null or not is_instance_valid(charge):
 		return
@@ -296,7 +297,7 @@ func _is_target_reserved(enemy: Node) -> bool:
 func _has_charge(enemy: Node) -> bool:
 	if enemy == null or not is_instance_valid(enemy):
 		return false
-	var charge: StormCharge = _charges.get(enemy.get_instance_id())
+	var charge = _charges.get(enemy.get_instance_id())
 	return charge != null and is_instance_valid(charge)
 
 
