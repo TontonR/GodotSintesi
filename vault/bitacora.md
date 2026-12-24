@@ -2655,3 +2655,14 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   `PoisonBubbleTexture`. Sigue con 9 m, ±65°, 11 burbujas, 4 dps / 4 s y toggles de VFX.
 - Docs (`fx`, `passives`), vault (`items/venom_bloom`, ticket T-0209, changelog, estado).
 - Sin F5.
+
+## 2026-12-24 - `opencode` - Pantalla de muerte: salir al título (T-0211)
+
+- Petición de Ruben: el botón de salir al morir debe volver al título, no cerrar el juego.
+- `scripts/ui/death_screen.gd`: fuera el botón y handler de salir del juego; queda
+  `_back_to_menu()` (despausa y carga `scenes/main_menu.tscn`).
+- `scenes/ui/death_screen.tscn` y `scripts/game_settings.gd`: único botón
+  `Exit to title` / «Salir al título»; fuera la clave `death.quit`.
+- Docs (`ui`), vault (ticket T-0211 en resueltos, changelog, estado). Rama
+  `fix/muerte-salir-titulo`, mergeada en `fusion/test-ruben`. Sin F5.
+

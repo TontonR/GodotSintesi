@@ -2,7 +2,14 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
-## 2026-12-18 — Límites de dificultad aumentados (T-0210)
+## 2026-12-24 - Pantalla de muerte: salir al título (T-0211)
+
+- La pantalla de muerte ya no ofrece salir del juego: queda un único botón
+  **Salir al título** (`Exit to title`) que despausea y carga `scenes/main_menu.tscn`.
+- Se elimina el botón `Quit`, su handler `_quit()` y la clave `death.quit`.
+- `docs/ui.md` actualizado. Sin F5.
+
+## 2026-12-18 - Límites de dificultad aumentados (T-0210)
 
 - Cantidad de enemigos por trozo: tope de `enemy_ramp_max_multiplier` sube de ×2,0 a
   **×10,0** (rampa lineal +0,05 por trozo desde ×0,5, alcanzado en el trozo 191,

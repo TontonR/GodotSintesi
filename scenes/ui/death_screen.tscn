@@ -69,12 +69,5 @@ alignment = 1
 custom_minimum_size = Vector2(150, 38)
 layout_mode = 2
 theme_type_variation = &"MenuAction"
-text = "Main menu"
+text = "Exit to title"
 metadata/locale_key = "death.menu"
-
-[node name="Quit" type="Button" parent="Panel/Margin/Content/Buttons"]
-custom_minimum_size = Vector2(110, 38)
-layout_mode = 2
-theme_type_variation = &"MenuAction"
-text = "Quit"
-metadata/locale_key = "death.quit"
