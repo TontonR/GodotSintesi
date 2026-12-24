@@ -156,6 +156,8 @@ that lands on an enemy charged mid-flight deals damage but does not refresh the 
 Chains pulse every second while linked charges exist (T-0207). Requires no player slot and drops only from the electric
 boss (100 %, filtered out if already owned). In Low **Graphics quality** the damage and
 timings stay; the crackle/chain/impact drawing is skipped (High only, T-0190).
+Freed charges left in `_charges` when an enemy vanishes without `died` are skipped
+safely on the next tick (untyped dictionary reads before `is_instance_valid`, T-0212).
 
 ### Wizard of the Rot (1, Boss exclusive)
 
