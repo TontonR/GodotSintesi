@@ -32,9 +32,10 @@ signal jumped
 const MAX_MOVE_PX_PER_FRAME := 16.0
 ## Shared UI theme for the HUD nodes this script builds when the scene lacks them.
 const UI_THEME := preload("res://resources/ui/game_theme.tres")
-## Anchor for the parry/block FX: the player origin sits at the torso, while the
-## old -26 px point floated above the sprite.
-const PARRY_FX_OFFSET := Vector2(0.0, 2.0)
+## Anchor for the parry/block FX: the player origin sits at the torso, pulled a
+## few pixels back from the facing side so the forward-thrown burst reads just
+## ahead of the character instead of far to the right/left.
+const PARRY_FX_OFFSET := Vector2(-5.0, 2.0)
 
 ## Poison status (T-0145): it refreshes instead of stacking, ticks once per
 ## second, ignores guard and shows "POISONED" in the HUD.
@@ -1043,7 +1044,7 @@ func _apply_damage(
 			# Parrying returns stamina: keeps guard alive and rewards timing.
 			restore_stamina(parry_stamina_refund)
 			if fx:
-				fx.call("parry", global_position + PARRY_FX_OFFSET, Color.TRANSPARENT, aim)
+				fx.call("parry", _parry_fx_position(), Color.TRANSPARENT, aim)
 			_play_parry_react(aim)
 			if attacker != null:
 				parried.emit(attacker)
@@ -1051,7 +1052,7 @@ func _apply_damage(
 			# Normal block (not a perfect parry): costs a share of max stamina.
 			spend_stamina(max_stamina * guard_block_stamina_fraction)
 			if fx:
-				fx.call("block", global_position + PARRY_FX_OFFSET, Color.TRANSPARENT, aim)
+				fx.call("block", _parry_fx_position(), Color.TRANSPARENT, aim)
 			if stamina <= 0.0:
 				_is_guarding = false
 				_parry_timer = 0.0
@@ -1868,7 +1869,13 @@ func _parry_ready_cue() -> void:
 	var fx := _fx()
 	if fx:
 		var aim := 0.0 if _facing_right else PI
-		fx.call("parry_ready", global_position + PARRY_FX_OFFSET, Color.TRANSPARENT, aim, parry_window)
+		fx.call("parry_ready", _parry_fx_position(), Color.TRANSPARENT, aim, parry_window)
+
+
+## Parry/block FX anchor in world space, mirrored with the facing direction.
+func _parry_fx_position() -> Vector2:
+	var face := 1.0 if _facing_right else -1.0
+	return global_position + Vector2(PARRY_FX_OFFSET.x * face, PARRY_FX_OFFSET.y)
 
 
 ## Stats panel on the left; translucent and only built when the export is on.

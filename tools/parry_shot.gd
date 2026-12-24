@@ -96,6 +96,8 @@ func _capture(
 	camera.reset_smoothing()
 	await process_frame
 	var at := player.global_position + Vector2(0.0, 2.0)
+	var facing := 1.0 if bool(player.call("is_facing_right")) else -1.0
+	at.x += -5.0 * facing
 	if kind == "ready":
 		fx.call("parry_ready", at, Color.TRANSPARENT, 0.0, 0.2)
 	elif kind == "block":
@@ -111,7 +113,9 @@ func _capture(
 		if image == null:
 			printerr("no image for ", tag, i)
 			return
-		var path := "/tmp/parry_%s_%02d.png" % [tag, i]
+		var dir := OS.get_cache_dir().path_join("godotsintesi_parry")
+		DirAccess.make_dir_recursive_absolute(dir)
+		var path := dir.path_join("parry_%s_%02d.png" % [tag, i])
 		image.save_png(path)
 		print("shot ", path, " ", image.get_size())
 	for _i in 40:

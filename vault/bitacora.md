@@ -2678,3 +2678,17 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - Docs (`passives`), vault (ticket T-0212, changelog, estado). Rama
   `fix/storm-charge-freed`, mergeada en `fusion/test-ruben`. Sin F5.
 
+## 2026-12-24 - `opencode` - Parry un poco por delante del personaje (T-0213)
+
+- Petición de Ruben: el FX de parry aparecía demasiado a la derecha; compararlo con
+  capturas propias y dejarlo un poco por delante del personaje.
+- `scripts/player.gd`: `PARRY_FX_OFFSET` `(0, 2)` → `(-5, 2)` y nuevo
+  `_parry_fx_position()` que espeja la X con `_facing_right`; parry, bloqueo y aviso de
+  ventana de guardia lo usan.
+- `tools/parry_shot.gd`: ancla real y capturas en la caché del sistema
+  (`godotsintesi_parry/`), válido en Windows y Linux.
+- Capturas 1×/2×, derecha e izquierda y comprobación de guardia revisadas (parry
+  100 → 100; bloqueo 100 → 100, estamina 100 → 60). Docs (`fx`), ticket T-0213,
+  changelog y estado. Rama `fix/parry-posicion`, mergeada en `fusion/test-ruben`.
+  Sin F5 manual.
+

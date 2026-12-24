@@ -2,6 +2,17 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-24 - Parry: efecto un poco por delante del personaje (T-0213)
+
+- `PARRY_FX_OFFSET` pasa de `(0, 2)` a `(-5, 2)` y se espeja con la dirección a la que
+  mira el jugador mediante `_parry_fx_position()`; parry, bloqueo y aviso de ventana de
+  guardia comparten ancla.
+- `tools/parry_shot.gd` usa el ancla real y guarda capturas en la caché del sistema
+  (`godotsintesi_parry/`), apta para Windows y Linux.
+- Capturas 1×/2× y en ambos sentidos revisadas; `fx blocks/parries spawned` y la
+  comprobación de guardia pasan (parry 100 → 100; bloqueo 100 → 100 y estamina 100 → 60).
+- `docs/fx.md` actualizado. Sin F5 manual.
+
 ## 2026-12-24 - Storm Capacitor: cargas liberadas sin error (T-0212)
 
 - `StormChargePassive` lee `_charges.get(...)` sin tipar en `on_update`,
