@@ -45,7 +45,7 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 
 ## Grabs (2026-12-16 · 2026-12-18)
 
-`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on. Since T-0208 the four grabbers rolled **`grab_chance = 0.15`**; on 2026-12-21 (T-0211, asked by Renzo) every grabber, bosses included, rolls **0.35** again, since the first attack is never a grab and two never come in a row; the first 3.2 s (`grab_cooldown × 0.4`) never grab either.
+`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on. Since T-0208 the four grabbers rolled **`grab_chance = 0.15`**; on 2026-12-27 (PR #20, lowered from 0.35) every grabber, bosses included, rolls **0.20** (20 % per attack opportunity), and the first attack is never a grab and two never come in a row; the first 3.2 s (`grab_cooldown × 0.4`) never grab either.
 
 | Enemy | Move | Escape (`GrabPrompt.Kind`) | Failing |
 |---|---|---|---|

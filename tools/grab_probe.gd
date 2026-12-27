@@ -169,7 +169,7 @@ func _random_rolls() -> void:
 	orc._grab._cooldown = 0.0
 	_check("random: after a normal attack, again", orc._grab.try_start(player))
 	orc._grab.cancel()
-	orc.grab_chance = 0.35
+	orc.grab_chance = 0.20
 	var grabs := 0
 	for _i in 200:
 		orc._grab._cooldown = 0.0

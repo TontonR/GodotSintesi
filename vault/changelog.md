@@ -2,6 +2,11 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2026-12-27 - PR #20 integrada en fusion/test-ruben: agarres al 20 %
+
+- Mergeada la PR #20 (`feat/more-grabs`: hombre lobo, sapo, magos jefe, agarres aleatorios y look God of War); el único conflicto era este changelog.
+- `grab_chance` de todos los que agarran, jefes incluidos, baja de 0.35 a **0.20** (20 % por oportunidad de ataque); siguen sin poder salir en el primer ataque ni dos seguidos. `docs/enemies.md` y `tools/grab_probe.gd` al día. Sin F5.
+
 ## 2026-12-24 - Parry al frente de la pose de guardia y controles remapeables (T-0214)
 
 - `PARRY_FX_OFFSET` pasa de `(-5, 2)` a `(4, 2)` y sigue espejándose con la mirada:

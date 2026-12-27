@@ -181,7 +181,7 @@ func _init() -> void:
 	attack_duration = 0.8
 	ranged_enemy = true
 	# Telekinetic grip, only rolled while the player hugs the wizard.
-	grab_chance = 0.35
+	grab_chance = 0.20
 	grab_cooldown = 10.0
 
 
