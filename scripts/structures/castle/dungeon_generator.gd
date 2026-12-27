@@ -475,7 +475,7 @@ func _update_arena_sky(top: float, right: float, pad: float) -> void:
 	var right_x := shift_px + float(rect.end.x) * TILE_SIZE
 	var outer_left_x := shift_px - 2.0 * TILE_SIZE
 	var outer_right_x := shift_px + float(int(arena["width"]) + 2) * TILE_SIZE
-	var sky_bottom := float(LayoutScript.HALL_HEIGHT * TILE_SIZE) + pad
+	var sky_bottom := float((int(arena["bottom_row"]) + 1 - arena_index * FLOOR_ROWS) * TILE_SIZE)
 	_sky_backdrop.color = _arena_sky_color()
 	_sky_backdrop.polygon = PackedVector2Array([
 		Vector2(-pad, top),
