@@ -470,19 +470,19 @@ func _update_arena_sky(top: float, right: float, pad: float) -> void:
 		_sky_backdrop.name = "ArenaSky"
 		_sky_backdrop.z_index = -5
 		add_child(_sky_backdrop)
+	var shift_px := float(_floor_col_shift(arena_index) * TILE_SIZE)
+	var left_x := shift_px + float(rect.position.x) * TILE_SIZE
+	var right_x := shift_px + float(rect.end.x) * TILE_SIZE
 	_sky_backdrop.color = _arena_sky_color()
 	_sky_backdrop.polygon = PackedVector2Array([
-		Vector2(-pad, top),
-		Vector2(right, top),
-		Vector2(right, floor_y),
-		Vector2(-pad, floor_y),
+		Vector2(left_x, top),
+		Vector2(right_x, top),
+		Vector2(right_x, floor_y),
+		Vector2(left_x, floor_y),
 	])
 	# Clouds pass behind the arena (T-0200): same z as ArenaSky, added after it
 	# so they draw over the sky and under Back (-4). The world mountains and
 	# forests stay hidden by the sky.
-	var shift_px := float(_floor_col_shift(arena_index) * TILE_SIZE)
-	var left_x := shift_px + float(rect.position.x) * TILE_SIZE
-	var right_x := shift_px + float(rect.end.x) * TILE_SIZE
 	if _arena_clouds == null:
 		_arena_clouds = ArenaClouds.new()
 		_arena_clouds.name = "ArenaClouds"
