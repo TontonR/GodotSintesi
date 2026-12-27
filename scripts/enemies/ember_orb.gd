@@ -84,6 +84,9 @@ func land() -> void:
 				puddle.call("setup", _shooter, 1)
 			parent.add_child(puddle)
 			puddle.global_position = global_position
+	var fx := get_tree().get_first_node_in_group("fx")
+	if fx:
+		fx.call("_burst", global_position, Color(1.0, 0.52, 0.12), 10, 110.0, 0.4, 1.1, 160.0, 3.0)
 	queue_free()
 
 
@@ -92,6 +95,9 @@ func take_damage(_amount: float, _critical: bool = false) -> void:
 	if _spent:
 		return
 	_spent = true
+	var fx := get_tree().get_first_node_in_group("fx")
+	if fx:
+		fx.call("_burst", global_position, Color(1.0, 0.52, 0.12), 10, 110.0, 0.4, 1.1, 160.0, 3.0)
 	queue_free()
 
 

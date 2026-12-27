@@ -71,6 +71,9 @@ func _on_animation_finished() -> void:
 	if sprite.animation == &"inicial":
 		sprite.play(&"active")
 	elif sprite.animation == &"disappear":
+		var fx := get_tree().get_first_node_in_group("fx")
+		if fx:
+			fx.call("_burst", global_position, Color(0.35, 0.88, 0.25), 10, 100.0, 0.4, 1.1, 160.0, 3.0)
 		queue_free()
 
 

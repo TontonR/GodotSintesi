@@ -60,6 +60,7 @@ func _on_body_entered(body: Node2D) -> void:
 ## this to burn the pack's impact flash before it goes away.
 func _impact() -> void:
 	_spent = true
+	_spawn_destroy_fx()
 	queue_free()
 
 
@@ -80,4 +81,16 @@ func is_destructible() -> bool:
 
 func _on_lifetime_timeout() -> void:
 	if is_instance_valid(self):
+		_spawn_destroy_fx()
 		queue_free()
+
+
+func _spawn_destroy_fx() -> void:
+	var fx := get_tree().get_first_node_in_group("fx")
+	if fx == null:
+		return
+	# Wizard/void bolts are tinted purple/violet; normal arrows use wood/dust.
+	var color := Color(0.85, 0.78, 0.62)
+	if modulate.b > modulate.g + 0.15:
+		color = Color(0.72, 0.35, 1.0)
+	fx.call("_burst", global_position, color, 8, 95.0, 0.35, 1.0, 180.0, 3.0)

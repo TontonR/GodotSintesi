@@ -96,18 +96,9 @@ static func _paint_solid_grid(
 		solid[Vector2i(0, y)] = true
 		solid[Vector2i(width - 1, y)] = true
 
-	# Arena flanks are solid wall cells: the border continues the frame corner
-	# across their top and outer edge, and their body/base is dark SOLID_FILL.
+	# Arena outer sides stay dark void (no giant stone flanks sticking out).
 	var min_x := 0
 	var max_x := width - 1
-	if is_arena:
-		for rect in layout.get("flanks", []):
-			var flank: Rect2i = rect
-			for y in range(maxi(flank.position.y, wall_top), flank.end.y):
-				for x in range(flank.position.x, flank.end.x):
-					solid[Vector2i(x, y)] = true
-			min_x = mini(min_x, flank.position.x)
-			max_x = maxi(max_x, flank.end.x - 1)
 
 	# Floor blocks
 	for block in layout["blocks"]:
