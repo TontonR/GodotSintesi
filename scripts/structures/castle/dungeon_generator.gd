@@ -475,10 +475,10 @@ func _update_arena_sky(top: float, right: float, pad: float) -> void:
 	var right_x := shift_px + float(rect.end.x) * TILE_SIZE
 	_sky_backdrop.color = _arena_sky_color()
 	_sky_backdrop.polygon = PackedVector2Array([
-		Vector2(left_x, top),
-		Vector2(right_x, top),
-		Vector2(right_x, floor_y),
-		Vector2(left_x, floor_y),
+		Vector2(-pad, top),
+		Vector2(right, top),
+		Vector2(right, floor_y),
+		Vector2(-pad, floor_y),
 	])
 	# Clouds pass behind the arena (T-0200): same z as ArenaSky, added after it
 	# so they draw over the sky and under Back (-4). The world mountains and

@@ -93,12 +93,17 @@ static func _paint_solid_grid(
 			solid[Vector2i(x, top_row)] = true
 		solid[Vector2i(x, bottom_row)] = true
 	for y in range(wall_top, bottom_row + 1):
-		solid[Vector2i(0, y)] = true
-		solid[Vector2i(width - 1, y)] = true
+		if is_arena:
+			for dx in range(-2, 1):
+				solid[Vector2i(dx, y)] = true
+			for dx in range(0, 3):
+				solid[Vector2i(width - 1 + dx, y)] = true
+		else:
+			solid[Vector2i(0, y)] = true
+			solid[Vector2i(width - 1, y)] = true
 
-	# Arena outer sides stay dark void (no giant stone flanks sticking out).
-	var min_x := 0
-	var max_x := width - 1
+	var min_x := -2 if is_arena else 0
+	var max_x := (width + 1) if is_arena else (width - 1)
 
 	# Floor blocks
 	for block in layout["blocks"]:
@@ -115,10 +120,11 @@ static func _paint_solid_grid(
 		if is_arena and y > floor_top:
 			tile = Tiles.SOLID_FILL
 		else:
-			var n := _is_solid(solid, x, y - 1, top_row, bottom_row, min_x, max_x, is_arena)
-			var s := _is_solid(solid, x, y + 1, top_row, bottom_row, min_x, max_x, is_arena)
-			var w := _is_solid(solid, x - 1, y, top_row, bottom_row, min_x, max_x, is_arena)
-			var e := _is_solid(solid, x + 1, y, top_row, bottom_row, min_x, max_x, is_arena)
+			var solid_top := wall_top if is_arena else top_row
+			var n := _is_solid(solid, x, y - 1, solid_top, bottom_row, min_x, max_x, is_arena)
+			var s := _is_solid(solid, x, y + 1, solid_top, bottom_row, min_x, max_x, is_arena)
+			var w := _is_solid(solid, x - 1, y, solid_top, bottom_row, min_x, max_x, is_arena)
+			var e := _is_solid(solid, x + 1, y, solid_top, bottom_row, min_x, max_x, is_arena)
 			if not n and not w:
 				tile = Tiles.FLOOR_TOP_LEFT
 			elif not n and not e:
@@ -136,10 +142,10 @@ static func _paint_solid_grid(
 			elif not e:
 				tile = Tiles.FLOOR_RIGHT
 			else:
-				var nw := _is_solid(solid, x - 1, y - 1, top_row, bottom_row, min_x, max_x, is_arena)
-				var ne := _is_solid(solid, x + 1, y - 1, top_row, bottom_row, min_x, max_x, is_arena)
-				var sw := _is_solid(solid, x - 1, y + 1, top_row, bottom_row, min_x, max_x, is_arena)
-				var se := _is_solid(solid, x + 1, y + 1, top_row, bottom_row, min_x, max_x, is_arena)
+				var nw := _is_solid(solid, x - 1, y - 1, solid_top, bottom_row, min_x, max_x, is_arena)
+				var ne := _is_solid(solid, x + 1, y - 1, solid_top, bottom_row, min_x, max_x, is_arena)
+				var sw := _is_solid(solid, x - 1, y + 1, solid_top, bottom_row, min_x, max_x, is_arena)
+				var se := _is_solid(solid, x + 1, y + 1, solid_top, bottom_row, min_x, max_x, is_arena)
 				if not se:
 					tile = Tiles.FRAME_TOP_LEFT
 				elif not sw:
@@ -165,9 +171,9 @@ static func _is_solid(
 	max_x: int,
 	open_sides: bool
 ) -> bool:
-	if y < top_row or y > bottom_row:
+	if y > bottom_row:
 		return true
-	if x < min_x or x > max_x:
+	if x < min_x or x > max_x or y < top_row:
 		return not open_sides
 	return solid.has(Vector2i(x, y))
 
