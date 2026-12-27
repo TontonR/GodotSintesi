@@ -26,6 +26,9 @@ extends Node
 # label shows the speed, immortality, the player position (pixels and tiles),
 # the chunk and the seed of the run, so a world can be reproduced from the
 # menu's seed dialog.
+# Grab testing (T-0211): F1-F4 spawn an orc, skeleton, viking or
+# slime next to the player, F6 a werewolf, F7 a mutant toad and F9 a boss
+# wizard.
 
 const TILE_SIZE := 16
 ## Shared UI theme for the debug notice and the loadout button.
@@ -39,6 +42,16 @@ const MIN_SPEED := 0.001
 
 ## Horizontal distance from the player spawn to the training dummy.
 const DUMMY_OFFSET_X := 96.0
+## Function keys that spawn an enemy beside the player (grab testing).
+const SPAWN_KEYS := {
+	KEY_F1: "res://scenes/enemies/orc.tscn",
+	KEY_F2: "res://scenes/enemies/skeleton.tscn",
+	KEY_F3: "res://scenes/enemies/viking.tscn",
+	KEY_F4: "res://scenes/enemies/slime.tscn",
+	KEY_F6: "res://scenes/enemies/werewolf.tscn",
+	KEY_F7: "res://scenes/enemies/mutant_toad.tscn",
+	KEY_F9: "res://scenes/enemies/void_wizard.tscn",
+}
 ## Height above the ground where the dummy is dropped; it lands by gravity.
 const DUMMY_DROP_HEIGHT := 64.0
 const TRAINING_DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training_dummy.tscn")
@@ -136,7 +149,12 @@ func _exit_tree() -> void:
 ## Numpad layer. KP1 and KP2 are not used here: `Inventory` keeps its KP / clear
 ## key in its own `_unhandled_input`.
 func _unhandled_input(event: InputEvent) -> void:
-	match _pressed_key(event):
+	var pressed := _pressed_key(event)
+	if SPAWN_KEYS.has(pressed):
+		_spawn_enemy(SPAWN_KEYS[pressed])
+		get_viewport().set_input_as_handled()
+		return
+	match pressed:
 		KEY_KP_0:
 			_run_debug_action(0)
 		KEY_KP_1:
@@ -596,3 +614,18 @@ func _info_text() -> String:
 	return settings.tr_key("debug.info") % [
 		roundi(pos.x), roundi(pos.y), tile.x, tile.y, chunk, seed_value, difficulty, fps
 	]
+
+
+## Grab testing: one enemy a bit in front of the player, ready to fight.
+func _spawn_enemy(path: String) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var scene := get_tree().current_scene
+	if player == null or scene == null:
+		return
+	var enemy := (load(path) as PackedScene).instantiate() as Node2D
+	var ahead := 1.0
+	if player.has_method("is_facing_right") and not player.is_facing_right():
+		ahead = -1.0
+	scene.add_child(enemy)
+	enemy.global_position = player.global_position + Vector2(ahead * 90.0, -30.0)
+

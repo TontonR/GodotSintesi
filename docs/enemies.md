@@ -43,9 +43,9 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 - API used by passives: `apply_slow(multiplier, seconds)` and the
   `PlayerPassives.trigger_kill_passives()` notice on death.
 
-## Grabs (2026-12-16)
+## Grabs (2026-12-16 · 2026-12-18)
 
-`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on. Since T-0208 the four grabbers (orc, skeleton, viking, slime) roll **`grab_chance = 0.15`** (15 % per attack opportunity), down from 0.3–0.35; the first 3.2 s (`grab_cooldown × 0.4`) never grab, so a fight cannot open with a QTE.
+`scripts/enemies/enemy_grab.gd` owns the flow (red ring → approach → hold → escape or finisher) and replaces the AI while busy. Each move is a child in `scripts/enemies/grabs/`, returned by the enemy's `_make_grab()`; `grab_chance` > 0 turns it on. Since T-0208 the four grabbers rolled **`grab_chance = 0.15`**; on 2026-12-21 (T-0211, asked by Renzo) every grabber, bosses included, rolls **0.35** again, since the first attack is never a grab and two never come in a row; the first 3.2 s (`grab_cooldown × 0.4`) never grab either.
 
 | Enemy | Move | Escape (`GrabPrompt.Kind`) | Failing |
 |---|---|---|---|
@@ -53,11 +53,16 @@ _2026-10-20 · 2026-11-01 · 2026-11-10 · 2026-11-12 · 2026-11-13 · 2026-11-1
 | Skeleton | leaps on his back, bites 3 every 0.9 s | `ALTERNATE`: A and D in turns | last bite, ×0.9 |
 | Viking | axe against shield, pushes him back | `TIMING`: SPACE on green, 3 times | axe blow ×1.5, long throw and chill |
 | Slime | hops on him and swallows him, 2 per s | `SEQUENCE`: 4 keys of WASD | spat upwards, ×1.5 and slowed 2.5 s |
+| Werewolf | pounces (up to 150 px) and pins him on his back | `REACT`: one WASD key at a time, 0.9 s each, 4 hits; a miss bites ×0.5, 2 misses fail | maul and throw, ×1.6 |
+| Mutant toad | tongue from where it sits (150 px), reels him in | `PULL`: hold the key away from the toad | swallowed and spat out, ×1.8 and slowed 2.5 s |
+| Boss wizards | telekinetic grip, only when hugged (instead of the nova) | `SEQUENCE`: 6 keys in 4.6 s; a wrong key costs 3 | lifted, spun and slammed, ×1.4 |
 
 - Guard does not stop it. Dodge: be in the air, walk out of reach or perfect parry. A miss leaves the enemy still for 0.8 s.
-- `grab_cooldown` 8 s per enemy; after any grab the player cannot be grabbed for 4 s.
+- Random (2026-12-18): every attack rolls `grab_chance`, but the first attack of an enemy is never a grab and two grabs never come in a row (`ATTACKS_BETWEEN_GRABS`). `max_start_distance` limits the wide moves (pounce, tongue, grip).
+- `grab_cooldown` 8 s per enemy (10 s for bosses); after any grab the player cannot be grabbed for 4 s.
 - While held only the holder can hurt the player (poison still ticks). The lifts and turns are drawing only (`player.hold_pose()`): the body stays on the ground, so it never ends inside a wall.
 - `scripts/ui/grab_prompt.gd` swallows every key but Escape.
+- Look (God of War, 2026-12-20): no panel; round dark buttons with a gold rim (`_button`), wide ones for SPACE/HOLD (`_capsule`), gold title between lines, a ring that closes in on the REACT key, arrows on PULL, gold rings on each good press, a red vignette that beats faster as time runs out, all at `UI_SCALE` 1.5. `scripts/ui/cinematic_bars.gd` (`CinematicBars`, shared, layer 9) slides black bars in while a prompt is on and gives `flash()`.
 - Check: `tools/grab_probe.gd` plays every outcome in `game.tscn`.
 
 ## Damage over time (2026-11-17)

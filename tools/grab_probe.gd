@@ -23,7 +23,7 @@ func _run() -> void:
 		enemy.queue_free()
 	await _frames(2)
 
-	for kind in ["orc", "skeleton", "viking", "slime"]:
+	for kind in ["orc", "skeleton", "viking", "slime", "werewolf", "mutant_toad", "void_wizard"]:
 		var path := "res://scenes/enemies/%s.tscn" % kind
 		var enemy := await _grabbed_by(path, kind + " escape")
 		if enemy != null:
@@ -33,6 +33,8 @@ func _run() -> void:
 			while _prompt() != null and limit > 0:
 				limit -= 1
 				await _solve(_prompt())
+			_hold(KEY_A, false)
+			_hold(KEY_D, false)
 			await _frames(4)
 			_shot(kind + "_escape")
 			_check(kind + " escape: free", not player.is_grabbed() and player.health > 80)
@@ -113,7 +115,10 @@ func _run() -> void:
 	_check("parry: not grabbed", not player.is_grabbed())
 	await _clear()
 
-	# Death while held.
+	await _random_rolls()
+	await _clear()
+
+	# Death while held: the last case, the player stays dead.
 	orc = await _grabbed_by("res://scenes/enemies/orc.tscn", "death")
 	if orc != null:
 		player.health = 1
@@ -141,6 +146,38 @@ func _solve(prompt: GrabPrompt) -> void:
 		GrabPrompt.Kind.SEQUENCE:
 			await _key(prompt.sequence[prompt.index])
 			await _frames(8)
+		GrabPrompt.Kind.REACT:
+			await _key(prompt.sequence[0])
+			await _frames(3)
+		GrabPrompt.Kind.PULL:
+			_hold(prompt.pull_key, true)
+			await _frames(6)
+
+
+## The first attack is never a grab and two grabs never come in a row.
+func _random_rolls() -> void:
+	var orc := _spawn("res://scenes/enemies/orc.tscn")
+	await _frames(20)
+	orc.grab_chance = 1.0
+	orc._grab._cooldown = 0.0
+	_check("random: first attack is never a grab", not orc._grab.try_start(player))
+	_check("random: then it can be", orc._grab.try_start(player))
+	orc._grab.cancel()
+	orc._grab._cooldown = 0.0
+	player._grab_immunity = 0.0
+	_check("random: never two in a row", not orc._grab.try_start(player))
+	orc._grab._cooldown = 0.0
+	_check("random: after a normal attack, again", orc._grab.try_start(player))
+	orc._grab.cancel()
+	orc.grab_chance = 0.35
+	var grabs := 0
+	for _i in 200:
+		orc._grab._cooldown = 0.0
+		player._grab_immunity = 0.0
+		if orc._grab.try_start(player):
+			grabs += 1
+			orc._grab.cancel()
+	_check("random: mixed attacks (%d grabs in 200)" % grabs, grabs > 20 and grabs < 110)
 
 
 func _is_reset(enemy: EnemyBase) -> bool:
