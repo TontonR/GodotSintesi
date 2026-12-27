@@ -117,43 +117,40 @@ static func _paint_solid_grid(
 		var x: int = cell.x
 		var y: int = cell.y
 		var tile := Tiles.SOLID_FILL
-		if is_arena and y > floor_top:
-			tile = Tiles.SOLID_FILL
+		var solid_top := wall_top if is_arena else top_row
+		var n := _is_solid(solid, x, y - 1, solid_top, bottom_row, min_x, max_x, is_arena)
+		var s := _is_solid(solid, x, y + 1, solid_top, bottom_row, min_x, max_x, is_arena)
+		var w := _is_solid(solid, x - 1, y, solid_top, bottom_row, min_x, max_x, is_arena)
+		var e := _is_solid(solid, x + 1, y, solid_top, bottom_row, min_x, max_x, is_arena)
+		if not n and not w:
+			tile = Tiles.FLOOR_TOP_LEFT
+		elif not n and not e:
+			tile = Tiles.FLOOR_TOP_RIGHT
+		elif not s and not w:
+			tile = Tiles.FLOOR_BOTTOM_LEFT
+		elif not s and not e:
+			tile = Tiles.FLOOR_BOTTOM_RIGHT
+		elif not n:
+			tile = Tiles.FLOOR_TOP
+		elif not s:
+			tile = Tiles.FLOOR_BOTTOM
+		elif not w:
+			tile = Tiles.FLOOR_LEFT
+		elif not e:
+			tile = Tiles.FLOOR_RIGHT
 		else:
-			var solid_top := wall_top if is_arena else top_row
-			var n := _is_solid(solid, x, y - 1, solid_top, bottom_row, min_x, max_x, is_arena)
-			var s := _is_solid(solid, x, y + 1, solid_top, bottom_row, min_x, max_x, is_arena)
-			var w := _is_solid(solid, x - 1, y, solid_top, bottom_row, min_x, max_x, is_arena)
-			var e := _is_solid(solid, x + 1, y, solid_top, bottom_row, min_x, max_x, is_arena)
-			if not n and not w:
-				tile = Tiles.FLOOR_TOP_LEFT
-			elif not n and not e:
-				tile = Tiles.FLOOR_TOP_RIGHT
-			elif not s and not w:
-				tile = Tiles.FLOOR_BOTTOM_LEFT
-			elif not s and not e:
-				tile = Tiles.FLOOR_BOTTOM_RIGHT
-			elif not n:
-				tile = Tiles.FLOOR_TOP
-			elif not s:
-				tile = Tiles.FLOOR_BOTTOM
-			elif not w:
-				tile = Tiles.FLOOR_LEFT
-			elif not e:
-				tile = Tiles.FLOOR_RIGHT
-			else:
-				var nw := _is_solid(solid, x - 1, y - 1, solid_top, bottom_row, min_x, max_x, is_arena)
-				var ne := _is_solid(solid, x + 1, y - 1, solid_top, bottom_row, min_x, max_x, is_arena)
-				var sw := _is_solid(solid, x - 1, y + 1, solid_top, bottom_row, min_x, max_x, is_arena)
-				var se := _is_solid(solid, x + 1, y + 1, solid_top, bottom_row, min_x, max_x, is_arena)
-				if not se:
-					tile = Tiles.FRAME_TOP_LEFT
-				elif not sw:
-					tile = Tiles.FRAME_TOP_RIGHT
-				elif not ne:
-					tile = Tiles.FRAME_BOTTOM_LEFT
-				elif not nw:
-					tile = Tiles.FRAME_BOTTOM_RIGHT
+			var nw := _is_solid(solid, x - 1, y - 1, solid_top, bottom_row, min_x, max_x, is_arena)
+			var ne := _is_solid(solid, x + 1, y - 1, solid_top, bottom_row, min_x, max_x, is_arena)
+			var sw := _is_solid(solid, x - 1, y + 1, solid_top, bottom_row, min_x, max_x, is_arena)
+			var se := _is_solid(solid, x + 1, y + 1, solid_top, bottom_row, min_x, max_x, is_arena)
+			if not se:
+				tile = Tiles.FRAME_TOP_LEFT
+			elif not sw:
+				tile = Tiles.FRAME_TOP_RIGHT
+			elif not ne:
+				tile = Tiles.FRAME_BOTTOM_LEFT
+			elif not nw:
+				tile = Tiles.FRAME_BOTTOM_RIGHT
 
 		walls.set_cell(Vector2i(x + col_shift, y + row_shift), 0, Tiles.atlas_tile(tile))
 
