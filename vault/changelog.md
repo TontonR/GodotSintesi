@@ -2908,3 +2908,6 @@ TambiÃ©n toca `scripts/player.gd` (knockback/knockup/`is_guarding`) y `scripts/w
 - Assets CC0 en ssets/audio/sfx/ (Kenney + OpenGameArt; sin CC-BY).
 - Enganchados: x.gd, player.gd, enemigos (subagente), tienda/UI, inventario, pausa/ajustes y dungeon_layer.gd; ambiente por bioma/noche/castillo en game.gd.
 - Docs: docs/sfx.md nuevo, docs/audio.md actualizado, entrada en el índice de AGENTS.md. Sin F5.
+
+### Ajustes tras F5 (2026-12-27)
+- Moneda: chime de recompensa (Rise02/Rise03, recortado a ~0,75 s) en vez del choque literal de moneda; grito de daño/muerte del caballero más grave (hurt_05/scream_01); eliminados los graznidos/gárgaras del sapo (	oad_croak, 	oad_shot) y su cue; eliminada la fogata de ambiente (Bosque Rojo sin lecho) y Ambience.stop() al volver al menú principal.

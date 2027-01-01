@@ -168,7 +168,6 @@ func _on_land() -> void:
 # ---------------------------------------------------------------------------
 
 func _start_attack() -> void:
-	Sfx.play("toad_croak", randf_range(0.9, 1.1))
 	_state = State.ATTACK
 	_state_timer = shoot_delay
 	_stop()
@@ -198,7 +197,6 @@ func _fire_volley() -> void:
 	if not parent:
 		return
 
-	Sfx.play("toad_shot", randf_range(0.95, 1.05))
 	var origin := _get_muzzle_position()
 	var base_dir := (_player.global_position - origin).normalized()
 	if base_dir.is_zero_approx():

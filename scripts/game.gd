@@ -34,7 +34,7 @@ const BIOME_MUSIC := {
 ## Biome display name -> ambience bed ("" = none); night adds insects where listed.
 const BIOME_AMBIENCE := {
 	"Meadow": ["", "night"],
-	"Red Forest": ["fire", "fire"],
+	"Red Forest": ["", ""],
 	"Cemetery": ["rain", "rain"],
 	"Desert": ["wind", "wind"],
 	"Snow": ["wind", "wind"],

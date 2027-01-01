@@ -16,8 +16,8 @@ copied untouched only when the source was already OGG and needed no trim).
   `different-steps-on-wood-stone-leaves-gravel-and-mud`,
   `150-combat-sound-effects`, `magic-spell-sfx`, `cure-magic`,
   `dark-ambiences`, `loopable-dungeon-ambience`, `swamp-environment-audio`,
-  `rpg-sound-pack`, `wind1..5`, `rain-loopable`, `fireplace-sound-loop`,
-  `jumpland`.
+  `rpg-sound-pack`, `wind1..5`, `rain-loopable`, `jumpland`,
+  `level-up-power-up-coin-get-13-sounds` (coin chime: `Rise02`/`Rise03`).
 
 No CC-BY/GPL packs were used, so no attribution is required.
 
@@ -32,7 +32,8 @@ No CC-BY/GPL packs were used, so no attribution is required.
 - **`Ambience`** (`scripts/audio/ambience.gd`): two-player crossfade for one
   looping bed, also on the `SFX` bus (so the SFX slider covers it).
   `Ambience.play(bed)` is idempotent; `""` fades out. Beds: `rain`, `wind`,
-  `night`, `fire`, `castle`.
+  `night`, `castle` (Red Forest has no bed; the fireplace bed was removed
+  after F5 feedback). `main_menu.gd::_ready` stops it on return to the menu.
 
 UI feedback is automatic: `Sfx._ready` listens to `node_added` and hooks every
 `BaseButton` (click on press, quiet hover) and `HSlider` (tick on change), so
@@ -56,6 +57,8 @@ new screens need no wiring.
 - Enemy death cues are generic by `fx.enemy_death` (normal/ghost/shatter), not
   per species; slime/skeleton variants exist in the table but only slime's
   squish is wired on moves.
+- Toads have no vocal cue (the burble read as gargling in F5) and the player
+  hurt/death cues are the deeper `hurt_05`/`scream_01` takes.
 - No victory/death/last-hit stingers, no low-health heartbeat, no footstep
   loop, no ducking of music under stingers.
 - Ambience beds are short-ish loops (26-94 s); long play may reveal the wrap.
