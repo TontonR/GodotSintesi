@@ -41,6 +41,7 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0218](tickets/resueltos/T-0218-rendimiento-fx-prueba-de-fuego.md) | fx / world / enemies / player | Rendimiento: optimizar FX y juego general midiendo la prueba de fuego con todos los objetos, inmortal, teletransporte lejano y muchos enemigos | `resuelto` (F5 y medición FPS pendientes) |
 | [T-0219](tickets/resueltos/T-0219-menu-principal-boton-ayuda-guia.md) | ui / docs | Menú principal: botón de ayuda / guía del juego con textos EN/ES | `resuelto` (F5 pendiente) |
 | [T-0220](tickets/resueltos/T-0220-ayuda-visual-jerarquia-y-gifs.md) | ui / docs | Ayuda del menú: jerarquía visual corregida (títulos > cuerpo), tarjetas por sección y GIF de ejemplo en cada una | `resuelto` (F5 pendiente) |
+| [T-0221](tickets/resueltos/T-0221-ayuda-mas-gifs-y-suavidad.md) | ui / docs | Ayuda: suavizar los GIF existentes y añadir secciones de Estructuras, Bosses, Objetos y Días | `resuelto` (F5 pendiente) |
 | [T-0003](tickets/pendientes/T-0003-inventario-lleno-intercambio.md) | inventario | Intercambio/rechazo cuando la barra está llena (hoy el drop se queda en el suelo) | `abierto` |
 | [T-0007](tickets/pendientes/T-0007-pulido-enemigos-nuevos.md) | enemigos | Balance, capas y muerte de los enemigos integrados | `abierto` |
 

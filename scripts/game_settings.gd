@@ -118,18 +118,33 @@ const TRANSLATIONS := {
 	],
 	"help.world_title": ["World and progression", "Mundo y progresión"],
 	"help.world_body": [
-		"Biomes change as you walk: meadow, red forest, desert, snow and cemetery. Day and night alternate, and nights are more dangerous. Each castle hides a boss and a reward. Farther zones raise enemy health, damage and numbers.",
-		"Los biomas cambian al avanzar: pradera, bosque rojo, desierto, nieve y cementerio. El día y la noche se alternan, y la noche es más peligrosa. Cada castillo esconde un jefe y una recompensa. Las zonas lejanas aumentan la salud, el daño y el número de enemigos.",
+		"Biomes change as you walk: meadow, red forest, desert, snow and cemetery. Each castle hides a multi-floor dungeon with a boss and a reward. Farther zones raise enemy health, damage and numbers.",
+		"Los biomas cambian al avanzar: pradera, bosque rojo, desierto, nieve y cementerio. Cada castillo esconde una mazmorra de varios pisos con un jefe y una recompensa. Las zonas lejanas aumentan la salud, el daño y el número de enemigos.",
+	],
+	"help.days_title": ["Days and nights", "Días y noches"],
+	"help.days_body": [
+		"A full cycle lasts 8 minutes: 5 of daylight and 3 of night. The HUD shows the current day and a cycle bar. Nights are darker and more dangerous, and the day counter rises at dawn.",
+		"Un ciclo completo dura 8 minutos: 5 de día y 3 de noche. El HUD muestra el día actual y una barra de ciclo. La noche es más oscura y peligrosa, y el contador de día sube al amanecer.",
+	],
+	"help.structures_title": ["Structures", "Estructuras"],
+	"help.structures_body": [
+		"Castles have several floors with black doors and stairs: press F at the door to enter and at the stairs to go up, and the last floor holds the boss. Merchant stalls sell items with F, and crates drop loot when broken.",
+		"Los castillos tienen varios pisos con puertas negras y escaleras: pulsa F en la puerta para entrar y en las escaleras para subir; el último piso tiene al jefe. Los puestos de mercader venden objetos con F y las cajas sueltan botín al romperse.",
 	],
 	"help.combat_title": ["Combat", "Combate"],
 	"help.combat_body": [
 		"Attacks chain in a three-hit combo; the third is a stab. Guard blocks frontal hits, and a well-timed guard becomes a parry that turns the blow back. Watch your stamina: attacking and guarding spend it. Enemies can grab you; follow the prompt to escape. Some enemies poison, burn, chill or slow.",
 		"Los ataques encadenan en un combo de tres golpes; el tercero es una estocada. La guardia bloquea golpes frontales y, si se pulsa a tiempo, se convierte en un parry que devuelve el golpe. Vigila la estamina: atacar y defender la gastan. Los enemigos pueden agarrarte; sigue el aviso para escapar. Algunos enemigos envenenan, queman, congelan o ralentizan.",
 	],
-	"help.items_title": ["Items and shop", "Objetos y tienda"],
+	"help.items_title": ["Items", "Objetos"],
 	"help.items_body": [
-		"Consumables occupy 3 slots and are used with 1–3. Collectables (passives) equip automatically when picked up and never repeat. Enemies and crates drop loot; merchants sell items when you press F. Some passives are boss-exclusive, and each boss always drops its own.",
-		"Los consumibles ocupan 3 huecos y se usan con 1–3. Los coleccionables (pasivas) se equipan solos al recogerlos y no se repiten. Los enemigos y las cajas sueltan botín; los mercaderes venden objetos al pulsar F. Algunas pasivas son exclusivas de jefe, y cada jefe suelta siempre la suya.",
+		"Consumables occupy 3 slots and are used with 1–3. Passives (collectables) equip automatically in the passive grid and never repeat. Enemies, crates and bosses drop loot and coins; some passives are boss-exclusive.",
+		"Los consumibles ocupan 3 huecos y se usan con 1–3. Las pasivas (coleccionables) se equipan solas en la rejilla de pasivas y no se repiten. Los enemigos, las cajas y los jefes sueltan botín y monedas; algunas pasivas son exclusivas de jefe.",
+	],
+	"help.bosses_title": ["Bosses", "Jefes"],
+	"help.bosses_body": [
+		"The last floor of each castle holds a boss arena. Bosses have their own patterns and a health bar: dodge red telegraphs, guard and parry their blows, and strike after their combos. Some bosses guard an exclusive passive, and it always drops when that boss is defeated.",
+		"El último piso de cada castillo tiene una arena de jefe. Los jefes tienen sus propios patrones y una barra de vida: esquiva los avisos rojos, bloquea y haz parry a sus golpes y ataca tras sus combos. Algunos jefes guardan una pasiva exclusiva y siempre cae al derrotarlos.",
 	],
 	"help.saves_title": ["Saving", "Guardado"],
 	"help.saves_body": [

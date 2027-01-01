@@ -2746,3 +2746,18 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - **Assets**: `tools/help_gifs.py` genera los seis spritesheets `assets/ui/help/help_*_sheet.png` (con `.import`) y los GIF `docs/ui-help-*.gif` desde sprites del juego; revisados con PIL.
 - **Docs/probe**: `docs/ui.md`, `tools/ui_probe.gd` (variaciones y tamaño 744×408), ticket T-0220 movido a `resueltos/`, roadmap/changelog/estado al día. Rama `feat/help-visual`, mergeada en `fusion/test-ruben`.
 - **Limitación:** sin Godot/F5 en el entorno del agente; pendiente comprobar en F5 el panel a 768×432, scroll, animaciones, EN/ES, Back/Esc y foco.
+
+
+## 2027-01-01 · `buffy` · Reclamo T-0221 (GIFs más suaves y nuevas secciones)
+
+- Feedback de Ruben: los GIFs a veces se ven raros, con cosas que desaparecen de golpe o transiciones bruscas, pero le gustan; faltan Estructuras, Bosses, Objetos y Días.
+- Reclamo T-0221 en rama `feat/help-visual-2` / worktree `.worktree-help-visual-2`: pulir bucles/transiciones de los 6 GIFs existentes (fundidos, entradas/salidas por borde, muertes suaves, cruces) y añadir `help_days`, `help_structures`, `help_bosses` y rehacer `help_items` (objetos sin tienda; la tienda pasa a Estructuras).
+- Ficheros previstos: `tools/help_gifs.py`, assets `assets/ui/help/**`, GIFs `docs/ui-help-*.gif`, `scenes/ui/help_panel.tscn`, `scripts/game_settings.gd`, `docs/ui.md`, `vault/**`.
+
+
+## 2027-01-01 · `buffy` · T-0221 cerrado (GIFs suavizados y nuevas secciones de ayuda)
+
+- **Animaciones**: `tools/help_gifs.py` regenerado con bucles suavizados (`loop_fade`, easing, movimiento periódico, partículas) para los 6 GIFs existentes; `help_items` rehecho sin tienda y nuevas `help_days`, `help_structures` y `help_bosses` (30 frames). Spritesheets e `.import` nuevos en `assets/ui/help/` y GIFs en `docs/`.
+- **Ayuda**: `HelpPanel` con 9 tarjetas (Goal, Controls, World, Days, Structures, Combat, Bosses, Items, Saves); claves EN/ES nuevas en `scripts/game_settings.gd` (`days_*`, `structures_*`, `bosses_*`) y textos de mundo/objetos/jefes corregidos (solo se garantiza el drop de pasivas exclusivas confirmadas).
+- **Verificación**: revisión visual de frames con PIL (sin temporales), validación estática de escena/claves/sheets/GIFs/imports, `py_compile` y `git diff --check`. Ticket movido a `resueltos/`, roadmap/estado/changelog al día. Rama `feat/help-visual-2`, mergeada en `fusion/test-ruben`.
+- **Limitación:** sin Godot/F5 en el entorno; queda abrir Help/Ayuda en EN/ES y revisar las 9 tarjetas, scroll, animaciones y Back/Esc/foco.

@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2027-01-01 - Ayuda: GIFs suavizados y nuevas secciones de Días, Estructuras, Jefes y Objetos (T-0221)
+
+- Los 9 GIFs/previews de `HelpPanel` (176×96, 12 fps) se generan con `tools/help_gifs.py` usando fundidos de borde, movimiento periódico/easing, muertes con partículas y desvanecido, iconos que aparecen dentro de su hueco (sin cruzar el HUD) y transiciones de guardado con fundido a oscuro; barras de vida y estamina de enemigos/jefes se vacían suavemente.
+- `help_days` (ciclo 5 min día / 3 min noche, `DAY 1`→`DAY 2` y barra de ciclo), `help_structures` (castillo con F, mazmorra/escaleras con F, puesto de mercader + caja), `help_bosses` (aviso rojo, columna de fuego, combo, parry y drop exclusivo) y `help_items` rehecho (consumibles, pasiva y botín; sin tienda) se añaden como sheets 30/24 frames + `.import` y GIFs en `docs/`.
+- `HelpPanel` pasa a 9 tarjetas en orden Goal, Controls, World, Days, Structures, Combat, Bosses, Items y Saves; `game_settings.gd` añade claves EN/ES `help.days_*`, `help.structures_*`, `help.bosses_*` y reformula `help.world_body` e `help.items_*`. La tienda se documenta en Estructuras y solo se afirma que las pasivas exclusivas confirmadas (Venom Bloom, Storm Capacitor) caen siempre de su jefe.
+- `docs/ui.md` actualizado. **Limitación:** F5 pendiente (sin Godot en el entorno); revisados frames/bucles con PIL y validación estática de escena/claves/assets. Rama `feat/help-visual-2`, mergeada en `fusion/test-ruben`.
+
 ## 2027-01-01 - Ayuda del menú: jerarquía visual y GIF de ejemplo por sección (T-0220)
 
 - Feedback de Ruben tras F5 de T-0219: `SectionTitle` medía 13 px y `DialogBody` 16 px, así que los títulos de sección salían más pequeños que el cuerpo; la guía era un muro de texto sin apoyo visual.
