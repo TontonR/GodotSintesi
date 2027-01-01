@@ -2911,3 +2911,7 @@ TambiÃ©n toca `scripts/player.gd` (knockback/knockup/`is_guarding`) y `scripts/w
 
 ### Ajustes tras F5 (2026-12-27)
 - Moneda: chime de recompensa (Rise02/Rise03, recortado a ~0,75 s) en vez del choque literal de moneda; grito de daño/muerte del caballero más grave (hurt_05/scream_01); eliminados los graznidos/gárgaras del sapo (	oad_croak, 	oad_shot) y su cue; eliminada la fogata de ambiente (Bosque Rojo sin lecho) y Ambience.stop() al volver al menú principal.
+
+### Ajustes tras segundo F5 (2026-12-27)
+- Subir escudo (guard_raise) ahora es un swish suave al aire en vez de desenvainar; el metal queda solo para parry/bloqueo.
+- Golpes a enemigos rehechos con packs CC0 \	hwack-sounds\ + \impact\ (qubodupImpact): 10 variantes de \hit_flesh\, 3 de \hit_crit\ (más grave con cuerpo) y 4 de \hit_shatter\; \enemy_swing\ pasa a 3 variantes.
