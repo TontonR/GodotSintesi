@@ -180,6 +180,7 @@ func _physics_process(delta: float) -> void:
 ## Swallows the warning ellipse in a flash, pops the orb in and shakes the
 ## camera. The eruption lands the one-off burst the parry window is aimed at.
 func _erupt() -> void:
+	Sfx.play("fire_burst", randf_range(0.92, 1.05))
 	_phase = Phase.BURN
 	_timer = burn_time
 	_tick_timer = tick_interval

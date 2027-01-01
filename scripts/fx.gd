@@ -70,11 +70,13 @@ func enemy_hit(
 	shatter: bool = false,
 	shatter_color: Color = Color(0.85, 0.85, 0.85)
 ) -> void:
+	Sfx.play("hit_shatter" if shatter else "hit_flesh", randf_range(0.94, 1.06))
 	if shatter:
 		_shatter_hit(world_position, shatter_color)
 	elif emit_blood:
 		_blood_hit(world_position, blood_color)
 	if critical:
+		Sfx.play("hit_crit", randf_range(0.96, 1.04))
 		_burst(world_position, Color(1.0, 0.8, 0.32), 14, 140.0, 0.45, 1.2, 280.0, 4.0)
 		_burst(world_position, Color(1.0, 1.0, 0.9), 6, 90.0, 0.25, 0.8, 120.0, 2.0)
 		shake(1.0, 0.06)
@@ -146,6 +148,7 @@ func poison_cloud(world_position: Vector2, lifetime: float = 6.0, size: float = 
 func poison_burst(world_position: Vector2, max_radius: float = 26.0, big: bool = false) -> void:
 	if not poison_vfx_enabled():
 		return
+	Sfx.play("poison_burst", randf_range(0.94, 1.08))
 	var burst := PoisonBurst.new()
 	add_child(burst)
 	burst.play(world_position, max_radius, big)
@@ -188,6 +191,12 @@ func enemy_death(
 	shatter_color: Color = Color(0.85, 0.85, 0.85)
 ) -> void:
 	if shatter:
+		Sfx.play("enemy_die_shatter", randf_range(0.95, 1.05))
+	elif not emit_blood:
+		Sfx.play("enemy_die_ghost", randf_range(0.95, 1.05))
+	else:
+		Sfx.play("enemy_die", randf_range(0.92, 1.06))
+	if shatter:
 		var shat := SpriteFusionShatter.new()
 		shat.shatter_color = shatter_color
 		add_child(shat)
@@ -203,6 +212,7 @@ func enemy_death(
 
 ## Player damage: red number, sparks, camera shake and flash.
 func player_hit(world_position: Vector2, damage: float) -> void:
+	Sfx.play("player_hurt", randf_range(0.95, 1.05))
 	_burst(world_position, Color(1.0, 0.3, 0.28), 10, 110.0, 0.4, 1.0)
 	_number(world_position, str(-roundi(damage)), Color(1.0, 0.42, 0.38))
 	shake(2.5, 0.18)
@@ -211,12 +221,14 @@ func player_hit(world_position: Vector2, damage: float) -> void:
 
 ## Coin picked up: golden sparks and "+1".
 func coin_pickup(world_position: Vector2) -> void:
+	Sfx.play("coin", randf_range(0.96, 1.08))
 	_burst(world_position, Color(1.0, 0.85, 0.3), 10, 80.0, 0.45, 0.9)
 	_number(world_position + Vector2(0.0, -8.0), "+1", Color(1.0, 0.88, 0.35))
 
 
 ## Item picked up: green sparks.
 func item_pickup(world_position: Vector2) -> void:
+	Sfx.play("pickup")
 	_burst(world_position, Color(0.55, 1.0, 0.65), 14, 70.0, 0.6, 1.0)
 
 
@@ -226,6 +238,7 @@ func item_pickup(world_position: Vector2) -> void:
 ## the player. `world_position` is the player's FEET.
 func heal(world_position: Vector2, amount: int, big: bool = false) -> void:
 	if big:
+		Sfx.play("player_heal")
 		var effect := SpriteFusionHeal.new()
 		add_child(effect)
 		effect.play(world_position)
@@ -259,6 +272,7 @@ func dust(world_position: Vector2, amount: int = 4, strength: float = 1.0) -> vo
 ## Crate hit: wood splinters from the impact point plus a little dust, so a
 ## sword hit reads even without a damage number.
 func crate_hit(world_position: Vector2) -> void:
+	Sfx.play("crate_hit", randf_range(0.95, 1.08))
 	_burst(world_position, Color(0.72, 0.52, 0.3), 6, 85.0, 0.35, 0.85, 420.0, 2.5, 140.0, true)
 	_burst(world_position, Color(0.9, 0.84, 0.7, 0.7), 3, 35.0, 0.3, 1.0, 200.0, 3.0)
 
@@ -267,6 +281,7 @@ func crate_hit(world_position: Vector2) -> void:
 ## flash, tumbling planks bouncing on the crate's ground line, dithered dust
 ## and glints) plus a short camera shake.
 func crate_break(world_position: Vector2) -> void:
+	Sfx.play("crate_break", randf_range(0.95, 1.06))
 	var burst := SpriteFusionCrate.new()
 	add_child(burst)
 	burst.play(world_position)
@@ -297,6 +312,7 @@ func leaves(world_position: Vector2, color: Color, amount: int = 7) -> void:
 	var vfx := _get_vfx_settings()
 	if vfx != null and not bool(vfx.get("leaves_enabled")):
 		return
+	Sfx.play("bush_rustle", randf_range(0.9, 1.1), -10.0)
 	_burst(world_position, color, amount, 45.0, 0.65, 0.9, 150.0, 2.5, 70.0)
 
 
@@ -313,6 +329,7 @@ func parry(
 	aim: float = INF,
 	text: String = "PARRY!"
 ) -> void:
+	Sfx.play("viking_clash" if tint.a > 0.0 else "player_parry", randf_range(0.97, 1.05))
 	var tinted := tint.a > 0.0
 	var notice := tint if tinted else Color(1.0, 0.95, 0.65)
 	var flash := tint if tinted else Color(1.0, 0.95, 0.72)
@@ -354,6 +371,7 @@ func block(
 	tint: Color = Color.TRANSPARENT,
 	aim: float = INF
 ) -> void:
+	Sfx.play("player_block", randf_range(0.95, 1.06))
 	var angle := 0.0 if is_inf(aim) else aim
 	var cue = PARRY_CUE_SCRIPT.new()
 	add_child(cue)
@@ -397,6 +415,7 @@ func damage_flash(color: Color = Color(1.0, 0.12, 0.12), alpha: float = 0.3, hol
 func shock_screen() -> void:
 	if not lightning_vfx_enabled():
 		return
+	Sfx.play("lightning_zap", randf_range(0.96, 1.04))
 	if _shock == null:
 		_build_shock_layer()
 	if _shock_tween and _shock_tween.is_valid():

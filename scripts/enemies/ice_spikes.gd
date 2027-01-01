@@ -69,6 +69,7 @@ func _feet_of(player: Node2D) -> Vector2:
 
 
 func _apply_hit(player: Node2D, spot: Vector2) -> void:
+	Sfx.play("ice_shatter", randf_range(0.95, 1.08))
 	if player.has_method("take_damage_from"):
 		var origin := spot
 		if is_instance_valid(_caster):

@@ -37,3 +37,13 @@ func _ready() -> void:
 		flip_pivot = get_node_or_null("Pivot")
 
 	super()
+
+
+func _perform_melee_hit() -> void:
+	Sfx.play("slime_squish", randf_range(0.92, 1.08))
+	super()
+
+
+func _on_death() -> void:
+	Sfx.play("slime_squish", randf_range(0.8, 0.95))
+	super()

@@ -78,6 +78,7 @@ func _physics_process(delta: float) -> void:
 
 ## Sparkles give way to the crystals and the first test is made right away.
 func _open() -> void:
+	Sfx.play("ice_burst", randf_range(0.95, 1.05))
 	_opened = true
 	_tick = tick_seconds
 	_stop_telegraph_fx()
@@ -106,6 +107,7 @@ func close_early() -> void:
 	if _closing:
 		return
 	_closing = true
+	Sfx.play("ice_shatter", randf_range(0.95, 1.08))
 	_stop_telegraph_fx()
 	set_physics_process(false)
 	# `monitoring` cannot change inside a physics callback.

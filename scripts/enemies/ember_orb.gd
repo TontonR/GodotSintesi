@@ -75,6 +75,7 @@ func land() -> void:
 	if _spent:
 		return
 	_spent = true
+	Sfx.play("fire_burst", randf_range(0.95, 1.08), -4.0)
 	var parent := get_parent()
 	if parent != null:
 		var puddle := PUDDLE_SCRIPT.new() as Area2D

@@ -52,6 +52,18 @@ func _init() -> void:
 # ---------------------------------------------------------------------------
 
 ## Violet tell before the nova, kept from the base colour.
+func _cast_sound() -> String:
+	match _pending_cast:
+		Cast.FIRE:
+			return "void_cast"
+		Cast.BLACKHOLE:
+			return "black_hole"
+		Cast.REPEL:
+			return "magic_cast_big"
+		_:
+			return "void_cast"
+
+
 func _start_repel_tell() -> void:
 	_set_tell(VOID_TELL, 0.12)
 
@@ -114,6 +126,7 @@ func _hole_center() -> Vector2:
 
 ## Void implosion burst and camera punch when crossing into phase two.
 func _phase_break() -> void:
+	Sfx.play("void_implode", randf_range(0.92, 1.05))
 	_spawn_void_burst(_body_center(), 28, 36.0, 0.5, 1.3, 24.0, true)
 	_shake(2.2, 0.16)
 	super()
@@ -121,6 +134,7 @@ func _phase_break() -> void:
 
 ## Void implosion burst before the death animation plays.
 func _on_death() -> void:
+	Sfx.play("void_implode", randf_range(0.85, 1.0))
 	_spawn_void_burst(_body_center(), 32, 42.0, 0.55, 1.4, 28.0, true)
 	_shake(2.2, 0.16)
 	super()

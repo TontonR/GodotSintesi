@@ -101,6 +101,7 @@ func _physics_process(delta: float) -> void:
 	_check_core()
 	queue_redraw()
 	if _age >= LIFE:
+		Sfx.play("void_implode", randf_range(0.92, 1.05))
 		finished.emit()
 		queue_free()
 

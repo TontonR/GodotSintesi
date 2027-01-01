@@ -2708,3 +2708,5 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
   memoria; docs (`fx`, `player`, `ui`), ticket T-0214, changelog y estado. Rama
   `fix/parry-controls`, mergeada en `fusion/test-ruben`. Sin F5 manual.
 
+
+- **2026-12-27 — opencode**: reclamo T-0215 (SFX y ambientes CC0) en rama/worktree eat/audio-sfx. Ficheros: scripts/audio/sfx.gd, scripts/audio/ambience.gd, scripts/fx.gd, scripts/player.gd, scripts/enemies/**, scripts/game.gd, scripts/ui/**, scripts/world/dungeon_layer.gd, scenes/inventory/inventory_screen.gd, scripts/collectables/consumable.gd, ssets/audio/sfx/**, docs/sfx.md, docs/audio.md, AGENTS.md, project.godot.

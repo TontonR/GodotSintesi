@@ -649,6 +649,7 @@ func _physics_process(delta: float) -> void:
 			_jump_buffer_timer = 0.0
 			_coyote_timer = 0.0
 			_dust_at(_feet_offset(), 4, 0.7)
+			Sfx.play("player_jump", randf_range(0.95, 1.06))
 			jumped.emit()
 			_crack_freeze()
 
@@ -672,6 +673,7 @@ func _physics_process(delta: float) -> void:
 	# crawled at x64.
 	_move_and_slide_substepped()
 	if not was_on_floor and is_on_floor() and landing_speed > 140.0:
+		Sfx.play("player_land", randf_range(0.94, 1.08))
 		_dust_at(_feet_offset(), clampf(landing_speed / 70.0, 3.0, 9.0), 1.0)
 	# Run dust: small and spaced so it doesn't cover the ground.
 	if _is_running and is_on_floor() and absf(velocity.x) > 40.0:
@@ -703,6 +705,7 @@ func _try_attack() -> void:
 	# Attack speed: accelerates the animation (and with it the combo cadence).
 	animated_sprite.speed_scale = effective_attack_speed()
 	animated_sprite.play(anim)
+	Sfx.play("swing_%d" % (_combo_index + 1), randf_range(0.95, 1.08))
 	_spawn_slash(_active_hitbox, anim)
 
 
@@ -1059,6 +1062,7 @@ func _apply_damage(
 			if stamina <= 0.0:
 				_is_guarding = false
 				_parry_timer = 0.0
+				Sfx.play("guard_break")
 		# Guard stops the frontal hit (notice for block passives).
 		if passives:
 			passives.trigger_blocked_passives(self)
@@ -1113,6 +1117,7 @@ func apply_control_lock(seconds: float) -> void:
 func teleport_forward(distance: float) -> void:
 	if _is_dead:
 		return
+	Sfx.play("player_teleport")
 	var direction := 1.0 if _facing_right else -1.0
 	var total := maxf(distance, 0.0)
 	var root := get_parent()
@@ -1264,6 +1269,7 @@ func apply_freeze(_seconds: float = 0.0, hits: int = 0) -> void:
 		hits = randi_range(FREEZE_JUMPS_MIN, FREEZE_JUMPS_MAX)
 	hits = maxi(hits, 1)
 	_frozen = true
+	Sfx.play("ice_cast")
 	_freeze_hits = hits
 	_freeze_hits_max = hits
 	_spawn_freeze_vfx()
@@ -1285,6 +1291,7 @@ func _crack_freeze() -> void:
 	if not _frozen:
 		return
 	_freeze_hits = maxi(_freeze_hits - 1, 0)
+	Sfx.play("freeze_crack", randf_range(0.95, 1.08))
 	if _freeze_vfx and is_instance_valid(_freeze_vfx) and _freeze_vfx.has_method("crack"):
 		_freeze_vfx.call("crack")
 	if _freeze_hits <= 0:
@@ -1293,6 +1300,7 @@ func _crack_freeze() -> void:
 
 func _thaw() -> void:
 	_frozen = false
+	Sfx.play("ice_shatter")
 	_freeze_hits = 0
 	if _freeze_vfx and is_instance_valid(_freeze_vfx) and _freeze_vfx.has_method("shatter"):
 		_freeze_vfx.call("shatter")
@@ -1370,6 +1378,7 @@ func _die() -> void:
 	if _is_dead:
 		return
 	_is_dead = true
+	Sfx.play("player_death")
 	_clear_poison()
 	_is_guarding = false
 	_is_running = false
@@ -1459,6 +1468,7 @@ func _update_stamina(delta: float) -> void:
 				_parry_timer = 0.0
 	elif guard_input and can_guard():
 		_is_guarding = true
+		Sfx.play("guard_raise", randf_range(0.96, 1.05))
 		spend_stamina(guard_initial_cost)
 		# Only opens the window if not on cooldown: holding or
 		# spamming guard doesn't chain parries, and each attempt costs stamina.

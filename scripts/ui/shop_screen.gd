@@ -72,6 +72,7 @@ func open(merchant) -> void:
 	_build_rows()
 	visible = true
 	get_tree().paused = true
+	Sfx.play("ui_open")
 	Music.play("shop", 0.8)
 	_input_lock = 0.2
 	_selected = 0
@@ -82,6 +83,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	Sfx.play("ui_close")
 	get_tree().paused = false
 	closed.emit()
 	queue_free()
@@ -199,6 +201,7 @@ func _move(step: int) -> void:
 	if _rows.size() < 2:
 		return
 	_selected = wrapi(_selected + step, 0, _rows.size())
+	Sfx.play("ui_hover")
 	_refresh()
 
 
@@ -209,6 +212,7 @@ func _buy(index: int) -> void:
 	var item: Items = row["item"]
 	if _merchant.is_sold(item):
 		_message_label.text = GameSettings.get_instance().tr_key("shop.sold_out")
+		Sfx.play("shop_deny")
 		return
 	var player := _player()
 	if player == null:
@@ -216,16 +220,20 @@ func _buy(index: int) -> void:
 	var price := int(row["price"])
 	if int(player.get("current_coins")) < price:
 		_message_label.text = GameSettings.get_instance().tr_key("shop.no_coins")
+		Sfx.play("shop_deny")
 		return
 	var inventory := player.get_node_or_null("Inventory") as Inventory
 	if inventory == null or not _has_room(inventory):
 		_message_label.text = GameSettings.get_instance().tr_key("shop.no_slot")
+		Sfx.play("shop_deny")
 		return
 	if not bool(player.call("spend_coins", price)):
 		_message_label.text = GameSettings.get_instance().tr_key("shop.no_coins")
+		Sfx.play("shop_deny")
 		return
 	inventory.add_item(item)
 	_merchant.mark_sold(item)
+	Sfx.play("shop_buy")
 	_selected = index
 	_message_label.text = GameSettings.get_instance().tr_key("shop.bought") % item.localized_name()
 	_refresh()

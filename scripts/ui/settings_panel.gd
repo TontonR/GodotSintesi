@@ -187,6 +187,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_back() -> void:
 	_cancel_capture()
+	Sfx.play("ui_back")
 	hide()
 	closed.emit()
 

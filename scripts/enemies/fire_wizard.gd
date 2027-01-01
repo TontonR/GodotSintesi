@@ -257,14 +257,19 @@ func _pick_cast() -> void:
 func _perform_attack() -> void:
 	match _pending_cast:
 		Cast.REPEL:
+			Sfx.play("magic_cast_big", randf_range(0.95, 1.08))
 			_repel_player()
 		CAST_RAIN:
+			Sfx.play("fire_cast", randf_range(0.95, 1.08))
 			_spawn_ember_rain()
 		CAST_WALL:
+			Sfx.play("fire_cast", randf_range(0.95, 1.08))
 			_spawn_fire_wall()
 		CAST_COLUMNS:
+			Sfx.play("fire_cast", randf_range(0.95, 1.08))
 			_spawn_fire_columns()
 		_:
+			Sfx.play("fire_cast", randf_range(0.95, 1.08))
 			_shoot_burst()
 
 
@@ -412,6 +417,7 @@ func _spawn_trail(at: Vector2) -> void:
 
 ## Radial ember flare and camera punch when crossing into phase two.
 func _phase_break() -> void:
+	Sfx.play("fire_burst", randf_range(0.92, 1.05))
 	_spawn_ember_burst(_body_center(), 8.0)
 	_shake(2.0, 0.15)
 	super()
@@ -420,6 +426,7 @@ func _phase_break() -> void:
 ## Radial ember burst before the death animation plays; the flames on his
 ## outline die down with him.
 func _on_death() -> void:
+	Sfx.play("fire_burst", randf_range(0.85, 1.0))
 	if is_instance_valid(_ember_aura):
 		_ember_aura.stop()
 	if is_instance_valid(_body_fire):

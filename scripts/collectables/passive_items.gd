@@ -52,4 +52,7 @@ func on_pickup(player: Node) -> bool:
 	var passives := player.get_node_or_null("PlayerPassives") as PlayerPassives
 	if passives == null:
 		return false
-	return passives.add_passive(self)
+	if not passives.add_passive(self):
+		return false
+	Sfx.play("passive_equip")
+	return true

@@ -51,6 +51,7 @@ func _configure_prompt(prompt_node: GrabPrompt) -> void:
 
 
 func _approach() -> void:
+	Sfx.play("magic_cast_big", randf_range(0.95, 1.05))
 	# The spell travels, not the wizard.
 	_enemy.velocity.x = 0.0
 	_freeze_attack(0)

@@ -356,6 +356,7 @@ func _can_teleport() -> bool:
 ## Fades out, reappears on the far side of the player and fades back in. The
 ## invulnerability window is the ghost's: short, so it cannot be farmed.
 func _teleport() -> void:
+	Sfx.play("portal", randf_range(0.95, 1.05))
 	var at := _teleport_target()
 	if not at.is_finite():
 		_teleport_cd_left = teleport_cooldown * 0.5
@@ -430,6 +431,7 @@ func take_damage(amount: float, critical: bool = false) -> void:
 ## nova fires and the second wave answers. Runs as its own coroutine so the
 ## beat is real time instead of a frame.
 func _phase_break() -> void:
+	Sfx.play("boss_phase", randf_range(0.95, 1.05))
 	_second_wave_done = true
 	_phase_invuln = phase_invuln_time
 	# Freeze the AI so `_update_behavior` cannot overwrite the cue, and put
@@ -488,7 +490,21 @@ func _pick_cast() -> void:
 	attack_animation = &"attack"
 
 
+## Sound for the cast picked in `_pick_cast()`.
+func _cast_sound() -> String:
+	match _pending_cast:
+		Cast.FIRE:
+			return "fire_cast"
+		Cast.BLACKHOLE:
+			return "black_hole"
+		Cast.REPEL:
+			return "magic_cast_big"
+		_:
+			return "magic_cast"
+
+
 func _perform_attack() -> void:
+	Sfx.play(_cast_sound(), randf_range(0.95, 1.08))
 	match _pending_cast:
 		Cast.REPEL:
 			_repel_player()

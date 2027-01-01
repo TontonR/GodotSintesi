@@ -46,6 +46,7 @@ func _ready() -> void:
 
 ## Called by the demon right after placing it at the mouth.
 func setup(demon: Node2D, duration: float, facing_left: bool) -> void:
+	Sfx.play("demon_fire", randf_range(0.92, 1.06))
 	_demon = demon
 	_lifetime = duration
 	_direction = _get_direction(facing_left)

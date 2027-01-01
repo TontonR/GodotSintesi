@@ -91,10 +91,13 @@ func _pick_cast() -> void:
 func _perform_attack() -> void:
 	match _pending_cast:
 		Cast.REPEL:
+			Sfx.play("magic_cast_big", randf_range(0.95, 1.08))
 			_repel_player()
 		CAST_PUDDLE:
+			Sfx.play("poison_cast", randf_range(0.95, 1.08))
 			_spawn_puddle()
 		_:
+			Sfx.play("poison_cast", randf_range(0.95, 1.08))
 			_shoot_burst()
 
 

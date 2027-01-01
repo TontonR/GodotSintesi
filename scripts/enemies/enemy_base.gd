@@ -554,6 +554,8 @@ func _start_attack() -> void:
 	_can_attack = false
 	_attack_timer.start(attack_cooldown)
 	_play_animation(attack_animation, true)
+	if not ranged_enemy and randf() < 0.15:
+		Sfx.play("enemy_growl", randf_range(0.9, 1.1), -6.0)
 
 	# Wait for the impact moment (synced with the animation).
 	await get_tree().create_timer(attack_impact_delay).timeout
@@ -574,9 +576,16 @@ func _start_attack() -> void:
 ## Decision point: projectile if ranged, direct hit if not.
 func _perform_attack() -> void:
 	if ranged_enemy:
+		Sfx.play(_projectile_cue(), randf_range(0.95, 1.1), -4.0)
 		_shoot_projectile()
 	else:
+		Sfx.play("enemy_swing", randf_range(0.92, 1.08))
 		_perform_melee_hit()
+
+
+## Cue played when this enemy fires its projectile; children override it.
+func _projectile_cue() -> String:
+	return "magic_cast"
 
 
 func _perform_melee_hit() -> void:

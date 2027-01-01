@@ -33,6 +33,7 @@ func _approach() -> void:
 
 
 func _caught() -> void:
+	Sfx.play("viking_clash", randf_range(0.95, 1.05))
 	_next_spark = 0.0
 	_shove = 0.0
 	_freeze_attack(LOCK_FRAME)

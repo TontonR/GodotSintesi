@@ -35,6 +35,7 @@ func _reaches(gap: Vector2) -> bool:
 
 
 func _caught() -> void:
+	Sfx.play("slime_squish", randf_range(0.9, 1.05))
 	_next_bite = DIGEST_SECONDS
 	_bulge = 0.0
 	var sprite := _enemy.sprite

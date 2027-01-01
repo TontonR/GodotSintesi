@@ -31,3 +31,8 @@ func _ready() -> void:
 
 	if _attack_range_offset_x == 0.0:
 		_attack_range_offset_x = 35.0
+
+
+func _perform_melee_hit() -> void:
+	Sfx.play("viking_clash", randf_range(0.85, 1.0))
+	super()

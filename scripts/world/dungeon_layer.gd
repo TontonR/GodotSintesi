@@ -89,6 +89,7 @@ func enter(entrance: DungeonEntrance) -> void:
 			return
 		_dungeon.queue_free()
 		_dungeon = null
+	Sfx.play("portal")
 	_world_position = _player.global_position
 	# Read before unloading: the door is a chunk child and dies with its chunk.
 	var dungeon_seed: int = entrance.dungeon_seed
@@ -160,6 +161,7 @@ func _open_dungeon(layout_seed: int, floor: int, biome_name: String = "") -> boo
 ## rises to the next door (the camera follows the body) and the player fades back
 ## in on the floor above.
 func _on_floor_changed(_floor: int) -> void:
+	Sfx.play("stairs")
 	_update_castle_hud()
 	if _dungeon == null or _player == null:
 		return
@@ -187,6 +189,7 @@ func _finish_door_transition() -> void:
 func _leave() -> void:
 	if _dungeon == null:
 		return
+	Sfx.play("portal_open")
 	_set_fade(1.0)
 	_close_dungeon()
 	_fade_in()

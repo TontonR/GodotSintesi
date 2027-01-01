@@ -21,6 +21,10 @@ func _init() -> void:
 	attack_duration = 1.1
 
 
+func _projectile_cue() -> String:
+	return "arrow_shot"
+
+
 func _ready() -> void:
 	# Fallbacks in case the scene does not have the exports wired.
 	if not sprite:

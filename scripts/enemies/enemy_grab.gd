@@ -91,6 +91,7 @@ func start(player: CharacterBody2D) -> bool:
 	_attacks_since_grab = 0
 	_target = player
 	_cooldown = _enemy.grab_cooldown
+	Sfx.play("grab_warn", randf_range(0.95, 1.05))
 	_set_state(State.WARN, warn_seconds)
 	_enemy._play_animation(_enemy.idle_animation, true)
 	return true
@@ -197,8 +198,10 @@ func _on_prompt_finished(escaped: bool) -> void:
 	if _state != State.HOLD or not _target_alive():
 		return
 	if not escaped:
+		Sfx.play("grab_deny", randf_range(0.95, 1.05))
 		_set_state(State.FINISH, finish_seconds)
 		return
+	Sfx.play("grab_escape", randf_range(0.95, 1.08))
 	var player := _target
 	player.end_grab()
 	_fx("parry", [
@@ -211,6 +214,7 @@ func _on_prompt_finished(escaped: bool) -> void:
 
 
 func _land_finisher() -> void:
+	Sfx.play("grab_finisher", randf_range(0.95, 1.05))
 	var player := _target
 	player.end_grab()
 	player.take_damage_from(

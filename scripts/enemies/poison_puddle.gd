@@ -110,6 +110,7 @@ func _stop_telegraph() -> void:
 ## Rune gives way to the pool: bubbles start, the camera gets a small push and
 ## the first tick is queued right away.
 func _open() -> void:
+	Sfx.play("poison_burst", randf_range(0.95, 1.05), -4.0)
 	_opened = true
 	_tick = tick_seconds
 	_stop_telegraph()

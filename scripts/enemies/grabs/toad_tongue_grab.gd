@@ -51,6 +51,7 @@ func _configure_prompt(prompt_node: GrabPrompt) -> void:
 
 
 func _approach() -> void:
+	Sfx.play("toad_croak", randf_range(0.95, 1.1))
 	# The tongue moves, not the toad.
 	_enemy.velocity.x = 0.0
 	_tongue = 0.0
