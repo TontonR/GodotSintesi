@@ -36,6 +36,10 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | `T-0083` | enemigos | Enemigos exclusivos de estructura y boss (Jorge; previsto) | `abierto` |
 | `T-0084` | objetos | Objetos exclusivos/rotos de estructuras (Jorge; previsto) | `abierto` |
 | `T-0085` | assets | Texturas de estructuras y sonidos (Jorge; previsto) | `abierto` |
+| [T-0216](tickets/pendientes/T-0216-boss-vacio-fantasmas-agujero-negro-holy-light.md) | enemies / fx | Boss de vacío: invocar fantasmas, arreglar el agujero negro de Sprite Fusion y añadir el rayo `holy-light` (smite en otra paleta) | `abierto` |
+| [T-0217](tickets/pendientes/T-0217-boss-fuego-arreglar-y-acabar.md) | enemies / fx | Boss de fuego: probar en F5, corregir fallos y cerrar el kit del Wizard of the Embers | `abierto` |
+| [T-0218](tickets/pendientes/T-0218-rendimiento-fx-prueba-de-fuego.md) | fx / world / enemies / player | Rendimiento: optimizar FX y juego general midiendo la prueba de fuego con todos los objetos, inmortal, teletransporte lejano y muchos enemigos | `abierto` |
+| [T-0219](tickets/pendientes/T-0219-menu-principal-boton-ayuda-guia.md) | ui / docs | Menú principal: botón de ayuda / guía del juego con textos EN/ES | `abierto` |
 | [T-0003](tickets/pendientes/T-0003-inventario-lleno-intercambio.md) | inventario | Intercambio/rechazo cuando la barra está llena (hoy el drop se queda en el suelo) | `abierto` |
 | [T-0007](tickets/pendientes/T-0007-pulido-enemigos-nuevos.md) | enemigos | Balance, capas y muerte de los enemigos integrados | `abierto` |
 

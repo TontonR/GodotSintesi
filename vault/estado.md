@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado 2026-12-27 con T-0215 (SFX y ambientes CC0 en rama `feat/audio-sfx`, worktree `.worktree-audio-sfx`, pendiente de F5), T-0214 (parry al frente de la pose de guardia y controles de ataque/defensa remapeables), T-0213 (parry un poco por delante del personaje), T-0212 (Storm Capacitor sin error de instancia liberada), T-0211 (pantalla de muerte: salir al título en vez de cerrar el juego), T-0210 (límites de dificultad aumentados), T-0209 (FX de veneno de Venom Bloom según Sprite Fusion, sin marcador), T-0208 (QTE de agarre al 15 %), T-0207 (ajustes de Venom Bloom y Storm Capacitor), T-0206 (selector de objetos debug en KP .), T-0205 (dificultad lineal con topes), T-0204 (ajustes de hielo), T-0203 (lluvia cementerio), T-0202 (Venom Bloom) y el encaje del parry de T-0201 sobre T-0200, T-0199 y T-0198_
+_Actualizado 2027-01-01 (tickets T-0216…T-0219 abiertos) con T-0215 (SFX y ambientes CC0 en rama `feat/audio-sfx`, worktree `.worktree-audio-sfx`, pendiente de F5), T-0214 (parry al frente de la pose de guardia y controles de ataque/defensa remapeables), T-0213 (parry un poco por delante del personaje), T-0212 (Storm Capacitor sin error de instancia liberada), T-0211 (pantalla de muerte: salir al título en vez de cerrar el juego), T-0210 (límites de dificultad aumentados), T-0209 (FX de veneno de Venom Bloom según Sprite Fusion, sin marcador), T-0208 (QTE de agarre al 15 %), T-0207 (ajustes de Venom Bloom y Storm Capacitor), T-0206 (selector de objetos debug en KP .), T-0205 (dificultad lineal con topes), T-0204 (ajustes de hielo), T-0203 (lluvia cementerio), T-0202 (Venom Bloom) y el encaje del parry de T-0201 sobre T-0200, T-0199 y T-0198_
 
 ## Ahora mismo
 
@@ -14,6 +14,8 @@ _Actualizado 2026-12-27 con T-0215 (SFX y ambientes CC0 en rama `feat/audio-sfx`
 | Bloqueos | Ninguno |
 
 > **T-0215 en revisión (`opencode`, 2026-12-27)**: primer lote de SFX y ambientes con packs CC0 (Kenney + OpenGameArt) en `assets/audio/sfx/`; autoloads `Sfx` y `Ambience` (`scripts/audio/`), enganchados en `fx.gd`, `player.gd`, enemigos, tienda/UI, inventario y dungeon; ambientes por bioma/noche/castillo. Rama `feat/audio-sfx` en `.worktree-audio-sfx`, pendiente de F5 (ver `docs/sfx.md`).
+
+> **T-0216 · T-0217 · T-0218 · T-0219 abiertos (`buffy`, 2027-01-01)**: boss de vacío (fantasmas, agujero negro de Sprite Fusion y rayo `holy-light`), boss de fuego (arreglar y acabar), rendimiento (prueba de fuego con todos los objetos, inmortal, teletransporte lejano y muchos enemigos) y botón de ayuda/guía en el menú principal. Sin código tocado; ver `vault/roadmap.md` y los tickets en `vault/tickets/pendientes/`.
 
 > **T-0163 · T-0164 · T-0165 implementados (`opencode-jorge`, 2026-12-12)**: fuego sin
 > invocaciones y sin estado de quemadura (columna clara + charco de brasas, opción B); hielo
@@ -49,7 +51,7 @@ _Actualizado 2026-12-27 con T-0215 (SFX y ambientes CC0 en rama `feat/audio-sfx`
 |---|---|---|
 | `humano-ruben` | F5 de los bosses nuevos y decisiones de diseño | — |
 | `opencode-jorge` | Integración de `enemy-changes` hecha; T-0163/64/65 y T-0138/T-0139 esperando F5 | `scripts/enemies/`, `scenes/enemies/`, `scripts/fx/`, `docs/*`, `vault/*` |
-| `buffy` | T-0203 lluvia siempre en el cementerio (`feat/lluvia-cementerio`); pendientes T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/world/`, `resources/world/biomes/`, `docs/fx.md`, `docs/biomes.md`, `docs/world.md` |
+| `buffy` | Tickets abiertos T-0216 (boss vacío), T-0217 (boss fuego), T-0218 (rendimiento) y T-0219 (ayuda en menú); pendientes T-0137 (guardado del boss) y T-0111 (destino del tileset) | `scripts/enemies/`, `scripts/fx/`, `scripts/ui/`, `docs/`, `vault/` |
 | `pixelforge` | T-0086 texturas de caja rompible | `assets/map/structures/crate_*.png` |
 
 > Al reclamar un ticket, añade aquí tu firma y los ficheros. Al soltarlo, bórralo.
