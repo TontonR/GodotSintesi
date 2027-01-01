@@ -21,6 +21,9 @@ const VOID_TELL := Color(0.72, 0.5, 1.0)
 ## Arcane highlight and deep void tail of the vortex/implosion bursts.
 const VOID_BRIGHT := Color(0.78, 0.42, 1.0)
 const VOID_DARK := Color(0.22, 0.04, 0.42)
+const GHOST_SUMMON_SCENE := preload("res://scenes/enemies/ghost.tscn")
+const HOLY_LIGHT_RADIUS := 34.0
+const HOLY_LIGHT_DAMAGE := 24
 
 ## Violet-black ramp for Sprite Fusion's `fire` recipe (void bursts).
 const VOID_RAMP: Array[Color] = [
@@ -73,9 +76,72 @@ func _start_repel_tell() -> void:
 ## return. The dark fire column stays exactly as the base wizard has it.
 
 
+## Summons two void ghosts (instead of knights) flanking the wizard.
+func _summon_wave() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var dungeon := get_tree().get_first_node_in_group("dungeon")
+	for i in summon_count:
+		var ghost := GHOST_SUMMON_SCENE.instantiate() as EnemyBase
+		if ghost == null:
+			continue
+		var side := -1.0 if i % 2 == 1 else 1.0
+		var at := global_position + Vector2(side * summon_offset, 0.0)
+		if dungeon and dungeon.has_method("clamp_x_to_hall"):
+			at.x = float(dungeon.call("clamp_x_to_hall", at.x, 24.0))
+		at.y = _ground_y_at(at.x) - 36.0
+		parent.add_child(ghost)
+		ghost.global_position = at
+		ghost.scale *= 0.75
+		ghost.max_health = 35.0
+		ghost.health = 35.0
+		ghost.base_attack = 4.0
+		ghost.modulate = Color(summon_tint.r, summon_tint.g, summon_tint.b, 0.0)
+		var fade := ghost.create_tween()
+		fade.tween_property(ghost, "modulate:a", summon_tint.a, 0.35).set_delay(0.15)
+		_spawn_portal(parent, Vector2(at.x, at.y + 36.0))
+		_summons.append(ghost)
+
+
 func _shoot_burst() -> void:
 	super()
 	_spawn_void_burst(_get_projectile_spawn_position(), 12, 80.0, 0.42, 0.9, 6.0, false)
+
+
+## Replaces the base dark fire column with a void-paletted `holy-light` smite beam.
+func _spawn_fire_column() -> void:
+	if not is_instance_valid(_player):
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	var target_x := _player.global_position.x
+	var ground_y := _ground_y_at(target_x)
+	if is_nan(ground_y):
+		ground_y = _player.global_position.y
+	var beam := SpriteFusionHolyLight.new()
+	parent.add_child(beam)
+	beam.play(
+		Vector2(target_x, ground_y),
+		fire_telegraph,
+		0.45,
+		VOID_RAMP,
+		func() -> void:
+			_strike_holy_light(Vector2(target_x, ground_y)),
+		_elemental_vfx_enabled()
+	)
+
+
+func _strike_holy_light(at: Vector2) -> void:
+	_shake(2.0, 0.14)
+	if not is_instance_valid(_player):
+		return
+	if absf(_player.global_position.x - at.x) <= HOLY_LIGHT_RADIUS and absf(_player.global_position.y - at.y) <= 120.0:
+		if _player.has_method("take_damage_from"):
+			_player.take_damage_from(HOLY_LIGHT_DAMAGE, at, 110.0, 0.15, 0.0, self)
+		elif _player.has_method("take_damage"):
+			_player.take_damage(HOLY_LIGHT_DAMAGE)
 
 
 ## Drops the hole in the middle of the arena instead of at the wizard's feet:
