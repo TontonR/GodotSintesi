@@ -176,6 +176,11 @@ func _parry_fx(cue: StringName) -> void:
 			fx.call(cue, at, PARRY_TINT, aim)
 
 
+func _perform_melee_hit() -> void:
+	Sfx.play("viking_clash", randf_range(0.98, 1.1))
+	super()
+
+
 ## Drops the body collider (the corpse no longer blocks) and plays `death`
 ## before freeing the node.
 func _on_death() -> void:

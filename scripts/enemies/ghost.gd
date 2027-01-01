@@ -157,7 +157,12 @@ func _try_teleport() -> bool:
 	return true
 
 
+func _projectile_cue() -> String:
+	return "ghost_shot"
+
+
 func _start_teleport() -> void:
+	Sfx.play("ghost_teleport", randf_range(0.92, 1.08))
 	_is_teleporting = true
 	_tp_applied = false
 	_charge_timer = 0.0

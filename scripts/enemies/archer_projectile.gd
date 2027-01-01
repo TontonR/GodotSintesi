@@ -53,6 +53,7 @@ func _on_body_entered(body: Node2D) -> void:
 	elif body.has_method("take_damage"):
 		body.take_damage(damage)
 
+	Sfx.play("arrow_hit", randf_range(0.95, 1.05))
 	_impact()
 
 

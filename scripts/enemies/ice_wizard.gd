@@ -151,14 +151,19 @@ func _pick_cast() -> void:
 func _perform_attack() -> void:
 	match _pending_cast:
 		Cast.REPEL:
+			Sfx.play("magic_cast_big", randf_range(0.95, 1.08))
 			_repel_player()
 		CAST_CRYSTAL:
+			Sfx.play("ice_cast", randf_range(0.95, 1.08))
 			_spawn_crystal()
 		CAST_NOVA:
+			Sfx.play("ice_burst", randf_range(0.95, 1.08))
 			_spawn_nova()
 		Cast.BURST:
+			Sfx.play("ice_cast", randf_range(0.95, 1.08))
 			_shoot_burst()
 		_:
+			Sfx.play("ice_cast", randf_range(0.95, 1.08))
 			_spawn_spikes()
 
 
@@ -240,6 +245,7 @@ func _spawn_nova() -> void:
 
 ## Frost shatter burst and camera punch when crossing into phase two.
 func _phase_break() -> void:
+	Sfx.play("ice_shatter", randf_range(0.92, 1.05))
 	_spawn_frost_burst(_body_center(), 26, 145.0, 0.55, 1.25, 140.0, 8.0)
 	_shake(1.8, 0.14)
 	super()
@@ -247,6 +253,7 @@ func _phase_break() -> void:
 
 ## Frost shatter burst before the death animation plays.
 func _on_death() -> void:
+	Sfx.play("ice_shatter", randf_range(0.85, 1.0))
 	_spawn_frost_burst(_body_center(), 30, 165.0, 0.6, 1.35, 160.0, 10.0)
 	for crystal in _crystals:
 		if is_instance_valid(crystal) and crystal.has_method("close_early"):

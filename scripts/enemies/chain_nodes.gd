@@ -126,6 +126,7 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _strike() -> void:
+	Sfx.play("lightning_zap", randf_range(0.95, 1.05))
 	_struck = true
 	var hits := _hit_player()
 	_burst_spots()

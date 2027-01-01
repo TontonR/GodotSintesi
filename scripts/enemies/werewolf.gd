@@ -218,6 +218,7 @@ func _process_wander(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _start_windup() -> void:
+	Sfx.play("wolf_growl", randf_range(0.92, 1.08))
 	_ensure_player_collision_exception()
 	_state = State.WINDUP
 	_state_timer = charge_windup
@@ -273,6 +274,7 @@ func _start_charge() -> void:
 	_charge_turned = false
 	_charge_hit_done = false
 	_charges_done += 1
+	Sfx.play("wolf_charge", randf_range(0.95, 1.08))
 	_state = State.CHARGE
 	_play_animation(move_animation, true)
 
@@ -325,6 +327,7 @@ func _start_jump() -> void:
 	velocity.x = _jump_vx
 	velocity.y = minf(jump_force, -1.0)
 	_jump_taken_off = false
+	Sfx.play("wolf_growl", randf_range(1.0, 1.15))
 	_state = State.JUMP
 	_play_animation(&"jump", true)
 

@@ -2901,3 +2901,10 @@ Aporta tres enemigos completos (escena + script + doc) y assets:
 | Lobo | `werewolf.gd` | `werewolf.tscn` (+ `werewolf.tscn` y `plantilla_enemy.tscn` en la ra√≠z) | `docs/enemigo_werewolf.md` |
 
 Tambi√©n toca `scripts/player.gd` (knockback/knockup/`is_guarding`) y `scripts/world_generator.gd` (zonas). Detalle y plan de integraci√≥n: [T-0001](tickets/resueltos/T-0001-integrar-enemigos-companero.md).
+
+## 2026-12-27 ó T-0215 SFX y ambientes (rama feat/audio-sfx)
+
+- Nuevos autoloads Sfx (pool de 20 players en bus SFX, tabla de ~80 cues con ganancia est·tica, variantes, throttle y limitador) y Ambience (crossfade de 5 lechos en bus SFX).
+- Assets CC0 en ssets/audio/sfx/ (Kenney + OpenGameArt; sin CC-BY).
+- Enganchados: x.gd, player.gd, enemigos (subagente), tienda/UI, inventario, pausa/ajustes y dungeon_layer.gd; ambiente por bioma/noche/castillo en game.gd.
+- Docs: docs/sfx.md nuevo, docs/audio.md actualizado, entrada en el Ìndice de AGENTS.md. Sin F5.

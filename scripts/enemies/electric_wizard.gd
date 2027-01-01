@@ -194,15 +194,19 @@ func _pick_cast() -> void:
 func _perform_attack() -> void:
 	match _pending_cast:
 		Cast.REPEL:
+			Sfx.play("magic_cast_big", randf_range(0.95, 1.08))
 			_repel_player()
 		CAST_CHAIN:
+			Sfx.play("lightning_cast", randf_range(0.95, 1.08))
 			_spawn_chain()
 		CAST_STRIKE:
 			# Already started at the cast pick (`_pick_cast`).
 			pass
 		CAST_DASH:
+			Sfx.play("lightning_cast", randf_range(0.95, 1.08))
 			_spawn_dash()
 		_:
+			Sfx.play("lightning_cast", randf_range(0.95, 1.08))
 			_shoot_burst()
 
 
@@ -339,6 +343,7 @@ func _strike_warning() -> float:
 ## rest, so the cast keeps its cadence while the ring leaves far less time to
 ## walk off the spot.
 func _spawn_strike() -> void:
+	Sfx.play("thunder", randf_range(0.92, 1.05))
 	if not is_instance_valid(_player):
 		return
 	var parent := get_parent()
@@ -465,6 +470,7 @@ func _warn_sky(seconds: float, at_x: float = NAN) -> void:
 
 ## A last storm burst before the corpse plays, so the kill reads electric.
 func _on_death() -> void:
+	Sfx.play("thunder", randf_range(0.85, 1.0))
 	_dash_active = false
 	if is_instance_valid(_crackle):
 		_crackle.queue_free()

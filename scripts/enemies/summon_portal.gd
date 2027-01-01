@@ -31,6 +31,7 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------
 
 func _play() -> void:
+	Sfx.play("portal_open", randf_range(0.95, 1.05))
 	_sparks.emitting = true
 
 	# Rim: snaps open with a small overshoot, holds, then fades.

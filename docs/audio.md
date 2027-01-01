@@ -100,7 +100,7 @@ no scene; its theme is not generated yet.
 `GameSettings` owns the `Music` and `SFX` buses and their saved volumes
 (`[audio] music / sfx` in `user://settings.cfg`, 0..1, default 0.7 / 0.8). The
 Settings panel (Gameplay column) has a slider per bus; changes apply live.
-There are still no SFX, so the `SFX` slider is a placeholder.
+The `SFX` bus now also carries sound effects and ambience (see `docs/sfx.md`).
 
 ## Loops
 
@@ -126,4 +126,5 @@ next to the scripts).
 
 ## Missing
 
-No SFX, no stingers, no ducking. No storm-boss theme until T-0161 has a scene.
+SFX and ambience exist (T-0215, `docs/sfx.md`). No stingers, no ducking. No
+storm-boss theme until T-0161 has a scene.

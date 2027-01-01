@@ -31,6 +31,15 @@ const BIOME_MUSIC := {
 	"Snow": "snow",
 }
 
+## Biome display name -> ambience bed ("" = none); night adds insects where listed.
+const BIOME_AMBIENCE := {
+	"Meadow": ["", "night"],
+	"Red Forest": ["fire", "fire"],
+	"Cemetery": ["rain", "rain"],
+	"Desert": ["wind", "wind"],
+	"Snow": ["wind", "wind"],
+}
+
 var _music_timer := 0.0
 var _day_label: Label
 
@@ -197,8 +206,10 @@ func _update_music() -> void:
 			if boss != null and is_instance_valid(boss) and not boss.is_queued_for_deletion():
 				var theme: Variant = boss.get("music_theme")
 				Music.play(String(theme) if theme != null else "boss")
+				Ambience.play("castle")
 				return
 		Music.play("castle")
+		Ambience.play("castle")
 		return
 	var world := get_node_or_null("map")
 	if world == null:
@@ -213,6 +224,8 @@ func _update_music() -> void:
 	if biome != null:
 		prefix = String(BIOME_MUSIC.get(biome.display_name, prefix))
 	Music.play(prefix + ("_night" if night else "_day"))
+	var beds: Array = BIOME_AMBIENCE.get(biome.display_name if biome != null else "Meadow", ["", "night"])
+	Ambience.play(String(beds[1] if night else beds[0]))
 
 
 ## The editor resaves `game.tscn` (it adds `unique_id`/`node_paths`) and can

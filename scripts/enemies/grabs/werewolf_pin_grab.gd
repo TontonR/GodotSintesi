@@ -31,6 +31,7 @@ func _init() -> void:
 
 
 func _approach() -> void:
+	Sfx.play("wolf_growl", randf_range(0.95, 1.05))
 	_leap(POUNCE_HEIGHT)
 	_enemy._play_animation(&"jump", true)
 

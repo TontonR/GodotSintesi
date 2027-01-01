@@ -40,6 +40,11 @@ func _ready() -> void:
 
 ## Guard, parry and i-frames absorb a hit without moving health, so the chill
 ## only lands (and only refreshes) when the axe actually went through.
+func _perform_melee_hit() -> void:
+	Sfx.play("viking_clash", randf_range(0.95, 1.05))
+	super()
+
+
 func _deal_damage_to(body: Node2D) -> void:
 	var health_before := _cursed_health(body)
 	super._deal_damage_to(body)

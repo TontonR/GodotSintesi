@@ -73,6 +73,7 @@ func _on_body_entered(body: Node2D) -> void:
 	_spent = true
 	if body.has_method("apply_freeze"):
 		body.call("apply_freeze")
+	Sfx.play("ice_shatter", randf_range(0.95, 1.05))
 	if body.has_method("take_damage_from"):
 		body.call("take_damage_from", damage, global_position, 0.0, 0.0, 0.0, self)
 	elif body.has_method("take_damage"):

@@ -59,6 +59,7 @@ func _try_hit() -> void:
 	var dist := player.global_position.distance_to(_center)
 	if dist <= _front_radius() + 16.0:
 		_hit_done = true
+		Sfx.play("ice_burst", randf_range(0.92, 1.05))
 		if player.has_method("apply_freeze"):
 			player.call("apply_freeze")
 		if player.has_method("take_damage_from"):

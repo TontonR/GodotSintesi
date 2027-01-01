@@ -26,6 +26,7 @@ func _init() -> void:
 
 
 func _approach() -> void:
+	Sfx.play("skeleton_clink", randf_range(0.95, 1.1))
 	_leap(LEAP_SPEED)
 	_freeze_attack(CLING_FRAME)
 

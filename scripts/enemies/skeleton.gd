@@ -50,7 +50,13 @@ func take_damage(amount: float, critical: bool = false) -> void:
 
 	if not _first_hit_blocked:
 		_first_hit_blocked = true
+		Sfx.play("skeleton_clink", randf_range(0.95, 1.08))
 		_flash_hit()
 		return
 
 	super.take_damage(amount, critical)
+
+
+func _perform_melee_hit() -> void:
+	Sfx.play("skeleton_clink", randf_range(0.9, 1.05))
+	super()

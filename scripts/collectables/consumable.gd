@@ -11,6 +11,7 @@ func use(target: Node = null) -> void:
 
 	if target == null:
 		return
+	Sfx.play("potion")
 
 	if heal_amount > 0 and target.has_method("heal"):
 		target.heal(heal_amount, true)

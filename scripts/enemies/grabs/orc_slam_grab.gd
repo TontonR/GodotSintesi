@@ -30,6 +30,7 @@ func _reaches(gap: Vector2) -> bool:
 
 
 func _caught() -> void:
+	Sfx.play("enemy_roar", randf_range(0.9, 1.05))
 	_freeze_attack(ARMS_UP_FRAME)
 
 

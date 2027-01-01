@@ -53,6 +53,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _open_pause() -> void:
 	_is_open = true
 	visible = true
+	Sfx.play("ui_open")
 	_panel.show()
 	get_tree().paused = true
 	_resume_button.grab_focus()
@@ -61,6 +62,7 @@ func _open_pause() -> void:
 func _resume() -> void:
 	_is_open = false
 	visible = false
+	Sfx.play("ui_close")
 	get_tree().paused = false
 
 

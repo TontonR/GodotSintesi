@@ -82,6 +82,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Opens the screen and pauses the game
 func open() -> void:
 	visible = true
+	Sfx.play("ui_open")
 	get_tree().paused = true
 	_bind_signals()
 	_refresh()
@@ -91,6 +92,7 @@ func open() -> void:
 ## Closes the screen and resumes the game
 func close() -> void:
 	visible = false
+	Sfx.play("ui_close")
 	get_tree().paused = false
 
 func _exit_tree() -> void:
