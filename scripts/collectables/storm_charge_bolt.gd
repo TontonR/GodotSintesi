@@ -105,6 +105,7 @@ func _impact(body: Node2D) -> void:
 	if _spent:
 		return
 	_spent = true
+	Sfx.play("lightning_zap", randf_range(0.95, 1.05), -4.0)
 	hit_enemy.emit(body)
 	_play_impact()
 	queue_free()

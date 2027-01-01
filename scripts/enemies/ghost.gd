@@ -157,6 +157,10 @@ func _try_teleport() -> bool:
 	return true
 
 
+func _hit_cue() -> String:
+	return "hit_ghost"
+
+
 func _projectile_cue() -> String:
 	return "ghost_shot"
 

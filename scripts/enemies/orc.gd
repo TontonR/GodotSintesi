@@ -33,6 +33,10 @@ func _ready() -> void:
 		_attack_range_offset_x = 35.0
 
 
+func _hit_cue() -> String:
+	return "hit_armor"
+
+
 func _perform_melee_hit() -> void:
 	Sfx.play("viking_clash", randf_range(0.85, 1.0))
 	super()

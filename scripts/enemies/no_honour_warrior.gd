@@ -176,6 +176,10 @@ func _parry_fx(cue: StringName) -> void:
 			fx.call(cue, at, PARRY_TINT, aim)
 
 
+func _hit_cue() -> String:
+	return "hit_armor"
+
+
 func _perform_melee_hit() -> void:
 	Sfx.play("viking_clash", randf_range(0.98, 1.1))
 	super()

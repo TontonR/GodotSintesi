@@ -239,6 +239,7 @@ func _fire_from(charge: StormCharge) -> bool:
 	bolt.target = target
 	parent.add_child(bolt)
 	bolt.global_position = charge.global_position
+	Sfx.play("lightning_zap", randf_range(1.05, 1.25), -8.0)
 	bolt.hit_enemy.connect(_on_bolt_hit)
 	_bolts.append(bolt)
 	charge.pulse()

@@ -35,6 +35,8 @@ const UI_THEME := preload("res://resources/ui/game_theme.tres")
 ## Anchor for the parry/block FX: slightly ahead of the torso, matched to the
 ## guard stance's shield front and mirrored with the facing direction.
 const PARRY_FX_OFFSET := Vector2(4.0, 2.0)
+## Horizontal pixels walked between two footsteps.
+const STEP_DISTANCE := 44.0
 
 ## Poison status (T-0145): it refreshes instead of stacking, ticks once per
 ## second, ignores guard and shows "POISONED" in the HUD.
@@ -107,6 +109,7 @@ var _pull_timer: float = 0.0
 var _moco_emitter: Node2D
 # Run dust cadence and HUD pulse at low health.
 var _run_dust_timer: float = 0.0
+var _step_distance: float = 0.0
 var _hud_pulse: float = 0.0
 var _coins_tween: Tween
 # endregion
@@ -681,10 +684,41 @@ func _physics_process(delta: float) -> void:
 		if _run_dust_timer <= 0.0:
 			_run_dust_timer = 0.14
 			_dust_at(_feet_offset() + Vector2(-signf(velocity.x) * 6.0, 0.0), 2, 0.55)
+	_update_footsteps(delta)
 	_update_camera()
 	_motion.track(delta, _facing_right)
 	_update_animation()
 	_update_body_contact(delta)
+
+
+## Distance-based footsteps; the surface follows the biome under the feet.
+func _update_footsteps(delta: float) -> void:
+	if not is_on_floor() or absf(velocity.x) < 30.0:
+		_step_distance = 0.0
+		return
+	_step_distance += absf(velocity.x) * delta
+	if _step_distance < STEP_DISTANCE:
+		return
+	_step_distance = 0.0
+	Sfx.play(_step_cue(), randf_range(0.93, 1.07), -2.0)
+
+
+func _step_cue() -> String:
+	var dungeon := get_tree().get_first_node_in_group("dungeon_layer")
+	if dungeon != null and bool(dungeon.call("is_inside")):
+		return "step_stone"
+	var world := get_tree().get_first_node_in_group("world_generator")
+	if world != null and world.has_method("biome_at_world_x"):
+		var biome := world.call("biome_at_world_x", global_position.x) as Biome
+		if biome != null:
+			match biome.display_name:
+				"Desert":
+					return "step_sand"
+				"Snow":
+					return "step_snow"
+				"Cemetery":
+					return "step_stone"
+	return "step_grass"
 
 
 # ==============================================================================

@@ -77,6 +77,7 @@ func _spawn_rat() -> void:
 		gold_chance
 	)
 	parent.add_child(rat)
+	Sfx.play("rat_spawn", randf_range(0.95, 1.1))
 	_rats.append(rat)
 
 

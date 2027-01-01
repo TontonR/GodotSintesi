@@ -59,6 +59,7 @@ func _process(delta: float) -> void:
 	rotation = sin(_time * 8.5 + _phase) * sway_angle * _bend
 	if near and not _was_near:
 		# Only entering sheds leaves; walking out no longer shakes the bush.
+		Sfx.play("bush_rustle", randf_range(0.92, 1.08), -2.0)
 		_emit_leaves(leaves_per_burst)
 	_was_near = near
 

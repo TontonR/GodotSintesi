@@ -742,6 +742,11 @@ func _on_flee_area_body_exited(body: Node2D) -> void:
 # Health and death
 # ---------------------------------------------------------------------------
 
+## Cue played on a landed hit; subclasses override it for slime, armour, bone...
+func _hit_cue() -> String:
+	return "hit_shatter" if shatters else "hit_flesh"
+
+
 func take_damage(amount: float, critical: bool = false) -> void:
 	if _is_dead:
 		return
@@ -749,7 +754,7 @@ func take_damage(amount: float, critical: bool = false) -> void:
 	health = maxf(health - damage, 0.0)
 	var fx := _fx()
 	if fx:
-		fx.call("enemy_hit", global_position + Vector2(0.0, -20.0), damage, critical, blood_color, has_blood and not shatters, shatters, shatter_color)
+		fx.call("enemy_hit", global_position + Vector2(0.0, -20.0), damage, critical, blood_color, has_blood and not shatters, shatters, shatter_color, _hit_cue())
 	if health <= 0.0:
 		_die()
 	else:
