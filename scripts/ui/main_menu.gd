@@ -35,8 +35,10 @@ const DIALOG_OVERWRITE := 1
 @onready var _continue_button: Button = $Menu/Layout/Continue
 @onready var _load_button: Button = $Menu/Layout/Load
 @onready var _settings_button: Button = $Menu/Layout/Settings
+@onready var _help_button: Button = $Menu/Layout/Help
 @onready var _quit_button: Button = $Menu/Layout/Quit
 @onready var _settings_panel: SettingsPanel = $Menu/SettingsPanel
+@onready var _help_panel: HelpPanel = $Menu/HelpPanel
 @onready var _seed_dialog: PanelContainer = $Menu/SeedDialog
 @onready var _seed_input: LineEdit = $Menu/SeedDialog/Margin/Content/SeedInput
 @onready var _seed_start_button: Button = $Menu/SeedDialog/Margin/Content/Buttons/SeedStart
@@ -63,9 +65,12 @@ func _ready() -> void:
 	_continue_button.pressed.connect(_continue_game)
 	_load_button.pressed.connect(_open_load_dialog)
 	_settings_button.pressed.connect(_open_settings)
+	_help_button.pressed.connect(_open_help)
 	_quit_button.pressed.connect(_quit)
 	_settings_panel.closed.connect(_close_settings)
 	_settings_panel.hide()
+	_help_panel.closed.connect(_close_help)
+	_help_panel.hide()
 	for slot in SaveGame.SLOT_COUNT:
 		_slot_button(slot).pressed.connect(_on_slot_pressed.bind(slot))
 		_erase_button(slot).pressed.connect(_on_slot_erase.bind(slot))
@@ -83,6 +88,10 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
+		return
+	if _help_panel.visible:
+		_close_help()
+		get_viewport().set_input_as_handled()
 		return
 	if _load_dialog.visible:
 		_close_load_dialog()
@@ -253,6 +262,17 @@ func _close_settings() -> void:
 	_settings_button.grab_focus()
 
 
+func _open_help() -> void:
+	_layout.hide()
+	_help_panel.open()
+
+
+func _close_help() -> void:
+	_help_panel.hide()
+	_layout.show()
+	_help_button.grab_focus()
+
+
 func _change_to_game() -> void:
 	if _starting:
 		return
@@ -260,6 +280,7 @@ func _change_to_game() -> void:
 	_new_game_button.disabled = true
 	_continue_button.disabled = true
 	_load_button.disabled = true
+	_help_button.disabled = true
 	for slot in SaveGame.SLOT_COUNT:
 		_slot_button(slot).disabled = true
 		_erase_button(slot).disabled = true
