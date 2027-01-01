@@ -12,6 +12,12 @@ extends Node2D
 const BLOOD_COLOR := Color(0.82, 0.11, 0.1)
 const VFX_SETTINGS_SCRIPT := preload("res://scripts/vfx_settings.gd")
 const PARRY_CUE_SCRIPT := preload("res://scripts/fx/parry_cue.gd")
+## Live-effect budgets (T-0218): kept high enough for normal fights, the caps
+## scale with Graphics quality and only kick in during large swarms.
+const MAX_BLOOD_SPRAYS := 14
+const MAX_POISON_FX := 8
+const MAX_NUMBER_LABELS := 48
+const MAX_BURST_NODES := 120
 
 var _camera: Camera2D
 var _shake_time := 0.0
@@ -101,6 +107,8 @@ func _shatter_hit(world_position: Vector2, shatter_color: Color) -> void:
 
 
 func _blood_hit(world_position: Vector2, blood_color: Color) -> void:
+	if get_tree().get_nodes_in_group("blood_sprays").size() >= _budget(MAX_BLOOD_SPRAYS):
+		return
 	var direction := 1
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player != null and absf(world_position.x - player.global_position.x) > 1.0:
@@ -130,7 +138,7 @@ func poison_tick(world_position: Vector2, damage: float) -> void:
 
 ## Poison pool on the ground: the Sprite Fusion `poison` recipe, kind `puddle`.
 func poison_pool(world_position: Vector2, lifetime: float = 3.0, size: float = 1.0) -> void:
-	if not poison_vfx_enabled():
+	if not poison_vfx_enabled() or _poison_fx_full():
 		return
 	var pool := SpriteFusionPoison.new()
 	add_child(pool)
@@ -139,7 +147,7 @@ func poison_pool(world_position: Vector2, lifetime: float = 3.0, size: float = 1
 
 ## Poison gas burst on the ground: the Sprite Fusion `poison` recipe, kind `cloud`.
 func poison_cloud(world_position: Vector2, lifetime: float = 6.0, size: float = 1.4) -> void:
-	if not poison_vfx_enabled():
+	if not poison_vfx_enabled() or _poison_fx_full():
 		return
 	var cloud := SpriteFusionPoison.new()
 	add_child(cloud)
@@ -160,6 +168,15 @@ func poison_burst(world_position: Vector2, max_radius: float = 26.0, big: bool =
 ## hides them. Damage, timing and hit tests never depend on this.
 func _high_quality_fx() -> bool:
 	return GameSettings.get_instance().quality == GameSettings.Quality.HIGH
+
+
+## Live-node cap for this graphics quality (low quality halves each budget).
+func _budget(base: int) -> int:
+	return maxi(1, roundi(float(base) * GameSettings.get_instance().particle_scale()))
+
+
+func _poison_fx_full() -> bool:
+	return get_tree().get_nodes_in_group("poison_fx").size() >= _budget(MAX_POISON_FX)
 
 
 ## Whether the poison effects are drawn (high graphics quality). The status
@@ -205,10 +222,11 @@ func enemy_death(
 		shat.play(world_position)
 	elif emit_blood:
 		Sfx.play("blood_splat", randf_range(0.9, 1.06), -2.0)
-		var spray := SpriteFusionBlood.new()
-		spray.blood_color = blood_color
-		add_child(spray)
-		spray.play(world_position, 0)
+		if get_tree().get_nodes_in_group("blood_sprays").size() < _budget(MAX_BLOOD_SPRAYS):
+			var spray := SpriteFusionBlood.new()
+			spray.blood_color = blood_color
+			add_child(spray)
+			spray.play(world_position, 0)
 		_burst(world_position, blood_color.lightened(0.75), 8, 120.0, 0.3, 0.7, 260.0, 4.0)
 	shake(1.4, 0.12)
 
@@ -507,9 +525,10 @@ func _number(
 	font_size: int = 9,
 	pop_scale: float = 1.0
 ) -> void:
-	if _text_layer == null:
+	if _text_layer == null or get_tree().get_nodes_in_group("number_labels").size() >= _budget(MAX_NUMBER_LABELS):
 		return
 	var label := Label.new()
+	label.add_to_group("number_labels")
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", font_size)
@@ -546,7 +565,10 @@ func _burst(
 	spread: float = 180.0,
 	align_to_velocity: bool = false
 ) -> void:
+	if get_tree().get_nodes_in_group("fx_bursts").size() >= _budget(MAX_BURST_NODES):
+		return
 	var particles := CPUParticles2D.new()
+	particles.add_to_group("fx_bursts")
 	particles.texture = _streak_texture if align_to_velocity else _dot_texture
 	particles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	particles.one_shot = true

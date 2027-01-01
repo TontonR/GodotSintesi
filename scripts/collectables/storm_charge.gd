@@ -10,6 +10,11 @@ const CORE := Color(1.0, 1.0, 1.0)
 const LIGHT := Color(0.639, 0.863, 1.0)
 const MID := Color(0.369, 0.69, 1.0)
 const DEEP := Color(0.357, 0.424, 1.0)
+## Core ring redraw cadence and cap on looping crackle children (T-0218):
+## beyond the cap the charge still draws its core ring, without the extra
+## 30 fps arc node.
+const REDRAW_INTERVAL := 1.0 / 30.0
+const MAX_CRACKLES := 24
 
 ## Enemy carrying the charge.
 var enemy: Node2D = null
@@ -21,6 +26,7 @@ var fire_timer: float = 0.0
 var _age: float = 0.0
 var _pulse: float = 0.0
 var _crackle: SpriteFusionLightning
+var _redraw_wait := 0.0
 
 
 ## Called before adding the node: target enemy and charge duration.
@@ -38,7 +44,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_age += delta
 	_pulse = maxf(_pulse - delta * 4.0, 0.0)
-	queue_redraw()
+	_redraw_wait -= delta
+	if _redraw_wait <= 0.0:
+		_redraw_wait = REDRAW_INTERVAL
+		queue_redraw()
 
 
 ## Renewed by another hit: back to full duration with a visible pulse.
@@ -53,6 +62,10 @@ func pulse() -> void:
 
 
 func _build_crackle() -> void:
+	if not _vfx_enabled():
+		return
+	if get_tree().get_nodes_in_group("lightning_fx").size() >= MAX_CRACKLES:
+		return
 	_crackle = SpriteFusionLightning.new()
 	_crackle.name = "Crackle"
 	add_child(_crackle)

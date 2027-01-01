@@ -873,6 +873,11 @@ func _start_poison_fx() -> void:
 	var fx_node := _fx()
 	if fx_node != null and fx_node.has_method("poison_vfx_enabled") and not bool(fx_node.call("poison_vfx_enabled")):
 		return
+	# Cap enemy auras (T-0218): beyond it the green poison tint and damage keep
+	# working, but the per-body canvas is skipped during huge poison waves.
+	var aura_limit := maxi(4, roundi(24.0 * GameSettings.get_instance().particle_scale()))
+	if get_tree().get_nodes_in_group("poison_auras").size() >= aura_limit:
+		return
 	_poison_aura = PoisonAura.new()
 	_poison_aura.name = "PoisonAura"
 	add_child(_poison_aura)

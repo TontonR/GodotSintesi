@@ -59,6 +59,9 @@ const SOOT2 := Color(0.09, 0.071, 0.114)
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const GRAVITY := 1900.0
 const REDRAW := 1.0 / 30.0
+## Crackle arcs are regenerated 15 times a second, so drawing them at 15 fps
+## saves half the draw cost when many charges are active (T-0218).
+const CRACKLE_REDRAW := 1.0 / 15.0
 ## Idle persistent cloud redraw cadence: its drift and breathing are slow, so
 ## it is only rebuilt 10 times a second unless a warning or flash is active.
 const CLOUD_IDLE_REDRAW := 0.1
@@ -128,6 +131,7 @@ var _light_base := 0.0
 
 
 func _ready() -> void:
+	add_to_group("lightning_fx")
 	# Over the enemies and the blood sprays (4), under the HUD.
 	z_index = 5
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -320,7 +324,9 @@ func _process(delta: float) -> void:
 	_redraw_wait -= delta
 	if _redraw_wait <= 0.0:
 		var step := REDRAW
-		if _mode == Mode.CLOUD and _cloud_warn <= 0.0 and _cloud_flash <= 0.0 and _cloud_arcs.is_empty():
+		if _mode == Mode.CRACKLE:
+			step = CRACKLE_REDRAW
+		elif _mode == Mode.CLOUD and _cloud_warn <= 0.0 and _cloud_flash <= 0.0 and _cloud_arcs.is_empty():
 			step = CLOUD_IDLE_REDRAW
 		_redraw_wait = step
 		queue_redraw()

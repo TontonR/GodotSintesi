@@ -20,6 +20,8 @@ const CANVAS_OFFSET := Vector2(-56.0, -100.0)
 ## Fallback body box when the target has no sprite to sample (x0, y0, x1, y1).
 const FALLBACK_BOX := Rect2(-12.0, -52.0, 24.0, 52.0)
 const GRAVITY := 900.0
+## Aura canvas rebuild cadence (T-0218): 30 fps is plenty for the slow band.
+const RENDER_INTERVAL := 1.0 / 30.0
 ## POISON palette of the recipe, white first (same as the pool).
 const TONES: Array[Color] = [
 	Color(0.965, 1.0, 0.761),
@@ -51,9 +53,11 @@ var _band_image: Image
 var _band_frame := -1
 var _band_animation := &""
 var _band_list: Node2D
+var _render_accum := 0.0
 
 
 func _ready() -> void:
+	add_to_group("poison_auras")
 	centered = false
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	z_index = 3
@@ -67,6 +71,7 @@ func play(sprite: Node2D = null) -> void:
 	_live = true
 	_stopped_at = INF
 	_time = 0.0
+	_render_accum = RENDER_INTERVAL
 	_rng.randomize()
 	offset = CANVAS_OFFSET
 	_origin = CANVAS_OFFSET
@@ -93,8 +98,13 @@ func is_live() -> bool:
 func _process(delta: float) -> void:
 	if _image == null:
 		return
-	_time += delta
-	_step(delta)
+	_render_accum += delta
+	if _render_accum < RENDER_INTERVAL:
+		return
+	var step := _render_accum
+	_render_accum = 0.0
+	_time += step
+	_step(step)
 	_image.fill(Color(0.0, 0.0, 0.0, 0.0))
 	var box := _body_box()
 	_draw_stain(box)

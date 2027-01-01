@@ -118,6 +118,8 @@ func _play_impact() -> void:
 	var fx := get_tree().get_first_node_in_group("fx")
 	if fx != null and fx.has_method("lightning_vfx_enabled") and not bool(fx.call("lightning_vfx_enabled")):
 		return
+	if get_tree().get_nodes_in_group("lightning_fx").size() >= 24:
+		return
 	var impact := SpriteFusionLightning.new()
 	parent.add_child(impact)
 	impact.play_impact(global_position, 0.7)

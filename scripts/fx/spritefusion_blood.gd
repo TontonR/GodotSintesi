@@ -31,6 +31,11 @@ const SURFACE_COLUMN_PX := 16.0
 ## further).
 const BURIED_TOLERANCE := 8.0
 const STRAND_SECONDS := 0.09
+## Redraw cadence (T-0218): 30 fps while drops/strands/mist move, 10 fps once
+## only the slow-drying stains remain (they fade over 1.2 s). The simulation
+## still advances every frame; only the canvas rebuild and upload are throttled.
+const RENDER_INTERVAL := 1.0 / 30.0
+const IDLE_RENDER_INTERVAL := 0.1
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 ## Colour of this spray; the six tones of the palette are derived from it.
@@ -58,9 +63,11 @@ var _rng := RandomNumberGenerator.new()
 var _world: Node
 ## Column (16 px) → surface Y, so a spray casts a few rays instead of one per drop.
 var _surface_cache: Dictionary = {}
+var _render_wait := 0.0
 
 
 func _ready() -> void:
+	add_to_group("blood_sprays")
 	centered = false
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	z_index = 4
@@ -79,6 +86,7 @@ func play(world_position: Vector2, spray_direction: int = 1) -> void:
 	_image.fill(Color(0.0, 0.0, 0.0, 0.0))
 	_texture = ImageTexture.create_from_image(_image)
 	texture = _texture
+	_render_wait = 0.0
 	_emit()
 
 
@@ -87,6 +95,10 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_step(delta)
+	_render_wait -= delta
+	if _render_wait > 0.0:
+		return
+	_render_wait = IDLE_RENDER_INTERVAL if _drops.is_empty() and _time > 1.8 else RENDER_INTERVAL
 	_image.fill(Color(0.0, 0.0, 0.0, 0.0))
 	_draw_stains()
 	_draw_strands()

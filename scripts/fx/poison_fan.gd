@@ -23,6 +23,8 @@ const OUTLINE := Color(0.102, 0.078, 0.133)
 const WHITE := Color(1.0, 1.0, 1.0)
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const GRAVITY := 760.0
+## The gas canvas is rebuilt at 30 fps instead of every rendered frame (T-0218).
+const RENDER_INTERVAL := 1.0 / 30.0
 
 var _age: float = 0.0
 var _direction := Vector2.RIGHT
@@ -33,6 +35,9 @@ var _rng := RandomNumberGenerator.new()
 var _image: Image
 var _texture: ImageTexture
 var _canvas_origin := Vector2.ZERO
+var _canvas_w := 0
+var _canvas_h := 0
+var _render_wait := 0.0
 var _puffs: Array[Dictionary] = []
 var _bubbles: Array[Dictionary] = []
 var _pops: Array[Dictionary] = []
@@ -58,6 +63,7 @@ func play(
 	_spread = clampf(spread_degrees, 10.0, 170.0)
 	_count = maxi(particle_count, 1)
 	_age = 0.0
+	_render_wait = 0.0
 	_rng.randomize()
 	_build_canvas()
 	_spawn()
@@ -69,8 +75,11 @@ func _process(delta: float) -> void:
 		return
 	_age += delta
 	_step_loose(delta)
-	_render()
-	queue_redraw()
+	_render_wait -= delta
+	if _render_wait <= 0.0:
+		_render_wait = RENDER_INTERVAL
+		_render()
+		queue_redraw()
 	if _age >= DURATION:
 		queue_free()
 
@@ -96,9 +105,9 @@ func _build_canvas() -> void:
 	min_p -= Vector2(30.0, 30.0)
 	max_p += Vector2(30.0, 30.0)
 	_canvas_origin = Vector2(floorf(min_p.x), floorf(min_p.y))
-	var width := maxi(1, ceili(max_p.x) - int(_canvas_origin.x))
-	var height := maxi(1, ceili(max_p.y) - int(_canvas_origin.y))
-	_image = Image.create(width, height, false, Image.FORMAT_RGBA8)
+	_canvas_w = maxi(1, ceili(max_p.x) - int(_canvas_origin.x))
+	_canvas_h = maxi(1, ceili(max_p.y) - int(_canvas_origin.y))
+	_image = Image.create(_canvas_w, _canvas_h, false, Image.FORMAT_RGBA8)
 	_image.fill(Color(0.0, 0.0, 0.0, 0.0))
 	_texture = ImageTexture.create_from_image(_image)
 
@@ -343,13 +352,13 @@ func _alpha_disc(world_x: float, world_y: float, radius: float, colour: Color, a
 
 
 func _set_cell(x: int, y: int, colour: Color) -> void:
-	if x < 0 or y < 0 or x >= _image.get_width() or y >= _image.get_height():
+	if x < 0 or y < 0 or x >= _canvas_w or y >= _canvas_h:
 		return
 	_image.set_pixel(x, y, colour)
 
 
 func _blend_cell(x: int, y: int, colour: Color, alpha: float) -> void:
-	if alpha <= 0.01 or x < 0 or y < 0 or x >= _image.get_width() or y >= _image.get_height():
+	if alpha <= 0.01 or x < 0 or y < 0 or x >= _canvas_w or y >= _canvas_h:
 		return
 	if alpha >= 1.0:
 		_image.set_pixel(x, y, colour)
