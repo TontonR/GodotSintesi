@@ -83,6 +83,7 @@ func fire_arrow(player: Node, direction: Vector2) -> void:
 		return
 	parent.add_child(projectile)
 	projectile.global_position = spawn_position
+	Sfx.play("arrow_shot", randf_range(0.95, 1.08), -4.0)
 	if projectile.has_method("setup"):
 		projectile.call("setup", direction.normalized(), projectile_speed, base_damage, player_2d)
 

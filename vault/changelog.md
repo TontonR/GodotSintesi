@@ -2915,3 +2915,8 @@ TambiÃ©n toca `scripts/player.gd` (knockback/knockup/`is_guarding`) y `scripts/w
 ### Ajustes tras segundo F5 (2026-12-27)
 - Subir escudo (guard_raise) ahora es un swish suave al aire en vez de desenvainar; el metal queda solo para parry/bloqueo.
 - Golpes a enemigos rehechos con packs CC0 \	hwack-sounds\ + \impact\ (qubodupImpact): 10 variantes de \hit_flesh\, 3 de \hit_crit\ (más grave con cuerpo) y 4 de \hit_shatter\; \enemy_swing\ pasa a 3 variantes.
+
+### Tercer pase de SFX (2026-12-27)
+- Golpes por enemigo: \hit_slime\ (baboso), \hit_armor\ (vikingo/orco/guerrero sin honor), \hit_bone\ (esqueleto), \hit_ghost\ (fantasma); el resto mantiene \hit_flesh\/\hit_shatter\. La sangre suena con \lood_splat\ en golpes y muertes con sangre (3 variantes).
+- Pasos por superficie (\step_grass\, \step_sand\, \step_snow\, \step_stone\ en mazmorra) según bioma; entrar en arbustos suena (\ush_rustle\, 2 variantes); salto nuevo (tela + whoosh).
+- Objetos especiales: ratas de Forest Force (\at_spawn\/ \at_bite\), arco (\rrow_shot\), proyectiles de pasivas (\magic_cast\) y rayo de Storm Charge (\lightning_zap\ al lanzar e impactar).\

@@ -76,6 +76,7 @@ func on_player_attack_started(player: Node, _step: int, direction: Vector2) -> v
 	var horizontal := 1.0 if direction.x >= 0.0 else -1.0
 	var spawn_position := player_2d.global_position + Vector2(22.0 * horizontal, -12.0)
 	var count := _charges
+	Sfx.play("magic_cast", randf_range(1.06, 1.2), -5.0)
 
 	for i in count:
 		var angle := 0.0

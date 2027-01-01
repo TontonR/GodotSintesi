@@ -39,6 +39,10 @@ func _ready() -> void:
 	super()
 
 
+func _hit_cue() -> String:
+	return "hit_slime"
+
+
 func _perform_melee_hit() -> void:
 	Sfx.play("slime_squish", randf_range(0.92, 1.08))
 	super()

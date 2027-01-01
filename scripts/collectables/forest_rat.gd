@@ -180,6 +180,7 @@ func _bite_overlapping_enemies() -> void:
 		if _bitten.has(id) or not body.has_method("take_damage"):
 			continue
 		_bitten[id] = true
+		Sfx.play("rat_bite", randf_range(0.95, 1.12))
 		body.call("take_damage", hit_damage())
 
 

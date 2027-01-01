@@ -57,6 +57,10 @@ func take_damage(amount: float, critical: bool = false) -> void:
 	super.take_damage(amount, critical)
 
 
+func _hit_cue() -> String:
+	return "hit_bone"
+
+
 func _perform_melee_hit() -> void:
 	Sfx.play("skeleton_clink", randf_range(0.9, 1.05))
 	super()

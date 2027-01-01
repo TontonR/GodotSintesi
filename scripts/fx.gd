@@ -68,12 +68,14 @@ func enemy_hit(
 	blood_color: Color = BLOOD_COLOR,
 	emit_blood: bool = true,
 	shatter: bool = false,
-	shatter_color: Color = Color(0.85, 0.85, 0.85)
+	shatter_color: Color = Color(0.85, 0.85, 0.85),
+	hit_cue: String = "hit_flesh"
 ) -> void:
-	Sfx.play("hit_shatter" if shatter else "hit_flesh", randf_range(0.94, 1.06))
+	Sfx.play(hit_cue, randf_range(0.94, 1.06))
 	if shatter:
 		_shatter_hit(world_position, shatter_color)
 	elif emit_blood:
+		Sfx.play("blood_splat", randf_range(0.92, 1.08), -5.0)
 		_blood_hit(world_position, blood_color)
 	if critical:
 		Sfx.play("hit_crit", randf_range(0.96, 1.04))
@@ -202,6 +204,7 @@ func enemy_death(
 		add_child(shat)
 		shat.play(world_position)
 	elif emit_blood:
+		Sfx.play("blood_splat", randf_range(0.9, 1.06), -2.0)
 		var spray := SpriteFusionBlood.new()
 		spray.blood_color = blood_color
 		add_child(spray)
@@ -312,7 +315,6 @@ func leaves(world_position: Vector2, color: Color, amount: int = 7) -> void:
 	var vfx := _get_vfx_settings()
 	if vfx != null and not bool(vfx.get("leaves_enabled")):
 		return
-	Sfx.play("bush_rustle", randf_range(0.9, 1.1), -10.0)
 	_burst(world_position, color, amount, 45.0, 0.65, 0.9, 150.0, 2.5, 70.0)
 
 
