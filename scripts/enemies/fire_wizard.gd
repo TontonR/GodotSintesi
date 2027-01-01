@@ -184,8 +184,8 @@ func _cast_flame_pillars() -> void:
 		return
 	var dungeon := get_tree().get_first_node_in_group("dungeon")
 	var base_x := _player.global_position.x
-	for offset_x in [-110.0, 0.0, 110.0]:
-		var x := base_x + offset_x
+	for offset_x: float in [-110.0, 0.0, 110.0]:
+		var x: float = base_x + offset_x
 		if dungeon and dungeon.has_method("clamp_x_to_hall"):
 			x = float(dungeon.call("clamp_x_to_hall", x, 28.0))
 		var y := _ground_y_at(x)
