@@ -17,7 +17,8 @@ copied untouched only when the source was already OGG and needed no trim).
   `150-combat-sound-effects`, `magic-spell-sfx`, `cure-magic`,
   `dark-ambiences`, `loopable-dungeon-ambience`, `swamp-environment-audio`,
   `rpg-sound-pack`, `wind1..5`, `rain-loopable`, `jumpland`,
-  `level-up-power-up-coin-get-13-sounds` (coin chime: `Rise02`/`Rise03`).
+  `level-up-power-up-coin-get-13-sounds` (coin chime: `Rise02`/`Rise03`),
+  `thwack-sounds` and `impact` (qubodupImpact) for the wet melee hits.
 
 No CC-BY/GPL packs were used, so no attribution is required.
 
@@ -59,6 +60,9 @@ new screens need no wiring.
   squish is wired on moves.
 - Toads have no vocal cue (the burble read as gargling in F5) and the player
   hurt/death cues are the deeper `hurt_05`/`scream_01` takes.
+- Melee hits use 10 thwack/meat variants, 3 heavier crits (pitched down + low
+  thump) and 4 glass shatters; `guard_raise` is a quiet air swish, not the old
+  sword-unsheathe, so the metal `player_parry` stays the special sound.
 - No victory/death/last-hit stingers, no low-health heartbeat, no footstep
   loop, no ducking of music under stingers.
 - Ambience beds are short-ish loops (26-94 s); long play may reveal the wrap.
