@@ -36,7 +36,7 @@ const CUES := {
 	"swing_3": {"files": ["player/swing_3"], "gain": [-4.2]},
 	"swing_heavy": {"files": ["player/swing_heavy"], "gain": [-3.3]},
 	"player_jump": {"files": ["player/player_jump"], "gain": [-3.5]},
-	"step_grass": {"files": ["player/step_grass", "player/step_grass_2", "player/step_grass_3", "player/step_grass_4", "player/step_grass_5"], "gain": [-2.8, -3.6, -2.9, -3.4, -4.2]},
+	"step_grass": {"files": ["player/step_grass", "player/step_grass_2", "player/step_grass_3", "player/step_grass_4", "player/step_grass_5", "player/step_grass_6", "player/step_grass_7"], "gain": [14.2, 12.8, 9.5, 14.5, 8.6, 11.7, 4.2]},
 	"step_sand": {"files": ["player/step_sand", "player/step_sand_2", "player/step_sand_3", "player/step_sand_4", "player/step_sand_5", "player/step_sand_6"], "gain": [-0.7, -1.9, -0.7, -0.7, -0.3, -3.7]},
 	"step_snow": {"files": ["player/step_snow", "player/step_snow_2", "player/step_snow_3", "player/step_snow_4", "player/step_snow_5"], "gain": [-6.9, -10.3, -10.1, -5.8, -7.1]},
 	"step_stone": {"files": ["player/step_stone", "player/step_stone_2", "player/step_stone_3", "player/step_stone_4", "player/step_stone_5", "player/step_stone_6"], "gain": [-4.5, -5.1, -5.6, -3.2, -5.6, -5.0]},
