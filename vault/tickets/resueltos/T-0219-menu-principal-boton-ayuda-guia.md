@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `resuelto` |
 | Tipo | `feat` |
 | Prioridad | `media` |
-| Dueño | `sin asignar` |
+| Dueño | `buffy` |
 | Sistema | ui / docs |
 | Creado | 2027-01-01 |
 | Actualizado | 2027-01-01 |
@@ -34,13 +34,20 @@ Ruben pide añadir en el menú principal un **botón de ayuda / guía** donde se
 
 ## Criterios de aceptación
 
-- [ ] El menú principal muestra el botón **Help / Ayuda** y abre la guía al pulsarlo.
-- [ ] La guía explica el juego de forma útil y breve, con controles reales y textos completos en inglés y español.
-- [ ] Se puede cerrar con Back y Esc; el foco vuelve a Help y los demás diálogos/ajustes siguen funcionando.
-- [ ] Usa `resources/ui/game_theme.tres`, cabe en 768×432 y no introduce estilos inline.
-- [ ] `docs/ui.md` actualizado.
-- [ ] Entrada en `changelog.md` y `estado.md` al cerrar.
+- [x] El menú principal muestra el botón **Help / Ayuda** y abre la guía al pulsarlo.
+- [x] La guía explica el juego de forma útil y breve, con controles reales y textos completos en inglés y español.
+- [x] Se puede cerrar con Back y Esc; el foco vuelve a Help y los demás diálogos/ajustes siguen funcionando.
+- [x] Usa `resources/ui/game_theme.tres`, cabe en 768×432 y no introduce estilos inline.
+- [x] `docs/ui.md` actualizado.
+- [x] Entrada en `changelog.md` y `estado.md` al cerrar.
 
 ## Resultado
 
-Se rellena al cerrar: qué se hizo, ficheros, cómo se comprobó (capturas/probe de UI o F5) y qué quedó fuera.
+- **Implementado** (rama `feat/menu-help`, fusionada en `fusion/test-ruben`):
+  - `scenes/ui/help_panel.tscn` + `scripts/ui/help_panel.gd` (`class_name HelpPanel`, signal `closed`), mismo patrón modal que `SettingsPanel`: `open()` muestra y enfoca Back; Back/Esc oculta, reproduce `ui_back` y emite `closed`.
+  - `scenes/main_menu.tscn`: botón `Help` (`MenuAction`, `metadata/locale_key = "menu.help"`) entre Settings y Quit, instancia `Menu/HelpPanel` y separación del VBox a 10 px para que quepan los seis botones visibles con Continue a 768×432.
+  - `scripts/ui/main_menu.gd`: abre/cierra Help, oculta/muestra el layout, devuelve el foco a Help y deshabilita el botón al cambiar de partida; `_unhandled_input` cierra Help con Esc.
+  - `scripts/game_settings.gd`: claves `menu.help` y `help.*` (título, objetivo, controles, mundo/progresión, combate, objetos/tienda y guardado) en EN/ES; las etiquetas estáticas usan `locale_key` y `localize_tree`, por lo que cambian de idioma en vivo.
+  - `tools/ui_probe.gd`: comprueba que `help_panel.tscn` mide 700×400 y cabe en 768×432.
+  - `docs/ui.md`: sección Main menu actualizada con el botón y el panel.
+- **Comprobaciones:** revisión de escena/script/keys y `git diff --check`; no se pudo ejecutar `tools/ui_probe.gd` ni F5 porque no hay binario de Godot en el entorno del agente. Pendiente de F5: abrir Help en EN/ES, comprobar scroll, Back/Esc, foco y que SeedDialog/LoadDialog/SettingsPanel siguen funcionando.

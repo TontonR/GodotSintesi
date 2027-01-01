@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://d4cdtquweia8m" path="res://scripts/ui/main_menu.gd" id="5_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="6_settings"]
 [ext_resource type="Theme" path="res://resources/ui/game_theme.tres" id="7_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/help_panel.tscn" id="8_help"]
 
 [node name="main_menu" type="Node2D" unique_id=2110153718]
 script = ExtResource("5_menu")
@@ -79,7 +80,7 @@ offset_top = 34.0
 offset_bottom = -34.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="Title" type="Label" parent="Menu/Layout" unique_id=1985723400]
@@ -120,6 +121,14 @@ size_flags_horizontal = 4
 theme_type_variation = &"MenuAction"
 text = "Settings"
 metadata/locale_key = "menu.settings"
+
+[node name="Help" type="Button" parent="Menu/Layout"]
+custom_minimum_size = Vector2(240, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"MenuAction"
+text = "Help"
+metadata/locale_key = "menu.help"
 
 [node name="Quit" type="Button" parent="Menu/Layout" unique_id=1884756470]
 custom_minimum_size = Vector2(240, 40)
@@ -288,3 +297,5 @@ text = "Back"
 metadata/locale_key = "menu.back"
 
 [node name="SettingsPanel" parent="Menu" unique_id=580980420 instance=ExtResource("6_settings")]
+
+[node name="HelpPanel" parent="Menu" instance=ExtResource("8_help")]
