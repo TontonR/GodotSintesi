@@ -2,6 +2,19 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2027-01-01 - Menú principal: botón de ayuda / guía del juego (T-0219)
+
+- Nuevo `HelpPanel` (`scenes/ui/help_panel.tscn`, `scripts/ui/help_panel.gd`): modal 700×400 con el tema compartido y guía con scroll en EN/ES (`help.*` en `GameSettings.TRANSLATIONS`) sobre objetivo, controles, mundo/progresión, combate, objetos/tienda y guardado; `Back` o Esc cierra y emite `closed`.
+- `scenes/main_menu.tscn` + `scripts/ui/main_menu.gd`: botón **Help / Ayuda** entre Settings y Quit, apertura/cierre con retorno de foco a Help y separación del VBox a 10 px para caber a 768×432 con Continue visible.
+- `tools/ui_probe.gd` comprueba `help_panel.tscn` (700×400); `docs/ui.md` actualizado. Rama `feat/menu-help`, mergeada en `fusion/test-ruben`. Sin F5 (no hay Godot en el entorno del agente).
+
+## 2027-01-01 - Rendimiento de FX y juego con prueba de fuego (T-0218)
+
+- `scripts/fx.gd`: presupuestos de nodos vivos escalados por calidad (`MAX_BLOOD_SPRAYS` 14, `MAX_POISON_FX` 8, `MAX_NUMBER_LABELS` 48, `MAX_BURST_NODES` 120); al superarlos se omiten nuevos sprays/charros/números/ráfagas, manteniendo daño, hitboxes, drops, estados y sonido.
+- `SpriteFusionBlood` redibuja a 30 fps (10 fps cuando solo quedan manchas secándose); `PoisonFan`, `PoisonAura`, `SpriteFusionPoison`, `SpriteFusionEmbers`, `PickupSparkles` y `StormCharge` a 30 fps; crackle eléctrico a 15 fps; `PoisonFan` cachea dimensiones de canvas.
+- Límites de carga: auras de veneno enemigas 24/12 (Alta/Baja), nodos `lightning_fx` 24, estrellas de impacto 6 por cadena; `SpriteFusionRain` cachea densidad de bioma por columna de 16 px.
+- Escenario reproducible y notas en `docs/performance.md` (índice de `AGENTS.md` actualizado). Rama `fix/perf-fx`, mergeada en `fusion/test-ruben`. **Medición real de FPS pendiente de F5** por no haber binario de Godot en el entorno del agente.
+
 ## 2026-12-27 - PR #20 integrada en fusion/test-ruben: agarres al 20 %
 
 - Mergeada la PR #20 (`feat/more-grabs`: hombre lobo, sapo, magos jefe, agarres aleatorios y look God of War); el único conflicto era este changelog.

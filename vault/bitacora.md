@@ -2723,3 +2723,10 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 
 - **T-0216 (`void_wizard.gd`, `spritefusion_holy_light.gd`)**: `void_wizard._summon_wave()` invoca dos fantasmas (`ghost.tscn`) con escala `0.75` y tinte oscuro manteniendo el corte de daño del 75 % y `_living_summons()`; añadido `SpriteFusionHolyLight` (versión smite con paleta violeta del vacío) como cast telegrafiado en `_spawn_fire_column()`.
 - **T-0217 (`fire_wizard.tscn`)**: limpiadas las referencias muertas a `ember_orb.tscn` y `dark_fire_column.tscn` que no usa la rotación de `fire_wizard.gd`; verificada la guarda de invulnerabilidad en `_physics_process()`. Pendiente de F5.
+
+## 2027-01-01 · `buffy` · T-0218 rendimiento FX y T-0219 Ayuda del menú
+
+- **T-0218** (`fix/perf-fx`, `.worktree-perf-fx`): presupuestos de nodos vivos en `fx.gd` escalados por calidad para sangre/veneno/números/ráfagas; redibujado 30 fps en `SpriteFusionBlood` (10 fps en reposo), `PoisonFan`, `PoisonAura`, `SpriteFusionPoison`, `SpriteFusionEmbers`, `PickupSparkles` y `StormCharge`; crackle eléctrico a 15 fps; límites de auras de veneno enemigas y nodos `lightning_fx`/estrellas de cadena; caché de densidad de lluvia por columna en `SpriteFusionRain`; `docs/performance.md` y fila en el índice de `AGENTS.md`.
+- **T-0219** (`feat/menu-help`, `.worktree-menu-help`): `HelpPanel` (`scenes/ui/help_panel.tscn`, `scripts/ui/help_panel.gd`) con guía EN/ES en scroll, botón Help/Ayuda en `main_menu.tscn`, apertura/cierre con Back/Esc y foco de vuelta en Help, claves `help.*` y `menu.help`, comprobación en `tools/ui_probe.gd`, `docs/ui.md` al día.
+- Tickets T-0218/T-0219 movidos a `vault/tickets/resueltos/`; roadmap, changelog y estado actualizados. Ambas ramas mergeadas en `fusion/test-ruben` y pusheadas.
+- **Limitación:** sin binario de Godot en el entorno del agente; solo revisión estática y `git diff --check`. Queda pendiente F5: medir FPS reales de T-0218 y probar visualmente Help (EN/ES, scroll, Esc/Back, foco) de T-0219.
