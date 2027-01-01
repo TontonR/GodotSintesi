@@ -102,6 +102,10 @@ const TRANSLATIONS := {
 	"menu.help": ["Help", "Ayuda"],
 	"menu.quit": ["Quit", "Salir"],
 	"help.title": ["How to play", "Cómo jugar"],
+	"help.subtitle": [
+		"A quick guide to survive your first run",
+		"Una guía rápida para sobrevivir a tu primera partida",
+	],
 	"help.goal_title": ["Goal", "Objetivo"],
 	"help.goal_body": [
 		"Survive a run through an endless, ever-changing world. Distance is measured in metres, and the farther you travel the stronger and more numerous the enemies become. You can save and quit from the pause menu, and three run slots are available.",

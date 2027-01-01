@@ -2730,3 +2730,19 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - **T-0219** (`feat/menu-help`, `.worktree-menu-help`): `HelpPanel` (`scenes/ui/help_panel.tscn`, `scripts/ui/help_panel.gd`) con guía EN/ES en scroll, botón Help/Ayuda en `main_menu.tscn`, apertura/cierre con Back/Esc y foco de vuelta en Help, claves `help.*` y `menu.help`, comprobación en `tools/ui_probe.gd`, `docs/ui.md` al día.
 - Tickets T-0218/T-0219 movidos a `vault/tickets/resueltos/`; roadmap, changelog y estado actualizados. Ambas ramas mergeadas en `fusion/test-ruben` y pusheadas.
 - **Limitación:** sin binario de Godot en el entorno del agente; solo revisión estática y `git diff --check`. Queda pendiente F5: medir FPS reales de T-0218 y probar visualmente Help (EN/ES, scroll, Esc/Back, foco) de T-0219.
+
+
+## 2027-01-01 · `buffy` · Reclamo T-0220 (ayuda visual con GIFs)
+
+- Feedback de Ruben tras F5: los títulos de sección de `HelpPanel` salen más pequeños que el cuerpo y la guía es un muro de texto. Pide mejorarla mucho y añadir un GIF de ejemplo por sección.
+- Reclamo T-0220 en rama `feat/help-visual` / worktree `.worktree-help-visual`: variaciones de tema para la ayuda, tarjetas con vista animada (`HelpPreview` sobre spritesheets), seis GIFs generados con PIL desde sprites del juego y docs/probe al día.
+- Ficheros previstos: `resources/ui/game_theme.tres`, `scenes/ui/help_panel.tscn`, `scripts/ui/help_panel.gd`, `scripts/ui/help_preview.gd`, `assets/ui/help/**`, `tools/help_gifs.py`, `tools/ui_probe.gd`, `scripts/game_settings.gd`, `docs/ui.md`, `vault/**`.
+
+
+## 2027-01-01 · `buffy` · T-0220 cerrado (ayuda visual con GIFs)
+
+- **Tema**: `HelpPanelTitle` (28 px), `HelpSectionTitle` (20 px dorado), `HelpBody` (14 px) y `HelpCard`; los títulos de sección ya son mayores que el cuerpo (antes `SectionTitle` 13 px < `DialogBody` 16 px).
+- **Panel**: `HelpPanel` 744×408 con cabecera, subtítulo `help.subtitle` EN/ES, scroll y seis tarjetas con vista animada 176×96 (`HelpPreview`, 24 frames a 12 fps con `AtlasTexture`).
+- **Assets**: `tools/help_gifs.py` genera los seis spritesheets `assets/ui/help/help_*_sheet.png` (con `.import`) y los GIF `docs/ui-help-*.gif` desde sprites del juego; revisados con PIL.
+- **Docs/probe**: `docs/ui.md`, `tools/ui_probe.gd` (variaciones y tamaño 744×408), ticket T-0220 movido a `resueltos/`, roadmap/changelog/estado al día. Rama `feat/help-visual`, mergeada en `fusion/test-ruben`.
+- **Limitación:** sin Godot/F5 en el entorno del agente; pendiente comprobar en F5 el panel a 768×432, scroll, animaciones, EN/ES, Back/Esc y foco.

@@ -2,6 +2,16 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2027-01-01 - Ayuda del menú: jerarquía visual y GIF de ejemplo por sección (T-0220)
+
+- Feedback de Ruben tras F5 de T-0219: `SectionTitle` medía 13 px y `DialogBody` 16 px, así que los títulos de sección salían más pequeños que el cuerpo; la guía era un muro de texto sin apoyo visual.
+- `resources/ui/game_theme.tres`: variaciones propias `HelpPanelTitle` (28 px), `HelpSectionTitle` (**20 px, dorado**), `HelpBody` (14 px) y `HelpCard` (tarjeta con borde y padding), sin estilos inline.
+- `scenes/ui/help_panel.tscn`: panel 744×408 con cabecera, subtítulo EN/ES (`help.subtitle`), scroll y seis tarjetas (objetivo, controles, mundo/progresión, combate, objetos/tienda y guardado) con vista animada 176×96 a la izquierda y texto a la derecha; `Back`/Esc y foco se mantienen.
+- `scripts/ui/help_preview.gd` (`class_name HelpPreview`): reproduce una tira horizontal de 24 frames a 12 fps mediante `AtlasTexture`, filtro nearest y solo mientras es visible (Godot no reproduce GIF de forma nativa).
+- `tools/help_gifs.py`: generador reproducible con PIL que usa sprites del juego (héroe, slime, iconos) para crear los seis spritesheets `assets/ui/help/help_*_sheet.png` y sus GIF equivalentes `docs/ui-help-*.gif` (176×96, 12 fps, bucle).
+- `scripts/game_settings.gd`: clave `help.subtitle` EN/ES. `tools/ui_probe.gd`: cuatro variaciones nuevas y tamaño 744×408. `docs/ui.md`: sección Help actualizada con los GIFs.
+- Rama `feat/help-visual`, mergeada en `fusion/test-ruben`. Sin F5 (no hay binario de Godot en el entorno del agente): GIFs revisados con PIL, `git diff --check` y revisión estática de escena/tema/script.
+
 ## 2027-01-01 - Menú principal: botón de ayuda / guía del juego (T-0219)
 
 - Nuevo `HelpPanel` (`scenes/ui/help_panel.tscn`, `scripts/ui/help_panel.gd`): modal 700×400 con el tema compartido y guía con scroll en EN/ES (`help.*` en `GameSettings.TRANSLATIONS`) sobre objetivo, controles, mundo/progresión, combate, objetos/tienda y guardado; `Back` o Esc cierra y emite `closed`.
