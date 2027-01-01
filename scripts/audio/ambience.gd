@@ -18,7 +18,6 @@ const BEDS := {
 	"rain": ["ambience/rain", -9.8],
 	"wind": ["ambience/wind", 8.2],
 	"night": ["ambience/night", 13.0],
-	"fire": ["ambience/fire", 10.2],
 	"castle": ["ambience/castle", -0.5],
 }
 
