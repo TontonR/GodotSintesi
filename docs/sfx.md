@@ -21,7 +21,8 @@ copied untouched only when the source was already OGG and needed no trim).
   `thwack-sounds` and `impact` (qubodupImpact) for the wet melee hits,
   `8-wet-squish-slurp-impacts` and `squish-sounds-effects` (blood splats),
   `squeaky-rat` (passive rats), `fantozzis-footsteps-grasssand-stone`
-  (sand/stone steps). Grass/snow steps come from Kenney `impact-sounds`.
+  (sand/stone steps), `sound-effects-pack` (Owlish Media, field-recorded grass
+  steps; snow still comes from Kenney `impact-sounds`).
 
 No CC-BY/GPL packs were used, so no attribution is required.
 

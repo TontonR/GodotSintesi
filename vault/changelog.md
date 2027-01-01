@@ -2920,3 +2920,7 @@ TambiÃ©n toca `scripts/player.gd` (knockback/knockup/`is_guarding`) y `scripts/w
 - Golpes por enemigo: \hit_slime\ (baboso), \hit_armor\ (vikingo/orco/guerrero sin honor), \hit_bone\ (esqueleto), \hit_ghost\ (fantasma); el resto mantiene \hit_flesh\/\hit_shatter\. La sangre suena con \lood_splat\ en golpes y muertes con sangre (3 variantes).
 - Pasos por superficie (\step_grass\, \step_sand\, \step_snow\, \step_stone\ en mazmorra) según bioma; entrar en arbustos suena (\ush_rustle\, 2 variantes); salto nuevo (tela + whoosh).
 - Objetos especiales: ratas de Forest Force (\at_spawn\/ \at_bite\), arco (\rrow_shot\), proyectiles de pasivas (\magic_cast\) y rayo de Storm Charge (\lightning_zap\ al lanzar e impactar).\
+
+### Cuarto pase de SFX (2027-01-01)
+- Pasos de c\xC3\xA9sped cambiados por grabaciones de campo reales (Owlish Media sound-effects-pack, CC0): 7 variantes nuevas en lugar de las de Kenney, que no sonaban a c\xC3\xA9sped.
+- ault/estado.md y el ticket T-0215 siguen abiertos a m\xC3\xA1s ajustes de o\xC3\xADdo.
