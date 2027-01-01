@@ -141,20 +141,8 @@ func _cast_flame_wave() -> void:
 	shape.position = Vector2(0.0, -13.0)
 	wave.add_child(shape)
 
-	var poly := Polygon2D.new()
-	poly.polygon = PackedVector2Array([
-		Vector2(-14, 0), Vector2(-10, -22), Vector2(-2, -16),
-		Vector2(4, -28), Vector2(12, -14), Vector2(14, 0)
-	])
-	poly.color = FIRE_MID
-	wave.add_child(poly)
-
-	var core := Polygon2D.new()
-	core.polygon = PackedVector2Array([
-		Vector2(-8, 0), Vector2(-4, -14), Vector2(3, -18), Vector2(8, 0)
-	])
-	core.color = FIRE_CORE
-	wave.add_child(core)
+	var anim := _make_fire_sprite(SpriteFusionFireFx.wave_frames(), 12.0, dir < 0.0)
+	wave.add_child(anim)
 
 	parent.add_child(wave)
 
@@ -207,21 +195,9 @@ func _spawn_single_pillar(parent: Node, ground_pos: Vector2) -> void:
 	rune.color = Color(FIRE_TELL.r, FIRE_TELL.g, FIRE_TELL.b, 0.75)
 	pillar.add_child(rune)
 
-	var flame := Polygon2D.new()
-	flame.polygon = PackedVector2Array([
-		Vector2(-14, 0), Vector2(-10, -64), Vector2(0, -104), Vector2(10, -64), Vector2(14, 0)
-	])
-	flame.color = FIRE_MID
+	var flame := _make_fire_sprite(SpriteFusionFireFx.pillar_frames(), 14.0, false)
 	flame.visible = false
 	pillar.add_child(flame)
-
-	var core := Polygon2D.new()
-	core.polygon = PackedVector2Array([
-		Vector2(-7, 0), Vector2(-4, -48), Vector2(0, -78), Vector2(4, -48), Vector2(7, 0)
-	])
-	core.color = FIRE_CORE
-	core.visible = false
-	pillar.add_child(core)
 
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
@@ -242,7 +218,6 @@ func _spawn_single_pillar(parent: Node, ground_pos: Vector2) -> void:
 			return
 		rune.visible = false
 		flame.visible = true
-		core.visible = true
 		shape.disabled = false
 		_spawn_ember_burst(ground_pos + Vector2(0.0, -24.0), 14, 95.0)
 		_shake(1.6, 0.12)
@@ -295,6 +270,23 @@ func _spawn_ember_burst(at: Vector2, amount: int, speed: float) -> void:
 	var fx := _fx()
 	if fx != null and fx.has_method("_burst"):
 		fx.call("_burst", at, FIRE_MID, amount, speed, 0.45, 1.3, 180.0, 3.0)
+
+
+func _make_fire_sprite(frames: Array[ImageTexture], fps: float, flip_h: bool) -> AnimatedSprite2D:
+	var sf := SpriteFrames.new()
+	sf.set_animation_speed(&"default", fps)
+	sf.set_animation_loop(&"default", true)
+	for tex in frames:
+		sf.add_frame(&"default", tex)
+	var sprite_node := AnimatedSprite2D.new()
+	sprite_node.sprite_frames = sf
+	sprite_node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite_node.scale = Vector2(2.0, 2.0)
+	sprite_node.flip_h = flip_h
+	if not frames.is_empty():
+		sprite_node.position = Vector2(0.0, -float(frames[0].get_height()))
+	sprite_node.play(&"default")
+	return sprite_node
 
 
 func _pixel_tex() -> ImageTexture:
