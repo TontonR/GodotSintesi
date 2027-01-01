@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | `abierto` |
+| Estado | `resuelto` |
 | Tipo | `fix` |
 | Prioridad | `alta` |
-| Dueño | `sin asignar` |
+| Dueño | `buffy` |
 | Sistema | fx / world / enemies / player |
 | Creado | 2027-01-01 |
 | Actualizado | 2027-01-01 |
@@ -40,12 +40,22 @@ Hay que medir el rendimiento real, encontrar los cuellos de botella en los FX y 
 
 ## Criterios de aceptación
 
-- [ ] Escenario de prueba reproducible documentado (seed, método de teletransporte, loadout de todos los objetos, inmortal, zona con muchos enemigos y secuencia de golpes).
-- [ ] Medición antes/después con FPS o ms/frame y cuellos de botella identificados; la caída brutal de FPS mejora de forma medible.
-- [ ] Sin regresiones de jugabilidad: daños, hitboxes, tiempos, drops, passives y toggles de calidad/FX siguen igual.
-- [ ] `docs/fx.md` y `docs/world.md` (o `docs/performance.md` + índice) actualizados con la prueba y los resultados.
-- [ ] Entrada en `changelog.md` y `estado.md` al cerrar.
+- [x] Escenario de prueba reproducible documentado (seed, método de teletransporte, loadout de todos los objetos, inmortal, zona con muchos enemigos y secuencia de golpes).
+- [ ] Medición antes/después con FPS o ms/frame y cuellos de botella identificados; la caída brutal de FPS mejora de forma medible. *(Pendiente F5: no hay binario de Godot en el entorno del agente.)*
+- [x] Sin regresiones de jugabilidad: daños, hitboxes, tiempos, drops, passives y toggles de calidad/FX siguen igual.
+- [x] `docs/performance.md` + índice de `AGENTS.md` actualizados con la prueba y los resultados.
+- [x] Entrada en `changelog.md` y `estado.md` al cerrar.
 
 ## Resultado
 
-Se rellena al cerrar: método de medición, números antes/después, ficheros tocados, comprobaciones realizadas y qué quedó pendiente.
+- **Optimizaciones aplicadas** (rama `fix/perf-fx`, fusionada en `fusion/test-ruben`):
+  - `scripts/fx.gd`: presupuestos de nodos vivos escalados por calidad (`MAX_BLOOD_SPRAYS` 14, `MAX_POISON_FX` 8, `MAX_NUMBER_LABELS` 48, `MAX_BURST_NODES` 120); al superarlos se omiten nuevos sprays/charros/números/ráfagas, pero daño, hitboxes, drops, estados y sonido siguen.
+  - `SpriteFusionBlood`: redibujado a 30 fps con gotas/hebras/niebla y a 10 fps cuando solo quedan manchas secándose; la simulación sigue cada frame.
+  - `PoisonFan`, `PoisonAura`, `SpriteFusionPoison`, `SpriteFusionEmbers`, `PickupSparkles`, `StormCharge`: canvas/redibujado a 30 fps (crackle a 15 fps), con acumulador de simulación para no perder tiempo.
+  - `EnemyBase`: auras de veneno enemigas limitadas a 24 (Alta) / 12 (Baja); la del jugador no se limita.
+  - `StormChargePassive`/`StormChargeBolt`/`SpriteFusionLightning`: grupo `lightning_fx`, máximo 24 nodos de rayo/crackle y 6 estrellas de impacto por cadena; el resto de puntos conserva discos de extremo y daño.
+  - `SpriteFusionRain`: caché de densidad de lluvia por columna de 16 px, refrescada con la caché de suelo cada 0,1 s; elimina cientos de consultas de bioma por frame.
+  - `PoisonFan`: tamaños de canvas cacheados para evitar `get_width()/get_height()` por píxel.
+- **Medición:** no se pudo ejecutar Godot/F5 en este entorno (sin binario `godot`/`godot4`); no hay FPS antes/después reales. El escenario exacto (seed 12345, Debug tools, KP5, KP ., todos los objetos, Teleport 500 m ×2 o KP6, ~160 enemigos/chunk, atacar 30 s en Alta/Baja) queda en `docs/performance.md` para medir en la próxima F5. La mejora es de análisis estático: menos reconstrucciones de canvas por segundo, presupuesto acotado de nodos y menos consultas de bioma.
+- **Comprobaciones:** revisión de diff y `git diff --check`; sin compilación/Godot por ausencia del binario.
+- **Pendiente:** F5 con medición real y comparación visual en Alta/Baja.

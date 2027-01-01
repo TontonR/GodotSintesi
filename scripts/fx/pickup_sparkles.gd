@@ -42,6 +42,8 @@ const ABSORB_DISTANCE := 9.0
 const RING_LIFE := 0.4
 const FLASH_TIME := 0.08
 const POP_LIFE := 0.5
+## Idle orbit/twinkle redraw cadence (T-0218): 30 fps instead of every frame.
+const REDRAW_INTERVAL := 1.0 / 30.0
 
 ## Five tones: white, light, bright, mid, dark. The default is the recipe's gold
 ## (coin); the pickups pass their own.
@@ -82,6 +84,7 @@ var _motes: Array[Spark] = []
 var _rings: Array[Dictionary] = []
 var _absorbed := 0
 var _rng := RandomNumberGenerator.new()
+var _redraw_wait := 0.0
 
 
 func _ready() -> void:
@@ -105,7 +108,10 @@ func _process(delta: float) -> void:
 			return
 	elif _flying:
 		_record_trail()
-	queue_redraw()
+	_redraw_wait -= delta
+	if _redraw_wait <= 0.0:
+		_redraw_wait = REDRAW_INTERVAL
+		queue_redraw()
 
 
 ## Starts the trail: the pickup's own motion is what it follows.
@@ -113,12 +119,14 @@ func begin_flight() -> void:
 	_flying = true
 	_trail.clear()
 	ground_y = NAN
+	_redraw_wait = 0.0
 
 
 ## The pickup went back to the ground (inventory full, player gone).
 func stop_flight() -> void:
 	_flying = false
 	_trail.clear()
+	_redraw_wait = 0.0
 
 
 ## The pickup reached the player: the sparkles detach from it (they have to
@@ -131,6 +139,7 @@ func pop(target: Node2D) -> void:
 	_trail.clear()
 	_target = target
 	_pop_at = global_position
+	_redraw_wait = 0.0
 	var host := get_tree().get_first_node_in_group("fx") as Node2D
 	var parent := get_parent()
 	if host != null and host != parent:

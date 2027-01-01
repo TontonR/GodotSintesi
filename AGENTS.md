@@ -28,6 +28,7 @@ This is the only file always in context. **Do not read anything else "just in ca
 | `docs/shop.md` | Merchant stalls: deterministic stock, prices, buy window and what is missing |
 | `docs/audio.md` | Music: ACE-Step tracks, `Music` autoload, loop baking and what is missing |
 | `docs/sfx.md` | SFX/ambience: CC0 sources, `Sfx`/`Ambience` autoloads, cue hooks and gaps |
+| `docs/performance.md` | Performance budgets, redraw cadence and all-items stress-test scenario |
 | `docs/ost-prompts.md` | Exact ACE-Step caption per theme (archive; rebuild any track from it) |
 | `docs/historial.md` | Bugs already fixed (drops, loot); read only if something smells like that |
 | `documentation.md` | Historical (396 lines). Archaeology only; do not use as a source |

@@ -14,6 +14,9 @@ extends PassiveItems
 const PIXELS_PER_METER := 16.0
 ## World offset from the enemy origin where the charge floats.
 const CHARGE_OFFSET := Vector2(0.0, -22.0)
+## Impact stars drawn per chain (T-0218): the chain and its end discs still
+## mark every point, but a very large group no longer spawns one star per enemy.
+const MAX_CHAIN_IMPACTS := 6
 
 @export_group("Storm charge")
 ## Seconds a charge stays stuck to its enemy. Hitting it again renews the timer.
@@ -358,16 +361,26 @@ func _play_chain(points: PackedVector2Array) -> void:
 	var chain := SpriteFusionLightning.new()
 	parent.add_child(chain)
 	chain.play_chain(points, 0.45)
-	for point in points:
+	var stride := maxi(1, ceili(float(points.size()) / float(MAX_CHAIN_IMPACTS)))
+	for i in range(0, points.size(), stride):
+		if tree_lightning_count() >= 24:
+			break
 		var impact := SpriteFusionLightning.new()
 		parent.add_child(impact)
-		impact.play_impact(point, 0.65)
+		impact.play_impact(points[i], 0.65)
 
 
 func _scene_tree() -> SceneTree:
 	if is_instance_valid(_player):
 		return _player.get_tree()
 	return null
+
+
+func tree_lightning_count() -> int:
+	var tree := _scene_tree()
+	if tree == null:
+		return 0
+	return tree.get_nodes_in_group("lightning_fx").size()
 
 
 func _vfx_enabled() -> bool:

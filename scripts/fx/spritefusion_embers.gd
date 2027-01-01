@@ -16,6 +16,8 @@ const RED := Color(0.788, 0.157, 0.122)
 const DARK: Array[Color] = [RED, Color(0.541, 0.122, 0.09), Color(0.31, 0.102, 0.075)]
 const ASH: Array[Color] = [Color(0.353, 0.318, 0.376), Color(0.227, 0.204, 0.259)]
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+## Ember canvas rebuild cadence (T-0218): 30 fps instead of every frame.
+const REDRAW_INTERVAL := 1.0 / 30.0
 
 @export var density: float = 1.0
 @export var heat: bool = true
@@ -30,6 +32,7 @@ var _stopped := false
 var _active := false
 var _origin := Vector2.ZERO
 var _canvas_size := Vector2i.ZERO
+var _redraw_wait := 0.0
 var _image: Image
 var _texture: ImageTexture
 
@@ -51,6 +54,7 @@ func play(area: Rect2, ember_density: float = 1.0, seed: int = 1, follow: Node2D
 	_sparks.clear()
 	_cinders.clear()
 	_time = 0.0
+	_redraw_wait = 0.0
 	_stopped = false
 	_active = true
 	var margin := 60.0
@@ -113,7 +117,10 @@ func _process(delta: float) -> void:
 		p["vy"] = float(p["vy"]) - float(p["vy"]) * 1.6 * delta
 		p["x"] = float(p["x"]) + float(p["vx"]) * delta
 		p["y"] = float(p["y"]) + float(p["vy"]) * delta
-	_draw()
+	_redraw_wait -= delta
+	if _redraw_wait <= 0.0:
+		_redraw_wait = REDRAW_INTERVAL
+		_draw()
 	if _stopped and _sparks.is_empty() and _cinders.is_empty():
 		set_process(false)
 		_active = false

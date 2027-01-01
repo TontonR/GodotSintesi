@@ -29,6 +29,8 @@ const BASE_WIDTH := 14.0
 ## Gas puffs alive at once: past this the pool stops smoking.
 const MAX_GAS := 18
 const GRAVITY := 1700.0
+## Pool/cloud canvas rebuild cadence (T-0218): 30 fps instead of every frame.
+const RENDER_INTERVAL := 1.0 / 30.0
 ## POISON palette of the recipe, white first.
 const TONES: Array[Color] = [
 	Color(0.965, 1.0, 0.761),
@@ -59,9 +61,11 @@ var _specks: Array[Dictionary] = []
 var _image: Image
 var _texture: ImageTexture
 var _origin := Vector2.ZERO
+var _render_accum := 0.0
 
 
 func _ready() -> void:
+	add_to_group("poison_fx")
 	centered = false
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	z_index = 3
@@ -88,6 +92,7 @@ func _begin(ground_point: Vector2, lifetime: float, kind_size: float) -> void:
 	offset = CANVAS_OFFSET
 	_origin = _ground + CANVAS_OFFSET
 	_time = 0.0
+	_render_accum = RENDER_INTERVAL
 	_stopped_at = INF if lifetime <= 0.0 else lifetime
 	_rng.randomize()
 	_image = Image.create(CANVAS_SIZE.x, CANVAS_SIZE.y, false, Image.FORMAT_RGBA8)
@@ -109,8 +114,13 @@ func is_live() -> bool:
 func _process(delta: float) -> void:
 	if _image == null:
 		return
-	_time += delta
-	_step(delta)
+	_render_accum += delta
+	if _render_accum < RENDER_INTERVAL:
+		return
+	var step := _render_accum
+	_render_accum = 0.0
+	_time += step
+	_step(step)
 	_image.fill(Color(0.0, 0.0, 0.0, 0.0))
 	if _is_cloud:
 		_draw_cloud_ground()

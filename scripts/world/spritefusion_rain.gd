@@ -61,6 +61,10 @@ var _view := Rect2()
 var _world: Node
 var _rng := RandomNumberGenerator.new()
 var _ground_cache: Dictionary = {}
+## Biome rain density per 16 px column, refreshed with the ground cache (T-0218).
+## Every drop and mist column asks for density each frame; caching turns hundreds
+## of biome-blend queries per frame into a few lookups.
+var _density_cache: Dictionary = {}
 var _time := 0.0
 var _ux := 0.0
 var _uy := 1.0
@@ -129,6 +133,7 @@ func _build_pool() -> void:
 ## after a camera jump (teleport, load).
 func _refresh_targets() -> void:
 	var previous := _view
+	_density_cache.clear()
 	_view = _compute_view()
 	if _view.size.x <= 0.0 or _view.size.y <= 0.0:
 		_active = false
@@ -403,12 +408,15 @@ func _sample_ground(world_x: float, fallback: float) -> float:
 
 ## Rain density of the biome under `world_x`, blended at the seam.
 func _density_at(world_x: float) -> float:
+	var key := floori(world_x / GROUND_STEP)
+	if _density_cache.has(key):
+		return float(_density_cache[key])
 	_resolve_world()
-	if not is_instance_valid(_world):
-		return 0.0
-	if not _world.has_method("rain_density_at_world_x"):
-		return 0.0
-	return clampf(float(_world.call("rain_density_at_world_x", world_x)), 0.0, 1.0)
+	var value := 0.0
+	if is_instance_valid(_world) and _world.has_method("rain_density_at_world_x"):
+		value = clampf(float(_world.call("rain_density_at_world_x", world_x)), 0.0, 1.0)
+	_density_cache[key] = value
+	return value
 
 
 ## The ambient layer is built before the generator in `game.tscn`, so the group
