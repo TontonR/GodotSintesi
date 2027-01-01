@@ -8,6 +8,10 @@ const THEME_PATH := "res://resources/ui/game_theme.tres"
 const VIEWPORT := Vector2(768, 432)
 ## Every variation the scenes/scripts reference, with the type it extends.
 const VARIATIONS := {
+	"HelpBody": "Label",
+	"HelpCard": "PanelContainer",
+	"HelpPanelTitle": "Label",
+	"HelpSectionTitle": "Label",
 	"HudPanel": "Panel",
 	"HudHealthBar": "ProgressBar",
 	"HudStaminaBar": "ProgressBar",
@@ -79,7 +83,7 @@ func _run() -> void:
 func _check_screens() -> void:
 	_check_screen("res://scenes/inventory/inventory_screen.tscn", Vector2(744, 380))
 	_check_screen("res://scenes/ui/settings_panel.tscn", Vector2(700, 392))
-	_check_screen("res://scenes/ui/help_panel.tscn", Vector2(700, 400))
+	_check_screen("res://scenes/ui/help_panel.tscn", Vector2(744, 408))
 	_check_screen("res://scenes/ui/pause_menu.tscn", Vector2(340, 220))
 	_check_screen("res://scenes/ui/death_screen.tscn", Vector2(380, 236))
 
