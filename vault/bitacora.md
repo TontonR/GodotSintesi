@@ -2710,3 +2710,10 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 
 
 - **2026-12-27 � opencode**: reclamo T-0215 (SFX y ambientes CC0) en rama/worktree eat/audio-sfx. Ficheros: scripts/audio/sfx.gd, scripts/audio/ambience.gd, scripts/fx.gd, scripts/player.gd, scripts/enemies/**, scripts/game.gd, scripts/ui/**, scripts/world/dungeon_layer.gd, scenes/inventory/inventory_screen.gd, scripts/collectables/consumable.gd, ssets/audio/sfx/**, docs/sfx.md, docs/audio.md, AGENTS.md, project.godot.
+
+## 2027-01-01 · `buffy` · Apertura de tickets T-0216…T-0219
+
+- Petición de Ruben: abrir tickets para (1) boss de vacío (fantasmas en vez de caballeros, arreglar el agujero negro de Sprite Fusion y añadir el rayo `holy-light` recolorido), (2) arreglar y acabar el boss de fuego, (3) rendimiento de FX y juego con prueba de fuego (todos los objetos, inmortal, teletransporte lejano y muchos enemigos) y (4) botón de ayuda/guía en el menú principal.
+- Creados `vault/tickets/pendientes/T-0216-boss-vacio-fantasmas-agujero-negro-holy-light.md`, `T-0217-boss-fuego-arreglar-y-acabar.md`, `T-0218-rendimiento-fx-prueba-de-fuego.md` y `T-0219-menu-principal-boton-ayuda-guia.md`.
+- Actualizados `vault/roadmap.md` y `vault/estado.md`; sin cambios de código ni de docs de sistemas.
+- Rama `docs/tickets-boss-fx-perf-help`, worktree `.worktree-tickets`, mergeada en `fusion/test-ruben`.
