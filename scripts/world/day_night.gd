@@ -127,6 +127,24 @@ func current_day() -> int:
 	return _days + 1
 
 
+## Full length of one day + night cycle in seconds.
+func cycle_duration() -> float:
+	return day_duration + night_duration
+
+
+## 0 at dawn, 1 at the end of the night; wraps back to 0 on the next dawn.
+func cycle_progress() -> float:
+	var cycle := cycle_duration()
+	if cycle <= 0.0:
+		return 0.0
+	return clampf(_elapsed / cycle, 0.0, 1.0)
+
+
+## True from the start of the night half until the next dawn.
+func in_night_half() -> bool:
+	return _elapsed >= day_duration
+
+
 func _apply_state(night: float) -> void:
 	var day := _biome_sky()
 	if day.a <= 0.0:

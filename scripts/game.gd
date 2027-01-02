@@ -42,11 +42,13 @@ const BIOME_AMBIENCE := {
 
 var _music_timer := 0.0
 var _day_label: Label
+var _cycle_bar: ProgressBar
 
 
 func _ready() -> void:
 	_ensure_death_screen()
 	_ensure_day_label()
+	_ensure_cycle_bar()
 	var cycle := get_node_or_null("day_night")
 	if cycle != null and cycle.has_signal("day_changed"):
 		cycle.connect("day_changed", _on_day_changed)
@@ -134,6 +136,7 @@ func _process(delta: float) -> void:
 	if _music_timer <= 0.0:
 		_music_timer = MUSIC_CHECK_SECONDS
 		_update_music()
+	_update_cycle_bar()
 
 	var dungeon_layer := get_node_or_null("DungeonLayer")
 	if dungeon_layer != null and dungeon_layer.has_method("is_inside") and bool(dungeon_layer.call("is_inside")):
@@ -175,6 +178,51 @@ func _ensure_day_label() -> void:
 	label.theme = UI_THEME
 	label.theme_type_variation = &"HudMeter"
 	_day_label = label
+
+
+## Cycle bar under the day counter: fills from dawn to dawn and switches its
+## fill from sun gold to night blue when the night half starts.
+func _ensure_cycle_bar() -> void:
+	var ui := get_node_or_null("UILayer") as CanvasLayer
+	if ui == null:
+		return
+	var bar := ui.get_node_or_null("CycleBar") as ProgressBar
+	if bar == null:
+		bar = ProgressBar.new()
+		bar.name = "CycleBar"
+		ui.add_child(bar)
+	bar.anchors_preset = Control.PRESET_CENTER_TOP
+	bar.anchor_left = 0.5
+	bar.anchor_right = 0.5
+	bar.offset_left = -154.0
+	bar.offset_top = 26.0
+	bar.offset_right = -54.0
+	bar.offset_bottom = 33.0
+	bar.min_value = 0.0
+	bar.max_value = 1.0
+	bar.step = 0.0
+	bar.value = 0.0
+	bar.show_percentage = false
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.theme = UI_THEME
+	bar.theme_type_variation = &"HudCycleBar"
+	_cycle_bar = bar
+
+
+func _update_cycle_bar() -> void:
+	if _cycle_bar == null:
+		return
+	var cycle := get_node_or_null("day_night")
+	if cycle == null:
+		return
+	if cycle.has_method("cycle_progress"):
+		_cycle_bar.value = float(cycle.call("cycle_progress"))
+	var night := false
+	if cycle.has_method("in_night_half"):
+		night = bool(cycle.call("in_night_half"))
+	var variation: StringName = &"HudCycleNightBar" if night else &"HudCycleBar"
+	if _cycle_bar.theme_type_variation != variation:
+		_cycle_bar.theme_type_variation = variation
 
 
 func _on_day_changed(_day: int) -> void:

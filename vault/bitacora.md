@@ -2761,3 +2761,9 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - **Ayuda**: `HelpPanel` con 9 tarjetas (Goal, Controls, World, Days, Structures, Combat, Bosses, Items, Saves); claves EN/ES nuevas en `scripts/game_settings.gd` (`days_*`, `structures_*`, `bosses_*`) y textos de mundo/objetos/jefes corregidos (solo se garantiza el drop de pasivas exclusivas confirmadas).
 - **Verificación**: revisión visual de frames con PIL (sin temporales), validación estática de escena/claves/sheets/GIFs/imports, `py_compile` y `git diff --check`. Ticket movido a `resueltos/`, roadmap/estado/changelog al día. Rama `feat/help-visual-2`, mergeada en `fusion/test-ruben`.
 - **Limitación:** sin Godot/F5 en el entorno; queda abrir Help/Ayuda en EN/ES y revisar las 9 tarjetas, scroll, animaciones y Back/Esc/foco.
+
+## 2027-01-02 · `buffy` · Barra de ciclo y spawn atrás (T-0222, T-0223)
+
+- Añadida `UILayer/CycleBar` con `DayNightCycle.cycle_progress()`/`in_night_half()` y variaciones de tema dorada/azul; el jugador, el arbusto y el 0 m pasan a la columna 42 para que la salida automática corra en llano sin tocar la generación.
+- Ficheros: `scripts/game.gd`, `scripts/world/day_night.gd`, `scripts/world_generator.gd`, `scripts/world/world_decor.gd`, `resources/ui/game_theme.tres`, `scenes/main_menu.tscn`, `scripts/ui/main_menu.gd`, `tools/ui_probe.gd`, docs y vault. Rama `feat/hud-ciclo-spawn`.
+- Comprobado con Godot 4.7.2 (probe y capturas).

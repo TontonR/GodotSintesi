@@ -42,6 +42,8 @@ Estados: `abierto` · `en-curso` · `bloqueado` · `revision` (código hecho, si
 | [T-0219](tickets/resueltos/T-0219-menu-principal-boton-ayuda-guia.md) | ui / docs | Menú principal: botón de ayuda / guía del juego con textos EN/ES | `resuelto` (F5 pendiente) |
 | [T-0220](tickets/resueltos/T-0220-ayuda-visual-jerarquia-y-gifs.md) | ui / docs | Ayuda del menú: jerarquía visual corregida (títulos > cuerpo), tarjetas por sección y GIF de ejemplo en cada una | `resuelto` (F5 pendiente) |
 | [T-0221](tickets/resueltos/T-0221-ayuda-mas-gifs-y-suavidad.md) | ui / docs | Ayuda: suavizar los GIF existentes y añadir secciones de Estructuras, Bosses, Objetos y Días | `resuelto` (F5 pendiente) |
+| [T-0222](tickets/resueltos/T-0222-barra-ciclo-dia-hud.md) | ui / world | Barra del ciclo día/noche en el HUD (`UILayer/CycleBar`), dorada de día y azul de noche | `resuelto` (F5 pendiente) |
+| [T-0223](tickets/resueltos/T-0223-spawn-detras-zona-llana.md) | world / player | Spawn y arbusto 8 tiles atrás para que la salida automática no choque con el terreno | `resuelto` |
 | [T-0003](tickets/pendientes/T-0003-inventario-lleno-intercambio.md) | inventario | Intercambio/rechazo cuando la barra está llena (hoy el drop se queda en el suelo) | `abierto` |
 | [T-0007](tickets/pendientes/T-0007-pulido-enemigos-nuevos.md) | enemigos | Balance, capas y muerte de los enemigos integrados | `abierto` |
 

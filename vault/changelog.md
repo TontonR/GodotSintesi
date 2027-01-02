@@ -2,6 +2,12 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2027-01-02 - Barra del ciclo día/noche y spawn detrás de la zona llana (T-0222, T-0223)
+
+- HUD: `UILayer/CycleBar` (100×7) bajo `DayLabel`, con `DayNightCycle.cycle_progress()` e `in_night_half()`; variaciones `HudCycleBar` (oro de día) y `HudCycleNightBar` (azul de noche) en `game_theme.tres` (T-0222).
+- Mundo: `WorldGenerator.spawn_back_tiles` (8), `spawn_tile_x()` y `spawn_world_x()` colocan jugador, arbusto del spawn y el 0 m en la columna 42 (`x = 680`) sin cambiar el terreno; cámara del menú a `(680, 773)` (T-0223).
+- Docs: `ui.md`, `world.md`, `decor.md`, `player.md`; `tools/ui_probe.gd` comprueba las dos variaciones nuevas. Comprobado con Godot 4.7.2 y capturas.
+
 ## 2027-01-01 - Ayuda: GIFs suavizados y nuevas secciones de Días, Estructuras, Jefes y Objetos (T-0221)
 
 - Los 9 GIFs/previews de `HelpPanel` (176×96, 12 fps) se generan con `tools/help_gifs.py` usando fundidos de borde, movimiento periódico/easing, muertes con partículas y desvanecido, iconos que aparecen dentro de su hueco (sin cruzar el HUD) y transiciones de guardado con fundido a oscuro; barras de vida y estamina de enemigos/jefes se vacían suavemente.

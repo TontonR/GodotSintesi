@@ -134,7 +134,7 @@ random weight, so a sparse biome cannot come out too alive or too dead.
 
 ## Spawn cushion bush (2026-12-03, T-0120)
 
-- Chunk 0 always grows a fixed `bush_1` on the player spawn tile (`safe_start_tiles`),
+- Chunk 0 always grows a fixed `bush_1` on the player spawn tile (`WorldGenerator.spawn_tile_x()`, `safe_start_tiles` − `spawn_back_tiles` = 42),
   at ×2.6 instead of the default ×1.9, tinted with `biome.decor_colors[0]` and
   `z_index` −1; it joins the `spawn_cushion` group.
 - `WorldDecor.with_spawn_cushion()` runs **after** `outside_structures()`: it drops

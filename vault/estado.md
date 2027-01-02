@@ -64,6 +64,8 @@ _Actualizado 2027-01-01 (T-0218, T-0219, T-0220 y T-0221 resueltos, pendientes d
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2027-01-02 | T-0223 | Spawn y arbusto 8 tiles atrás (`spawn_back_tiles` 8, columna 42, `x=680`): la salida automática tras caer corre en llano sin cambiar la generación; cámara del menú a `(680, 773)`. Rama `feat/hud-ciclo-spawn`, sin F5 manual |
+| 2027-01-02 | T-0222 | Barra del ciclo día/noche en el HUD (`UILayer/CycleBar`, 100×7, dorada de día y azul de noche) con `DayNightCycle.cycle_progress()` e `in_night_half()`. Rama `feat/hud-ciclo-spawn`, sin F5 manual |
 | 2027-01-01 | T-0221 | Ayuda con 9 tarjetas y GIFs suavizados: 3 animaciones nuevas (Días, Estructuras, Jefes, 30 frames), `Objetos` rehecho sin tienda y los 6 existentes pulidos (fundidos, easing, partículas, muerte/parry suaves, guardado con fundido a oscuro); `docs/ui.md` y `.import` al día. Rama `feat/help-visual-2`, mergeada en `fusion/test-ruben`, pendiente de F5 |
 | 2027-01-01 | T-0220 | Ayuda del menú rediseñada: títulos de sección `HelpSectionTitle` de 20 px dorados frente a cuerpo `HelpBody` de 14 px, tarjetas `HelpCard` con vista animada 176×96 y seis animaciones `HelpPreview` (spritesheets + GIF en `docs/`); panel 744×408 con subtítulo EN/ES. Rama `feat/help-visual`, mergeada en `fusion/test-ruben`, pendiente de F5 |
 | 2027-01-01 | T-0219 | Botón **Help / Ayuda** en el menú principal: `HelpPanel` (700×400, tema compartido) con guía EN/ES de objetivo, controles, mundo, combate, objetos/tienda y guardado; Back/Esc cierra y devuelve el foco; `docs/ui.md` y `tools/ui_probe.gd` al día. Rama `feat/menu-help`, mergeada en `fusion/test-ruben`, pendiente de F5 |

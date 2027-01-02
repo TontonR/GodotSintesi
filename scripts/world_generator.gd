@@ -19,6 +19,11 @@ const MOUNTAIN_BASE_DARKENING := 0.35
 @export var chunk_height_tiles: int = 140
 ## Flat tiles at the start so the player spawns safely.
 @export var safe_start_tiles: int = 15
+## Tiles the player, the spawn bush and the 0 m mark sit behind
+## `safe_start_tiles`, so the flat start keeps going to the right of the bush
+## and the spawn walk-out never meets a terrain step. 0 = old spawn;
+## terrain generation does not change.
+@export var spawn_back_tiles: int = 8
 ## Transition tiles between the flat start and the noise.
 @export var start_blend_tiles: int = 24
 ## Extra margin in pixels to load the neighboring chunk before seeing it.
@@ -279,8 +284,8 @@ func _ready() -> void:
 
 	if player:
 		_camera = player.get_node_or_null("Camera2D") as Camera2D
-		var spawn_x := safe_start_tiles * TILE_SIZE + TILE_SIZE / 2
-		var spawn_y := _terrain.height_at(safe_start_tiles) * TILE_SIZE - player_spawn_height_tiles * TILE_SIZE
+		var spawn_x := spawn_world_x()
+		var spawn_y := _terrain.height_at(spawn_tile_x()) * TILE_SIZE - player_spawn_height_tiles * TILE_SIZE
 		player.position = Vector2(spawn_x, spawn_y)
 
 	for path in forest_tint_paths:
@@ -309,8 +314,8 @@ func _ready() -> void:
 	# The spawn follows the painted surface: a structure that leveled its
 	# footprint changed the rows after the first estimate above.
 	if player:
-		var settled_x := safe_start_tiles * TILE_SIZE + TILE_SIZE / 2
-		player.position.y = ground_y_at(float(settled_x)) - player_spawn_height_tiles * TILE_SIZE
+		var settled_x := spawn_world_x()
+		player.position.y = ground_y_at(settled_x) - player_spawn_height_tiles * TILE_SIZE
 
 
 func _process(_delta: float) -> void:
@@ -586,10 +591,19 @@ var _streamer: WorldChunkStreamer
 
 
 ## Seed of this run; the save stores it to rebuild the same world.
+## Tile column where the player, the spawn bush and the 0 m mark sit.
+func spawn_tile_x() -> int:
+	return clampi(safe_start_tiles - spawn_back_tiles, 0, chunk_width_tiles - 1)
+
+
+## World X of the spawn point: centre of `spawn_tile_x()`.
+func spawn_world_x() -> float:
+	return float(spawn_tile_x()) * float(TILE_SIZE) + float(TILE_SIZE) * 0.5
+
+
 ## Blocks (tiles) traveled from the spawn point; negative behind it.
 func meters_at(world_x: float) -> int:
-	var spawn_x := float(safe_start_tiles) * float(TILE_SIZE) + float(TILE_SIZE) * 0.5
-	return floori((world_x - spawn_x) / float(TILE_SIZE))
+	return floori((world_x - spawn_world_x()) / float(TILE_SIZE))
 
 
 func current_seed() -> int:
