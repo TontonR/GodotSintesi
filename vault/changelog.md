@@ -3,6 +3,13 @@
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
 
+## 2027-01-02 - Fuego: pilares al suelo, ola con receta y jugador quemado visible (T-0225)
+
+
+- `flame_pillars.gd` ancla las columnas por su borde inferior en el suelo; `flame_wave.gd` usa `SpriteFusionFire` para el carril de aviso y el muro móvil (fuera bloques y sprites prehechos); `ember_puddle.gd` pasa el charco a una banda plana de 4 px en el suelo (ya no flota). `SpriteFusionFire` gana modo actor (`play_on_actor`) con la silueta del jugador y `player.show_burn_fx()` muestra la quema al recibir daño de fuego (`ember_orb`, `ember_puddle`, `flame_wave`, `flame_pillars`, `dark_fire_column`); es visual, sin daño extra. Capturas nuevas en `docs/boss-audit/desert_after_*.png` y `tools/boss_shot.gd` toma `desert_burn`. Rama `feat/fire-boss-fx-fixes`, verificado con Godot 4.7.2, sin F5 manual.
+
+
+
 ## 2027-01-02 - Limpieza de assets sin uso (T-0224)
 
 

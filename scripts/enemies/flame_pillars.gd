@@ -106,8 +106,10 @@ func _erupt(index: int) -> void:
 	var front := _make_sprite(SPRITE_SCALE, Color(1, 1, 1), false, idx)
 	add_child(back)
 	add_child(front)
-	back.global_position = pos
-	front.global_position = pos
+	# Anchor the bottom edge of each sprite to the floor. `_make_sprite` offsets
+	# the centre, so use global positions that keep that half-height offset.
+	back.global_position = pos + Vector2(0.0, -FRAME_SIZE.y * back.scale.y * 0.5)
+	front.global_position = pos + Vector2(0.0, -FRAME_SIZE.y * front.scale.y * 0.5)
 	site["back"] = back
 	site["front"] = front
 	site["built"] = true
@@ -149,10 +151,14 @@ func _hit_player(ground_pos: Vector2, site: Dictionary) -> void:
 	if player.global_position.y < ground_pos.y - 110.0:
 		return
 	site["hit"] = true
+	var applied := false
 	if player.has_method("take_damage_from"):
-		player.call("take_damage_from", _damage, ground_pos, 90.0, 0.15, 0.0, _caster)
+		applied = bool(player.call("take_damage_from", _damage, ground_pos, 90.0, 0.15, 0.0, _caster))
 	elif player.has_method("take_damage"):
 		player.call("take_damage", _damage)
+		applied = true
+	if applied and player.has_method("show_burn_fx"):
+		player.call("show_burn_fx", 1.5)
 
 
 func _sparks(at: Vector2, count: int) -> void:

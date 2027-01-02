@@ -1,19 +1,14 @@
 class_name FlameWave
 extends Node2D
-## Sweeping low flame wave of the fire wizard (T-0217 polish): a burning
-## telegraph line shows the lane and the start rune for `telegraph` seconds,
-## then a layered wall of fire rolls along the floor. Jump over it: the hit
-## only lands when the player's feet are near the floor. Each wave hurts once.
-##
-## The flames use the pre-baked `SpriteFusionFireFx.wave_frames()` (no per-frame
-## canvas), with a darker back layer, a floor glow, trailing char marks and
-## rising embers drawn in code on a 2-px grid.
+## Sweeping low flame wave of the fire wizard (T-0217 polish, T-0225): the
+## telegraph lane and the moving wall both use the Sprite Fusion `fire` recipe
+## (`SpriteFusionFire`, MIT), so the heat pixels, flame tongues, licks, embers
+## and smoke read like the original VFX. Jump over the wall: the hit only lands
+## when the player's feet are near the floor. Each wave hurts once. A hit also
+## shows the player on fire (`player.show_burn_fx`, visual only).
 
 const HALF_WIDTH := 28.0
 const HIT_HEIGHT := 24.0
-const FRAME_SIZE := Vector2(40.0, 24.0)
-const SPRITE_SCALE := 2.0
-const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 var _caster: Node2D = null
 var _start_x := 0.0
@@ -28,8 +23,8 @@ var _moving := false
 var _hit := false
 var _done := false
 var _front_x := 0.0
-var _back: AnimatedSprite2D
-var _front: AnimatedSprite2D
+var _wave_fire: SpriteFusionFire = null
+var _lane_fire: SpriteFusionFire = null
 var _time := 0.0
 
 
@@ -59,28 +54,26 @@ func setup(
 func _ready() -> void:
 	global_position = Vector2(_start_x, _ground_y)
 	z_index = 4
-	_front = _make_layer(SPRITE_SCALE, Color(1, 1, 1), 0)
-	_back = _make_layer(SPRITE_SCALE * 1.35, Color(0.86, 0.72, 0.66), -1)
-	_back.visible = false
-	_front.visible = false
+	_spawn_lane_fire()
 
 
-func _make_layer(sprite_scale: float, tint: Color, order: int) -> AnimatedSprite2D:
-	var sf := SpriteFrames.new()
-	sf.set_animation_speed(&"default", 14.0)
-	sf.set_animation_loop(&"default", true)
-	for tex in SpriteFusionFireFx.wave_frames():
-		sf.add_frame(&"default", tex)
-	var node := AnimatedSprite2D.new()
-	node.sprite_frames = sf
-	node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	node.scale = Vector2(sprite_scale, sprite_scale)
-	node.flip_h = _dir < 0.0
-	node.modulate = tint
-	node.position = Vector2(0.0, -FRAME_SIZE.y * sprite_scale * 0.5)
-	node.z_index = order
-	add_child(node)
-	return node
+## Telegraph lane: the Sprite Fusion `fire` recipe (heat, tongues, embers and
+## smoke) rolls along the floor line instead of artificial tick blocks.
+func _spawn_lane_fire() -> void:
+	var fx := get_tree().get_first_node_in_group("fx")
+	if fx != null and fx.has_method("elemental_vfx_enabled") and not bool(fx.call("elemental_vfx_enabled")):
+		return
+	var host := get_parent()
+	if host == null:
+		return
+	var length := absf(_end_x - _start_x)
+	if length < 8.0:
+		return
+	var left := minf(_start_x, _end_x)
+	var fire := SpriteFusionFire.new()
+	host.add_child(fire)
+	fire.play(Rect2(left, _ground_y - 4.0, length, 4.0), _telegraph, 1.0, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1)
+	_lane_fire = fire
 
 
 func _physics_process(delta: float) -> void:
@@ -105,12 +98,24 @@ func _physics_process(delta: float) -> void:
 
 func _start_sweep() -> void:
 	_moving = true
-	_back.visible = true
-	_front.visible = true
-	_front.play(&"default")
-	_back.play(&"default")
-	# Back layer plays slightly out of phase so the two silhouettes never line up.
-	_back.frame = 2
+	if _lane_fire != null and is_instance_valid(_lane_fire):
+		_lane_fire.stop()
+	# Moving wall: the Sprite Fusion `fire` recipe follows the front node, so
+	# the tongues, licks, embers and smoke travel with it (same fire as the lane).
+	var fx := get_tree().get_first_node_in_group("fx")
+	var vfx_on := fx == null or not fx.has_method("elemental_vfx_enabled") or bool(fx.call("elemental_vfx_enabled"))
+	var host := get_parent()
+	if vfx_on and host != null:
+		_wave_fire = SpriteFusionFire.new()
+		host.add_child(_wave_fire)
+		_wave_fire.play(
+			Rect2(-HALF_WIDTH, -28.0, HALF_WIDTH * 2.0, 28.0),
+			9999.0,
+			1.7,
+			SpriteFusionFire.FIRE_RAMP,
+			randi() % 9973 + 1,
+			self
+		)
 	Sfx.play("fire_burst", randf_range(0.92, 1.04), -5.0)
 	_sparks(_front_x, _ground_y, 14)
 
@@ -127,15 +132,24 @@ func _check_hit() -> void:
 	if player.global_position.y < _ground_y - HIT_HEIGHT:
 		return
 	_hit = true
+	var applied := false
 	if player.has_method("take_damage_from"):
-		player.call("take_damage_from", _damage, Vector2(_front_x, _ground_y), 140.0, 0.15, 0.0, _caster)
+		applied = bool(player.call("take_damage_from", _damage, Vector2(_front_x, _ground_y), 140.0, 0.15, 0.0, _caster))
 	elif player.has_method("take_damage"):
 		player.call("take_damage", _damage)
+		applied = true
+	if applied and player.has_method("show_burn_fx"):
+		player.call("show_burn_fx", 1.4)
 	_sparks(player.global_position.x, _ground_y, 10)
 
 
 func _finish() -> void:
 	_done = true
+	if _lane_fire != null and is_instance_valid(_lane_fire):
+		_lane_fire.stop()
+	if _wave_fire != null and is_instance_valid(_wave_fire):
+		_wave_fire.stop()
+		_wave_fire.release_follow()
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 0.22)
 	tween.tween_callback(queue_free)
@@ -148,40 +162,44 @@ func _draw() -> void:
 	var gy := 0.0
 	var node_x := global_position.x
 	if not _moving:
-		# Burning lane: dashed embers running the whole path plus a closing start rune.
+		# The lane itself is the Sprite Fusion `fire` recipe (see `_spawn_lane_fire`).
+		# Here we only draw a subtle scorch line under it, a low-quality dither
+		# fallback and the start rune; no rectangular heat ticks or block chevrons.
 		var u := clampf(_timer / _telegraph, 0.0, 1.0)
 		var pulse := 0.65 + 0.35 * sin(_timer * 20.0)
 		var span := _end_x - _start_x
 		var length := absf(span)
-		# Charred lane under the embers so the path reads on bright sandstone.
-		draw_rect(Rect2(roundf(minf(0.0, span)), gy - 3.0, roundf(length), 3.0), Color(0.24, 0.07, 0.04, 0.35 + 0.2 * u))
-		var steps := int(length / 10.0)
-		for i in steps:
-			var f := float(i) / float(maxi(steps - 1, 1))
-			var lx := _start_x + span * f - node_x
-			var flick := _hash(float(i), floorf(_time * 14.0))
-			if flick < 0.16:
+		draw_rect(Rect2(roundf(minf(0.0, span)), gy - 2.0, roundf(length), 2.0), Color(0.24, 0.07, 0.04, 0.3 + 0.2 * u))
+		if _lane_fire == null or not is_instance_valid(_lane_fire):
+			var steps := int(length / 4.0)
+			for i in steps:
+				var f := float(i) / float(maxi(steps - 1, 1))
+				var lx := _start_x + span * f - node_x
+				var flick := _hash(float(i), floorf(_time * 14.0))
+				if flick < 0.2:
+					continue
+				var bright := flick > 0.6
+				var col := Color(1.0, 0.72, 0.25, 0.7 + 0.3 * u) if bright else Color(0.78, 0.2, 0.06, 0.55 + 0.3 * u)
+				var cy := gy - 2.0 - (4.0 if bright and _hash(float(i) * 3.0, floorf(_time * 10.0)) > 0.5 else 0.0)
+				draw_rect(Rect2(roundf(lx), roundf(cy), 2.0, 2.0), col)
+		# Start rune: dark under-ring, thin bright ellipses, centre diamond, embers.
+		var rx := 25.0 * (0.78 + 0.22 * u)
+		_ellipse_ring(0.0, gy, rx + 2.0, rx * 0.3 + 2.0, 24, Color(0.45, 0.1, 0.03, 0.45), 2.0)
+		_ellipse_ring(0.0, gy, rx, rx * 0.3, 24, Color(1.0, 0.62, 0.2, 0.55 + 0.35 * pulse), 2.0)
+		_ellipse_ring(0.0, gy, rx * 0.55, rx * 0.55 * 0.3, 18, Color(1.0, 0.92, 0.55, 0.55 + 0.3 * pulse), 1.0)
+		var ds := 5.0 + 5.0 * u
+		draw_polyline(PackedVector2Array([
+			Vector2(0.0, gy - ds * 0.3), Vector2(ds, gy),
+			Vector2(0.0, gy + ds * 0.3), Vector2(-ds, gy), Vector2(0.0, gy - ds * 0.3),
+		]), Color(1.0, 0.94, 0.6, 0.6 + 0.3 * pulse), 1.5)
+		for i in 6:
+			var phase := fmod(float(i) * 0.21 + _time * 1.3, 1.0)
+			var ex := sin(float(i) * 2.1 + _time * 2.8) * rx * 0.75
+			var ey := -phase * 38.0
+			var a2 := (1.0 - phase) * (0.4 + 0.45 * u)
+			if a2 <= 0.08:
 				continue
-			var ch := floorf(_time * 10.0 + float(i) * 0.7)
-			var bright := flick > 0.55
-			var col := Color(1.0, 0.72, 0.25, 0.75 + 0.25 * u) if bright else Color(0.78, 0.2, 0.06, 0.6 + 0.3 * u)
-			# Small heat ticks sitting on the floor line, dark base + bright tip.
-			var tick_h := 4.0 + 6.0 * _hash(float(i) * 3.0, ch)
-			draw_rect(Rect2(roundf(lx - 5.0), roundf(gy - tick_h), 10.0, tick_h), col)
-			if bright:
-				draw_rect(Rect2(roundf(lx - 3.0), roundf(gy - tick_h - 2.0), 6.0, 2.0), Color(1.0, 0.92, 0.55, 0.85))
-		# Start rune: dark under-ring + bright ellipses + forward chevrons.
-		var rx := 27.0 * (0.75 + 0.25 * u)
-		_ellipse_ring(0.0, gy, rx + 2.0, rx * 0.3 + 2.0, 24, Color(0.45, 0.1, 0.03, 0.6), 2.0)
-		_ellipse_ring(0.0, gy, rx, rx * 0.3, 24, Color(1.0, 0.7, 0.25, 0.75 + 0.25 * pulse), 3.0)
-		_ellipse_ring(0.0, gy, rx * 0.55, rx * 0.55 * 0.3, 18, Color(1.0, 0.94, 0.6, 0.75 + 0.25 * pulse), 2.0)
-		for i in 3:
-			var cx := _dir * (12.0 + (1.0 - u) * 36.0 - float(i) * 12.0)
-			var a := 0.5 + 0.45 * u
-			draw_line(Vector2(cx - _dir * 7.0, gy - 14.0), Vector2(cx, gy - 7.0), Color(0.45, 0.1, 0.03, 0.7), 4.0)
-			draw_line(Vector2(cx, gy - 7.0), Vector2(cx - _dir * 7.0, gy), Color(0.45, 0.1, 0.03, 0.7), 4.0)
-			draw_line(Vector2(cx - _dir * 6.0, gy - 13.0), Vector2(cx, gy - 7.0), Color(1.0, 0.85, 0.4, a), 2.0)
-			draw_line(Vector2(cx, gy - 7.0), Vector2(cx - _dir * 6.0, gy), Color(1.0, 0.85, 0.4, a), 2.0)
+			draw_rect(Rect2(roundf(ex / 2.0) * 2.0 - 1.0, roundf(ey / 2.0) * 2.0 - 1.0, 2.0, 2.0), Color(1.0, 0.82, 0.35, a2) if i % 3 == 0 else Color(1.0, 0.5, 0.15, a2))
 		return
 	# Sweeping: floor glow, trailing char and rising embers around the front (local x = 0).
 	var glow_w := 46.0 + 6.0 * sin(_time * 26.0)

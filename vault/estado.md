@@ -66,6 +66,7 @@ _Actualizado 2027-01-02 (T-0216, T-0217, T-0218, T-0219, T-0220, T-0221, T-0222 
 
 | Fecha | Ticket | Qué |
 |---|---|---|
+| 2027-01-02 | T-0225 | Fuego: columnas ancladas al suelo, aviso y muro de ola con `SpriteFusionFire`, charco plano en el suelo y quema visible del jugador (`play_on_actor` + `show_burn_fx`); capturas nuevas en `docs/boss-audit/`. Rama `feat/fire-boss-fx-fixes`, sin F5 |
 | 2027-01-02 | T-0224 | Limpieza de assets: 1640 archivos sin uso borrados (packs crudos, 1211 items, 246 potions, frames/tiles/`.DS_Store`), quedan 351 y 0 rutas `res://assets/` rotas; `docs/assets.md` y `.local/` en `.gitignore`. Rama `feat/assets-cleanup` |
 | 2027-01-02 | T-0216 | Boss de vacío: auditoría visual con capturas y `SpriteFusionHolyLight` reescrito (sello/columna guía visibles, haz pixel-art con dither, anillo de choque, púas, chispas y quemadura); capturas antes/después en `docs/boss-audit/`. Rama `feat/bosses-void-fire-audit`, sin F5 manual |
 | 2027-01-02 | T-0217 | Boss de fuego: auditoría visual con capturas y ataques al nivel del resto (`flame_wave.gd`, `flame_pillars.gd` nuevos; orbe con halo/estela y charco en el suelo; sello y parche de brasas; ráfagas con parche de fuego; arena sin la tira `heat`). Rama `feat/bosses-void-fire-audit`, sin F5 manual |

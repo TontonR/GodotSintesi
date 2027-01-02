@@ -2779,3 +2779,8 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 
 - Auditoria de `assets/` contra referencias de scripts, escenas, recursos, tools y tablas de audio; borrados 1640 archivos sin uso (packs `19+ icons`, `mystic_woods_free_2.2`, `Tiny RPG...`, `old_map`; 1211 de `items/`, 246 de `potions/`; frames, tiles y `.DS_Store`). Se conservan `map/structures/dessert_tiles.png` (T-0111), `vfx/spritefusion/` (fuentes y licencia) y `assets/downloads/` (ignorado).
 - Docs: `docs/assets.md`; `AGENTS.md` indexado; `.local/` anadido a `.gitignore` para capturas locales de los bosses (galeria local en `.local/boss-audit/`, no versionada). Rama `feat/assets-cleanup`; verificado sin rutas `res://assets/` rotas, sin Godot/foto.
+
+## 2027-01-02 · `buffy` · Fuego: pilares, ola, charco y quema del jugador (T-0225)
+
+- Feedback de Ruben sobre las capturas de T-0217: pilares atravesando el suelo, aviso de ola con bloques, charco flotando y quema invisible. Fixes en `flame_pillars.gd` (ancla por borde inferior), `flame_wave.gd` (carril y muro con `SpriteFusionFire`), `ember_puddle.gd` (banda plana de 4 px), `spritefusion_fire.gd` (modo actor `play_on_actor`, lean y `release_follow`) y `player.gd` (`show_burn_fx`); llamadas en `ember_orb.gd`, `flame_pillars.gd`, `flame_wave.gd`, `ember_puddle.gd` y `dark_fire_column.gd`.
+- Capturas nuevas con `tools/boss_shot.gd -- Desert` (Godot 4.7.2, sin errores): `desert_after_pillars_3.png`, `desert_after_wave_0.png`, `desert_after_wave_2.png`, `desert_after_orbs_3.png` y `desert_after_burn.png`; docs `enemies.md`, `fx.md` y `boss-audit/README.md`; ticket T-0225 en `resueltos/`. Rama `feat/fire-boss-fx-fixes`. Sin F5.

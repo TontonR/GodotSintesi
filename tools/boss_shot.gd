@@ -76,6 +76,12 @@ func _run() -> void:
 			await _shot("%s_%s_%d" % [prefix, attack_name, n])
 			n += 1
 		await _wait(float(scenario.get("after", 0.8)))
+	# Burning player visual (Sprite Fusion fire on the silhouette).
+	if biome == "Desert" and player.has_method("show_burn_fx"):
+		player.call("show_burn_fx", 1.6)
+		await _wait(0.55)
+		await _shot("%s_burn" % prefix)
+		await _wait(0.3)
 	game.queue_free()
 	await process_frame
 	quit(0)

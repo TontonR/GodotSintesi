@@ -427,28 +427,37 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   halo, ember trail and a dotted aim guide. Where it lands it leaves an `ember_puddle.gd`
   patch **snapped to the floor** (`_ground_y_at`, T-0217: it used to keep the impact height
   and could float at chest level): 0.6 s seal telegraph (double ellipse, spokes, closing
-  ring, rising embers), 2.2 s of coals (38 px `SpriteFusionFire` patch) for **1** damage
-  per 0.45 s tick. Guard, parry and player hits destroy the orb with no coals.
-- **Flame wave** (`Cast.WAVE`, `flame_wave.gd`): 0.55 s telegraph draws a charred lane
-  with ember ticks, a start rune and chevrons; then a layered wall of fire (two pre-baked
-  `SpriteFusionFireFx` sprites + floor glow, scorch trail and sparks) sweeps up to 440 px
-  at 300 px/s. **18** damage, once per wave; jumping clears it (`HIT_HEIGHT` 24).
+  ring, rising embers), 2.2 s of coals (60×4 px `SpriteFusionFire` floor band, T-0225; a
+  tall 38 px box made the fire hover at chest height) for **1** damage per 0.45 s tick.
+  Guard, parry and player hits destroy the orb with no coals.
+- **Flame wave** (`Cast.WAVE`, `flame_wave.gd`): 0.55 s telegraph uses the `SpriteFusionFire`
+  recipe as a burning lane on the floor (`Rect2` 4 px high over the whole path) plus a
+  thin start rune and embers; no more rectangular heat ticks or block chevrons (T-0225).
+  Then a moving `SpriteFusionFire` wall (56×28 px box, `fire_size` 1.7) follows the front
+  with floor glow, scorch trail and sparks, up to 440 px at 300 px/s. **18** damage, once
+  per wave; jumping clears it (`HIT_HEIGHT` 24).
 - **Flame pillars** (`Cast.PILLARS`, `flame_pillars.gd`): 3 sites at −110 / 0 / +110 px
   around the player, clamped to the hall. 0.95 s telegraph with a full floor seal (double
   ring, spokes, closing ring, diamond), embers and a dithered heat column; then a 0.7 s
   eruption of tall double-layer flame columns with ground flash, shock ring, sparks, shake
-  and a fading scorch. **22** damage, one hit per site, footprint check at eruption (no
-  physics flush error).
+  and a fading scorch. Each column sprite is anchored by its bottom edge to the floor
+  (T-0225: the centre had been placed on the floor, so the lower half drew below the
+  ground). **22** damage, one hit per site, footprint check at eruption (no physics
+  flush error).
 - **Bursts** (`_spawn_ember_burst`): short `SpriteFusionFire` patch plus FX particles on
   attack, repel, phase break and death; the `embers.ts` aura follows the body.
 - **Arena ambient** (`dungeon_generator.gd::_spawn_arena_embers`): sparks and cinders only;
   the floating `heat` strip is off from T-0217 because its dithered band read as a dashed
   artifact line above the sandstone floor.
 - **Damage is direct; there is no burn status on the player** (design option B in the
-  ticket).
-- **Quality**: follows **Graphics quality** (High draws the aura/bursts and the other
-  elemental kits; Low hides those particles; the wave/pillar hazards keep their sprites so
-  the attacks stay readable), never the damage.
+  ticket). From T-0225, a fire hit that actually removes health shows the player burning
+  for ~1–1.5 s with the Sprite Fusion `fire` actor mode (`SpriteFusionFire.play_on_actor`,
+  `player.show_burn_fx()`): heat pixels on the silhouette, tongues/embers/smoke following
+  the sprite. It is visual only: no extra damage, guard and parry do not trigger it.
+- **Quality**: follows **Graphics quality** (High draws the aura/bursts, the wave/lane
+  recipe fire and the burn visual; Low hides those and the wave falls back to a thin
+  dithered ember lane; the pillar sprites stay so the attacks remain readable), never
+  the damage.
 
 ## Wizard of the Frost (snow variant, 2026-12-12, T-0164)
 

@@ -79,10 +79,11 @@ func _open_fire() -> void:
 		return
 	_fire = SpriteFusionFire.new()
 	host.add_child(_fire)
-	# Same treatment as the rain patch (T-0185): a 38 px box and `fire_size`
-	# 1.6, so the coals actually read at the player's scale (T-0217).
-	var patch := Rect2(global_position.x - radius, global_position.y - 36.0, radius * 2.0, 38.0)
-	_fire.play(patch, lifetime, 1.6, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1)
+	# Flat floor band: the recipe tongues rise from the top of the box, so a
+	# tall box made the patch hover at chest height. 4 px at the floor line
+	# keeps the coals grounded and lets the flames climb from the ground.
+	var patch := Rect2(global_position.x - radius, global_position.y - 4.0, radius * 2.0, 4.0)
+	_fire.play(patch, lifetime, 1.2, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1)
 	# Ignition puff so the opening of the patch is never a silent pop.
 	var fx := get_tree().get_first_node_in_group("fx")
 	if fx != null and fx.has_method("_burst"):
@@ -107,13 +108,17 @@ func _hit_player() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player == null or not overlaps_body(player):
 		return
+	var applied := false
 	if player.has_method("take_damage_from"):
 		var origin := global_position
 		if is_instance_valid(_caster):
 			origin = _caster.global_position
-		player.call("take_damage_from", tick_damage, origin, 0.0, 0.1, 0.0, self)
+		applied = bool(player.call("take_damage_from", tick_damage, origin, 0.0, 0.1, 0.0, self))
 	elif player.has_method("take_damage"):
 		player.call("take_damage", tick_damage)
+		applied = true
+	if applied and player.has_method("show_burn_fx"):
+		player.call("show_burn_fx", 1.4)
 
 
 func _connect_player_parry() -> void:

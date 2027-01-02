@@ -770,3 +770,24 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   (fuera la línea punteada que flotaba sobre la arena); se quedan ascuas y chispas.
 - Capturas antes/después en `docs/boss-audit/` y detalle en `docs/boss-fx-audit.md`;
   sin F5 manual de la pelea completa.
+
+## Revisión de fuego: suelo, ola receta y jugador quemándose (2027-01-02, T-0225)
+
+- **Ola** (`flame_wave.gd`): el aviso ya no dibuja bloques rectangulares; usa
+  `SpriteFusionFire` como carril de fuego real sobre el suelo (caja de 4 px de alto) más
+  un sello de inicio fino y brasas. El muro que avanza también es `SpriteFusionFire`
+  siguiendo el nodo (`follow`), con `fire_size` 1.7, y se suelta al terminar para que se
+  apague en el sitio. En calidad Baja queda una línea fina de ascuas con dither.
+- **Columnas** (`flame_pillars.gd`): cada sprite se ancla por su borde inferior al suelo
+  (antes el centro quedaba en `pos.y` y la mitad inferior se dibujaba bajo el muro).
+- **Charco de brasas** (`ember_puddle.gd`): el parche de `SpriteFusionFire` pasa de una
+  caja vertical de 38 px (que hacía flotar las llamas) a una banda plana de 4 px en el
+  suelo; las lenguas suben desde la línea del suelo.
+- **Jugador quemado** (`spritefusion_fire.gd`, `player.gd`): nuevo modo actor de la
+  receta `fire.ts` (`play_on_actor`): lee la silueta del frame actual del jugador
+  (`SpritePivot/AnimatedSprite2D`), pinta heat pixels sobre el cuerpo y lenguas, licks,
+  chispas y humo desde la parte alta, con `lean` según la velocidad. `player.show_burn_fx(seconds)`
+  lo reinicia al recibir un golpe de fuego que quite vida (`ember_orb`, `ember_puddle`,
+  `flame_wave`, `flame_pillars`, `dark_fire_column`); es solo visual, sin daño extra.
+- Capturas nuevas en `docs/boss-audit/desert_after_*.png` (incluye `desert_after_burn.png`);
+  `tools/boss_shot.gd` toma la de quema al final del bioma Desert. Sin F5 manual.
