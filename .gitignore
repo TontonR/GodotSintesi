@@ -20,5 +20,8 @@ node_modules/
 package.json
 package-lock.json
 
+# Local-only files (screenshots, galleries): never committed
+.local/
+
 # Linked worktrees agents use to develop without touching Ruben's checkout
 .worktree-*/

@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+
+## 2027-01-02 - Limpieza de assets sin uso (T-0224)
+
+
+- Auditoria de todos los archivos de `assets/` contra scripts, escenas, recursos, tools y tablas de audio; se borran 1640 archivos (packs crudos, 1211 de items, 246 potions, frames y tiles sin uso, `.DS_Store`). Quedan 351 archivos y 0 rutas `res://assets/` rotas; `docs/assets.md` nuevo y `.local/` en `.gitignore`. Rama `feat/assets-cleanup`, sin F5.
+
+
 ## 2027-01-02 - Auditoría visual de los bosses de vacío y fuego (T-0216, T-0217)
 
 - Investigación con capturas reales de los 5 bosses (`tools/boss_shot.gd`, Godot 4.7.2, 1920×1080) comparando vacío y fuego con hielo/electricidad/veneno; selección antes/después en `docs/boss-audit/` y análisis en `docs/boss-fx-audit.md`.
