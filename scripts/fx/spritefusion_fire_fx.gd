@@ -3,6 +3,10 @@ extends RefCounted
 ## Pixel-art fire sprite generator in the Sprite Fusion style: pre-bakes
 ## animated `ImageTexture` frames on a 2x2 world-pixel grid using a 6-tone
 ## fire ramp + 4x4 Bayer dithering, so runtime playback is crisp and 60+ FPS.
+##
+## T-0217 polish: the wave frames are wider with layered crests, an ember row
+## and a hotter core, and the pillar frames are taller with a bright inner core
+## and peeling side licks, so a wave and a pillar read clearly at 2x scale.
 
 const RAMP: Array[Color] = [
 	Color("#2e0604"),
@@ -32,22 +36,32 @@ static func wave_frames() -> Array[ImageTexture]:
 
 static func _bake_pillars() -> Array[ImageTexture]:
 	var frames: Array[ImageTexture] = []
-	var w := 22
-	var h := 52
+	var w := 30
+	var h := 64
 	for f in 8:
 		var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 		var phase := float(f) * TAU / 8.0
 		for y in h:
-			var ny := float(h - 1 - y) / float(h - 1) # 0 at bottom, 1 at top
-			var sway := sin(ny * 5.5 - phase) * (1.5 + ny * 2.2)
-			var half_w := (1.0 - pow(ny, 0.75)) * 8.5 + 1.0
+			var ny := float(h - 1 - y) / float(h - 1)  # 0 at bottom, 1 at top
+			var sway := sin(ny * 5.5 - phase) * (1.2 + ny * 2.6)
+			var body_half := (1.0 - pow(ny, 0.78)) * 11.5 + 1.2
+			var core_half := (1.0 - pow(ny, 0.62)) * 5.2 + 0.8
 			for x in w:
-				var dx := absf(float(x) - (float(w) * 0.5 + sway))
+				var cx := float(w) * 0.5 + sway
+				var dx := absf(float(x) - cx)
 				var n := _hash(x * 13 + f * 7, y * 17 - f * 11)
-				var density := 1.0 - (dx / maxf(half_w, 0.5)) - ny * 0.18 + (n - 0.5) * 0.35
-				if density <= 0.05:
+				# Main flame body.
+				var density := 1.0 - (dx / maxf(body_half, 0.5)) - ny * 0.16 + (n - 0.5) * 0.36
+				# Detached side licks near the column.
+				var side_x := float(w) * 0.5 + sin(ny * 4.0 + phase + (1.0 if x < w / 2 else 0.0)) * (4.0 + ny * 6.0)
+				var side := 1.0 - absf(float(x) - side_x) / maxf(2.8 * (1.0 - ny * 0.85), 0.6) + (n - 0.5) * 0.25
+				if side > 0.25 and ny > 0.15:
+					density = maxf(density, side * 0.82)
+				if density <= 0.06:
 					continue
-				var tone := _dither_tone(clampf(density * 0.95 - ny * 0.2, 0.0, 1.0), x, y)
+				var core := dx < core_half and ny < 0.7
+				var tone_v := clampf(density * 0.95 - ny * 0.16 + (0.22 if core else 0.0), 0.0, 1.0)
+				var tone := _dither_tone(tone_v, x, y)
 				if tone >= 0:
 					img.set_pixel(x, y, RAMP[tone])
 		frames.append(ImageTexture.create_from_image(img))
@@ -56,23 +70,33 @@ static func _bake_pillars() -> Array[ImageTexture]:
 
 static func _bake_waves() -> Array[ImageTexture]:
 	var frames: Array[ImageTexture] = []
-	var w := 24
-	var h := 18
+	var w := 40
+	var h := 24
 	for f in 6:
 		var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 		var phase := float(f) * TAU / 6.0
-		for y in h:
-			var ny := float(h - 1 - y) / float(h - 1)
-			for x in w:
-				var nx := float(x) / float(w - 1)
-				var crest := sin(nx * 4.5 - phase) * 0.18 + (1.0 - absf(nx - 0.55) * 1.7) * 0.75
+		for x in w:
+			var nx := float(x) / float(w - 1)
+			# Two crests so the front reads as a rolling wall of flame.
+			var crest := 0.35 + 0.42 * maxf(sin(nx * 5.2 - phase), 0.0) + 0.28 * (1.0 - absf(nx - 0.55) * 1.8)
+			var edge := minf(1.0, minf(nx, 1.0 - nx) * 6.0)
+			var height := (crest * 0.72 + 0.2) * edge
+			for y in h:
+				var ny := float(h - 1 - y) / float(h - 1)
 				var n := _hash(x * 19 + f * 5, y * 23 - f * 9)
-				var density := crest - ny * 0.85 + (n - 0.5) * 0.28
+				var density := height - ny * 0.82 + (n - 0.5) * 0.3
 				if density <= 0.05:
 					continue
-				var tone := _dither_tone(clampf(density * 1.05, 0.0, 1.0), x, y)
+				var core := ny < 0.34 and density > 0.42
+				var tone_v := clampf(density * 1.08 + (0.2 if core else 0.0), 0.0, 1.0)
+				var tone := _dither_tone(tone_v, x, y)
 				if tone >= 0:
 					img.set_pixel(x, y, RAMP[tone])
+		# A row of detached cinders jumping ahead of the crest.
+		for i in 4:
+			var cx2 := int(posmod(i * 9 + f * 2, w - 2)) + 1
+			var cy2 := int(maxf(0.0, 2.0 + sin(float(i) * 1.7 + phase) * 2.0))
+			img.set_pixel(cx2, cy2, RAMP[4] if i % 2 == 0 else RAMP[3])
 		frames.append(ImageTexture.create_from_image(img))
 	return frames
 

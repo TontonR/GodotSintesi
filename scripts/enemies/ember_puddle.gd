@@ -79,10 +79,14 @@ func _open_fire() -> void:
 		return
 	_fire = SpriteFusionFire.new()
 	host.add_child(_fire)
-	# Same treatment as the rain patch (T-0185): a 30 px box and `fire_size`
-	# 1.5, so the coals the shuttle leaves behind actually read.
-	var patch := Rect2(global_position.x - radius, global_position.y - 30.0, radius * 2.0, 32.0)
-	_fire.play(patch, lifetime, 1.5, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1)
+	# Same treatment as the rain patch (T-0185): a 38 px box and `fire_size`
+	# 1.6, so the coals actually read at the player's scale (T-0217).
+	var patch := Rect2(global_position.x - radius, global_position.y - 36.0, radius * 2.0, 38.0)
+	_fire.play(patch, lifetime, 1.6, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1)
+	# Ignition puff so the opening of the patch is never a silent pop.
+	var fx := get_tree().get_first_node_in_group("fx")
+	if fx != null and fx.has_method("_burst"):
+		fx.call("_burst", global_position + Vector2(0.0, -10.0), Color(1.0, 0.6, 0.2), 12, 120.0, 0.4, 1.2, 160.0, 3.0)
 
 
 ## Fades out and frees the node; also used when the parry cuts it short.
@@ -130,11 +134,38 @@ func _draw() -> void:
 	if not _vfx_enabled() or _opened:
 		return
 	var u := clampf(_time / maxf(telegraph_time, 0.01), 0.0, 1.0)
-	var pulse := 1.0 + 0.06 * sin(_time * 14.0)
-	draw_colored_polygon(_ellipse(radius * 0.9 * pulse, 7.0), Color(RUNE_FILL, RUNE_FILL.a + 0.12 * u))
-	var ring := _ellipse(radius * 0.95 * pulse, 7.5)
-	ring.append(ring[0])
-	draw_polyline(ring, Color(RUNE, 0.5 + 0.5 * u), 1.0 + 2.0 * u)
+	var pulse := 1.0 + 0.05 * sin(_time * 14.0)
+	var bright := 0.55 + 0.45 * u
+	var core := Color(1.0, 0.93, 0.55)
+	draw_colored_polygon(_ellipse(radius * 0.92 * pulse, 7.5), Color(RUNE_FILL, RUNE_FILL.a + 0.16 * u))
+	# Outer and inner ellipses with rotating spokes: the same seal language as
+	# the flame pillars, so the puddle never hides against the desert floor.
+	var outer := _ellipse(radius * pulse, 8.0)
+	outer.append(outer[0])
+	draw_polyline(outer, Color(RUNE, 0.55 + 0.45 * u), 1.5 + 1.5 * u)
+	var inner := _ellipse(radius * 0.56, 4.5)
+	inner.append(inner[0])
+	draw_polyline(inner, Color(core, 0.55 + 0.4 * bright), 1.0 + 1.0 * u)
+	var closing := _ellipse(radius * lerpf(1.7, 1.0, u), lerpf(13.0, 8.0, u))
+	closing.append(closing[0])
+	draw_polyline(closing, Color(RUNE, 0.3 + 0.4 * u), 1.0)
+	for i in 8:
+		var a := TAU * float(i) / 8.0 + _time * 1.2
+		var p0 := Vector2(cos(a) * radius * 0.62, sin(a) * 4.9)
+		var p1 := Vector2(cos(a) * radius * 0.9, sin(a) * 7.2)
+		if i % 2 == 0:
+			draw_line(p0, p1, Color(RUNE, 0.5 + 0.4 * u), 2.0)
+		else:
+			draw_rect(Rect2(roundf(p1.x / 2.0) * 2.0 - 1.0, roundf(p1.y / 2.0) * 2.0 - 1.0, 2.0, 2.0), Color(core, 0.55 + 0.4 * u))
+	# Rising sparks around the marked spot.
+	for i in 7:
+		var phase := fmod(float(i) * 0.17 + _time * 1.3, 1.0)
+		var sx := sin(float(i) * 2.1 + _time * 2.6) * radius * 0.8
+		var sy := -phase * 42.0
+		var a2 := (1.0 - phase) * (0.45 + 0.45 * u)
+		if a2 <= 0.08:
+			continue
+		draw_rect(Rect2(roundf(sx / 2.0) * 2.0 - 1.0, roundf(sy / 2.0) * 2.0 - 1.0, 2.0, 2.0), Color(RUNE if i % 3 else core, a2))
 
 
 func _vfx_enabled() -> bool:

@@ -407,7 +407,7 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   to) and form chains every second between nearby charges (T-0207). Full rules in
   [`docs/passives.md`](passives.md).
 
-## Wizard of the Embers (desert variant, 2026-12-12, T-0163)
+## Wizard of the Embers (desert variant, 2026-12-12, T-0163; kit rebuilt T-0217)
 
 - **Who**: `scenes/enemies/fire_wizard.tscn` / `scripts/enemies/fire_wizard.gd`
   (`fire_wizard`), inheriting `bad_faith_wizard`. A **Desert** castle picks it in
@@ -418,18 +418,37 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   **no 75 % damage cut**.
 - **Orange robe**: `storm_robe.gdshader` with the destination window moved to `0.02–0.09`.
   Blood (0.95, 0.45, 0.2).
-- **Fire column**: the shared `dark_fire_column.tscn` with `fire_mode = true`
-  (`dark_fire_column.gd` swaps its magenta ramp for `FIRE`). Warning 0.8 s, **16** eruption
-  plus **2** per tick; in phase 2 the warning drops to 0.65 s and a **second column** lands
-  `90 px` to the player's right. `Cast.FIRE` is this cast, never the dark one.
-- **Ember orb** (`ember_orb.gd/.tscn`, `Cast.BURST`): 160 px/s, **8** direct damage, and
-  where it lands leaves an `ember_puddle.gd` patch (0.6 s rune, 2.2 s of coals, **1** per
-  0.45 s tick). Guard, parry and player hits destroy the orb with no coals.
+- **Cast rotation** (`_pick_cast`, T-0217): `FireCast.FIREBALLS`, `WAVE`, `PILLARS` and
+  `REPEL`. Wave cooldown 5 s, pillars 6.5 s, `attack_cooldown` 2 s. The old shared fire
+  column is no longer cast; `fire_wall.gd`, `ember_rain.gd` and `fire_columns.gd` stay in
+  the repo as the earlier T-0173/T-0185 kit but are not used by this wizard.
+- **Ember orb fan** (`Cast.BURST` + `_shoot_burst`, `ember_orb.gd/.tscn`): 3 orbs over 32°
+  at 260 px/s, **14** direct damage. The orb draws a 13-row flickering fire body with
+  halo, ember trail and a dotted aim guide. Where it lands it leaves an `ember_puddle.gd`
+  patch **snapped to the floor** (`_ground_y_at`, T-0217: it used to keep the impact height
+  and could float at chest level): 0.6 s seal telegraph (double ellipse, spokes, closing
+  ring, rising embers), 2.2 s of coals (38 px `SpriteFusionFire` patch) for **1** damage
+  per 0.45 s tick. Guard, parry and player hits destroy the orb with no coals.
+- **Flame wave** (`Cast.WAVE`, `flame_wave.gd`): 0.55 s telegraph draws a charred lane
+  with ember ticks, a start rune and chevrons; then a layered wall of fire (two pre-baked
+  `SpriteFusionFireFx` sprites + floor glow, scorch trail and sparks) sweeps up to 440 px
+  at 300 px/s. **18** damage, once per wave; jumping clears it (`HIT_HEIGHT` 24).
+- **Flame pillars** (`Cast.PILLARS`, `flame_pillars.gd`): 3 sites at −110 / 0 / +110 px
+  around the player, clamped to the hall. 0.95 s telegraph with a full floor seal (double
+  ring, spokes, closing ring, diamond), embers and a dithered heat column; then a 0.7 s
+  eruption of tall double-layer flame columns with ground flash, shock ring, sparks, shake
+  and a fading scorch. **22** damage, one hit per site, footprint check at eruption (no
+  physics flush error).
+- **Bursts** (`_spawn_ember_burst`): short `SpriteFusionFire` patch plus FX particles on
+  attack, repel, phase break and death; the `embers.ts` aura follows the body.
+- **Arena ambient** (`dungeon_generator.gd::_spawn_arena_embers`): sparks and cinders only;
+  the floating `heat` strip is off from T-0217 because its dithered band read as a dashed
+  artifact line above the sandstone floor.
 - **Damage is direct; there is no burn status on the player** (design option B in the
-  ticket): fire is the column and the coals, not a DoT state.
-- **Quality**: follows **Graphics quality** (High draws the fire, frost and void kits,
-  Low hides them; T-0190; the old **Elemental boss effects** switch is gone), never the
-  damage.
+  ticket).
+- **Quality**: follows **Graphics quality** (High draws the aura/bursts and the other
+  elemental kits; Low hides those particles; the wave/pillar hazards keep their sprites so
+  the attacks stay readable), never the damage.
 
 ## Wizard of the Frost (snow variant, 2026-12-12, T-0164)
 
@@ -483,13 +502,14 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   `elemental_vfx_enabled()` only where they draw; gameplay is unchanged.
 - **Quality**: drawn only in High graphics quality (T-0190).
 
-## Wizard of the Void (cemetery variant, 2026-12-12, T-0165)
+## Wizard of the Void (cemetery variant, 2026-12-12, T-0165; polished T-0216)
 
 - **Who**: `scenes/enemies/void_wizard.tscn` / `scripts/enemies/void_wizard.gd`
   (`void_wizard`), inheriting `bad_faith_wizard`. A **Cemetery** castle picks it; it is the
   canonical purple kit (robe untouched, violet blood).
-- **Summons kept**: the two dark knights and the **75 % damage cut** while they stand, as in
-  the base wizard; the cemetery is the biome of the dead.
+- **Summons**: two void **ghosts** (`ghost.tscn`) instead of knights, one per side from an
+  invocation portal, scale 0.75, **35 HP**, **4** base attack, `summon_tint`; the **75 %
+  damage cut** while any summon lives and the second wave at 50 % are kept.
 - **Black hole** (`Cast.BLACKHOLE`, recovered from Jorge's kit): `wizard_black_hole.gd/.tscn`,
   the Sprite Fusion hole recoloured violet. It sits in the **middle of the arena** (midpoint
   between the two doors, grounded), pulls with `Player.pull_x`/`pull_y`, lives 4.6 s with a
@@ -497,10 +517,19 @@ again, together with the skeleton. To remove one, delete its scene from that bio
   **vanishes** while it lives and **respawns out of the explosion**, at the hole's spot (or
   on the safety net). It only opens **below 50 % health** and once every 14 s
   (`black_hole_chance` 0.3 per roll) — the base `_pick_cast()` does all the gating.
-- **Dark fire column** (`Cast.FIRE`): kept exactly as the base wizard's, so the kit keeps
-  Jorge's full rotation; the old static rune (`black_hole.gd`) is gone.
-- **Bolt fan**: 2 bolts over 30° instead of 3, paying for the hole. Repel nova kept.
-- **Quality**: drawn only in High graphics quality (T-0190).
+- **Holy light smite** (`Cast.FIRE` -> `_spawn_fire_column`, `SpriteFusionHolyLight`,
+  T-0216): replaces the dark fire column with a violet void-palette smite on the player's
+  spot. Telegraph `fire_telegraph` seconds (double floor seal, closing ticks, spokes,
+  diamond, dark-edged dithered guide column and rising motes), then a 0.45 s pixel beam
+  with a white core, dithered violet ramps, expanding shock ring, floor spikes, sparks and
+  a fading scorch. **24** damage in a 34 px radius (120 px vertical tolerance), blockable
+  with `take_damage_from`; in Low graphics quality the telegraph still draws and damage
+  lands, only the beam/strike drawing is skipped.
+- **Bolt fan**: 2 bolts over 30° instead of 3, paying for the hole. Repel nova kept
+  (violet tell).
+- **Quality**: strike/telegraph draw with `elemental_vfx_enabled`; damage and timing never
+  depend on it. Known cosmetic gap: the hole's soft glow discs bleed below the floor line
+  (see `docs/boss-fx-audit.md`).
 
 ## Debug training dummy (2026-11-19)
 

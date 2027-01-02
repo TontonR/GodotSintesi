@@ -1,14 +1,15 @@
 class_name fire_wizard
 extends basic_wizard
 ## Fire variant of the Bad Faith Wizard, *Wizard of the Embers* (T-0217):
-## rebuilt from scratch with lightweight, grounded fire attacks (60+ FPS, no
-## floating SpriteFusionFire grids):
+## rebuilt from scratch with lightweight, grounded fire attacks (60+ FPS).
+## Visual audit T-0217b raised every attack to ice/electric/poison quality:
 ##
-##   * Fireball fan: 3 bright orange-red fireballs aimed at the player.
-##   * Flame wave: a low, grounded wave of fire sweeping across the arena floor
-##     (dodge by jumping over it).
-##   * Flame pillars: 3 telegraphed ground runes that erupt into tall fire
-##     pillars anchored to the floor, leaving safe gaps between them.
+##   * Fireball fan: 3 rolling ember orbs with halos, trails and aim guides;
+##     the coals always land on the floor (never at chest height).
+##   * Flame wave: a burning lane + start rune telegraph, then a layered wall of
+##     fire sweeps the arena floor (dodge by jumping over it).
+##   * Flame pillars: 3 bright ground seals with embers and a heat column that
+##     erupt into tall layered fire pillars anchored to the floor.
 ##   * Solar repel: close-range knockback nova + phase-2 flare below 50 % HP.
 
 const FIRE_TELL := Color(1.0, 0.55, 0.15)
@@ -17,6 +18,8 @@ const FIRE_MID := Color(1.0, 0.42, 0.08)
 const FIRE_DARK := Color(0.65, 0.1, 0.02)
 
 const EMBER_ORB_SCENE := preload("res://scenes/enemies/ember_orb.tscn")
+const FLAME_WAVE_SCRIPT := preload("res://scripts/enemies/flame_wave.gd")
+const FLAME_PILLARS_SCRIPT := preload("res://scripts/enemies/flame_pillars.gd")
 
 enum FireCast { FIREBALLS, WAVE, PILLARS, REPEL }
 
@@ -115,6 +118,7 @@ func _on_death() -> void:
 # ---------------------------------------------------------------------------
 
 ## Sweeping low flame wave anchored to the arena floor; dodge by jumping.
+## A burning lane telegraphs the run before the wall of fire starts moving.
 func _cast_flame_wave() -> void:
 	if not is_instance_valid(_player):
 		return
@@ -124,43 +128,21 @@ func _cast_flame_wave() -> void:
 	var dir := signf(_player.global_position.x - global_position.x)
 	if is_zero_approx(dir):
 		dir = 1.0
-	var start_x := global_position.x + dir * 24.0
+	var start_x := global_position.x + dir * 28.0
+	var travel := 440.0
+	var end_x := start_x + dir * travel
+	var dungeon := get_tree().get_first_node_in_group("dungeon")
+	if dungeon and dungeon.has_method("clamp_x_to_hall"):
+		start_x = float(dungeon.call("clamp_x_to_hall", start_x, 34.0))
+		end_x = float(dungeon.call("clamp_x_to_hall", end_x, 34.0))
 	var ground_y := _ground_y_at(start_x)
 	if is_nan(ground_y):
 		ground_y = global_position.y
-
-	var wave := Area2D.new()
-	wave.collision_layer = 0
-	wave.collision_mask = 2
-	wave.global_position = Vector2(start_x, ground_y)
-
-	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(28.0, 26.0)
-	shape.shape = rect
-	shape.position = Vector2(0.0, -13.0)
-	wave.add_child(shape)
-
-	var anim := _make_fire_sprite(SpriteFusionFireFx.wave_frames(), 12.0, dir < 0.0)
-	wave.add_child(anim)
-
+	var wave := FLAME_WAVE_SCRIPT.new() as Node2D
+	if wave == null:
+		return
+	wave.call("setup", self, start_x, end_x, ground_y, 18, 0.55, 300.0)
 	parent.add_child(wave)
-
-	var hit_done := false
-	wave.body_entered.connect(func(body: Node2D) -> void:
-		if hit_done or not body.is_in_group("player"):
-			return
-		hit_done = true
-		if body.has_method("take_damage_from"):
-			body.take_damage_from(18, wave.global_position, 140.0, 0.15, 0.0, self)
-		elif body.has_method("take_damage"):
-			body.take_damage(18)
-	)
-
-	var travel := dir * 360.0
-	var tween := wave.create_tween()
-	tween.tween_property(wave, "global_position:x", start_x + travel, 1.35)
-	tween.tween_callback(wave.queue_free)
 
 
 ## Spawns 3 telegraphed flame pillars directly on the arena floor with safe gaps.
@@ -172,67 +154,20 @@ func _cast_flame_pillars() -> void:
 		return
 	var dungeon := get_tree().get_first_node_in_group("dungeon")
 	var base_x := _player.global_position.x
+	var sites: Array[Vector2] = []
 	for offset_x: float in [-110.0, 0.0, 110.0]:
 		var x: float = base_x + offset_x
 		if dungeon and dungeon.has_method("clamp_x_to_hall"):
-			x = float(dungeon.call("clamp_x_to_hall", x, 28.0))
+			x = float(dungeon.call("clamp_x_to_hall", x, 30.0))
 		var y := _ground_y_at(x)
 		if is_nan(y):
 			y = _player.global_position.y
-		_spawn_single_pillar(parent, Vector2(x, y))
-
-
-func _spawn_single_pillar(parent: Node, ground_pos: Vector2) -> void:
-	var pillar := Area2D.new()
-	pillar.collision_layer = 0
-	pillar.collision_mask = 2
-	pillar.global_position = ground_pos
-
-	var rune := Polygon2D.new()
-	rune.polygon = PackedVector2Array([
-		Vector2(-18, -3), Vector2(18, -3), Vector2(18, 1), Vector2(-18, 1)
-	])
-	rune.color = Color(FIRE_TELL.r, FIRE_TELL.g, FIRE_TELL.b, 0.75)
-	pillar.add_child(rune)
-
-	var flame := _make_fire_sprite(SpriteFusionFireFx.pillar_frames(), 14.0, false)
-	flame.visible = false
-	pillar.add_child(flame)
-
-	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(28.0, 96.0)
-	shape.shape = rect
-	shape.position = Vector2(0.0, -48.0)
-	shape.disabled = true
-	pillar.add_child(shape)
-
-	parent.add_child(pillar)
-
-	var tween := pillar.create_tween()
-	tween.tween_property(rune, "color:a", 0.25, 0.25)
-	tween.tween_property(rune, "color:a", 0.95, 0.25)
-	tween.tween_property(rune, "color:a", 0.35, 0.25)
-	tween.tween_callback(func() -> void:
-		if not is_instance_valid(pillar):
-			return
-		rune.visible = false
-		flame.visible = true
-		shape.disabled = false
-		_spawn_ember_burst(ground_pos + Vector2(0.0, -24.0), 14, 95.0)
-		_shake(1.6, 0.12)
-		for body in pillar.get_overlapping_bodies():
-			if body.is_in_group("player"):
-				if body.has_method("take_damage_from"):
-					body.take_damage_from(22, ground_pos, 90.0, 0.15, 0.0, self)
-				elif body.has_method("take_damage"):
-					body.take_damage(22)
-	)
-	tween.tween_interval(0.55)
-	tween.tween_callback(func() -> void:
-		if is_instance_valid(pillar):
-			pillar.queue_free()
-	)
+		sites.append(Vector2(x, y))
+	var pillars := FLAME_PILLARS_SCRIPT.new() as Node2D
+	if pillars == null:
+		return
+	pillars.call("setup", self, sites, 22, 0.95, 0.7, 26.0)
+	parent.add_child(pillars)
 
 
 # ---------------------------------------------------------------------------
@@ -270,23 +205,16 @@ func _spawn_ember_burst(at: Vector2, amount: int, speed: float) -> void:
 	var fx := _fx()
 	if fx != null and fx.has_method("_burst"):
 		fx.call("_burst", at, FIRE_MID, amount, speed, 0.45, 1.3, 180.0, 3.0)
-
-
-func _make_fire_sprite(frames: Array[ImageTexture], fps: float, flip_h: bool) -> AnimatedSprite2D:
-	var sf := SpriteFrames.new()
-	sf.set_animation_speed(&"default", fps)
-	sf.set_animation_loop(&"default", true)
-	for tex in frames:
-		sf.add_frame(&"default", tex)
-	var sprite_node := AnimatedSprite2D.new()
-	sprite_node.sprite_frames = sf
-	sprite_node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite_node.scale = Vector2(2.0, 2.0)
-	sprite_node.flip_h = flip_h
-	if not frames.is_empty():
-		sprite_node.position = Vector2(0.0, -float(frames[0].get_height()))
-	sprite_node.play(&"default")
-	return sprite_node
+	# A short Sprite Fusion fire patch gives the burst a visible body instead of
+	# only loose sparks (phase break, repel, cast flash, death).
+	var host := get_parent()
+	if host == null:
+		return
+	var patch_size := clampf(float(amount) / 26.0, 0.55, 1.25)
+	var half := 9.0 * patch_size
+	var fire := SpriteFusionFire.new()
+	host.add_child(fire)
+	fire.play(Rect2(at.x - half, at.y - half, half * 2.0, half * 2.0), 0.3, 0.9 * patch_size, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1)
 
 
 func _pixel_tex() -> ImageTexture:
