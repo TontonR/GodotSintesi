@@ -56,6 +56,12 @@ var _smoke_col := Color(0.408, 0.239, 0.206)
 var _rng := RandomNumberGenerator.new()
 var _box := Rect2()
 var _follow: Node2D = null
+## Actor mode (original `fire.ts` silhouette variant): the box is read from
+## the target's current sprite frame and the canvas follows the target.
+var _actor: Node2D = null
+var _actor_mode := false
+var _lean := 0.0
+var _lean_target := 0.0
 var _canvas_rect := Rect2()
 var _origin := Vector2.ZERO
 var _canvas_size := Vector2i.ZERO
@@ -84,6 +90,25 @@ func _ready() -> void:
 ## `duration` is how long it burns before dying down over ~1.2 s. `ramp` is the
 ## 9-tone fire palette (FIRE_RAMP by default).
 func play(box: Rect2, burn_time: float = 0.6, fire_size: float = 1.0, ramp: Array = FIRE_RAMP, seed: int = 1, follow: Node2D = null) -> void:
+	_actor = null
+	_actor_mode = false
+	_start(box, burn_time, fire_size, ramp, seed, follow)
+
+
+## Burns the target's own silhouette, like the original recipe's `actor`
+## option: heat pixels on the body, flame tongues rising from the top edge,
+## licks, embers and smoke. The canvas is actor-local and follows the target,
+## so the fire never gets left behind when the player moves or jumps.
+func play_on_actor(actor: Node2D, burn_time: float = 1.2, fire_size: float = 1.0, ramp: Array = FIRE_RAMP, seed: int = 1) -> void:
+	_actor = actor
+	_actor_mode = true
+	top_level = true
+	z_as_relative = false
+	_start(Rect2(-12.0, -27.0, 24.0, 54.0), burn_time, fire_size, ramp, seed, null)
+	_place_at_follow()
+
+
+func _start(box: Rect2, burn_time: float, fire_size: float, ramp: Array, seed: int, follow: Node2D) -> void:
 	_box = box
 	_follow = follow
 	duration = burn_time
@@ -124,8 +149,17 @@ func stop() -> void:
 		_stop_at = _time
 
 
+## Stops following a moving parent; the fire stays where it is and fades.
+func release_follow() -> void:
+	_follow = null
+
+
 func _place_at_follow() -> void:
-	var base := _follow.global_position if (_follow != null and is_instance_valid(_follow)) else Vector2.ZERO
+	var base := Vector2.ZERO
+	if _actor_mode and _actor != null and is_instance_valid(_actor):
+		base = _actor.global_position
+	elif _follow != null and is_instance_valid(_follow):
+		base = _follow.global_position
 	global_position = base + _origin
 
 
@@ -137,9 +171,16 @@ func _process(delta: float) -> void:
 			queue_free()
 			return
 		_place_at_follow()
+	if _actor_mode:
+		if _actor == null or not is_instance_valid(_actor):
+			queue_free()
+			return
 	_time += delta
 	_read()
 	_place_tongues()
+	if _actor_mode:
+		_lean = lerpf(_lean, _lean_target, 1.0 - exp(-delta * 7.0))
+		_place_at_follow()
 	_lv = _smooth(0.0, 0.3, _time) * clampf(1.0 - (_time - _stop_at) / 1.2, 0.0, 1.0)
 	_shed(delta)
 	if not _bx.is_empty() and _rng.randf() < 0.7 * _lv:
@@ -156,6 +197,9 @@ func _process(delta: float) -> void:
 
 
 func _read() -> void:
+	if _actor_mode:
+		_read_actor()
+		return
 	_bx.clear()
 	_by.clear()
 	var x0 := floorf(_box.position.x)
@@ -170,6 +214,126 @@ func _read() -> void:
 			_by.append(int(py))
 			px += 1.0
 		py += 1.0
+
+
+func _read_actor() -> void:
+	_bx.clear()
+	_by.clear()
+	_lean_target = 0.0
+	if _actor is CharacterBody2D:
+		_lean_target = clampf(-(_actor as CharacterBody2D).velocity.x / 520.0, -1.3, 1.3)
+	var rect := Rect2(-12.0, -27.0, 24.0, 54.0)
+	var mask := PackedByteArray()
+	var sil := _actor_silhouette()
+	if not sil.is_empty():
+		rect = sil["rect"]
+		mask = sil["mask"]
+	var x0 := floorf(rect.position.x)
+	var y0 := floorf(rect.position.y)
+	var w := int(floorf(rect.size.x))
+	var h := int(floorf(rect.size.y))
+	if mask.size() == w * h and w > 0 and h > 0:
+		for y in h:
+			for x in w:
+				if mask[y * w + x] != 0:
+					_bx.append(x0 + float(x))
+					_by.append(y0 + float(y))
+	else:
+		var px := x0
+		while px < x0 + rect.size.x:
+			var py := y0
+			while py < y0 + rect.size.y:
+				_bx.append(px)
+				_by.append(py)
+				py += 1.0
+			px += 1.0
+	if _bx.is_empty():
+		return
+	var min_x := float(_bx[0])
+	var max_x := min_x
+	var min_y := float(_by[0])
+	var max_y := min_y
+	for i in _bx.size():
+		min_x = minf(min_x, float(_bx[i]))
+		max_x = maxf(max_x, float(_bx[i]))
+		min_y = minf(min_y, float(_by[i]))
+		max_y = maxf(max_y, float(_by[i]))
+	_box = Rect2(min_x, min_y, max_x - min_x + 1.0, max_y - min_y + 1.0)
+
+
+## Mask of the actor's current sprite frame in actor-local pixels (1 = opaque).
+func _actor_silhouette() -> Dictionary:
+	if _actor == null or not is_instance_valid(_actor):
+		return {}
+	var sprite := _actor.get_node_or_null("SpritePivot/AnimatedSprite2D") as AnimatedSprite2D
+	if sprite == null or sprite.sprite_frames == null:
+		return {}
+	if not sprite.sprite_frames.has_animation(sprite.animation):
+		return {}
+	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if tex == null:
+		return {}
+	var img: Image = null
+	var region := Rect2i(Vector2i.ZERO, Vector2i(tex.get_size()))
+	var atlas := tex as AtlasTexture
+	if atlas != null:
+		if atlas.atlas == null:
+			return {}
+		img = atlas.atlas.get_image()
+		region = Rect2i(atlas.region)
+	else:
+		img = tex.get_image()
+	if img == null:
+		return {}
+	if img.is_compressed():
+		img.decompress()
+	var frame_size := Vector2(region.size)
+	var local_rect := Rect2(-frame_size * 0.5, frame_size) if sprite.centered else Rect2(Vector2.ZERO, frame_size)
+	var xf := _actor.global_transform.affine_inverse() * sprite.global_transform
+	var c0 := xf * local_rect.position
+	var c1 := xf * (local_rect.position + local_rect.size)
+	var wx0 := floori(minf(c0.x, c1.x))
+	var wy0 := floori(minf(c0.y, c1.y))
+	var w := ceili(maxf(c0.x, c1.x)) - wx0
+	var h := ceili(maxf(c0.y, c1.y)) - wy0
+	if w <= 0 or h <= 0 or w > 256 or h > 256:
+		return {}
+	var inv := xf.affine_inverse()
+	var mask := PackedByteArray()
+	mask.resize(w * h)
+	var min_x := w
+	var min_y := h
+	var max_x := -1
+	var max_y := -1
+	var rx := int(region.position.x)
+	var ry := int(region.position.y)
+	var rex := rx + int(region.size.x)
+	var rey := ry + int(region.size.y)
+	for y in h:
+		for x in w:
+			var local := inv * Vector2(float(wx0 + x) + 0.5, float(wy0 + y) + 0.5)
+			var texel := Vector2(float(rx), float(ry)) + local + frame_size * 0.5
+			var ix := int(floor(texel.x))
+			var iy := int(floor(texel.y))
+			if ix < rx or iy < ry or ix >= rex or iy >= rey:
+				continue
+			if img.get_pixel(ix, iy).a < 0.35:
+				continue
+			mask[y * w + x] = 1
+			min_x = mini(min_x, x)
+			max_x = maxi(max_x, x)
+			min_y = mini(min_y, y)
+			max_y = maxi(max_y, y)
+	if max_x < 0:
+		return {}
+	var tw := max_x - min_x + 1
+	var th := max_y - min_y + 1
+	var trimmed := PackedByteArray()
+	trimmed.resize(tw * th)
+	for y in th:
+		for x in tw:
+			trimmed[y * tw + x] = mask[(y + min_y) * w + x + min_x]
+	return {"rect": Rect2(wx0 + min_x, wy0 + min_y, tw, th), "mask": trimmed}
 
 
 func _place_tongues() -> void:
@@ -312,8 +476,8 @@ func _draw_flames() -> void:
 		var m := 37 + i
 		if h < 1.0:
 			continue
-		var sx := _noise(_time * 2.2 + float(m), float(m + 40)) * 2.0 * size - clampf(dx * 0.25, -2.0, 2.0)
-		_tongue(fx + dx, fy + dy + 1.0, h, w * _s_sqrt * (1.0 - 0.25 * absf(0.0)) * 1.0, sx, _time, float(m * 13))
+		var sx := _noise(_time * 2.2 + float(m), float(m + 40)) * 2.0 * size + _lean * h * 0.9 - clampf(dx * 0.25, -2.0, 2.0)
+		_tongue(fx + dx, fy + dy + 1.0, h, w * _s_sqrt * (1.0 - 0.25 * absf(_lean)), sx, _time, float(m * 13))
 	for l in _licks:
 		var k: float = float(l["life"]) / float(l["max"])
 		var r: float = float(l["s"]) * (0.4 + 0.6 * k)

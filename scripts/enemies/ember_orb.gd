@@ -71,10 +71,14 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if _spent or body == _shooter or not body.is_in_group("player"):
 		return
+	var applied := false
 	if body.has_method("take_damage_from"):
-		body.call("take_damage_from", damage, global_position, 0.0, 0.0, 0.0, self)
+		applied = bool(body.call("take_damage_from", damage, global_position, 0.0, 0.0, 0.0, self))
 	elif body.has_method("take_damage"):
 		body.call("take_damage", damage)
+		applied = true
+	if applied and body.has_method("show_burn_fx"):
+		body.call("show_burn_fx", 1.1)
 	# Deferred: adding a monitoring puddle inside a physics callback triggers
 	# "Can't change this state while flushing queries" (T-0217 audit).
 	call_deferred("land")

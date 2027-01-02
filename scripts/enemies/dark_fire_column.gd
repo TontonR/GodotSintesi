@@ -299,10 +299,14 @@ func _damage_player(amount: int, lock: float) -> void:
 	# `self` is the attacker (same convention as `demon_fire`): the parry
 	# notice then points straight back at this zone. The origin stays the
 	# wizard so `is_attack_from_front` still reads a real direction.
+	var applied := false
 	if _player.has_method("take_damage_from"):
-		_player.take_damage_from(amount, origin, 0.0, lock, 0.0, self)
+		applied = bool(_player.take_damage_from(amount, origin, 0.0, lock, 0.0, self))
 	elif _player.has_method("take_damage"):
 		_player.take_damage(amount)
+		applied = true
+	if applied and _player.has_method("show_burn_fx"):
+		_player.call("show_burn_fx", 1.4)
 
 
 func _fx() -> Node:

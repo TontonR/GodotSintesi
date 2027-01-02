@@ -45,6 +45,9 @@ var _poison_dps: float = 0.0
 var _poison_timer: float = 0.0
 var _poison_tick: float = 0.0
 var _poison_aura: PoisonAura
+## Burning visual when hit by a fire attack (Sprite Fusion `fire` on the
+## player silhouette). Visual only: fire ticks stay direct damage.
+var _burn_fx: SpriteFusionFire
 var _poison_label: Label
 
 # Sprite offset when stepping up: the body jumps up, the drawing does not.
@@ -1763,6 +1766,25 @@ func has_poison() -> bool:
 
 func poison_dps_now() -> float:
 	return _poison_dps
+
+
+## Shows the player on fire for `seconds`, using the Sprite Fusion `fire`
+## recipe driven by the player's own silhouette (heat pixels on the body,
+## tongues from head and shoulders, licks, embers and smoke). Calling it again
+## restarts the effect. Visual only; damage and states are unchanged.
+func show_burn_fx(seconds: float = 1.2) -> void:
+	if _is_dead:
+		return
+	var fx := _fx()
+	if fx != null and fx.has_method("elemental_vfx_enabled") and not bool(fx.call("elemental_vfx_enabled")):
+		return
+	if _burn_fx != null and is_instance_valid(_burn_fx):
+		_burn_fx.stop()
+	var burn := SpriteFusionFire.new()
+	burn.name = "BurnFx"
+	add_child(burn)
+	burn.play_on_actor(self, maxf(seconds, 0.2), 1.15, SpriteFusionFire.FIRE_RAMP, randi() % 9973 + 1)
+	_burn_fx = burn
 
 
 ## Green pool at the feet and the aura over the body, if the VFX are on.
