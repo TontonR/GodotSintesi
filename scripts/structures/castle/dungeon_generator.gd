@@ -844,7 +844,10 @@ func _spawn_arena_embers(arena_width: int, col: int, floor_y: float) -> void:
 	var left := float(col) * TILE_SIZE
 	var width := float(arena_width) * TILE_SIZE
 	var density := 0.45 * GameSettings.get_instance().particle_scale()
-	embers.play(Rect2(left + 16.0, floor_y - 84.0, width - 32.0, 84.0), maxf(density, 0.12), 7)
+	# No heat strip: its dithered band floats above the floor line and reads as
+	# a dashed artifact line across the sandstone (found in the T-0217 audit).
+	# The rising sparks and cinders stay.
+	embers.play(Rect2(left + 16.0, floor_y - 84.0, width - 32.0, 84.0), maxf(density, 0.12), 7, null, false)
 
 
 ## The arena portal is unlocked by the boss death. It returns to the world for

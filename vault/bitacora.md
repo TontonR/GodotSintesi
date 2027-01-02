@@ -2767,3 +2767,10 @@ Toca `scripts/world/fireflies.gd`, `docs/{fx,world}.md` y vault. Rama `feat/cesp
 - Añadida `UILayer/CycleBar` con `DayNightCycle.cycle_progress()`/`in_night_half()` y variaciones de tema dorada/azul; el jugador, el arbusto y el 0 m pasan a la columna 42 para que la salida automática corra en llano sin tocar la generación.
 - Ficheros: `scripts/game.gd`, `scripts/world/day_night.gd`, `scripts/world_generator.gd`, `scripts/world/world_decor.gd`, `resources/ui/game_theme.tres`, `scenes/main_menu.tscn`, `scripts/ui/main_menu.gd`, `tools/ui_probe.gd`, docs y vault. Rama `feat/hud-ciclo-spawn`.
 - Comprobado con Godot 4.7.2 (probe y capturas).
+
+## 2027-01-02 · `buffy` · Auditoría visual de los bosses de vacío y fuego (T-0216, T-0217)
+
+- Investigación con capturas reales de los 5 bosses con `tools/boss_shot.gd` (Godot 4.7.2, 1920×1080) y comparación contra hielo/electricidad/veneno; resumen en `docs/boss-audit/` (antes/después) y `docs/boss-fx-audit.md`.
+- **Fuego** (`feat/bosses-void-fire-audit`): `flame_wave.gd` y `flame_pillars.gd` nuevos con telegrafía clara y sprites en capas; `ember_orb.gd` (halo/estela/guía, charco al suelo y `land()` diferido), `ember_puddle.gd` (sello y parche de 38 px), `fire_wizard.gd` (ráfagas con parche de fuego), `spritefusion_fire_fx.gd` (frames más grandes), `dungeon_generator.gd` (fuera la tira `heat` de la arena).
+- **Vacío**: `spritefusion_holy_light.gd` reescrito (sello/columna guía visibles; haz pixel-art con dither, anillo, púas, chispas y quemadura), sin tocar `void_wizard.gd` ni `wizard_black_hole.gd` (tienen WIP ajeno sin commitear en la carpeta principal; el brillo del agujero por debajo del suelo queda pendiente).
+- Verificado con capturas `firefinal_*` y `voidv_*` y logs sin errores de script; sin F5 manual. Docs `enemies.md`, `fx.md`, `boss-fx-audit.md`; tickets movidos a `resueltos/`, roadmap/changelog/estado al día. Worktree `.worktree-boss-audit`, rama `feat/bosses-void-fire-audit`.

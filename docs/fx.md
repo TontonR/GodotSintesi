@@ -747,3 +747,26 @@ _2026-11-05 · 2026-11-10 · 2026-11-19 · 2026-12-03 · 2026-12-04_
   `connect_chain()` enlaza las cargas con `play_chain()` y empieza el aviso normal
   (`chain_telegraph` 0.7 s); luego descarga spots y arcos con `chain_damage` 9. Cargas a
   menos de 12 px comparten punto. Sin F5.
+
+## Auditoría visual de jefes: vacío y fuego (2027-01-02, T-0216 / T-0217)
+
+- **Vacío, holy light** (`scripts/fx/spritefusion_holy_light.gd`, `SpriteFusionHolyLight`):
+  reescrito sobre rejilla de 2 px y dither Bayer. Aviso: doble sello en el suelo con
+  aros de borde oscuro, radios, anillo de cierre, rombo, columna guía punteada con
+  bordes oscuros/núcleo claro y motas ascendentes. Golpe (0.45 s): haz de píxeles
+  violeta con núcleo blanco, vetas y bordes irregulares, destello y anillo de choque,
+  púas radiales, chispas y quemadura que se apaga. Mismos tiempos, callback y reserva
+  de calidad baja (solo se dibuja el aviso).
+- **Fuego, ola** (`scripts/enemies/flame_wave.gd`): aviso de carril quemado + sello +
+  chevrones (0.55 s) y muro en dos capas `SpriteFusionFireFx` con brillo, rastro y
+  chispas; 300 px/s, 18 de daño, un golpe, se salta.
+- **Fuego, columnas** (`scripts/enemies/flame_pillars.gd`): sello completo + brasas +
+  columna de calor (0.95 s), erupción de columnas en dos capas con anillo, chispas y
+  quemadura (0.7 s); golpe por huella en `_process`, sin error de física al eruptar.
+- **Fuego, orbes y charco** (`ember_orb.gd`, `ember_puddle.gd`): orbe con halo,
+  estela y guía; el charco aterriza siempre en el suelo (`_ground_y_at`) y su sello
+  es doble elipse con radios y chispas; parche de fuego 38 px @ 1.6.
+- **Arena** (`dungeon_generator.gd`): `_spawn_arena_embers` con `show_heat = false`
+  (fuera la línea punteada que flotaba sobre la arena); se quedan ascuas y chispas.
+- Capturas antes/después en `docs/boss-audit/` y detalle en `docs/boss-fx-audit.md`;
+  sin F5 manual de la pelea completa.

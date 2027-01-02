@@ -2,6 +2,13 @@
 
 _Append-only: se añade arriba lo nuevo, no se reescribe lo viejo._
 
+## 2027-01-02 - Auditoría visual de los bosses de vacío y fuego (T-0216, T-0217)
+
+- Investigación con capturas reales de los 5 bosses (`tools/boss_shot.gd`, Godot 4.7.2, 1920×1080) comparando vacío y fuego con hielo/electricidad/veneno; selección antes/después en `docs/boss-audit/` y análisis en `docs/boss-fx-audit.md`.
+- **Fuego**: nuevos `flame_wave.gd` (carril+sello+chevrones y muro en dos capas a 300 px/s) y `flame_pillars.gd` (sello completo con columna de calor, columnas altas en dos capas, golpe por huella sin error de física); `ember_orb.gd` con halo/estela/guía y charco siempre en el suelo; `ember_puddle.gd` con sello reforzado y parche de 38 px; ráfagas con parche de `SpriteFusionFire`; fuera la tira `heat` de la arena (línea punteada flotante). Balance y tiempos de daño mantenidos.
+- **Vacío**: `SpriteFusionHolyLight` reescrito al estilo pixel-art (sello y columna guía visibles, haz con núcleo blanco/vetas/aura, anillo de choque, púas, chispas y quemadura) con la misma paleta, radio 34, daño 24 y reserva de calidad baja.
+- Docs: `enemies.md`, `fx.md`, `boss-fx-audit.md`, `boss-audit/README.md`; tickets T-0216/T-0217 en `resueltos/`. Queda fuera el brillo del agujero negro por debajo del suelo (WIP ajeno en `wizard_black_hole.gd`) y el F5 manual.
+
 ## 2027-01-02 - Barra del ciclo día/noche y spawn detrás de la zona llana (T-0222, T-0223)
 
 - HUD: `UILayer/CycleBar` (100×7) bajo `DayLabel`, con `DayNightCycle.cycle_progress()` e `in_night_half()`; variaciones `HudCycleBar` (oro de día) y `HudCycleNightBar` (azul de noche) en `game_theme.tres` (T-0222).
