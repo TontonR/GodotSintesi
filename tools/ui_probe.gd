@@ -13,6 +13,8 @@ const VARIATIONS := {
 	"HelpPanelTitle": "Label",
 	"HelpSectionTitle": "Label",
 	"HudPanel": "Panel",
+	"HudCycleBar": "ProgressBar",
+	"HudCycleNightBar": "ProgressBar",
 	"HudHealthBar": "ProgressBar",
 	"HudStaminaBar": "ProgressBar",
 	"HudMeter": "Label",

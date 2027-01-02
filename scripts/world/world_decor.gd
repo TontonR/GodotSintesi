@@ -214,7 +214,7 @@ func _apply_dead_tree_ratio(
 func with_spawn_cushion(
 		decor: Array[Dictionary], biome: Biome
 ) -> Array[Dictionary]:
-	var spawn_x := clampi(_world.safe_start_tiles, 0, _world.chunk_width_tiles - 1)
+	var spawn_x := int(_world.call("spawn_tile_x"))
 	var kept: Array[Dictionary] = []
 	for entry in decor:
 		if absi(int(entry["x"]) - spawn_x) > SPAWN_CUSHION_CLEAR_TILES:

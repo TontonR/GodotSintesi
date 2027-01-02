@@ -71,7 +71,7 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 ## Meter counter (`UILayer/Meters`, 2026-11-13, T-0061)
 
 - Top-center `Label` (centered anchors on X, y 6…26, 16 px, white with shadow) with the blocks traveled: `0 m` at the spawn.
-- `Game._process()` reads the player's X and asks `WorldGenerator.meters_at(x)`: the spawn is `safe_start_tiles` (50) × 16 + 8, so the walk starts at 0 and negative values mean the player went behind the spawn (the left barrier).
+- `Game._process()` reads the player's X and asks `WorldGenerator.meters_at(x)`: the spawn is `spawn_tile_x()` (50 − `spawn_back_tiles` 8 = 42) × 16 + 8 = 680, so the walk starts at 0 and negative values mean the player went behind the spawn (the left barrier). The 8 tiles of flat start left behind the spawn are what the auto-walk out of the bush uses (T-0223).
 - The text is only rewritten when the block changes, and it lives in `UILayer`, so it is hidden with the HUD during the initial fall. **2026-12-03 (T-0127):** the code and `meters_at()` existed but the `UILayer/Meters` node was missing from `game.tscn` (the editor can drop hand-added nodes), so nothing was drawn; the `Label` is back at top-center (120×20, 16 px, shadow, y 6). Headless probe: +160 px shows `10 m`.
 
 ## Day counter (`UILayer/DayLabel`, 2026-12-18, T-0193)
@@ -81,6 +81,17 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
   `DAY 1` / `DÍA 1` and advances with each completed day/night cycle (480 s = 5 min day +
   3 min night). Text comes from `hud.day` in `GameSettings.TRANSLATIONS` and refreshes on
   `DayNightCycle.day_changed` and `language_changed`.
+
+## Cycle bar (`UILayer/CycleBar`, 2027-01-02, T-0222)
+
+- `Game._ensure_cycle_bar()` creates a 100×7 `ProgressBar` right under `DayLabel`
+  (anchored center-top, x −154…−54, y 26…33, `mouse_filter = IGNORE`). It fills from 0
+  to 1 over the 480 s cycle (`DayNightCycle.cycle_progress()`) and wraps at dawn.
+- The fill is `HudCycleBar` (sun gold) during the day and switches to `HudCycleNightBar`
+  (night blue) when `DayNightCycle.in_night_half()` is true. Both variations live in
+  `game_theme.tres`; `Game._update_cycle_bar()` only swaps the variation at the boundary.
+- It stays on screen inside a castle too (the day clock keeps running), unlike the
+  meters label, which is hidden by the dungeon.
 
 ## Inventory screen (`scenes/inventory/inventory_screen.tscn` · `scenes/inventory/inventory_screen.gd`)
 
@@ -98,7 +109,7 @@ _2026-10-15 · 2026-10-22 · branch `feat/skills-and-complex-passives` · 2026-1
 
 - `scenes/main_menu.tscn` + `scripts/ui/main_menu.gd`, now `run/main_scene` in `project.godot`. The game is called **OffBeaten Path** (`config/name`).
 - Background: the same parallax as the game (clouds, mountains and two layers of pines, `z_index` -100) over the sky, which is the project's `default_clear_color`.
-- **Camera at the spawn point (2026-11-10, T-0047)**: `Camera2D` has `position (808, 773)` **and** `offset (60,-70)`, which is the in-game framing before 2026-11-18 (the player's camera now sits 32 px higher, `(60,-102)`, T-0074; the menu keeps its own). `Parallax2D` moves each layer by camera position × `scroll_scale`, so a camera at (0,0) left the two pine layers 116 px apart relative to each other and sky showed between them while the in-game spawn looked right. The values are the in-game camera at rest on the spawn: x = `safe_start_tiles` 50 × 16 + 8 = 808; y = ground row (`base_height` 50) × 16 − half the player collider (17 × 3.2 / 2 = 27.2) = 772.8 → 773. If those exports or the collider change, the menu background drifts again and the menu looks like a different screen.
+- **Camera at the spawn point (2026-11-10, T-0047; spawn moved back 2027-01-02, T-0223)**: `Camera2D` has `position (680, 773)` **and** `offset (60,-70)`, which is the in-game framing before 2026-11-18 (the player's camera now sits 32 px higher, `(60,-102)`, T-0074; the menu keeps its own). `Parallax2D` moves each layer by camera position × `scroll_scale`, so a camera at (0,0) left the two pine layers 116 px apart relative to each other and sky showed between them while the in-game spawn looked right. The values are the in-game camera at rest on the spawn: x = `spawn_tile_x()` 42 × 16 + 8 = 680; y = ground row (`base_height` 50) × 16 − half the player collider (17 × 3.2 / 2 = 27.2) = 772.8 → 773. If those exports or the collider change, the menu background drifts again and the menu looks like a different screen.
 - UI in `CanvasLayer` 10: centered `VBoxContainer` with the title (44 px Label, shadow) and **New Game / Continue / Load / Settings / Help / Quit**. `NewGame` is focused on start, so Enter/Space work; arrows move between buttons. The VBox separation is 10 px so six visible buttons (when Continue exists) still fit 768×432.
 - **Help (2027-01-01, T-0219; redesigned in T-0220; expanded in T-0221)**: `scenes/ui/help_panel.tscn` + `scripts/ui/help_panel.gd` (`class_name HelpPanel`), instanced as `Menu/HelpPanel`. The **Help / Ayuda** button hides the layout and opens the 744×408 modal with a scrollable guide in EN/ES (`help.*` keys: subtitle, goal, controls, world/progression, days/nights, structures, combat, bosses, items and saving); static labels use `metadata/locale_key` and refresh on language change. `Back` or **Esc** closes it, emits `closed` and returns focus to Help.
   - **T-0220 visual hierarchy**: each section lives in a `HelpCard` (`SectionPanel`-style card) with a 176×96 animated preview on the left and text on the right. `HelpPanelTitle` is 28 px, `HelpSectionTitle` is **20 px in gold** (no longer the 13 px `SectionTitle`, which made section headings smaller than the 16 px body), and `HelpBody` is 14 px light cream. Everything still comes from `game_theme.tres`; `tools/ui_probe.gd` checks the four new variations and the 744×408 size.
